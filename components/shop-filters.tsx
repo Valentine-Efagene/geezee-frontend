@@ -1,0 +1,478 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  COLOUR_OPTIONS,
+  LACE_OPTIONS,
+  SORT_OPTIONS,
+  TEXTURE_OPTIONS,
+} from "@/lib/shop-filter-options";
+
+type FilterState = {
+  texture: string;
+  lace: string;
+  colour: string;
+  sort: string;
+};
+
+const emptyFilters: FilterState = {
+  texture: "",
+  lace: "",
+  colour: "",
+  sort: "newest",
+};
+
+function readFilters(params: URLSearchParams): FilterState {
+  return {
+    texture: params.get("texture") ?? "",
+    lace: params.get("lace") ?? "",
+    colour: params.get("colour") ?? "",
+    sort: params.get("sort") ?? "newest",
+  };
+}
+
+function filtersToParams(state: FilterState) {
+  const next = new URLSearchParams();
+  if (state.texture) next.set("texture", state.texture);
+  if (state.lace) next.set("lace", state.lace);
+  if (state.colour) next.set("colour", state.colour);
+  if (state.sort && state.sort !== "newest") next.set("sort", state.sort);
+  return next;
+}
+
+function ChevronDown({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="m3 4.5 3 3 3-3"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function segmentButtonClass(active: boolean) {
+  return [
+    "text-sm capitalize transition-colors",
+    active
+      ? "text-stone-900 underline decoration-stone-900 underline-offset-[6px]"
+      : "text-stone-500 hover:text-stone-800",
+  ].join(" ");
+}
+
+function FilterSegment({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      {options.map((opt) => {
+        const active = value === opt.value;
+        return (
+          <li key={opt.value || "all"}>
+            <button
+              type="button"
+              className={segmentButtonClass(active)}
+              aria-pressed={active}
+              onClick={() => onChange(opt.value)}
+            >
+              {opt.label}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function FilterMenu({
+  label,
+  children,
+  align = "right",
+}: {
+  label: ReactNode;
+  children: (close: () => void) => ReactNode;
+  align?: "left" | "right";
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDoc(e: MouseEvent) {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        className="inline-flex items-center gap-1.5 text-sm text-stone-800"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {label}
+        <ChevronDown className="text-stone-400" />
+      </button>
+      {open ? (
+        <div
+          className={`absolute top-full z-30 mt-2 min-w-[11rem] border border-stone-200/80 bg-background py-1 ${
+            align === "right" ? "right-0" : "left-0"
+          }`}
+          role="menu"
+        >
+          {children(() => setOpen(false))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function MenuOption({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      className={`flex w-full px-3 py-2 text-left text-sm transition-colors hover:bg-stone-100/60 ${
+        active ? "text-stone-900" : "text-stone-600"
+      }`}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ColourSwatch({
+  swatch,
+  hollow,
+}: {
+  swatch: string | null;
+  hollow?: boolean;
+}) {
+  if (hollow || !swatch) {
+    return (
+      <span
+        className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-stone-300 bg-transparent"
+        aria-hidden
+      />
+    );
+  }
+  return (
+    <span
+      className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-stone-200/80"
+      style={{ backgroundColor: swatch }}
+      aria-hidden
+    />
+  );
+}
+
+function FilterSheet({
+  open,
+  pieceCount,
+  draft,
+  onDraftChange,
+  onClose,
+  onApply,
+  onClear,
+}: {
+  open: boolean;
+  pieceCount: number;
+  draft: FilterState;
+  onDraftChange: (next: FilterState) => void;
+  onClose: () => void;
+  onApply: () => void;
+  onClear: () => void;
+}) {
+  if (!open) return null;
+
+  const set = (patch: Partial<FilterState>) =>
+    onDraftChange({ ...draft, ...patch });
+
+  return (
+    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal>
+      <button
+        type="button"
+        className="absolute inset-0 bg-stone-900/20"
+        aria-label="Close filters"
+        onClick={onClose}
+      />
+      <div className="relative flex h-full max-h-[100dvh] flex-col bg-background px-4 pb-6 pt-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-serif text-2xl text-stone-900">Filter</h2>
+          <button
+            type="button"
+            className="text-sm text-stone-600"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
+
+        <div className="mt-8 flex-1 space-y-8 overflow-y-auto">
+          <section>
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
+              Texture
+            </p>
+            <div className="mt-3 border-b border-stone-200 pb-4">
+              <FilterSegment
+                options={TEXTURE_OPTIONS}
+                value={draft.texture}
+                onChange={(texture) => set({ texture })}
+              />
+            </div>
+          </section>
+
+          <section>
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
+              Lace
+            </p>
+            <div className="mt-3 border-b border-stone-200 pb-4">
+              <FilterSegment
+                options={LACE_OPTIONS}
+                value={draft.lace}
+                onChange={(lace) => set({ lace })}
+              />
+            </div>
+          </section>
+
+          <section>
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
+              Colour
+            </p>
+            <ul className="mt-3 space-y-3">
+              {COLOUR_OPTIONS.map((opt) => {
+                const active = draft.colour === opt.value;
+                return (
+                  <li key={opt.value || "all"}>
+                    <button
+                      type="button"
+                      className="flex w-full items-center gap-3 text-left text-sm text-stone-800"
+                      onClick={() => set({ colour: opt.value })}
+                    >
+                      <ColourSwatch
+                        swatch={opt.swatch}
+                        hollow={!opt.value}
+                      />
+                      <span
+                        className={
+                          active
+                            ? "underline decoration-stone-900 underline-offset-4"
+                            : undefined
+                        }
+                      >
+                        {opt.label}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
+
+        <div className="mt-6 flex items-center justify-between gap-4 border-t border-stone-200 pt-4">
+          <button
+            type="button"
+            className="text-sm text-stone-600 underline underline-offset-4"
+            onClick={onClear}
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            className="min-w-[10rem] flex-1 rounded-sm bg-stone-900 px-4 py-3 text-sm font-medium text-white"
+            onClick={onApply}
+          >
+            Show {pieceCount} {pieceCount === 1 ? "piece" : "pieces"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type ShopFiltersProps = {
+  pieceCount: number;
+};
+
+export function ShopFilters({ pieceCount }: ShopFiltersProps) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [draft, setDraft] = useState<FilterState>(() => readFilters(params));
+
+  const active = readFilters(params);
+  const colourLabel =
+    COLOUR_OPTIONS.find((c) => c.value === active.colour)?.label ?? "All";
+  const sortLabel =
+    SORT_OPTIONS.find((s) => s.value === active.sort)?.label ?? "Newest";
+
+  function push(state: FilterState) {
+    const q = filtersToParams(state).toString();
+    router.push(q ? `/shop?${q}` : "/shop");
+  }
+
+  function patch(partial: Partial<FilterState>) {
+    push({ ...active, ...partial });
+  }
+
+  function openSheet() {
+    setDraft(readFilters(params));
+    setSheetOpen(true);
+  }
+
+  function applySheet() {
+    push(draft);
+    setSheetOpen(false);
+  }
+
+  function clearSheet() {
+    setDraft(emptyFilters);
+  }
+
+  const hasActiveFilters =
+    Boolean(active.texture) ||
+    Boolean(active.lace) ||
+    Boolean(active.colour) ||
+    active.sort !== "newest";
+
+  return (
+    <>
+      <div className="mt-8 border-y border-stone-200 py-4">
+        <div className="hidden flex-col gap-4 lg:flex lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <FilterSegment
+              options={TEXTURE_OPTIONS}
+              value={active.texture}
+              onChange={(texture) => patch({ texture })}
+            />
+            <span className="hidden h-4 w-px bg-stone-200 xl:block" aria-hidden />
+            <FilterSegment
+              options={LACE_OPTIONS}
+              value={active.lace}
+              onChange={(lace) => patch({ lace })}
+            />
+          </div>
+          <div className="flex items-center gap-6">
+            <FilterMenu
+              label={
+                <span>
+                  <span className="text-stone-500">Colour</span>{" "}
+                  <span>{colourLabel}</span>
+                </span>
+              }
+            >
+              {(close) =>
+                COLOUR_OPTIONS.map((opt) => (
+                  <MenuOption
+                    key={opt.value || "all"}
+                    active={active.colour === opt.value}
+                    onClick={() => {
+                      patch({ colour: opt.value });
+                      close();
+                    }}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <ColourSwatch swatch={opt.swatch} hollow={!opt.value} />
+                      {opt.label}
+                    </span>
+                  </MenuOption>
+                ))
+              }
+            </FilterMenu>
+            <FilterMenu
+              label={
+                <span>
+                  <span className="text-stone-500">Sort</span>{" "}
+                  <span>{sortLabel}</span>
+                </span>
+              }
+            >
+              {(close) =>
+                SORT_OPTIONS.map((opt) => (
+                  <MenuOption
+                    key={opt.value}
+                    active={active.sort === opt.value}
+                    onClick={() => {
+                      patch({ sort: opt.value });
+                      close();
+                    }}
+                  >
+                    {opt.label}
+                  </MenuOption>
+                ))
+              }
+            </FilterMenu>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 lg:hidden">
+          <button
+            type="button"
+            className="text-sm text-stone-900 underline decoration-stone-900/40 underline-offset-4"
+            onClick={openSheet}
+          >
+            Filter
+            {hasActiveFilters ? (
+              <span className="ml-1 text-stone-500">· on</span>
+            ) : null}
+          </button>
+          <p className="text-xs text-stone-500">
+            {pieceCount} {pieceCount === 1 ? "piece" : "pieces"}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 hidden justify-end lg:flex">
+        <p className="text-xs text-stone-500">
+          {pieceCount} {pieceCount === 1 ? "piece" : "pieces"}
+        </p>
+      </div>
+
+      <FilterSheet
+        open={sheetOpen}
+        pieceCount={pieceCount}
+        draft={draft}
+        onDraftChange={setDraft}
+        onClose={() => setSheetOpen(false)}
+        onApply={applySheet}
+        onClear={clearSheet}
+      />
+    </>
+  );
+}

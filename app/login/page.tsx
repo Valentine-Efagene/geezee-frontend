@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { AuthField } from "@/components/auth/auth-field";
+import { AuthScaffold } from "@/components/auth/auth-scaffold";
+import {
+  authFormErrorClass,
+  authLinkClass,
+  authNoticeClass,
+  authPrimaryButtonClass,
+} from "@/components/auth/auth-styles";
+import { PasswordInput } from "@/components/auth/password-input";
+import { useAuth } from "@/components/auth-provider";
+import { Input } from "@/components/ui/input";
+import { UserNotConfirmedError } from "@/lib/auth";
+
+function LoginForm() {
+  const { signIn } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("reason") === "session_expired") {
+      setNotice("Your session expired. Please sign in again.");
+    }
+  }, [searchParams]);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    const next: { email?: string; password?: string } = {};
+    if (!email.trim()) next.email = "Enter your email";
+    if (!password) next.password = "Enter your password";
+    setFieldErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    setPending(true);
+    try {
+      await signIn(email, password);
+      const from = searchParams.get("from");
+      router.push(from && from.startsWith("/") ? from : "/dashboard");
+    } catch (err) {
+      if (err instanceof UserNotConfirmedError) {
+        const params = new URLSearchParams({
+          confirm: "1",
+          email: err.email || email,
+        });
+        router.push(`/signup?${params.toString()}`);
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Sign in failed");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <AuthScaffold
+      title="Sign in"
+      subtitle="Welcome back."
+      footer={
+        <>
+          No account?{" "}
+          <Link href="/signup" className={authLinkClass}>
+            Create one
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        {notice ? (
+          <p className={authNoticeClass} role="status">
+            {notice}
+          </p>
+        ) : null}
+
+        <AuthField
+          id="email"
+          label="Email"
+          error={fieldErrors.email}
+        >
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </AuthField>
+
+        <AuthField
+          id="password"
+          label="Password"
+          error={fieldErrors.password}
+          labelAside={
+            <Link href="/forgot-password" className={`text-xs ${authLinkClass}`}>
+              Forgot password?
+            </Link>
+          }
+        >
+          <PasswordInput
+            id="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </AuthField>
+
+        {error ? (
+          <p className={authFormErrorClass} role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <button type="submit" disabled={pending} className={authPrimaryButtonClass}>
+          {pending ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+    </AuthScaffold>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <p className="px-4 py-16 text-center text-sm text-stone-500">Loading…</p>
+      }
+    >
+      <LoginForm />
+    </Suspense>
+  );
+}

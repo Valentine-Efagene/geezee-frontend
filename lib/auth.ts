@@ -1,0 +1,333 @@
+"use client";
+
+const TOKEN_KEY = "geezee_auth";
+const REFRESH_SKEW_MS = 60_000;
+
+const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+
+export interface AuthSession {
+  accessToken: string;
+  refreshToken: string;
+  email: string;
+  name?: string;
+  expiresAt: number;
+  isAdmin: boolean;
+  role: "admin" | "user";
+}
+
+type TokenResponse = {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  user: {
+    id: string;
+    email: string;
+    name: string | null;
+    role: "admin" | "user";
+  };
+};
+
+function isBrowser() {
+  return typeof window !== "undefined";
+}
+
+let snapshot: AuthSession | null = null;
+let snapshotRaw: string | null = null;
+const sessionListeners = new Set<() => void>();
+
+function readRaw(): string | null {
+  if (!isBrowser()) return null;
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function syncSnapshotFromStorage() {
+  const raw = readRaw();
+  if (raw === snapshotRaw) return;
+  snapshotRaw = raw;
+  if (!raw) {
+    snapshot = null;
+    return;
+  }
+  try {
+    const parsed = JSON.parse(raw) as AuthSession;
+    if (!parsed.role && parsed.isAdmin !== undefined) {
+      parsed.role = parsed.isAdmin ? "admin" : "user";
+    }
+    snapshot = parsed;
+  } catch {
+    snapshot = null;
+    snapshotRaw = null;
+  }
+}
+
+export function getSession(): AuthSession | null {
+  syncSnapshotFromStorage();
+  return snapshot;
+}
+
+export function saveSession(session: AuthSession) {
+  if (!isBrowser()) return;
+  const raw = JSON.stringify(session);
+  localStorage.setItem(TOKEN_KEY, raw);
+  snapshotRaw = raw;
+  snapshot = session;
+  notifySessionListeners();
+}
+
+export function clearSession() {
+  if (!isBrowser()) return;
+  localStorage.removeItem(TOKEN_KEY);
+  snapshotRaw = null;
+  snapshot = null;
+  notifySessionListeners();
+}
+
+export function forceLogout(
+  reason: "session_expired" | "signed_out" = "session_expired",
+) {
+  clearSession();
+  if (!isBrowser()) return;
+
+  const path = window.location.pathname;
+  if (path.startsWith("/login") || path.startsWith("/signup")) return;
+
+  const params = new URLSearchParams({ reason });
+  window.location.replace(`/login?${params.toString()}`);
+}
+
+export function subscribeSession(listener: () => void) {
+  sessionListeners.add(listener);
+  return () => {
+    sessionListeners.delete(listener);
+  };
+}
+
+function notifySessionListeners() {
+  sessionListeners.forEach((l) => l());
+}
+
+export class UserNotConfirmedError extends Error {
+  readonly email: string;
+
+  constructor(email: string, message?: string) {
+    super(
+      message ??
+        "Your email is not confirmed yet. Enter the code we sent you, or resend a new code.",
+    );
+    this.name = "UserNotConfirmedError";
+    this.email = email;
+  }
+}
+
+async function parseApiError(res: Response): Promise<Error> {
+  try {
+    const data = (await res.json()) as {
+      message?: string | string[];
+      code?: string;
+    };
+    const message = Array.isArray(data.message)
+      ? data.message.join(", ")
+      : data.message || res.statusText;
+    if (data.code === "EMAIL_NOT_VERIFIED") {
+      return new UserNotConfirmedError("", message);
+    }
+    return new Error(message);
+  } catch {
+    return new Error(res.statusText || "Request failed");
+  }
+}
+
+function sessionFromTokens(tokens: TokenResponse): AuthSession {
+  const isAdmin = tokens.user.role === "admin";
+  return {
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+    email: tokens.user.email,
+    name: tokens.user.name ?? undefined,
+    expiresAt: Date.now() + tokens.expiresIn * 1000,
+    isAdmin,
+    role: tokens.user.role,
+  };
+}
+
+async function authPost<T>(
+  path: string,
+  body: Record<string, string>,
+): Promise<T> {
+  const res = await fetch(`${apiBase}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw await parseApiError(res);
+  return res.json() as Promise<T>;
+}
+
+function isTokenFresh(session: AuthSession) {
+  return session.expiresAt - REFRESH_SKEW_MS > Date.now();
+}
+
+let refreshInFlight: Promise<AuthSession | null> | null = null;
+
+export async function refreshSession(options?: {
+  redirectOnFailure?: boolean;
+}): Promise<AuthSession | null> {
+  const redirectOnFailure = options?.redirectOnFailure !== false;
+
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    const fail = (): null => {
+      if (redirectOnFailure) forceLogout("session_expired");
+      else clearSession();
+      return null;
+    };
+
+    const current = getSession();
+    if (!current?.refreshToken) return fail();
+
+    try {
+      const tokens = await authPost<TokenResponse>("/auth/token/refresh", {
+        refreshToken: current.refreshToken,
+      });
+      const next = sessionFromTokens(tokens);
+      saveSession(next);
+      return next;
+    } catch {
+      return fail();
+    }
+  })().finally(() => {
+    refreshInFlight = null;
+  });
+
+  return refreshInFlight;
+}
+
+export async function ensureFreshSession(): Promise<AuthSession | null> {
+  const current = getSession();
+  if (!current?.accessToken) return null;
+
+  if (isTokenFresh(current)) {
+    return current;
+  }
+
+  if (!current.refreshToken) {
+    forceLogout("session_expired");
+    return null;
+  }
+
+  return refreshSession();
+}
+
+export async function signUp(input: {
+  email: string;
+  password: string;
+  givenName: string;
+  familyName: string;
+}) {
+  const res = await fetch(`${apiBase}/auth/sign-up`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw await parseApiError(res);
+
+  const data = (await res.json()) as {
+    needsConfirmation: boolean;
+    tokens?: TokenResponse;
+  };
+
+  if (data.tokens) {
+    saveSession(sessionFromTokens(data.tokens));
+  }
+
+  return { needsConfirmation: Boolean(data.needsConfirmation) };
+}
+
+export async function confirmSignUp(email: string, code: string) {
+  const tokens = await authPost<TokenResponse>("/auth/confirm-email", {
+    email,
+    code,
+  });
+  saveSession(sessionFromTokens(tokens));
+}
+
+export async function resendConfirmationCode(email: string) {
+  await authPost("/auth/resend-confirmation", { email });
+}
+
+export async function signIn(email: string, password: string) {
+  try {
+    const tokens = await authPost<TokenResponse>("/auth/token", {
+      email,
+      password,
+    });
+    const session = sessionFromTokens(tokens);
+    saveSession(session);
+    return session;
+  } catch (err) {
+    if (err instanceof UserNotConfirmedError) {
+      throw new UserNotConfirmedError(email, err.message);
+    }
+    throw err;
+  }
+}
+
+export async function signOut() {
+  const session = getSession();
+  if (session?.refreshToken) {
+    try {
+      await fetch(`${apiBase}/auth/token/revoke`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: session.refreshToken }),
+      });
+    } catch {
+      /* non-fatal */
+    }
+  }
+  clearSession();
+}
+
+export async function forgotPassword(email: string) {
+  await authPost("/auth/forgot-password", { email });
+}
+
+export async function confirmForgotPassword(
+  email: string,
+  code: string,
+  newPassword: string,
+) {
+  await authPost("/auth/reset-password", {
+    email,
+    code,
+    password: newPassword,
+  });
+}
+
+export async function changePassword(
+  previousPassword: string,
+  proposedPassword: string,
+) {
+  const session = await ensureFreshSession();
+  if (!session?.accessToken) {
+    throw new Error("Sign in required");
+  }
+
+  const res = await fetch(`${apiBase}/auth/change-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.accessToken}`,
+    },
+    body: JSON.stringify({
+      previousPassword,
+      proposedPassword,
+    }),
+  });
+  if (!res.ok) throw await parseApiError(res);
+}

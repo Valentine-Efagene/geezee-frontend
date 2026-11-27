@@ -1,0 +1,64 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { formatNgn } from "@/lib/format";
+import type { ProductListItem } from "@/lib/catalog";
+import { defaultProductImage } from "@/lib/placeholder-media";
+
+type Props = {
+  product: ProductListItem;
+  showQuickAdd?: boolean;
+};
+
+export function ProductCard({ product, showQuickAdd = true }: Props) {
+  const image = product.imageUrl ?? defaultProductImage;
+
+  return (
+    <article className="group flex flex-col">
+      <Link href={`/products/${product.slug}`} className="relative block">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-stone-100">
+          <Image
+            src={image}
+            alt={product.name}
+            fill
+            className="object-cover transition duration-500 group-hover:scale-[1.03]"
+            sizes="(max-width: 640px) 50vw, 25vw"
+          />
+          {product.isNewSeason ? (
+            <span className="absolute left-2 top-2 bg-white/95 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone-800">
+              New
+            </span>
+          ) : null}
+        </div>
+      </Link>
+      <div className="mt-3 flex flex-1 flex-col">
+        <Link
+          href={`/products/${product.slug}`}
+          className="font-medium leading-snug text-stone-900"
+        >
+          {product.name}
+        </Link>
+        <p className="mt-1 text-sm text-stone-500">
+          {product.texture} · {product.colour}
+        </p>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <p className="text-sm font-medium text-stone-900">
+            {formatNgn(product.priceKobo)}
+          </p>
+          {showQuickAdd ? (
+            <Link
+              href={`/products/${product.slug}`}
+              className="rounded-full border border-stone-900 px-3 py-1 text-xs font-medium text-stone-900 transition hover:bg-stone-900 hover:text-white"
+            >
+              Choose
+            </Link>
+          ) : null}
+        </div>
+        {!product.inStock ? (
+          <p className="mt-1 text-xs text-amber-800">Out of stock</p>
+        ) : null}
+      </div>
+    </article>
+  );
+}
