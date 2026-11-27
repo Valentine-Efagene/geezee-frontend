@@ -89,8 +89,15 @@ export default function CartPage() {
             <p className="mt-2 text-xs text-stone-500">
               Delivery calculated at checkout (coming soon).
             </p>
-            <Button type="button" disabled fullWidth className="mt-6 opacity-60">
-              Checkout with Paystack — soon
+            <Button
+              type="button"
+              fullWidth
+              className="mt-6"
+              onClick={() => {
+                window.location.href = "/checkout";
+              }}
+            >
+              Checkout with Paystack
             </Button>
           </div>
         </>
