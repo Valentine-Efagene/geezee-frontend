@@ -13,6 +13,7 @@ import {
 } from "@/components/auth/auth-styles";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Input } from "@/components/ui/input";
+import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { confirmForgotPassword, forgotPassword, signIn } from "@/lib/auth";
 
 export default function ForgotPasswordPage() {
@@ -99,7 +100,9 @@ export default function ForgotPasswordPage() {
             </p>
           ) : null}
           <button type="submit" disabled={pending} className={authPrimaryButtonClass}>
-            {pending ? "Sending…" : "Send reset code"}
+            <SpinnerButtonContent pending={pending} label="Sending reset code">
+              Send reset code
+            </SpinnerButtonContent>
           </button>
         </form>
       ) : (
@@ -135,7 +138,9 @@ export default function ForgotPasswordPage() {
             </p>
           ) : null}
           <button type="submit" disabled={pending} className={authPrimaryButtonClass}>
-            {pending ? "Updating…" : "Update password"}
+            <SpinnerButtonContent pending={pending} label="Updating password">
+              Update password
+            </SpinnerButtonContent>
           </button>
         </form>
       )}

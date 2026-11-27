@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatNgn } from "@/lib/format";
 import type { ProductListItem } from "@/lib/catalog";
+import { linkButtonClassName } from "@/components/ui/button";
 import { defaultProductImage } from "@/lib/placeholder-media";
 
 type Props = {
@@ -49,7 +50,11 @@ export function ProductCard({ product, showQuickAdd = true }: Props) {
           {showQuickAdd ? (
             <Link
               href={`/products/${product.slug}`}
-              className="rounded-full border border-stone-900 px-3 py-1 text-xs font-medium text-stone-900 transition hover:bg-stone-900 hover:text-white"
+              className={linkButtonClassName({
+                variant: "outline",
+                size: "xs",
+                pill: true,
+              })}
             >
               Choose
             </Link>

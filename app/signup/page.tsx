@@ -14,6 +14,8 @@ import {
 } from "@/components/auth/auth-styles";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Input } from "@/components/ui/input";
+import { PageLoader } from "@/components/ui/page-loader";
+import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   confirmSignUp,
   resendConfirmationCode,
@@ -167,7 +169,9 @@ function SignupForm() {
             </p>
           ) : null}
           <button type="submit" disabled={pending} className={authPrimaryButtonClass}>
-            {pending ? "Creating…" : "Create account"}
+            <SpinnerButtonContent pending={pending} label="Creating account">
+              Create account
+            </SpinnerButtonContent>
           </button>
         </form>
       ) : (
@@ -191,7 +195,9 @@ function SignupForm() {
             </p>
           ) : null}
           <button type="submit" disabled={pending} className={authPrimaryButtonClass}>
-            {pending ? "Confirming…" : "Confirm and continue"}
+            <SpinnerButtonContent pending={pending} label="Confirming">
+              Confirm and continue
+            </SpinnerButtonContent>
           </button>
           <button
             type="button"
@@ -211,11 +217,7 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <Suspense
-      fallback={
-        <p className="px-4 py-16 text-center text-sm text-stone-500">Loading…</p>
-      }
-    >
+    <Suspense fallback={<PageLoader />}>
       <SignupForm />
     </Suspense>
   );

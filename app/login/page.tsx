@@ -14,6 +14,8 @@ import {
 import { PasswordInput } from "@/components/auth/password-input";
 import { useAuth } from "@/components/auth-provider";
 import { Input } from "@/components/ui/input";
+import { PageLoader } from "@/components/ui/page-loader";
+import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { UserNotConfirmedError } from "@/lib/auth";
 
 function LoginForm() {
@@ -125,7 +127,9 @@ function LoginForm() {
         ) : null}
 
         <button type="submit" disabled={pending} className={authPrimaryButtonClass}>
-          {pending ? "Signing in…" : "Sign in"}
+          <SpinnerButtonContent pending={pending} label="Signing in">
+            Sign in
+          </SpinnerButtonContent>
         </button>
       </form>
     </AuthScaffold>
@@ -134,11 +138,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <p className="px-4 py-16 text-center text-sm text-stone-500">Loading…</p>
-      }
-    >
+    <Suspense fallback={<PageLoader />}>
       <LoginForm />
     </Suspense>
   );

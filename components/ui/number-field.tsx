@@ -55,6 +55,8 @@ type NumberFieldProps = {
   max?: number;
   step?: number;
   size?: "sm" | "default";
+  /** Boxed control (default) or borderless typographic stepper for cart rows. */
+  variant?: "boxed" | "plain";
   id?: string;
   "aria-label"?: string;
   className?: string;
@@ -67,6 +69,7 @@ export function NumberField({
   max,
   step = 1,
   size = "default",
+  variant = "boxed",
   id: idProp,
   "aria-label": ariaLabel = "Quantity",
   className,
@@ -98,15 +101,36 @@ export function NumberField({
       ? { btn: "h-7 w-7", input: "w-9 py-1 text-sm", group: "h-7" }
       : { btn: "h-8 w-8", input: "w-11 py-1.5 text-sm", group: "h-8" };
 
-  const groupClass = [
-    `inline-flex items-stretch divide-x divide-stone-200/70 ${controlClassName}`,
-    sizes.group,
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const plainSizes =
+    size === "sm"
+      ? { btn: "h-7 min-w-7 text-sm", input: "w-7 text-sm", gap: "gap-5" }
+      : { btn: "h-8 min-w-8 text-base", input: "w-8 text-base", gap: "gap-6" };
 
-  const btnClass = `inline-flex shrink-0 items-center justify-center text-stone-400 transition-colors hover:text-stone-800 disabled:pointer-events-none disabled:text-stone-300 ${sizes.btn}`;
+  const groupClass =
+    variant === "plain"
+      ? [
+          `inline-flex items-center ${plainSizes.gap}`,
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : [
+          `inline-flex items-stretch divide-x divide-stone-200/70 ${controlClassName}`,
+          sizes.group,
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+  const btnClass =
+    variant === "plain"
+      ? `inline-flex shrink-0 items-center justify-center font-normal tabular-nums text-stone-400 transition-colors hover:text-stone-800 disabled:pointer-events-none disabled:text-stone-300 ${plainSizes.btn}`
+      : `inline-flex shrink-0 items-center justify-center text-stone-400 transition-colors hover:text-stone-800 disabled:pointer-events-none disabled:text-stone-300 ${sizes.btn}`;
+
+  const inputClass =
+    variant === "plain"
+      ? `border-0 bg-transparent text-center font-normal tabular-nums text-stone-900 focus:outline-none ${plainSizes.input}`
+      : `border-0 bg-transparent text-center font-normal tabular-nums text-stone-800 focus:outline-none ${sizes.input}`;
 
   return (
     <div className={groupClass} role="group" aria-label={ariaLabel}>
@@ -117,7 +141,7 @@ export function NumberField({
         aria-label="Decrease quantity"
         onClick={() => onValueChange(clamp(value - step, min, max))}
       >
-        <MinusIcon />
+        {variant === "plain" ? "−" : <MinusIcon />}
       </button>
       <input
         id={id}
@@ -131,7 +155,7 @@ export function NumberField({
         aria-valuenow={value}
         aria-label={ariaLabel}
         value={displayValue}
-        className={`border-0 bg-transparent text-center font-normal tabular-nums text-stone-800 focus:outline-none ${sizes.input}`}
+        className={inputClass}
         onFocus={() => {
           setFocused(true);
           setDraft(String(value));
@@ -164,7 +188,7 @@ export function NumberField({
         aria-label="Increase quantity"
         onClick={() => onValueChange(clamp(value + step, min, max))}
       >
-        <PlusIcon />
+        {variant === "plain" ? "+" : <PlusIcon />}
       </button>
     </div>
   );

@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { formatNgn } from "@/lib/format";
 import type { ProductDetail } from "@/lib/catalog";
 import { defaultProductImage } from "@/lib/placeholder-media";
@@ -69,19 +71,21 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               <p className="mt-6 text-sm font-medium text-stone-800">Edit</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {product.variants.map((v) => (
-                  <button
+                  <Button
                     key={v.id}
                     type="button"
+                    pill
+                    size="sm"
+                    variant={variantId === v.id ? "primary" : "secondary"}
                     onClick={() => setVariantId(v.id)}
-                    className={`rounded-full border px-3 py-1.5 text-sm ${
-                      variantId === v.id
-                        ? "border-stone-900 bg-stone-900 text-white"
-                        : "border-stone-300 text-stone-800"
-                    }`}
+                    className={cn(
+                      variantId === v.id && "shadow-sm",
+                      variantId !== v.id && "border-stone-300",
+                    )}
                   >
                     {v.label}
                     {v.length ? ` · ${v.length}` : ""}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -93,14 +97,15 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               : "Out of stock"}
           </p>
 
-          <button
+          <Button
             type="button"
             disabled={!variant || variant.stock <= 0}
             onClick={onAdd}
-            className="mt-8 w-full rounded-sm bg-stone-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-40 sm:w-auto sm:min-w-[200px]"
+            fullWidth
+            className="mt-8 disabled:opacity-40 sm:w-auto sm:min-w-[200px]"
           >
             Add to bag
-          </button>
+          </Button>
 
           {product.description ? (
             <p className="mt-8 text-sm leading-relaxed text-stone-700">
@@ -125,14 +130,15 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 border-t border-stone-200 bg-[#faf8f5]/95 p-4 backdrop-blur sm:hidden">
-        <button
+        <Button
           type="button"
           disabled={!variant || variant.stock <= 0}
           onClick={onAdd}
-          className="w-full rounded-sm bg-stone-900 py-3 text-sm font-medium text-white disabled:opacity-40"
+          fullWidth
+          className="disabled:opacity-40"
         >
           Add to bag · {variant ? formatNgn(variant.priceKobo) : ""}
-        </button>
+        </Button>
       </div>
     </div>
   );

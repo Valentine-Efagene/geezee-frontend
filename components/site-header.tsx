@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
+import { useAuth } from "@/components/auth-provider";
 
 function navLinkClass(active: boolean) {
   return active
@@ -12,6 +13,7 @@ function navLinkClass(active: boolean) {
 
 export function SiteHeader() {
   const { count } = useCart();
+  const { session } = useAuth();
   const pathname = usePathname();
   const shopActive =
     pathname === "/shop" || pathname.startsWith("/shop/") || pathname.startsWith("/products/");
@@ -25,7 +27,9 @@ export function SiteHeader() {
     pathname.startsWith("/forgot-password/") ||
     pathname === "/dashboard" ||
     pathname.startsWith("/dashboard/") ||
-    pathname.startsWith("/settings/");
+    pathname.startsWith("/settings/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/");
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf8f5]/90 backdrop-blur-md">
@@ -52,6 +56,16 @@ export function SiteHeader() {
               </span>
             ) : null}
           </Link>
+          {session?.role === "admin" ? (
+            <Link
+              href="/admin"
+              className={navLinkClass(
+                pathname === "/admin" || pathname.startsWith("/admin/"),
+              )}
+            >
+              Admin
+            </Link>
+          ) : null}
           <Link
             href="/login"
             className={`hidden sm:inline ${navLinkClass(accountActive)}`}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/cart-provider";
 import { formatNgn } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 import { NumberField } from "@/components/ui/number-field";
 import { cartSubtotalKobo } from "@/lib/cart";
 
@@ -40,20 +41,24 @@ export default function CartPage() {
                     />
                   ) : null}
                 </div>
-                <div className="flex flex-1 flex-col">
-                  <Link
-                    href={`/products/${line.slug}`}
-                    className="font-medium text-stone-900"
-                  >
-                    {line.name}
-                  </Link>
-                  <p className="text-sm text-stone-500">{line.variantLabel}</p>
-                  <p className="mt-1 text-sm font-medium">
-                    {formatNgn(line.priceKobo)}
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex items-start justify-between gap-4">
+                    <Link
+                      href={`/products/${line.slug}`}
+                      className="font-medium text-stone-900"
+                    >
+                      {line.name}
+                    </Link>
+                    <p className="shrink-0 text-sm font-medium tabular-nums text-stone-900">
+                      {formatNgn(line.priceKobo)}
+                    </p>
+                  </div>
+                  <p className="mt-0.5 text-sm text-stone-500">
+                    {line.variantLabel}
                   </p>
-                  <div className="mt-3 flex items-center gap-3">
-                    <span className="text-xs text-stone-500">Qty</span>
+                  <div className="mt-4 flex items-center justify-between">
                     <NumberField
+                      variant="plain"
                       size="sm"
                       value={line.quantity}
                       min={1}
@@ -62,6 +67,13 @@ export default function CartPage() {
                         setQuantity(line.variantId, qty)
                       }
                     />
+                    <button
+                      type="button"
+                      className="text-sm text-stone-500 underline decoration-stone-300 underline-offset-4 transition-colors hover:text-stone-800 hover:decoration-stone-500"
+                      onClick={() => setQuantity(line.variantId, 0)}
+                    >
+                      Remove
+                    </button>
                   </div>
                 </div>
               </li>
@@ -77,13 +89,9 @@ export default function CartPage() {
             <p className="mt-2 text-xs text-stone-500">
               Delivery calculated at checkout (coming soon).
             </p>
-            <button
-              type="button"
-              disabled
-              className="mt-6 w-full rounded-sm bg-stone-900 py-3 text-sm font-medium text-white opacity-60"
-            >
+            <Button type="button" disabled fullWidth className="mt-6 opacity-60">
               Checkout with Paystack — soon
-            </button>
+            </Button>
           </div>
         </>
       )}

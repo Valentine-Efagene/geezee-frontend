@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
+import { Button } from "@/components/ui/button";
+import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Input } from "@/components/ui/input";
 import { changePassword } from "@/lib/auth";
 
@@ -73,13 +75,11 @@ export default function ChangePasswordPage() {
         </div>
         {message ? <p className="text-sm text-green-700">{message}</p> : null}
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-md bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-        >
-          Update password
-        </button>
+        <Button type="submit" disabled={pending} fullWidth>
+          <SpinnerButtonContent pending={pending} label="Updating password">
+            Update password
+          </SpinnerButtonContent>
+        </Button>
       </form>
     </div>
   );

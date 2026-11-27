@@ -8,6 +8,7 @@ import {
   SORT_OPTIONS,
   TEXTURE_OPTIONS,
 } from "@/lib/shop-filter-options";
+import { Button } from "@/components/ui/button";
 
 type FilterState = {
   texture: string;
@@ -64,10 +65,10 @@ function ChevronDown({ className }: { className?: string }) {
 
 function segmentButtonClass(active: boolean) {
   return [
-    "text-sm capitalize transition-colors",
+    "text-sm capitalize rounded-sm px-1 py-0.5 transition-colors",
     active
       ? "text-stone-900 underline decoration-stone-900 underline-offset-[6px]"
-      : "text-stone-500 hover:text-stone-800",
+      : "text-stone-500 hover:bg-stone-100/80 hover:text-stone-900",
   ].join(" ");
 }
 
@@ -133,7 +134,7 @@ function FilterMenu({
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        className="inline-flex items-center gap-1.5 text-sm text-stone-800"
+        className="inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm text-stone-800 transition-colors hover:bg-stone-100/80"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
@@ -234,13 +235,9 @@ function FilterSheet({
       <div className="relative flex h-full max-h-[100dvh] flex-col bg-background px-4 pb-6 pt-4">
         <div className="flex items-center justify-between">
           <h2 className="font-serif text-2xl text-stone-900">Filter</h2>
-          <button
-            type="button"
-            className="text-sm text-stone-600"
-            onClick={onClose}
-          >
+          <Button variant="ghost" size="sm" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
 
         <div className="mt-8 flex-1 space-y-8 overflow-y-auto">
@@ -281,7 +278,7 @@ function FilterSheet({
                   <li key={opt.value || "all"}>
                     <button
                       type="button"
-                      className="flex w-full items-center gap-3 text-left text-sm text-stone-800"
+                      className="flex w-full items-center gap-3 rounded-sm px-1 py-1 text-left text-sm text-stone-800 transition-colors hover:bg-stone-100/80"
                       onClick={() => set({ colour: opt.value })}
                     >
                       <ColourSwatch
@@ -306,20 +303,23 @@ function FilterSheet({
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-4 border-t border-stone-200 pt-4">
-          <button
+          <Button
             type="button"
-            className="text-sm text-stone-600 underline underline-offset-4"
+            variant="link"
+            size="sm"
+            className="px-0"
             onClick={onClear}
           >
             Clear
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="min-w-[10rem] flex-1 rounded-sm bg-stone-900 px-4 py-3 text-sm font-medium text-white"
+            fullWidth
+            className="min-w-[10rem] flex-1"
             onClick={onApply}
           >
             Show {pieceCount} {pieceCount === 1 ? "piece" : "pieces"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -442,16 +442,18 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
         </div>
 
         <div className="flex items-center justify-between gap-4 lg:hidden">
-          <button
+          <Button
             type="button"
-            className="text-sm text-stone-900 underline decoration-stone-900/40 underline-offset-4"
+            variant="link"
+            size="sm"
+            className="px-0 text-stone-900 decoration-stone-900/40"
             onClick={openSheet}
           >
             Filter
             {hasActiveFilters ? (
               <span className="ml-1 text-stone-500">· on</span>
             ) : null}
-          </button>
+          </Button>
           <p className="text-xs text-stone-500">
             {pieceCount} {pieceCount === 1 ? "piece" : "pieces"}
           </p>

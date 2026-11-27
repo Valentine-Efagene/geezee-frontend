@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
+import { PageLoader } from "@/components/ui/page-loader";
 import { apiFetch } from "@/lib/api";
 
 type MeResponse = {
@@ -56,7 +57,7 @@ export default function DashboardPage() {
           {JSON.stringify(me, null, 2)}
         </pre>
       ) : (
-        <p className="mt-4 text-sm">Loading profile from API…</p>
+        <PageLoader className="mt-6 py-8" label="Loading profile" />
       )}
       <p className="mt-6 text-sm">
         <Link href="/settings/password" className="text-blue-600 hover:underline">
