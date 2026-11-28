@@ -1,0 +1,272 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import {
+  createRefund,
+  fetchFinanceSummary,
+  fetchJournal,
+  fetchPaidOrders,
+  fetchRefundContext,
+  formatKobo,
+  type FinanceSummary,
+  type JournalEntry,
+  type PaidOrderRow,
+  type RefundContext,
+} from "@/lib/admin-finance";
+
+export default function AdminFinancePage() {
+  const [summary, setSummary] = useState<FinanceSummary | null>(null);
+  const [journal, setJournal] = useState<JournalEntry[]>([]);
+  const [orders, setOrders] = useState<PaidOrderRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState("");
+  const [refundCtx, setRefundCtx] = useState<RefundContext | null>(null);
+  const [deductionPercent, setDeductionPercent] = useState("");
+  const [productRefundKobo, setProductRefundKobo] = useState("");
+  const [includeShipping, setIncludeShipping] = useState(false);
+  const [note, setNote] = useState("");
+  const [pending, setPending] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const [s, j, o] = await Promise.all([
+        fetchFinanceSummary(),
+        fetchJournal(),
+        fetchPaidOrders(),
+      ]);
+      setSummary(s);
+      setJournal(j);
+      setOrders(o);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load finance");
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!selectedOrderId) {
+      setRefundCtx(null);
+      return;
+    }
+    fetchRefundContext(selectedOrderId)
+      .then(setRefundCtx)
+      .catch((e) =>
+        setError(e instanceof Error ? e.message : "Refund context failed"),
+      );
+  }, [selectedOrderId]);
+
+  async function submitRefund(e: React.FormEvent) {
+    e.preventDefault();
+    if (!refundCtx) return;
+    setPending(true);
+    setError(null);
+    try {
+      const shippingRefundKobo = includeShipping
+        ? refundCtx.shippingRemainingKobo
+        : 0;
+      if (deductionPercent.trim()) {
+        await createRefund({
+          orderId: refundCtx.orderId,
+          productDeductionPercent: Number(deductionPercent),
+          shippingRefundKobo,
+          note: note || undefined,
+        });
+      } else if (productRefundKobo.trim()) {
+        await createRefund({
+          orderId: refundCtx.orderId,
+          productRefundKobo: Number(productRefundKobo),
+          shippingRefundKobo,
+          note: note || undefined,
+        });
+      } else {
+        await createRefund({
+          orderId: refundCtx.orderId,
+          productRefundKobo: refundCtx.productRemainingKobo,
+          shippingRefundKobo,
+          note: note || undefined,
+        });
+      }
+      setNote("");
+      setDeductionPercent("");
+      setProductRefundKobo("");
+      await load();
+      const ctx = await fetchRefundContext(refundCtx.orderId);
+      setRefundCtx(ctx);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Refund failed");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="space-y-10">
+      <div>
+        <Link href="/admin" className="text-sm text-stone-600 hover:text-stone-900">
+          ← Admin
+        </Link>
+        <h1 className="mt-2 font-serif text-2xl text-stone-900">Finance</h1>
+        <p className="mt-1 text-sm text-stone-600">
+          Ledger summary and off-Paystack refunds (bank/cash).
+        </p>
+      </div>
+
+      {error ? (
+        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          {error}
+        </p>
+      ) : null}
+
+      {summary ? (
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["Gross product", summary.grossProductRevenueKobo],
+            ["Gross shipping", summary.grossShippingRevenueKobo],
+            ["Net total", summary.netTotalKobo],
+            ["Product refunds", summary.productRefundsKobo],
+            ["Shipping refunds", summary.shippingRefundsKobo],
+            ["Restocking withheld", summary.withheldRestockingKobo],
+            ["Paystack clearing", summary.paystackClearingBalanceKobo],
+            ["Bank / cash", summary.bankAndCashBalanceKobo],
+          ].map(([label, kobo]) => (
+            <div
+              key={label}
+              className="rounded-lg border border-stone-200 bg-white p-4"
+            >
+              <p className="text-xs uppercase tracking-wide text-stone-500">
+                {label}
+              </p>
+              <p className="mt-1 text-lg font-medium text-stone-900">
+                {formatKobo(kobo as number)}
+              </p>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      <section className="rounded-lg border border-stone-200 bg-white p-4">
+        <h2 className="text-lg font-medium text-stone-900">Record refund</h2>
+        <form onSubmit={submitRefund} className="mt-4 space-y-4">
+          <label className="block text-sm">
+            Paid order
+            <select
+              className="mt-1 w-full rounded border border-stone-300 px-3 py-2"
+              value={selectedOrderId}
+              onChange={(e) => setSelectedOrderId(e.target.value)}
+            >
+              <option value="">Select order…</option>
+              {orders.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.id.slice(0, 8).toUpperCase()} — {o.customerName} (
+                  {formatKobo(o.totalKobo)})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {refundCtx ? (
+            <dl className="grid gap-2 text-sm text-stone-700 sm:grid-cols-2">
+              <div>
+                Product paid: {formatKobo(refundCtx.subtotalKobo)}
+              </div>
+              <div>
+                Product remaining:{" "}
+                {formatKobo(refundCtx.productRemainingKobo)}
+              </div>
+              <div>
+                Shipping paid: {formatKobo(refundCtx.deliveryFeeKobo)}
+              </div>
+              <div>
+                Shipping remaining:{" "}
+                {formatKobo(refundCtx.shippingRemainingKobo)}
+              </div>
+            </dl>
+          ) : null}
+
+          <label className="block text-sm">
+            Product restocking % (optional)
+            <input
+              type="number"
+              min={0}
+              max={100}
+              className="mt-1 w-full rounded border border-stone-300 px-3 py-2"
+              placeholder="e.g. 10"
+              value={deductionPercent}
+              onChange={(e) => setDeductionPercent(e.target.value)}
+            />
+          </label>
+
+          <label className="block text-sm">
+            Product refund (kobo, optional if using %)
+            <input
+              type="number"
+              min={0}
+              className="mt-1 w-full rounded border border-stone-300 px-3 py-2"
+              value={productRefundKobo}
+              onChange={(e) => setProductRefundKobo(e.target.value)}
+            />
+          </label>
+
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={includeShipping}
+              onChange={(e) => setIncludeShipping(e.target.checked)}
+            />
+            Refund remaining shipping
+          </label>
+
+          <label className="block text-sm">
+            Note
+            <textarea
+              className="mt-1 w-full rounded border border-stone-300 px-3 py-2"
+              rows={2}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={pending || !refundCtx}
+            className="rounded bg-stone-900 px-4 py-2 text-sm text-white disabled:opacity-50"
+          >
+            {pending ? "Saving…" : "Record refund"}
+          </button>
+        </form>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-medium text-stone-900">Journal</h2>
+        <ul className="mt-3 space-y-4">
+          {journal.map((entry) => (
+            <li
+              key={entry.id}
+              className="rounded-lg border border-stone-200 bg-white p-4 text-sm"
+            >
+              <p className="font-medium text-stone-900">
+                {entry.kind} — {entry.reference}
+              </p>
+              <p className="text-stone-500">
+                {new Date(entry.postedAt).toLocaleString()}
+              </p>
+              <ul className="mt-2 space-y-1 font-mono text-xs text-stone-700">
+                {entry.lines.map((line, i) => (
+                  <li key={i}>
+                    {line.accountCode} Dr {line.debitKobo} / Cr{" "}
+                    {line.creditKobo}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

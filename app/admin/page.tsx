@@ -33,6 +33,17 @@ export default function AdminHomePage() {
         </li>
         <li>
           <Link
+            href="/admin/finance"
+            className={linkButtonClassName({
+              variant: "secondary",
+              className: "w-full sm:w-auto",
+            })}
+          >
+            Finance &amp; ledger
+          </Link>
+        </li>
+        <li>
+          <Link
             href="/admin/document-templates"
             className={linkButtonClassName({
               variant: "secondary",

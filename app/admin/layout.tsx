@@ -43,6 +43,10 @@ export default function AdminLayout({
           Emails
         </Link>
         <span aria-hidden>·</span>
+        <Link href="/admin/finance" className="hover:text-stone-900">
+          Finance
+        </Link>
+        <span aria-hidden>·</span>
         <Link href="/admin/document-templates" className="hover:text-stone-900">
           Documents
         </Link>
