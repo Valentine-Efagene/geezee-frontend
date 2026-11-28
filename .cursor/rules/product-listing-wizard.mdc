@@ -1,0 +1,18 @@
+---
+description: Admin new-product flow is a 4-step listing wizard with live shop preview
+globs: app/admin/catalog/**/*,components/admin/product-listing-wizard/**/*
+alwaysApply: false
+---
+
+# Product listing wizard
+
+`/admin/catalog/new` and `/admin/catalog/[id]/edit` use **`ProductListingWizard`** — match the approved 4-step design:
+
+1. **Basics** — name, auto slug, description, texture/lace segmented controls, colour chips, optional care/delivery/new season.
+2. **Photos** — dropzone, cover = first image, draft save before upload.
+3. **Variants & pricing** — length chips + density, bulk price/stock, SKU table (naira in UI, kobo in API).
+4. **Review & publish** — summary rows with Edit, published toggle.
+
+Layout: breadcrumb, horizontal stepper, main card + sticky **Shop preview** (right on `lg+`), sticky footer (Back, validation status, Save draft, Next).
+
+Do not replace with a single-page `ProductForm`. Extend the wizard steps/components instead of parallel flows.

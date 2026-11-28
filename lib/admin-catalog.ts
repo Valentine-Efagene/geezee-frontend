@@ -45,6 +45,8 @@ export type CreateProductInput = {
   slug: string;
   name: string;
   description?: string;
+  careGuide?: string;
+  deliveryInfo?: string;
   texture: "straight" | "wavy" | "curly";
   colour: string;
   laceType: "13x4" | "13x6" | "4x4" | "5x5" | "none";
@@ -104,9 +106,17 @@ export function requestMediaUploadUrl(filename: string, contentType: string) {
   });
 }
 
+export function deleteProductMedia(productId: string, mediaId: string) {
+  return apiFetch<AdminProductDetail>(
+    `/admin/products/${productId}/media/${mediaId}`,
+    { method: "DELETE" },
+  );
+}
+
 export async function uploadProductImage(
   productId: string,
   file: File,
+  options?: { alt?: string; sortOrder?: number },
 ): Promise<AdminProductDetail> {
   const contentType = file.type as "image/jpeg" | "image/png" | "image/webp";
   if (
@@ -130,6 +140,20 @@ export async function uploadProductImage(
   }
   return apiFetch<AdminProductDetail>(`/admin/products/${productId}/media`, {
     method: "POST",
-    body: JSON.stringify({ url: publicUrl, alt: file.name, kind: "image" }),
+    body: JSON.stringify({
+      url: publicUrl,
+      alt: options?.alt ?? file.name,
+      kind: "image",
+      sortOrder: options?.sortOrder ?? 0,
+    }),
   });
+}
+
+export function formatLaceLabel(laceType: string): string | null {
+  if (laceType === "none") return null;
+  return `${laceType} lace`;
+}
+
+export function formatTextureLabel(texture: string): string {
+  return texture.charAt(0).toUpperCase() + texture.slice(1);
 }

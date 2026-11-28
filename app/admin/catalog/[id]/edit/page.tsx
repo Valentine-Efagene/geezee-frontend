@@ -1,21 +1,22 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ProductForm } from "@/components/admin/product-form";
+import { ProductListingWizard } from "@/components/admin/product-listing-wizard/product-listing-wizard";
 import { PageLoader } from "@/components/ui/page-loader";
 import {
   getAdminProduct,
-  updateAdminProduct,
-  uploadProductImage,
   type AdminProductDetail,
 } from "@/lib/admin-catalog";
 
 export default function EditProductPage() {
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
   const id = params.id;
   const [product, setProduct] = useState<AdminProductDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const initialStep = Number.parseInt(searchParams.get("step") ?? "1", 10);
 
   const load = useCallback(() => {
     getAdminProduct(id)
@@ -37,19 +38,15 @@ export default function EditProductPage() {
   }
 
   return (
-    <>
-      <h1 className="font-serif text-2xl text-stone-900">Edit product</h1>
-      <ProductForm
-        initial={product}
-        onSubmit={async (data) => {
-          await updateAdminProduct(id, data);
-          load();
-        }}
-        onUploadImage={async (file) => {
-          const updated = await uploadProductImage(id, file);
-          setProduct(updated);
-        }}
-      />
-    </>
+    <ProductListingWizard
+      mode="edit"
+      productId={id}
+      initialProduct={product}
+      initialStep={
+        Number.isFinite(initialStep) && initialStep >= 1 && initialStep <= 4
+          ? initialStep
+          : 1
+      }
+    />
   );
 }
