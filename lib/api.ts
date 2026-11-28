@@ -1,4 +1,5 @@
 import { ensureFreshSession } from "./auth";
+import { fetchWithResumeRetry } from "@/lib/api-resilience";
 
 import { publicApiUrl } from "@/lib/env";
 
@@ -17,7 +18,7 @@ export async function apiFetch<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(`${apiBase}${path}`, { ...init, headers });
+  const res = await fetchWithResumeRetry(`${apiBase}${path}`, { ...init, headers });
   if (!res.ok) {
     const text = await res.text();
     throw new Error(text || res.statusText);

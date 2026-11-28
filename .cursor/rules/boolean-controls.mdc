@@ -1,0 +1,23 @@
+---
+description: Use Switch toggles for on/off settings, not native checkboxes
+globs: app/admin/**/*,components/admin/**/*,components/ui/switch*.tsx
+alwaysApply: false
+---
+
+# Boolean controls (admin & forms)
+
+For **on/off settings** (publish, feature flags, “mark as new season”, etc.), use the shared toggle pattern — **not** `<input type="checkbox">`.
+
+## Use
+
+- **`Switch`** (`@/components/ui/switch`) — pill track + thumb, `role="switch"`, `checked` + `onCheckedChange`.
+- **`SwitchField`** (`@/components/ui/switch-field`) — label (and optional description) on the left, switch on the right — matches publishing rows in product edit mockups.
+
+## Don’t
+
+- Native checkboxes for boolean settings in admin UI or catalog flows.
+- One-off toggle styling; extend `Switch` if the design needs a variant.
+
+## Agent behavior
+
+When adding or editing boolean product/shop settings, default to `SwitchField`. Use bare `Switch` only when there is no label row (e.g. compact toolbar).

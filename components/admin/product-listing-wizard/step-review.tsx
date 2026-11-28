@@ -1,5 +1,6 @@
 "use client";
 
+import { SwitchField } from "@/components/ui/switch-field";
 import { formatNgn } from "@/lib/format";
 import { formatLaceLabel, formatTextureLabel } from "@/lib/admin-catalog";
 import type { BasicsFormState } from "./step-basics";
@@ -12,6 +13,7 @@ type Props = {
   isPublished: boolean;
   onIsPublished: (v: boolean) => void;
   onEditStep: (step: number) => void;
+  onIsNewSeason?: (v: boolean) => void;
 };
 
 export function StepReview({
@@ -21,6 +23,7 @@ export function StepReview({
   isPublished,
   onIsPublished,
   onEditStep,
+  onIsNewSeason,
 }: Props) {
   const minPriceKobo =
     variants.length > 0
@@ -78,29 +81,21 @@ export function StepReview({
         </SummaryRow>
       </ul>
 
-      <label className="flex items-center justify-between gap-4 rounded-sm border border-stone-200 bg-white px-4 py-3 text-sm">
-        <span className="font-medium text-stone-800">Published on shop</span>
-        <input
-          type="checkbox"
-          className="h-4 w-4 rounded border-stone-300"
-          checked={isPublished}
-          onChange={(e) => onIsPublished(e.target.checked)}
-        />
-      </label>
+      <SwitchField
+        label="Published on shop"
+        checked={isPublished}
+        onCheckedChange={onIsPublished}
+      />
 
-      <label className="flex items-center justify-between gap-4 rounded-sm border border-stone-200 bg-white px-4 py-3 text-sm">
-        <span className="text-stone-700">Mark as new season</span>
-        <input
-          type="checkbox"
-          className="h-4 w-4 rounded border-stone-300"
-          checked={basics.isNewSeason}
-          readOnly
-          disabled
-        />
-      </label>
-      <p className="text-xs text-stone-500">
-        Change new season on step 1 (Basics).
-      </p>
+      <SwitchField
+        label="Mark as new season"
+        checked={basics.isNewSeason}
+        onCheckedChange={onIsNewSeason ?? (() => undefined)}
+        disabled={!onIsNewSeason}
+        description={
+          onIsNewSeason ? undefined : "Change new season on step 1 (Basics)."
+        }
+      />
     </section>
   );
 }

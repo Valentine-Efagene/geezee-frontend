@@ -1,5 +1,7 @@
 "use client";
 
+import { SwitchField } from "@/components/ui/switch-field";
+
 type Props = {
   isPublished: boolean;
   isNewSeason: boolean;
@@ -23,25 +25,18 @@ export function StepPublishing({
         <h2 className="font-serif text-xl text-stone-900">Publishing</h2>
       </header>
 
-      <label className="flex items-center justify-between gap-4 rounded-sm border border-stone-200 bg-stone-50 px-4 py-3 text-sm">
-        <span className="font-medium text-stone-800">Published on shop</span>
-        <input
-          type="checkbox"
-          className="h-4 w-4 rounded border-stone-300"
-          checked={isPublished}
-          onChange={(e) => onIsPublished(e.target.checked)}
-        />
-      </label>
+      <SwitchField
+        label="Published on shop"
+        checked={isPublished}
+        onCheckedChange={onIsPublished}
+        className="bg-stone-50"
+      />
 
-      <label className="flex items-center justify-between gap-4 rounded-sm border border-stone-200 bg-white px-4 py-3 text-sm">
-        <span className="text-stone-700">Mark as new season</span>
-        <input
-          type="checkbox"
-          className="h-4 w-4 rounded border-stone-300"
-          checked={isNewSeason}
-          onChange={(e) => onIsNewSeason(e.target.checked)}
-        />
-      </label>
+      <SwitchField
+        label="Mark as new season"
+        checked={isNewSeason}
+        onCheckedChange={onIsNewSeason}
+      />
 
       <section className="border-t border-red-200 pt-8">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-red-700">

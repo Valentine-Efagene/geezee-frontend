@@ -430,6 +430,9 @@ export function ProductListingWizard({
               variants={variantRows}
               isPublished={isPublished}
               onIsPublished={setIsPublished}
+              onIsNewSeason={(isNewSeason) =>
+                setBasics((b) => ({ ...b, isNewSeason }))
+              }
               onEditStep={setStep}
             />
           ) : null}

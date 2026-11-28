@@ -3,6 +3,7 @@
 const TOKEN_KEY = "geezee_auth";
 const REFRESH_SKEW_MS = 60_000;
 
+import { fetchWithResumeRetry } from "@/lib/api-resilience";
 import { publicApiUrl } from "@/lib/env";
 
 const apiBase = publicApiUrl();
@@ -160,7 +161,7 @@ async function authPost<T>(
   path: string,
   body: Record<string, string>,
 ): Promise<T> {
-  const res = await fetch(`${apiBase}${path}`, {
+  const res = await fetchWithResumeRetry(`${apiBase}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -231,7 +232,7 @@ export async function signUp(input: {
   givenName: string;
   familyName: string;
 }) {
-  const res = await fetch(`${apiBase}/auth/sign-up`, {
+  const res = await fetchWithResumeRetry(`${apiBase}/auth/sign-up`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -283,7 +284,7 @@ export async function signOut() {
   const session = getSession();
   if (session?.refreshToken) {
     try {
-      await fetch(`${apiBase}/auth/token/revoke`, {
+      await fetchWithResumeRetry(`${apiBase}/auth/token/revoke`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refreshToken: session.refreshToken }),
@@ -320,7 +321,7 @@ export async function changePassword(
     throw new Error("Sign in required");
   }
 
-  const res = await fetch(`${apiBase}/auth/change-password`, {
+  const res = await fetchWithResumeRetry(`${apiBase}/auth/change-password`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

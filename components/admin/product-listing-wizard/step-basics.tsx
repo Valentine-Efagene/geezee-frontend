@@ -9,6 +9,7 @@ import {
   NAME_MAX,
   TEXTURES,
 } from "./constants";
+import { SwitchField } from "@/components/ui/switch-field";
 import { SegmentedControl } from "./segmented-control";
 import { cn } from "@/lib/cn";
 
@@ -221,15 +222,12 @@ export function StepBasics({
               onChange={(e) => onChange({ deliveryInfo: e.target.value })}
             />
           </label>
-          <label className="flex items-center justify-between gap-4 text-sm">
-            <span className="text-stone-700">Mark as new season</span>
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded border-stone-300"
-              checked={values.isNewSeason}
-              onChange={(e) => onChange({ isNewSeason: e.target.checked })}
-            />
-          </label>
+          <SwitchField
+            label="Mark as new season"
+            checked={values.isNewSeason}
+            onCheckedChange={(isNewSeason) => onChange({ isNewSeason })}
+            className="border-stone-200 bg-stone-50"
+          />
         </fieldset>
       ) : null}
     </section>
