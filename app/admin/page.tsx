@@ -26,7 +26,7 @@ const cards = [
 
 export default function AdminOverviewPage() {
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto w-full max-w-3xl">
       <h1 className="font-serif text-2xl text-stone-900 sm:text-3xl">Overview</h1>
       <p className="mt-2 max-w-lg text-sm text-stone-600">
         Run the shop: catalog, customer emails, money movement, and printable

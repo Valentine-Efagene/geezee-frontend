@@ -14,6 +14,7 @@ import {
   type PaidOrderRow,
   type RefundContext,
 } from "@/lib/admin-finance";
+import { formatApiError } from "@/lib/api-error";
 
 export default function AdminFinancePage() {
   const [summary, setSummary] = useState<FinanceSummary | null>(null);
@@ -29,19 +30,40 @@ export default function AdminFinancePage() {
   const [pending, setPending] = useState(false);
 
   const load = useCallback(async () => {
-    try {
-      const [s, j, o] = await Promise.all([
-        fetchFinanceSummary(),
-        fetchJournal(),
-        fetchPaidOrders(),
-      ]);
-      setSummary(s);
-      setJournal(j);
-      setOrders(o);
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load finance");
+    const [summaryRes, journalRes, ordersRes] = await Promise.allSettled([
+      fetchFinanceSummary(),
+      fetchJournal(),
+      fetchPaidOrders(),
+    ]);
+    const errors: string[] = [];
+    if (summaryRes.status === "fulfilled") {
+      setSummary(summaryRes.value);
+    } else {
+      const msg =
+        summaryRes.reason instanceof Error
+          ? summaryRes.reason.message
+          : "Summary failed";
+      errors.push(`Summary: ${formatApiError(msg, "Summary failed")}`);
     }
+    if (journalRes.status === "fulfilled") {
+      setJournal(journalRes.value);
+    } else {
+      const msg =
+        journalRes.reason instanceof Error
+          ? journalRes.reason.message
+          : "Journal failed";
+      errors.push(`Journal: ${formatApiError(msg, "Journal failed")}`);
+    }
+    if (ordersRes.status === "fulfilled") {
+      setOrders(ordersRes.value);
+    } else {
+      const msg =
+        ordersRes.reason instanceof Error
+          ? ordersRes.reason.message
+          : "Orders failed";
+      errors.push(`Orders: ${formatApiError(msg, "Orders failed")}`);
+    }
+    setError(errors.length ? errors.join(" ") : null);
   }, []);
 
   useEffect(() => {

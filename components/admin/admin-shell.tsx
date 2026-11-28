@@ -40,8 +40,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { session, signOut } = useAuth();
 
   return (
-    <div className="flex min-h-[calc(100vh-0px)] bg-stone-100">
-      <aside className="flex w-full flex-col border-b border-stone-200 bg-white md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+    <div className="flex min-h-[calc(100vh-0px)] flex-col bg-stone-100 md:flex-row">
+      <aside className="flex w-full shrink-0 flex-col border-b border-stone-200 bg-white md:w-60 md:border-b-0 md:border-r">
         <div className="border-b border-stone-100 px-4 py-5">
           <Link href="/admin" className="block">
             <Logo height={28} className="h-7 w-auto" />
@@ -51,7 +51,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </p>
         </div>
         <nav
-          className="flex gap-1 overflow-x-auto px-2 py-3 md:flex-col md:overflow-visible md:px-3 md:py-4"
+          className="flex flex-col gap-1 px-3 py-4"
           aria-label="Admin"
         >
           {navItems.map(({ href, label, match }) => {
@@ -61,7 +61,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 className={cn(
-                  "shrink-0 rounded-sm px-3 py-2 text-sm transition-colors",
+                  "rounded-sm px-3 py-2 text-sm transition-colors",
                   active
                     ? "bg-stone-900 font-medium text-white"
                     : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
@@ -73,7 +73,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto hidden border-t border-stone-100 p-4 md:block">
+        <div className="border-t border-stone-100 p-4 md:mt-auto">
           {session ? (
             <p className="truncate text-xs text-stone-500" title={session.email}>
               {session.email}
@@ -106,13 +106,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-stone-200 bg-[#faf8f5] px-4 py-3 md:hidden">
-          <span className="text-sm font-medium text-stone-800">Geezee Admin</span>
-          <Link href="/shop" className="text-sm text-stone-600">
-            Storefront
-          </Link>
-        </header>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <main className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
