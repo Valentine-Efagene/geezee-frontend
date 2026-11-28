@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { fetchOrderByReference } from "@/lib/checkout";
 import { formatNgn } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 
-export default function CheckoutCompletePage() {
+function CheckoutCompleteContent() {
   const search = useSearchParams();
   const reference =
     search.get("reference")?.trim() ||
@@ -117,5 +118,13 @@ export default function CheckoutCompletePage() {
         </p>
       )}
     </div>
+  );
+}
+
+export default function CheckoutCompletePage() {
+  return (
+    <Suspense fallback={<PageLoader className="py-16" label="Loading order" />}>
+      <CheckoutCompleteContent />
+    </Suspense>
   );
 }
