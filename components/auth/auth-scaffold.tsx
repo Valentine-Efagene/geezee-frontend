@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Logo } from "@/components/logo";
 
 type Props = {
   title: string;
@@ -10,6 +11,9 @@ type Props = {
 export function AuthScaffold({ title, subtitle, children, footer }: Props) {
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col justify-center px-4 py-16 sm:py-20">
+      <div className="mb-8 flex justify-center sm:mb-10">
+        <Logo height={44} className="h-11 w-auto" href={null} />
+      </div>
       <h1 className="font-serif text-3xl tracking-tight text-stone-900 sm:text-4xl">
         {title}
       </h1>

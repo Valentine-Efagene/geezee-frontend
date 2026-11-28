@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 import { useAuth } from "@/components/auth-provider";
+import { Logo } from "@/components/logo";
 
 function navLinkClass(active: boolean) {
   return active
@@ -34,12 +35,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf8f5]/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16">
-        <Link
-          href="/"
-          className="font-serif text-lg tracking-wide text-stone-900 sm:text-xl"
-        >
-          Geezee Hairs
-        </Link>
+        <Logo height={34} className="h-[34px] w-auto sm:h-9" priority />
         <nav className="flex items-center gap-5 text-sm" aria-label="Main">
           <Link href="/shop" className={navLinkClass(shopActive)} aria-current={shopActive ? "page" : undefined}>
             Shop

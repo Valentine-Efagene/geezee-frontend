@@ -23,6 +23,10 @@ export const metadata: Metadata = {
   },
   description:
     "Premium wigs and lace units in Nigeria. Straight, wavy, and curly edits with nationwide delivery.",
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "32x32" }],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
