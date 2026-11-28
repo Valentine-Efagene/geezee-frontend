@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { OrderProgress } from "@/components/account/order-progress";
+import { SuggestedBadge } from "@/components/admin/suggested-badge";
 import { useAuth } from "@/components/auth-provider";
-import { PageLoader } from "@/components/ui/page-loader";
 import { linkButtonClassName } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { apiFetch } from "@/lib/api";
+import { formatNgn } from "@/lib/format";
+import { fetchMyOrders, type CustomerOrder } from "@/lib/orders";
+import { formatRelativeTime, timeGreeting } from "@/lib/relative-time";
 
 type MeResponse = {
   id: string;
@@ -18,15 +23,27 @@ type MeResponse = {
 
 function displayName(me: MeResponse | null, sessionName?: string, email?: string) {
   const name = me?.name?.trim() || sessionName?.trim();
-  if (name) return name;
+  if (name) return name.split(" ")[0] ?? name;
   if (email) return email.split("@")[0] ?? "there";
   return "there";
+}
+
+function orderHeadline(orders: CustomerOrder[]): string {
+  const active = orders.find(
+    (o) => o.status === "paid" || o.status === "placed",
+  );
+  if (!active) return "Here is your order history.";
+  if (active.status === "paid") {
+    return "One order is paid. Fulfillment tracking is coming soon.";
+  }
+  return "You have an order waiting for payment.";
 }
 
 export default function AccountOverviewPage() {
   const { authReady, session } = useAuth();
   const router = useRouter();
   const [me, setMe] = useState<MeResponse | null>(null);
+  const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,8 +52,11 @@ export default function AccountOverviewPage() {
       router.replace("/login");
       return;
     }
-    apiFetch<MeResponse>("/me")
-      .then(setMe)
+    Promise.all([apiFetch<MeResponse>("/me"), fetchMyOrders()])
+      .then(([profile, mine]) => {
+        setMe(profile);
+        setOrders(mine);
+      })
       .catch((err) =>
         toast.error(
           err instanceof Error ? err.message : "Could not load your account",
@@ -45,45 +65,184 @@ export default function AccountOverviewPage() {
       .finally(() => setLoading(false));
   }, [authReady, session, router]);
 
+  const firstName = displayName(me, session?.name, session?.email);
+  const currentOrder = useMemo(
+    () =>
+      orders.find((o) => o.status === "paid" || o.status === "placed") ?? null,
+    [orders],
+  );
+  const pastOrders = useMemo(
+    () => orders.filter((o) => o.id !== currentOrder?.id),
+    [orders, currentOrder],
+  );
+
   if (!authReady || !session) {
     return <PageLoader label="Loading account" />;
   }
 
-  const greeting = displayName(me, session.name, session.email);
+  if (loading) {
+    return <PageLoader label="Loading your orders" className="py-16" />;
+  }
+
+  const primaryLine = currentOrder?.items[0];
 
   return (
-    <div className="max-w-lg">
-      <h1 className="font-serif text-2xl text-stone-900 sm:text-3xl">Overview</h1>
-      <p className="mt-2 text-sm text-stone-600">
-        Hi {greeting} — your profile and shortcuts.
-      </p>
+    <div className="mx-auto w-full max-w-3xl space-y-10">
+      <header>
+        <h1 className="font-serif text-2xl text-stone-900 sm:text-3xl">
+          {timeGreeting(firstName)}
+        </h1>
+        <p className="mt-2 text-sm text-stone-600">{orderHeadline(orders)}</p>
+      </header>
 
-      <section
-        className="mt-8 rounded-sm border border-stone-200 bg-white p-6 shadow-sm shadow-stone-900/5"
-        aria-labelledby="account-details-heading"
-      >
-        <h2
-          id="account-details-heading"
-          className="text-xs font-medium uppercase tracking-wider text-stone-500"
-        >
-          Profile
-        </h2>
-        {loading ? (
-          <PageLoader className="py-10" label="Loading profile" />
-        ) : (
-          <dl className="mt-4 space-y-4">
+      {currentOrder ? (
+        <section className="rounded-sm border border-stone-200 bg-white p-5 shadow-sm shadow-stone-900/5">
+          <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
+            Your current order
+          </p>
+          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-6">
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-stone-900">
+                {primaryLine
+                  ? `${primaryLine.productName} · ${primaryLine.variantLabel}`
+                  : currentOrder.orderNumber}
+              </p>
+              <p className="mt-1 text-sm text-stone-600">
+                Order {currentOrder.orderNumber} ·{" "}
+                {formatRelativeTime(currentOrder.createdAt)}
+              </p>
+              <p className="mt-2 text-lg font-medium text-stone-900">
+                {formatNgn(currentOrder.totalKobo)}
+              </p>
+            </div>
+          </div>
+          <div className="mt-6 border-t border-stone-100 pt-6">
+            <OrderProgress status={currentOrder.status} />
+          </div>
+          <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-stone-500">Name</dt>
-              <dd className="mt-0.5 text-sm font-medium text-stone-900">
-                {me?.name?.trim() || session.name?.trim() || "—"}
+              <dt className="text-xs uppercase tracking-wide text-stone-500">
+                Deliver to
+              </dt>
+              <dd className="mt-1 text-stone-800">
+                {currentOrder.delivery?.line ?? "—"}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-stone-500">Email</dt>
-              <dd className="mt-0.5 text-sm text-stone-900">{session.email}</dd>
+              <dt className="text-xs uppercase tracking-wide text-stone-500">
+                Payment
+              </dt>
+              <dd className="mt-1 capitalize text-stone-800">
+                {currentOrder.status === "paid"
+                  ? `Paid · ${formatNgn(currentOrder.totalKobo)}`
+                  : `Pending · ${formatNgn(currentOrder.totalKobo)}`}
+              </dd>
             </div>
           </dl>
+        </section>
+      ) : (
+        <section className="rounded-sm border border-dashed border-stone-300 bg-white/60 p-6 text-center text-sm text-stone-600">
+          No active orders.{" "}
+          <Link href="/shop" className="font-medium text-stone-900 underline">
+            Continue shopping
+          </Link>
+        </section>
+      )}
+
+      <section id="orders">
+        <h2 className="font-medium text-stone-900">Past orders</h2>
+        {pastOrders.length === 0 ? (
+          <p className="mt-3 text-sm text-stone-500">
+            Orders you place while signed in will show up here.
+          </p>
+        ) : (
+          <ul className="mt-4 divide-y divide-stone-200 rounded-sm border border-stone-200 bg-white">
+            {pastOrders.map((o) => {
+              const line = o.items[0];
+              const more = o.items.length - 1;
+              return (
+                <li
+                  key={o.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-4"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-stone-900">
+                      {line
+                        ? `${line.productName}${more > 0 ? ` +${more}` : ""}`
+                        : o.orderNumber}
+                    </p>
+                    <p className="text-xs text-stone-500">
+                      {o.orderNumber} · {formatRelativeTime(o.createdAt)} ·{" "}
+                      <span className="capitalize">{o.status}</span>
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-sm font-medium text-stone-900">
+                    {formatNgn(o.totalKobo)}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
         )}
+      </section>
+
+      <section className="rounded-sm border border-dashed border-stone-300 bg-stone-50/50 p-5">
+        <h2 className="flex items-center text-sm font-medium text-stone-800">
+          Saved addresses
+          <SuggestedBadge />
+        </h2>
+        <p className="mt-2 text-sm text-stone-600">
+          Re-use delivery addresses from checkout in a future update.
+        </p>
+      </section>
+
+      <section className="rounded-sm border border-dashed border-stone-300 bg-stone-50/50 p-5">
+        <h2 className="flex items-center text-sm font-medium text-stone-800">
+          Wishlist
+          <SuggestedBadge />
+        </h2>
+        <p className="mt-2 text-sm text-stone-600">
+          Save favourites from the shop when wishlists launch.
+        </p>
+      </section>
+
+      <section aria-labelledby="settings-heading">
+        <h2
+          id="settings-heading"
+          className="text-sm font-medium text-stone-900"
+        >
+          Account settings
+        </h2>
+        <dl className="mt-4 divide-y divide-stone-200 rounded-sm border border-stone-200 bg-white text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <dt className="text-stone-500">Name</dt>
+            <dd className="font-medium text-stone-900">
+              {me?.name?.trim() || session.name?.trim() || "—"}
+            </dd>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <dt className="text-stone-500">Email</dt>
+            <dd className="text-stone-900">{session.email}</dd>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <dt className="text-stone-500">Password</dt>
+            <dd>
+              <Link
+                href="/settings/password"
+                className="font-medium text-stone-900 underline"
+              >
+                Change
+              </Link>
+            </dd>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-stone-500">
+            <dt className="flex items-center">
+              Notifications
+              <SuggestedBadge />
+            </dt>
+            <dd className="text-xs">Coming later</dd>
+          </div>
+        </dl>
       </section>
 
       <Link
@@ -91,7 +250,6 @@ export default function AccountOverviewPage() {
         className={linkButtonClassName({
           variant: "secondary",
           fullWidth: true,
-          className: "mt-6",
         })}
       >
         Continue shopping

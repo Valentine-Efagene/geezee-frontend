@@ -10,9 +10,10 @@ import { cn } from "@/lib/cn";
 
 const accountLinks = [
   { href: "/dashboard", label: "Overview", match: (p: string) => p === "/dashboard" },
+  { href: "/dashboard#orders", label: "Orders", match: () => false },
   {
     href: "/settings/password",
-    label: "Password",
+    label: "Settings",
     match: (p: string) => p.startsWith("/settings"),
   },
 ] as const;
