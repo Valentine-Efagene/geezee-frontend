@@ -44,8 +44,10 @@ export type HomePayload = {
   trust: { title: string; body: string }[];
 };
 
+import { publicApiUrl } from "@/lib/env";
+
 function apiBase() {
-  return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+  return publicApiUrl();
 }
 
 async function catalogGet<T>(path: string): Promise<T> {

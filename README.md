@@ -14,6 +14,11 @@ Default API: `http://localhost:30001` (k8s port-forward or local Nest).
 
 ## Deploy
 
-Host on **AWS Amplify** (or similar): set `NEXT_PUBLIC_API_URL` to the API Gateway URL and match **CORS** on the API stack to this site’s origin.
+Host on **AWS Amplify** (or similar).
+
+1. **`NEXT_PUBLIC_API_URL`** — API Gateway base URL (no trailing slash). Committed dev default lives in `.env.production`; override per branch in **Amplify → Environment variables** if needed. Redeploy after changes (Next bakes `NEXT_PUBLIC_*` at build time).
+2. **CORS** — the API Serverless config must include this site’s Amplify origin (e.g. `https://dev.d25g2ul96gjuuh.amplifyapp.com`).
+
+Dev API (current): `https://e092i7xtzi.execute-api.us-east-1.amazonaws.com`
 
 Product requirements: [docs/PRD.md](./docs/PRD.md).

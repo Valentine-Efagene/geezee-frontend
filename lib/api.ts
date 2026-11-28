@@ -1,6 +1,8 @@
 import { ensureFreshSession } from "./auth";
 
-const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+import { publicApiUrl } from "@/lib/env";
+
+const apiBase = publicApiUrl();
 
 export async function apiFetch<T>(
   path: string,

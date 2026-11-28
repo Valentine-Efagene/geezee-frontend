@@ -3,7 +3,9 @@
 const TOKEN_KEY = "geezee_auth";
 const REFRESH_SKEW_MS = 60_000;
 
-const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+import { publicApiUrl } from "@/lib/env";
+
+const apiBase = publicApiUrl();
 
 export interface AuthSession {
   accessToken: string;
