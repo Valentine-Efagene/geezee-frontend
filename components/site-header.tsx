@@ -25,12 +25,8 @@ export function SiteHeader() {
     pathname === "/signup" ||
     pathname.startsWith("/signup/") ||
     pathname === "/forgot-password" ||
-    pathname.startsWith("/forgot-password/") ||
-    pathname === "/dashboard" ||
-    pathname.startsWith("/dashboard/") ||
-    pathname.startsWith("/settings/") ||
-    pathname === "/admin" ||
-    pathname.startsWith("/admin/");
+    pathname.startsWith("/forgot-password/");
+  const accountHref = session ? "/dashboard" : "/login";
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf8f5]/90 backdrop-blur-md">
@@ -63,9 +59,21 @@ export function SiteHeader() {
             </Link>
           ) : null}
           <Link
-            href="/login"
-            className={`hidden sm:inline ${navLinkClass(accountActive)}`}
-            aria-current={accountActive ? "page" : undefined}
+            href={accountHref}
+            className={`hidden sm:inline ${navLinkClass(
+              session
+                ? pathname === "/dashboard" || pathname.startsWith("/settings")
+                : accountActive,
+            )}`}
+            aria-current={
+              session
+                ? pathname === "/dashboard" || pathname.startsWith("/settings")
+                  ? "page"
+                  : undefined
+                : accountActive
+                  ? "page"
+                  : undefined
+            }
           >
             Account
           </Link>

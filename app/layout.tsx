@@ -3,9 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { NavigationProgress } from "@/components/navigation-progress";
-import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
-import { WhatsAppFloat } from "@/components/whatsapp-float";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -45,9 +43,7 @@ export default function RootLayout({
         <NavigationProgress />
         <AuthProvider>
           <CartProvider>
-            <SiteHeader />
-            <main className="flex-1">{children}</main>
-            <WhatsAppFloat />
+            {children}
             <Toaster />
           </CartProvider>
         </AuthProvider>
