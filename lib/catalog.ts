@@ -44,6 +44,7 @@ export type HomePayload = {
   trust: { title: string; body: string }[];
 };
 
+import { fetchCatalogJson } from "@/lib/catalog-fetch";
 import { publicApiUrl } from "@/lib/env";
 
 function apiBase() {
@@ -51,13 +52,9 @@ function apiBase() {
 }
 
 async function catalogGet<T>(path: string): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, {
+  return fetchCatalogJson<T>(`${apiBase()}${path}`, {
     next: { revalidate: 30 },
   });
-  if (!res.ok) {
-    throw new Error(`Catalog request failed: ${res.status}`);
-  }
-  return res.json() as Promise<T>;
 }
 
 export function getHome() {
