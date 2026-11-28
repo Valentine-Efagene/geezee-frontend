@@ -15,6 +15,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { Input } from "@/components/ui/input";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { confirmForgotPassword, forgotPassword, signIn } from "@/lib/auth";
+import { postSignInPath } from "@/lib/post-sign-in-path";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -60,8 +61,8 @@ export default function ForgotPasswordPage() {
     setPending(true);
     try {
       await confirmForgotPassword(email, code, newPassword);
-      await signIn(email, newPassword);
-      router.push("/dashboard");
+      const session = await signIn(email, newPassword);
+      router.push(postSignInPath(session));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not reset password");
     } finally {

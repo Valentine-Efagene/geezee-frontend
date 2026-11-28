@@ -26,7 +26,11 @@ export function SiteHeader() {
     pathname.startsWith("/signup/") ||
     pathname === "/forgot-password" ||
     pathname.startsWith("/forgot-password/");
-  const accountHref = session ? "/dashboard" : "/login";
+  const accountHref = !session
+    ? "/login"
+    : session.role === "admin"
+      ? "/admin"
+      : "/dashboard";
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf8f5]/90 backdrop-blur-md">
@@ -48,34 +52,32 @@ export function SiteHeader() {
               </span>
             ) : null}
           </Link>
-          {session?.role === "admin" ? (
-            <Link
-              href="/admin"
-              className={navLinkClass(
-                pathname === "/admin" || pathname.startsWith("/admin/"),
-              )}
-            >
-              Admin
-            </Link>
-          ) : null}
           <Link
             href={accountHref}
             className={`hidden sm:inline ${navLinkClass(
               session
-                ? pathname === "/dashboard" || pathname.startsWith("/settings")
+                ? session.role === "admin"
+                  ? pathname === "/admin" || pathname.startsWith("/admin/")
+                  : pathname === "/dashboard" ||
+                    pathname.startsWith("/settings")
                 : accountActive,
             )}`}
             aria-current={
               session
-                ? pathname === "/dashboard" || pathname.startsWith("/settings")
-                  ? "page"
-                  : undefined
+                ? session.role === "admin"
+                  ? pathname === "/admin" || pathname.startsWith("/admin/")
+                    ? "page"
+                    : undefined
+                  : pathname === "/dashboard" ||
+                      pathname.startsWith("/settings")
+                    ? "page"
+                    : undefined
                 : accountActive
                   ? "page"
                   : undefined
             }
           >
-            Account
+            {session?.role === "admin" ? "Admin" : "Account"}
           </Link>
         </nav>
       </div>

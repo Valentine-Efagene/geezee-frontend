@@ -87,10 +87,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               View storefront
             </Link>
             <Link
-              href="/dashboard"
+              href="/settings/password"
               className="text-stone-600 hover:text-stone-900"
             >
-              Your account
+              Change password
             </Link>
             <button
               type="button"

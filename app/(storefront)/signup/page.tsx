@@ -21,6 +21,7 @@ import {
   signIn,
   signUp,
 } from "@/lib/auth";
+import { postSignInPath } from "@/lib/post-sign-in-path";
 import { toast } from "sonner";
 
 const RESEND_COOLDOWN_MS = 60_000;
@@ -71,9 +72,9 @@ function SignupForm() {
         setMessage(msg);
         toast.success(msg);
       } else {
-        await signIn(email, password);
+        const session = await signIn(email, password);
         toast.success("Account created");
-        router.push("/dashboard");
+        router.push(postSignInPath(session));
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign up failed");
@@ -92,8 +93,8 @@ function SignupForm() {
     setPending(true);
     try {
       await confirmSignUp(email, code);
-      await signIn(email, password);
-      router.push("/dashboard");
+      const session = await signIn(email, password);
+      router.push(postSignInPath(session));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Confirmation failed");
     } finally {

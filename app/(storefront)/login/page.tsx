@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { PageLoader } from "@/components/ui/page-loader";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { UserNotConfirmedError } from "@/lib/auth";
+import { postSignInPath } from "@/lib/post-sign-in-path";
 
 function LoginForm() {
   const { signIn } = useAuth();
@@ -50,9 +51,8 @@ function LoginForm() {
 
     setPending(true);
     try {
-      await signIn(email, password);
-      const from = searchParams.get("from");
-      router.push(from && from.startsWith("/") ? from : "/dashboard");
+      const session = await signIn(email, password);
+      router.push(postSignInPath(session, searchParams.get("from")));
     } catch (err) {
       if (err instanceof UserNotConfirmedError) {
         const params = new URLSearchParams({

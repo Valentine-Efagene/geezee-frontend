@@ -8,7 +8,6 @@ import { useAuth } from "@/components/auth-provider";
 import { PageLoader } from "@/components/ui/page-loader";
 import { linkButtonClassName } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
-import { cn } from "@/lib/cn";
 
 type MeResponse = {
   id: string;
@@ -47,7 +46,6 @@ export default function AccountOverviewPage() {
 
   if (!session) return null;
 
-  const isAdmin = me?.role === "admin" || session.isAdmin;
   const greeting = displayName(me, session.name, session.email);
 
   return (
@@ -81,48 +79,20 @@ export default function AccountOverviewPage() {
               <dt className="text-xs text-stone-500">Email</dt>
               <dd className="mt-0.5 text-sm text-stone-900">{session.email}</dd>
             </div>
-            {isAdmin ? (
-              <div>
-                <dt className="text-xs text-stone-500">Access</dt>
-                <dd className="mt-1">
-                  <span
-                    className={cn(
-                      "inline-flex rounded-sm bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-800",
-                    )}
-                  >
-                    Shop admin
-                  </span>
-                </dd>
-              </div>
-            ) : null}
           </dl>
         )}
       </section>
 
-      <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-        <Link
-          href="/shop"
-          className={linkButtonClassName({
-            variant: "secondary",
-            fullWidth: true,
-            className: "sm:flex-1",
-          })}
-        >
-          Continue shopping
-        </Link>
-        {isAdmin ? (
-          <Link
-            href="/admin"
-            className={linkButtonClassName({
-              variant: "primary",
-              fullWidth: true,
-              className: "sm:flex-1",
-            })}
-          >
-            Admin
-          </Link>
-        ) : null}
-      </div>
+      <Link
+        href="/shop"
+        className={linkButtonClassName({
+          variant: "secondary",
+          fullWidth: true,
+          className: "mt-6",
+        })}
+      >
+        Continue shopping
+      </Link>
     </div>
   );
 }

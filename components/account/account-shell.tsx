@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Logo } from "@/components/logo";
 import { buttonClassName } from "@/components/ui/button";
@@ -20,6 +21,12 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { session, signOut } = useAuth();
+
+  useEffect(() => {
+    if (session?.role === "admin" && pathname === "/dashboard") {
+      router.replace("/admin");
+    }
+  }, [session?.role, pathname, router]);
 
   return (
     <div className="flex min-h-[calc(100vh-0px)] flex-col bg-[#faf8f5]">
@@ -79,14 +86,6 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
-            {session?.isAdmin ? (
-              <Link
-                href="/admin"
-                className="rounded-sm px-3 py-2 text-sm text-stone-600 hover:bg-white/60 hover:text-stone-900 sm:mt-2"
-              >
-                Admin
-              </Link>
-            ) : null}
           </nav>
         </aside>
         <main className="min-w-0 flex-1">{children}</main>
