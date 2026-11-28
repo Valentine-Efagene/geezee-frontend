@@ -5,25 +5,27 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Input } from "@/components/ui/input";
 import { changePassword } from "@/lib/auth";
 
 export default function ChangePasswordPage() {
-  const { session } = useAuth();
+  const { authReady, session } = useAuth();
   const router = useRouter();
   const [previousPassword, setPreviousPassword] = useState("");
   const [proposedPassword, setProposedPassword] = useState("");
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
+    if (!authReady) return;
     if (!session) {
       router.replace("/login");
     }
-  }, [session, router]);
+  }, [authReady, session, router]);
 
-  if (!session) {
-    return null;
+  if (!authReady || !session) {
+    return <PageLoader label="Loading account" />;
   }
 
   async function onSubmit(e: React.FormEvent) {

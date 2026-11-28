@@ -11,10 +11,11 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { session } = useAuth();
+  const { authReady, session } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
+    if (!authReady) return;
     if (!session) {
       router.replace("/login?from=/admin");
       return;
@@ -22,9 +23,9 @@ export default function AdminLayout({
     if (session.role !== "admin") {
       router.replace("/");
     }
-  }, [session, router]);
+  }, [authReady, session, router]);
 
-  if (!session || session.role !== "admin") {
+  if (!authReady || !session || session.role !== "admin") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
         <PageLoader label="Checking access" />

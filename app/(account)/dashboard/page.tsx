@@ -24,12 +24,13 @@ function displayName(me: MeResponse | null, sessionName?: string, email?: string
 }
 
 export default function AccountOverviewPage() {
-  const { session } = useAuth();
+  const { authReady, session } = useAuth();
   const router = useRouter();
   const [me, setMe] = useState<MeResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!authReady) return;
     if (!session) {
       router.replace("/login");
       return;
@@ -42,9 +43,11 @@ export default function AccountOverviewPage() {
         ),
       )
       .finally(() => setLoading(false));
-  }, [session, router]);
+  }, [authReady, session, router]);
 
-  if (!session) return null;
+  if (!authReady || !session) {
+    return <PageLoader label="Loading account" />;
+  }
 
   const greeting = displayName(me, session.name, session.email);
 

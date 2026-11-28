@@ -4,7 +4,9 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
 } from "react";
 import {
@@ -18,6 +20,8 @@ import {
 } from "@/lib/auth";
 
 type AuthContextValue = {
+  /** False until the client has read persisted auth (avoids redirect-on-reload races). */
+  authReady: boolean;
   session: AuthSession | null;
   signIn: (email: string, password: string) => Promise<AuthSession>;
   signUp: typeof authSignUp;
@@ -33,6 +37,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     getSession,
     () => null,
   );
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    setAuthReady(true);
+  }, []);
 
   const signIn = useCallback(authSignIn, []);
   const signUp = useCallback(authSignUp, []);
@@ -40,13 +49,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({
+      authReady,
       session,
       signIn,
       signUp,
       signOut,
       ensureFreshSession,
     }),
-    [session, signIn, signUp, signOut],
+    [authReady, session, signIn, signUp, signOut],
   );
 
   return (

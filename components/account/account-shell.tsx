@@ -20,13 +20,14 @@ const accountLinks = [
 export function AccountShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { session, signOut } = useAuth();
+  const { authReady, session, signOut } = useAuth();
 
   useEffect(() => {
+    if (!authReady) return;
     if (session?.role === "admin" && pathname === "/dashboard") {
       router.replace("/admin");
     }
-  }, [session?.role, pathname, router]);
+  }, [authReady, session?.role, pathname, router]);
 
   return (
     <div className="flex min-h-[calc(100vh-0px)] flex-col bg-[#faf8f5]">
