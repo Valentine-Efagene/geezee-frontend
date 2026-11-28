@@ -1,6 +1,6 @@
 import { fetchWithResumeRetry } from "@/lib/api-resilience";
 
-/** Retry server fetches when the API cold-starts or Aurora is resuming. */
+/** Retry server fetches when the API cold-starts or returns transient 5xx. */
 export async function fetchCatalogJson<T>(
   url: string,
   init?: RequestInit,

@@ -9,7 +9,7 @@ function shouldRetryResponse(res: Response): boolean {
   return res.status === 503 || res.status === 502 || res.status >= 500;
 }
 
-/** Retry fetches when Lambda or Aurora is cold (503 + Retry-After). */
+/** Retry fetches on transient gateway errors (503 + Retry-After). */
 export async function fetchWithResumeRetry(
   url: string,
   init?: RequestInit,

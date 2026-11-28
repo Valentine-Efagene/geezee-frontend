@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   deleteAdminProduct,
@@ -64,6 +65,7 @@ export function ProductEditView({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
 
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -188,18 +190,12 @@ export function ProductEditView({
     }
   }
 
-  async function handleDelete() {
-    if (
-      !window.confirm(
-        `Delete “${basics.name}” permanently? This cannot be undone.`,
-      )
-    ) {
-      return;
-    }
+  async function handleDeleteConfirm() {
     setDeleting(true);
     try {
       await deleteAdminProduct(productId);
       toast.success("Product deleted");
+      setDeleteDialogOpen(false);
       router.push("/admin/catalog");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Delete failed");
@@ -439,7 +435,7 @@ export function ProductEditView({
                   setBasics((b) => ({ ...b, isNewSeason: v }));
                   markDirty();
                 }}
-                onDelete={() => void handleDelete()}
+                onDelete={() => setDeleteDialogOpen(true)}
                 deleting={deleting}
               />
             </div>
@@ -479,6 +475,18 @@ export function ProductEditView({
           </div>
         </div>
       </footer>
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          if (!deleting) setDeleteDialogOpen(open);
+        }}
+        title={`Delete “${basics.name}”?`}
+        description="This permanently removes the product and cannot be undone."
+        confirmLabel="Delete"
+        onConfirm={handleDeleteConfirm}
+        confirming={deleting}
+        destructive
+      />
     </div>
   );
 }

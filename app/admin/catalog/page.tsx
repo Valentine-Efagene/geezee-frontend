@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Button, linkButtonClassName } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PageLoader } from "@/components/ui/page-loader";
 import {
   deleteAdminProduct,
@@ -21,6 +22,11 @@ export default function AdminCatalogPage() {
   const [items, setItems] = useState<AdminProductListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -36,13 +42,17 @@ export default function AdminCatalogPage() {
     load();
   }, [load]);
 
-  async function onDelete(id: string, name: string) {
-    if (!confirm(`Delete “${name}”?`)) return;
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await deleteAdminProduct(id);
+      await deleteAdminProduct(deleteTarget.id);
+      setDeleteTarget(null);
       load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -98,7 +108,7 @@ export default function AdminCatalogPage() {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => onDelete(p.id, p.name)}
+                  onClick={() => setDeleteTarget({ id: p.id, name: p.name })}
                 >
                   Delete
                 </Button>
@@ -107,6 +117,19 @@ export default function AdminCatalogPage() {
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setDeleteTarget(null);
+        }}
+        title={
+          deleteTarget ? `Delete “${deleteTarget.name}”?` : "Delete product?"
+        }
+        confirmLabel="Delete"
+        onConfirm={confirmDelete}
+        confirming={deleting}
+        destructive
+      />
     </>
   );
 }
