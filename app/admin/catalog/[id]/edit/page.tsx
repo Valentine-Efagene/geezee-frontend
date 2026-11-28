@@ -1,8 +1,8 @@
 "use client";
 
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ProductListingWizard } from "@/components/admin/product-listing-wizard/product-listing-wizard";
+import { ProductEditView } from "@/components/admin/product-listing-wizard/product-edit-view";
 import { PageLoader } from "@/components/ui/page-loader";
 import {
   getAdminProduct,
@@ -11,12 +11,9 @@ import {
 
 export default function EditProductPage() {
   const params = useParams<{ id: string }>();
-  const searchParams = useSearchParams();
   const id = params.id;
   const [product, setProduct] = useState<AdminProductDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const initialStep = Number.parseInt(searchParams.get("step") ?? "1", 10);
 
   const load = useCallback(() => {
     getAdminProduct(id)
@@ -38,15 +35,10 @@ export default function EditProductPage() {
   }
 
   return (
-    <ProductListingWizard
-      mode="edit"
+    <ProductEditView
       productId={id}
       initialProduct={product}
-      initialStep={
-        Number.isFinite(initialStep) && initialStep >= 1 && initialStep <= 4
-          ? initialStep
-          : 1
-      }
+      onRefresh={load}
     />
   );
 }

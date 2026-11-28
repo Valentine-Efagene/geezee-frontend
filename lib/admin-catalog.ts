@@ -52,6 +52,7 @@ export type CreateProductInput = {
   laceType: "13x4" | "13x6" | "4x4" | "5x5" | "none";
   isNewSeason?: boolean;
   isPublished?: boolean;
+  collectionSlugs?: string[];
   variants: {
     sku: string;
     label: string;
@@ -90,6 +91,17 @@ export function updateAdminProduct(
 
 export function deleteAdminProduct(id: string) {
   return apiFetch<void>(`/admin/products/${id}`, { method: "DELETE" });
+}
+
+export type AdminCollection = {
+  id: string;
+  slug: string;
+  name: string;
+  sortOrder: number;
+};
+
+export function listAdminCollections() {
+  return apiFetch<AdminCollection[]>("/admin/collections");
 }
 
 export type UploadUrlResponse = {

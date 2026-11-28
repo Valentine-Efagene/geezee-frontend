@@ -30,6 +30,8 @@ type Props = {
   onChange: (patch: Partial<BasicsFormState>) => void;
   colourError: boolean;
   slugPath: string;
+  /** Wizard includes care/delivery/new season; edit page uses a separate Details section. */
+  includeOptionalDetails?: boolean;
 };
 
 function FieldSuccess({ children }: { children: string }) {
@@ -46,6 +48,7 @@ export function StepBasics({
   onChange,
   colourError,
   slugPath,
+  includeOptionalDetails = true,
 }: Props) {
   const nameOk = values.name.trim().length >= 2;
   const slugOk = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(values.slug);
@@ -196,37 +199,39 @@ export function StepBasics({
         </div>
       </div>
 
-      <fieldset className="space-y-4 border-t border-stone-200 pt-8">
-        <legend className="text-xs font-medium uppercase tracking-wider text-stone-500">
-          More details, optional
-        </legend>
-        <label className="block text-sm">
-          <span className="text-stone-600">Care guide</span>
-          <Textarea
-            className="mt-1 min-h-[80px]"
-            value={values.careGuide}
-            onChange={(e) => onChange({ careGuide: e.target.value })}
-            placeholder="Washing, storage, heat styling…"
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="text-stone-600">Delivery information</span>
-          <Textarea
-            className="mt-1 min-h-[80px]"
-            value={values.deliveryInfo}
-            onChange={(e) => onChange({ deliveryInfo: e.target.value })}
-          />
-        </label>
-        <label className="flex items-center justify-between gap-4 text-sm">
-          <span className="text-stone-700">Mark as new season</span>
-          <input
-            type="checkbox"
-            className="h-4 w-4 rounded border-stone-300"
-            checked={values.isNewSeason}
-            onChange={(e) => onChange({ isNewSeason: e.target.checked })}
-          />
-        </label>
-      </fieldset>
+      {includeOptionalDetails ? (
+        <fieldset className="space-y-4 border-t border-stone-200 pt-8">
+          <legend className="text-xs font-medium uppercase tracking-wider text-stone-500">
+            More details, optional
+          </legend>
+          <label className="block text-sm">
+            <span className="text-stone-600">Care guide</span>
+            <Textarea
+              className="mt-1 min-h-[80px]"
+              value={values.careGuide}
+              onChange={(e) => onChange({ careGuide: e.target.value })}
+              placeholder="Washing, storage, heat styling…"
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="text-stone-600">Delivery information</span>
+            <Textarea
+              className="mt-1 min-h-[80px]"
+              value={values.deliveryInfo}
+              onChange={(e) => onChange({ deliveryInfo: e.target.value })}
+            />
+          </label>
+          <label className="flex items-center justify-between gap-4 text-sm">
+            <span className="text-stone-700">Mark as new season</span>
+            <input
+              type="checkbox"
+              className="h-4 w-4 rounded border-stone-300"
+              checked={values.isNewSeason}
+              onChange={(e) => onChange({ isNewSeason: e.target.checked })}
+            />
+          </label>
+        </fieldset>
+      ) : null}
     </section>
   );
 }

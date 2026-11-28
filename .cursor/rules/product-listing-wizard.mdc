@@ -1,18 +1,24 @@
 ---
-description: Admin new-product flow is a 4-step listing wizard with live shop preview
+description: New product wizard vs single-page edit layout for catalog admin
 globs: app/admin/catalog/**/*,components/admin/product-listing-wizard/**/*
 alwaysApply: false
 ---
 
-# Product listing wizard
+# Product catalog admin UI
 
-`/admin/catalog/new` and `/admin/catalog/[id]/edit` use **`ProductListingWizard`** — match the approved 4-step design:
+## New product (`/admin/catalog/new`)
 
-1. **Basics** — name, auto slug, description, texture/lace segmented controls, colour chips, optional care/delivery/new season.
-2. **Photos** — dropzone, cover = first image, draft save before upload.
-3. **Variants & pricing** — length chips + density, bulk price/stock, SKU table (naira in UI, kobo in API).
-4. **Review & publish** — summary rows with Edit, published toggle.
+Use **`ProductListingWizard`** — 4-step flow with stepper, shop preview, Save draft / Next footer.
 
-Layout: breadcrumb, horizontal stepper, main card + sticky **Shop preview** (right on `lg+`), sticky footer (Back, validation status, Save draft, Next).
+1. Basics → 2. Photos → 3. Variants & pricing → 4. Review & publish
 
-Do not replace with a single-page `ProductForm`. Extend the wizard steps/components instead of parallel flows.
+## Edit product (`/admin/catalog/[id]/edit`)
+
+Use **`ProductEditView`** — single scrollable page (not the wizard):
+
+- Header: product name, Published/Draft badges, Preview on shop / Unpublish
+- Sticky section nav: **Basics · Photos · Variants · Details · Publishing**
+- Same step subcomponents where possible; shop preview on the right
+- Footer: **Cancel** + **Save** (not step Next)
+
+Do not mount `ProductListingWizard` on edit routes.

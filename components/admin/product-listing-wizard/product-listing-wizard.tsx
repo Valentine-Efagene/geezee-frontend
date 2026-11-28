@@ -22,79 +22,21 @@ import { StepPhotos } from "./step-photos";
 import { StepReview } from "./step-review";
 import { StepVariants, type VariantRow } from "./step-variants";
 import { WizardStepper } from "./wizard-stepper";
-
-function randomKey() {
-  return Math.random().toString(36).slice(2, 10);
-}
-
-function productToBasics(p: AdminProductDetail): BasicsFormState {
-  return {
-    name: p.name,
-    slug: p.slug,
-    slugManual: true,
-    description: p.description ?? "",
-    texture: p.texture as BasicsFormState["texture"],
-    colour: p.colour,
-    laceType: p.laceType as BasicsFormState["laceType"],
-    careGuide: p.careGuide ?? "",
-    deliveryInfo: p.deliveryInfo ?? "",
-    isNewSeason: p.isNewSeason,
-  };
-}
-
-function variantsToRows(p: AdminProductDetail): VariantRow[] {
-  return p.variants.map((v) => ({
-    key: v.id,
-    sku: v.sku,
-    label: v.label,
-    length: v.length ?? "",
-    density: v.density ?? "",
-    priceNaira: String(v.priceKobo / 100),
-    stock: String(v.stock),
-    isDefault: v.isDefault,
-  }));
-}
-
-function placeholderVariant(slug: string): CreateProductInput["variants"] {
-  return [
-    {
-      sku: `${slug}-draft`,
-      label: "Draft",
-      priceKobo: 100,
-      stock: 0,
-      isDefault: true,
-    },
-  ];
-}
-
-function rowsToVariants(rows: VariantRow[]): CreateProductInput["variants"] {
-  return rows.map((r) => {
-    const priceKobo = Math.round(Number.parseFloat(r.priceNaira) * 100);
-    if (!Number.isFinite(priceKobo) || priceKobo <= 0) {
-      throw new Error(`Invalid price for ${r.label || r.sku}`);
-    }
-    return {
-      sku: r.sku.trim(),
-      label: r.label.trim() || r.sku.trim(),
-      length: r.length || undefined,
-      density: r.density || undefined,
-      priceKobo,
-      stock: Number.parseInt(r.stock, 10) || 0,
-      isDefault: r.isDefault,
-    };
-  });
-}
+import {
+  placeholderVariant,
+  productToBasics,
+  randomKey,
+  rowsToVariants,
+  validateVariantRows,
+  variantsToRows,
+} from "./shared";
 
 type Props = {
-  mode: "create" | "edit";
-  productId?: string;
   initialProduct?: AdminProductDetail;
   initialStep?: number;
 };
 
 export function ProductListingWizard({
-  mode,
-  productId: initialProductId,
   initialProduct,
   initialStep = 1,
 }: Props) {
@@ -102,7 +44,7 @@ export function ProductListingWizard({
   const [step, setStep] = useState(initialStep);
   const [maxReachable, setMaxReachable] = useState(initialStep);
   const [productId, setProductId] = useState<string | null>(
-    initialProductId ?? initialProduct?.id ?? null,
+    initialProduct?.id ?? null,
   );
   const [product, setProduct] = useState<AdminProductDetail | null>(
     initialProduct ?? null,
@@ -207,9 +149,6 @@ export function ProductListingWizard({
     setProductId(created.id);
     setProduct(created);
     setVariantRows(variantsToRows(created));
-    if (mode === "create") {
-      router.replace(`/admin/catalog/${created.id}/edit`);
-    }
     return created;
   }
 
@@ -231,25 +170,7 @@ export function ProductListingWizard({
   }
 
   function validateVariants(): boolean {
-    const errors: Record<string, string> = {};
-    const seen = new Map<string, string>();
-    for (const row of variantRows) {
-      if (!row.sku.trim()) {
-        errors[row.key] = "SKU is required";
-        continue;
-      }
-      const other = seen.get(row.sku.trim().toLowerCase());
-      if (other) {
-        errors[row.key] =
-          "This SKU is already used by another variant. Each SKU must be unique.";
-      } else {
-        seen.set(row.sku.trim().toLowerCase(), row.key);
-      }
-      const price = Number.parseFloat(row.priceNaira);
-      if (!Number.isFinite(price) || price <= 0) {
-        errors[row.key] = "Enter a valid price";
-      }
-    }
+    const errors = validateVariantRows(variantRows);
     setSkuErrors(errors);
     return Object.keys(errors).length === 0 && variantRows.length > 0;
   }
@@ -414,15 +335,11 @@ export function ProductListingWizard({
           Catalog
         </Link>
         <span className="mx-2">/</span>
-        <span className="text-stone-800">
-          {mode === "create" ? "New product" : "Edit product"}
-        </span>
+        <span className="text-stone-800">New product</span>
       </nav>
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-        <h1 className="font-serif text-3xl text-stone-900">
-          {mode === "create" ? "New product" : "Edit product"}
-        </h1>
+        <h1 className="font-serif text-3xl text-stone-900">New product</h1>
         <button
           type="button"
           onClick={applyExampleData}
