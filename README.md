@@ -19,18 +19,11 @@ Host on **AWS Amplify** (app `geezee-frontend`, `d25g2ul96gjuuh`).
 1. **`NEXT_PUBLIC_API_URL`** — set in **Amplify → Environment variables** (app or branch). No trailing slash. Redeploy after changes (Next bakes `NEXT_PUBLIC_*` at build time). Get the current API URL with `npm run sls:info -w api` (dev stage) after deploy.
 2. **CORS** — the API Serverless config must include this site’s Amplify origin (e.g. `https://dev.d25g2ul96gjuuh.amplifyapp.com`).
 
-Update Amplify when the API Gateway URL changes:
+When the API URL changes, sync Amplify from the API repo runbook: [api/infra/aws/README.md](../api/infra/aws/README.md#storefront-amplify--next_public_api_url) (uses `serverless info` + `aws amplify update-app`).
 
-```bash
-# App-wide (all branches)
-aws amplify update-app --app-id d25g2ul96gjuuh --region us-east-1 \
-  --environment-variables "NEXT_PUBLIC_API_URL=https://YOUR_API.execute-api.us-east-1.amazonaws.com"
+## UX / caching
 
-# Or per branch
-aws amplify update-branch --app-id d25g2ul96gjuuh --branch-name dev --region us-east-1 \
-  --environment-variables "NEXT_PUBLIC_API_URL=https://YOUR_API.execute-api.us-east-1.amazonaws.com"
-```
-
-Then trigger a new build in the Amplify console (or push a commit).
+- **Top progress bar** — `NavigationProgress` (NProgress) on client navigations, same pattern as QShelter admin.
+- **Catalog data** — `fetch(…, { next: { revalidate: 30 } })` in `lib/catalog.ts` for time-based ISR. Optional per-route `loading.tsx` (e.g. `/shop`) shows a shell while Server Components load. [Next 16.3 ISR](https://nextjs.org/blog/next-16-3#better-incremental-static-regeneration-isr) adds instant shells + background prerender when you upgrade and enable Cache Components.
 
 Product requirements: [docs/PRD.md](./docs/PRD.md).

@@ -1,0 +1,14 @@
+---
+description: Use shadcn Sonner for user-facing feedback toasts in the web app
+globs: **/*.{tsx,ts}
+alwaysApply: false
+---
+
+# Toasts (web)
+
+Use **shadcn Sonner** for transient feedback (success, errors, confirmations).
+
+- `Toaster` is mounted in `app/layout.tsx` via `@/components/ui/sonner`.
+- Import `toast` from `sonner` in client components: `toast.success()`, `toast.error()`, `toast.message()`.
+- Prefer toasts for API / action outcomes; keep inline field validation on the form.
+- Do not add alternate toast libraries or custom toast stacks.

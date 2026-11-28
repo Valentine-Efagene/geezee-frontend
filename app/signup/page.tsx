@@ -6,7 +6,6 @@ import { Suspense, useEffect, useState } from "react";
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthScaffold } from "@/components/auth/auth-scaffold";
 import {
-  authFormErrorClass,
   authLinkClass,
   authNoticeClass,
   authPrimaryButtonClass,
@@ -22,6 +21,7 @@ import {
   signIn,
   signUp,
 } from "@/lib/auth";
+import { toast } from "sonner";
 
 const RESEND_COOLDOWN_MS = 60_000;
 
@@ -35,7 +35,6 @@ function SignupForm() {
   const [familyName, setFamilyName] = useState("");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const [resendAvailableAt, setResendAvailableAt] = useState(0);
@@ -53,7 +52,6 @@ function SignupForm() {
 
   async function onRegister(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
     const next: Record<string, string> = {};
     if (!givenName.trim()) next.givenName = "Enter your first name";
     if (!familyName.trim()) next.familyName = "Enter your last name";
@@ -69,13 +67,16 @@ function SignupForm() {
       if (result.needsConfirmation) {
         setStep("confirm");
         setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS);
-        setMessage("Check your email for a confirmation code");
+        const msg = "Check your email for a confirmation code";
+        setMessage(msg);
+        toast.success(msg);
       } else {
         await signIn(email, password);
+        toast.success("Account created");
         router.push("/dashboard");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign up failed");
+      toast.error(err instanceof Error ? err.message : "Sign up failed");
     } finally {
       setPending(false);
     }
@@ -83,7 +84,6 @@ function SignupForm() {
 
   async function onConfirm(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
     const next: Record<string, string> = {};
     if (!code.trim()) next.code = "Enter the code from your email";
     setFieldErrors(next);
@@ -95,20 +95,21 @@ function SignupForm() {
       await signIn(email, password);
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Confirmation failed");
+      toast.error(err instanceof Error ? err.message : "Confirmation failed");
     } finally {
       setPending(false);
     }
   }
 
   async function onResend() {
-    setError(null);
     try {
       await resendConfirmationCode(email);
       setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS);
-      setMessage("A new confirmation code was sent");
+      const msg = "A new confirmation code was sent";
+      setMessage(msg);
+      toast.success(msg);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not resend code");
+      toast.error(err instanceof Error ? err.message : "Could not resend code");
     }
   }
 
@@ -163,11 +164,6 @@ function SignupForm() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </AuthField>
-          {error ? (
-            <p className={authFormErrorClass} role="alert">
-              {error}
-            </p>
-          ) : null}
           <button type="submit" disabled={pending} className={authPrimaryButtonClass}>
             <SpinnerButtonContent pending={pending} label="Creating account">
               Create account
@@ -189,11 +185,6 @@ function SignupForm() {
               onChange={(e) => setCode(e.target.value)}
             />
           </AuthField>
-          {error ? (
-            <p className={authFormErrorClass} role="alert">
-              {error}
-            </p>
-          ) : null}
           <button type="submit" disabled={pending} className={authPrimaryButtonClass}>
             <SpinnerButtonContent pending={pending} label="Confirming">
               Confirm and continue

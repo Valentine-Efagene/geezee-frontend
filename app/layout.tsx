@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { CartProvider } from "@/components/cart-provider";
+import { NavigationProgress } from "@/components/navigation-progress";
 import { SiteHeader } from "@/components/site-header";
+import { Toaster } from "@/components/ui/sonner";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import "./globals.css";
 
@@ -40,11 +42,13 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-[#faf8f5] text-stone-900">
+        <NavigationProgress />
         <AuthProvider>
           <CartProvider>
             <SiteHeader />
             <main className="flex-1">{children}</main>
             <WhatsAppFloat />
+            <Toaster />
           </CartProvider>
         </AuthProvider>
       </body>

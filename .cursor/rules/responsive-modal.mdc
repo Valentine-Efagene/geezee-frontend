@@ -1,0 +1,32 @@
+---
+description: Use shadcn Dialog on desktop and Drawer bottom sheet on mobile for overlays
+globs: **/*.{tsx,ts}
+alwaysApply: true
+---
+
+# Responsive modal pattern
+
+For overlays (confirmations, forms, filters, detail panels), use **shadcn’s responsive modal pattern**:
+
+| Viewport | Component | Behavior |
+|----------|-----------|----------|
+| Desktop | `Dialog` | Centered modal |
+| Mobile | `Drawer` (Vaul) | Bottom sheet |
+
+## Implementation
+
+1. Add shadcn `dialog` and `drawer` under `components/ui/` if missing.
+2. Prefer a shared wrapper (e.g. `ResponsiveModal`) that:
+   - Picks shell via breakpoint hook / `useMediaQuery` (align with existing `lg` usage in the app).
+   - Exposes shared slots: trigger, title, description, body, footer/actions.
+   - Keeps one `open` / `onOpenChange` API for callers.
+
+## Do / don’t
+
+- **Do** reuse the wrapper for new overlay flows.
+- **Don’t** add bespoke full-screen or fixed `role="dialog"` sheets for new features when this pattern fits.
+- **Do** migrate ad-hoc sheets (e.g. filters) when touching that UI, unless scope explicitly excludes it.
+
+## Agent behavior
+
+When adding or changing modal-like UI in `web/`, default to `ResponsiveModal` (or Dialog + Drawer with the same breakpoint split). Do not introduce a third overlay pattern without the user asking.
