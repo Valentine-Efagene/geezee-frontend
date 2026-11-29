@@ -110,13 +110,11 @@ export async function SiteFooter() {
                   <FooterLink href={item.href} label={item.label} />
                 </li>
               ))}
-              <li>
-                <FooterLink
-                  href={whatsappUrl}
-                  label="WhatsApp"
-                  external
-                />
-              </li>
+              {whatsappUrl ? (
+                <li>
+                  <FooterLink href={whatsappUrl} label="WhatsApp" external />
+                </li>
+              ) : null}
             </ul>
           </nav>
 

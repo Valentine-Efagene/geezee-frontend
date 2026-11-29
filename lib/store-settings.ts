@@ -30,7 +30,7 @@ const EMPTY_STORE_CONTACT: StoreContact = {
 async function fetchStoreContact(): Promise<StoreContact> {
   try {
     const res = await fetch(`${publicApiUrl()}/settings/store`, {
-      next: { revalidate: 300, tags: ["store-settings"] },
+      next: { revalidate: 60, tags: ["store-settings"] },
     });
     if (!res.ok) return EMPTY_STORE_CONTACT;
     return (await res.json()) as StoreContact;
@@ -42,14 +42,11 @@ async function fetchStoreContact(): Promise<StoreContact> {
 export const getStoreContact = unstable_cache(
   fetchStoreContact,
   ["store-contact"],
-  { tags: ["store-settings"], revalidate: 300 },
+  { tags: ["store-settings"], revalidate: 60 },
 );
 
-export async function getWhatsappSupportUrl(): Promise<string> {
+/** Returns null when WhatsApp is not configured — never a placeholder number. */
+export async function getWhatsappSupportUrl(): Promise<string | null> {
   const store = await getStoreContact();
-  if (store.whatsappUrl) return store.whatsappUrl;
-  return (
-    process.env.NEXT_PUBLIC_WHATSAPP_URL ??
-    "https://wa.me/2340000000000?text=Hi%20Geezee"
-  );
+  return store.whatsappUrl?.trim() || null;
 }

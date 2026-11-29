@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { fetchPublishedProductSlugs } from "@/lib/catalog";
-import { siteUrl } from "@/lib/site";
+import { assertSiteUrlConfigured, siteUrl } from "@/lib/site";
+
+assertSiteUrlConfigured();
 
 const STATIC_PATHS = [
   "",

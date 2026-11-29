@@ -4,6 +4,7 @@ import type {
 } from "@/lib/admin-catalog";
 import type { BasicsFormState } from "./step-basics";
 import type { VariantRow } from "./step-variants";
+import type { ProductStatus } from "@/lib/product-status";
 
 export function randomKey() {
   return Math.random().toString(36).slice(2, 10);
@@ -24,7 +25,8 @@ export function productToBasics(p: AdminProductDetail): BasicsFormState {
   };
 }
 
-export function isPlaceholderVariant(
+/** Legacy API placeholder row (₦1 draft SKU) — omit from saves and storefront pricing. */
+export function isLegacyPlaceholderVariant(
   v: AdminProductDetail["variants"][number],
 ): boolean {
   return (
@@ -44,40 +46,49 @@ export function sanitizeNairaInput(raw: string): string {
   return `${head}.${tail}`;
 }
 
+/** All variants in DB, including unpriced rows. */
 export function variantsToRows(p: AdminProductDetail): VariantRow[] {
-  return p.variants.filter((v) => !isPlaceholderVariant(v)).map((v) => ({
+  return p.variants.filter((v) => !isLegacyPlaceholderVariant(v)).map((v) => ({
     key: v.id,
     sku: v.sku,
     label: v.label,
     length: v.length ?? "",
     density: v.density ?? "",
-    priceNaira: String(v.priceKobo / 100),
+    priceNaira: v.priceKobo > 0 ? String(v.priceKobo / 100) : "",
     stock: String(v.stock),
     isDefault: v.isDefault,
   }));
 }
 
-export function placeholderVariant(
+export function variantsForSave(
+  rows: VariantRow[],
   slug: string,
+  status: ProductStatus,
 ): CreateProductInput["variants"] {
-  return [
-    {
-      sku: `${slug}-draft`,
-      label: "Draft",
-      priceKobo: 100,
-      stock: 0,
-      isDefault: true,
-    },
-  ];
+  if (rows.length === 0) {
+    return [];
+  }
+  return rowsToVariants(rows, {
+    allowZeroPrice: status !== "published",
+  });
 }
 
 export function rowsToVariants(
   rows: VariantRow[],
-): CreateProductInput["variants"] {
+  opts?: { allowZeroPrice?: boolean },
+): NonNullable<CreateProductInput["variants"]> {
+  const allowZeroPrice = opts?.allowZeroPrice ?? false;
   return rows.map((r) => {
-    const priceKobo = Math.round(Number.parseFloat(r.priceNaira) * 100);
-    if (!Number.isFinite(priceKobo) || priceKobo <= 0) {
+    const trimmed = r.priceNaira.trim();
+  const priceKobo =
+      trimmed === ""
+        ? 0
+        : Math.round(Number.parseFloat(r.priceNaira) * 100);
+    if (!Number.isFinite(priceKobo) || priceKobo < 0) {
       throw new Error(`Invalid price for ${r.label || r.sku}`);
+    }
+    if (!allowZeroPrice && priceKobo <= 0) {
+      throw new Error(`Price required for ${r.label || r.sku}`);
     }
     return {
       sku: r.sku.trim(),
@@ -93,22 +104,25 @@ export function rowsToVariants(
 
 export function validateVariantRows(
   rows: VariantRow[],
-  opts?: { requirePrice?: boolean },
+  opts?: { requirePrice?: boolean; requireSku?: boolean },
 ): Record<string, string> {
   const requirePrice = opts?.requirePrice ?? true;
+  const requireSku = opts?.requireSku ?? true;
   const errors: Record<string, string> = {};
   const seen = new Map<string, string>();
   for (const row of rows) {
-    if (!row.sku.trim()) {
+    if (requireSku && !row.sku.trim()) {
       errors[row.key] = "SKU is required";
       continue;
     }
-    const other = seen.get(row.sku.trim().toLowerCase());
-    if (other) {
-      errors[row.key] =
-        "This SKU is already used by another variant. Each SKU must be unique.";
-    } else {
-      seen.set(row.sku.trim().toLowerCase(), row.key);
+    if (row.sku.trim()) {
+      const other = seen.get(row.sku.trim().toLowerCase());
+      if (other) {
+        errors[row.key] =
+          "This SKU is already used by another variant. Each SKU must be unique.";
+      } else {
+        seen.set(row.sku.trim().toLowerCase(), row.key);
+      }
     }
     const price = Number.parseFloat(row.priceNaira);
     if (requirePrice) {

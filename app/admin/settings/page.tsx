@@ -11,6 +11,7 @@ import {
   updateAdminShopSettings,
   type AdminShopSettings,
 } from "@/lib/admin-settings";
+import { revalidateStorefrontSettings } from "@/lib/revalidate-catalog-client";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<AdminShopSettings | null>(null);
@@ -45,6 +46,7 @@ export default function AdminSettingsPage() {
         geonamesUsername: settings.geonamesUsername,
       });
       setSettings(updated);
+      await revalidateStorefrontSettings();
       toast.success("Settings saved");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");

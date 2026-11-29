@@ -18,6 +18,7 @@ import { plainLinkClassName } from "@/lib/plain-link";
 import { slugifyProductName } from "@/lib/slugify";
 import { EXAMPLE_WIZARD_BASICS } from "./constants";
 import { ShopPreviewPanel } from "./shop-preview-panel";
+import { ProductStatusField } from "@/components/admin/product-status-field";
 import { StepBasics, type BasicsFormState } from "./step-basics";
 import { StepPhotos } from "./step-photos";
 import { StepReview } from "./step-review";
@@ -28,11 +29,10 @@ import {
   type ProductStatus,
 } from "@/lib/product-status";
 import {
-  placeholderVariant,
   productToBasics,
   randomKey,
-  rowsToVariants,
   validateVariantRows,
+  variantsForSave,
   variantsToRows,
 } from "./shared";
 import {
@@ -133,11 +133,20 @@ export function ProductListingWizard({
   const slugValid = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(effectiveSlug);
   const nameValid = basics.name.trim().length >= 2;
 
-  const step1Issues =
-    (colourMissing ? 1 : 0) +
-    (!nameValid ? 1 : 0) +
-    (!slugValid ? 1 : 0) +
-    (!collectionSlug ? 1 : 0);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const descriptionRequired = status === "coming_soon";
+  const descriptionMissing =
+    descriptionRequired && !basics.description.trim();
+
+  const step1Blocking =
+    colourMissing ||
+    !nameValid ||
+    !slugValid ||
+    !collectionSlug ||
+    descriptionMissing;
+
+  const needsPricing = status === "published";
 
   const coverUrl = product?.media.find((m) => m.kind === "image")?.url ?? null;
   const minPriceKobo = useMemo(() => {
@@ -175,7 +184,7 @@ export function ProductListingWizard({
   );
 
   async function persistDraft(
-    variants = placeholderVariant(effectiveSlug),
+    variants: CreateProductInput["variants"] = [],
   ): Promise<AdminProductDetail> {
     const body = buildProductPayload(variants);
     if (productId) {
@@ -194,11 +203,7 @@ export function ProductListingWizard({
   async function saveDraftQuiet() {
     setBusy(true);
     try {
-      const variants =
-        variantRows.length > 0
-          ? rowsToVariants(variantRows)
-          : placeholderVariant(effectiveSlug);
-      await persistDraft(variants);
+      await persistDraft(variantsForSave(variantRows, effectiveSlug, status));
       setSaveNote("Draft saved just now");
       toast.success("Draft saved");
     } catch (err) {
@@ -218,16 +223,28 @@ export function ProductListingWizard({
     return Object.keys(errors).length === 0;
   }
 
+  function validateStep1(): boolean {
+    const next: Record<string, string> = {};
+    if (!nameValid) next.name = "Name must be at least 2 characters";
+    if (colourMissing) next.colour = "Choose a colour";
+    if (!slugValid) next.slug = "Slug must be lowercase letters, numbers, and hyphens";
+    if (!collectionSlug) next.collection = "Choose a collection";
+    if (descriptionMissing) {
+      next.description = "Description is required for coming soon";
+    }
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  const photoCount =
+    product?.media.filter((m) => m.kind === "image").length ?? 0;
+
   async function goNext() {
     if (step === 1) {
-      if (step1Issues > 0) return;
+      if (!validateStep1()) return;
       setBusy(true);
       try {
-        await persistDraft(
-          variantRows.length
-            ? rowsToVariants(variantRows)
-            : placeholderVariant(effectiveSlug),
-        );
+        await persistDraft(variantsForSave(variantRows, effectiveSlug, status));
         setStep(2);
         setMaxReachable((m) => Math.max(m, 2));
         setSaveNote("Draft saved just now");
@@ -240,8 +257,14 @@ export function ProductListingWizard({
     }
 
     if (step === 2) {
-      setStep(3);
-      setMaxReachable((m) => Math.max(m, 3));
+      if (status !== "draft" && photoCount === 0) {
+        setFieldErrors({ photos: "Add at least one product photo" });
+        return;
+      }
+      setFieldErrors({});
+      const nextStep = needsPricing ? 3 : 4;
+      setStep(nextStep);
+      setMaxReachable((m) => Math.max(m, nextStep));
       if (!variantRows.length && product) {
         setVariantRows(variantsToRows(product));
       }
@@ -249,10 +272,12 @@ export function ProductListingWizard({
     }
 
     if (step === 3) {
-      if (variantRows.length > 0 && !validateVariants("published")) return;
+      if (!validateVariants(status)) {
+        return;
+      }
       setBusy(true);
       try {
-        await persistDraft(rowsToVariants(variantRows));
+        await persistDraft(variantsForSave(variantRows, effectiveSlug, status));
         setStep(4);
         setMaxReachable(4);
         setSaveNote("Draft saved just now");
@@ -265,33 +290,24 @@ export function ProductListingWizard({
     }
 
     if (step === 4) {
-      if (status === "published" && !validateVariants("published")) {
-        toast.error("Fix variants before publishing");
+      if (!validateStep1()) {
+        setStep(1);
         return;
       }
-      if (status === "coming_soon") {
-        if (!basics.description.trim()) {
-          toast.error("Coming soon needs a description");
-          return;
-        }
-        if (!collectionSlug) {
-          toast.error("Coming soon needs a collection");
-          return;
-        }
-        if (variantRows.length && !validateVariants("coming_soon")) {
-          toast.error("Remove sale prices for coming soon");
-          return;
-        }
+      if (status !== "draft" && photoCount === 0) {
+        setFieldErrors({ photos: "Add at least one product photo" });
+        setStep(2);
+        return;
+      }
+      if (!validateVariants(status)) {
+        if (needsPricing) setStep(3);
+        return;
       }
       setBusy(true);
       try {
-        const variants =
-          status === "published" && variantRows.length
-            ? rowsToVariants(variantRows)
-            : variantRows.length
-              ? rowsToVariants(variantRows)
-              : placeholderVariant(effectiveSlug);
-        const saved = await persistDraft(variants);
+        const saved = await persistDraft(
+          variantsForSave(variantRows, effectiveSlug, status),
+        );
         await revalidateStorefrontCatalog({ slug: saved.slug });
         toast.success(
           status === "draft"
@@ -308,7 +324,10 @@ export function ProductListingWizard({
   }
 
   function goBack() {
-    setStep((s) => Math.max(1, s - 1));
+    setStep((s) => {
+      if (s === 4 && !needsPricing) return 2;
+      return Math.max(1, s - 1);
+    });
   }
 
   function createVariantRows() {
@@ -323,7 +342,7 @@ export function ProductListingWizard({
       label: `${length} · ${density}`,
       length,
       density,
-      priceNaira: bulkPrice || "",
+      priceNaira: needsPricing ? bulkPrice || "" : "",
       stock: bulkStock || "0",
       isDefault: i === 0,
     }));
@@ -410,7 +429,9 @@ export function ProductListingWizard({
     step === 1
       ? "Next: Photos"
       : step === 2
-        ? "Next: Variants & pricing"
+        ? needsPricing
+          ? "Next: Variants & pricing"
+          : "Next: Review"
         : step === 3
           ? "Next: Review & publish"
           : status === "published"
@@ -420,9 +441,9 @@ export function ProductListingWizard({
               : "Save as draft";
 
   const footerIssue =
-    step === 1 && step1Issues > 0
-      ? `${step1Issues} thing${step1Issues === 1 ? "" : "s"} to fix before you continue`
-      : step === 3 && variantRows.length === 0
+    step === 1 && step1Blocking
+      ? "Fix the highlighted fields to continue"
+      : step === 3 && needsPricing && variantRows.length === 0
         ? "Add at least one variant"
         : step === 3 && Object.keys(skuErrors).length
           ? `${Object.keys(skuErrors).length} thing to fix before you continue`
@@ -460,30 +481,61 @@ export function ProductListingWizard({
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 rounded-none border border-stone-200 bg-white p-6 sm:p-8">
           {step === 1 ? (
-            <StepBasics
-              values={basics}
-              onChange={(patch) => setBasics((b) => ({ ...b, ...patch }))}
-              colourError={colourMissing}
-              slugPath={`/shop/${effectiveSlug || "…"}`}
-              collectionSlug={collectionSlug}
-              onCollectionSlug={setCollectionSlug}
-            />
+            <div className="space-y-8">
+              <ProductStatusField
+                value={status}
+                onChange={setStatus}
+              />
+              <StepBasics
+                values={basics}
+                onChange={(patch) => {
+                  setBasics((b) => ({ ...b, ...patch }));
+                  setFieldErrors((e) => {
+                    const next = { ...e };
+                    for (const key of Object.keys(patch)) delete next[key];
+                    return next;
+                  });
+                }}
+                colourError={colourMissing}
+                descriptionError={fieldErrors.description}
+                collectionError={fieldErrors.collection}
+                nameError={fieldErrors.name}
+                slugError={fieldErrors.slug}
+                slugPath={`/shop/${effectiveSlug || "…"}`}
+                collectionSlug={collectionSlug}
+                onCollectionSlug={(slug) => {
+                  setCollectionSlug(slug);
+                  setFieldErrors((e) => {
+                    const next = { ...e };
+                    delete next.collection;
+                    return next;
+                  });
+                }}
+              />
+            </div>
           ) : null}
           {step === 2 ? (
-            <StepPhotos
-              productId={productId}
-              productName={basics.name}
-              media={product?.media ?? []}
-              uploading={uploading}
-              uploadError={uploadError}
-              uploadProgress={uploadProgress}
-              reorderBusy={mediaReorderBusy}
-              onUploadFiles={handleUpload}
-              onRemove={handleRemoveMedia}
-              onAltChange={handleAltChange}
-              onMove={handleMoveMedia}
-              onSetCover={handleSetCover}
-            />
+            <div className="space-y-4">
+              {fieldErrors.photos ? (
+                <p className="text-sm text-red-600" role="alert">
+                  {fieldErrors.photos}
+                </p>
+              ) : null}
+              <StepPhotos
+                productId={productId}
+                productName={basics.name}
+                media={product?.media ?? []}
+                uploading={uploading}
+                uploadError={uploadError}
+                uploadProgress={uploadProgress}
+                reorderBusy={mediaReorderBusy}
+                onUploadFiles={handleUpload}
+                onRemove={handleRemoveMedia}
+                onAltChange={handleAltChange}
+                onMove={handleMoveMedia}
+                onSetCover={handleSetCover}
+              />
+            </div>
           ) : null}
           {step === 3 ? (
             <StepVariants
@@ -531,6 +583,7 @@ export function ProductListingWizard({
                   rows.map((r) => ({ ...r, isDefault: r.key === key })),
                 )
               }
+              showPricing={needsPricing}
             />
           ) : null}
           {step === 4 ? (
@@ -596,14 +649,14 @@ export function ProductListingWizard({
                 className: "font-medium",
               })}
               onClick={() => void saveDraftQuiet()}
-              disabled={busy || step1Issues > 0}
+              disabled={busy || step1Blocking}
             >
               Save draft
             </button>
             <Button
               type="button"
               onClick={() => void goNext()}
-              disabled={busy || (step === 1 && step1Issues > 0)}
+              disabled={busy}
             >
               <SpinnerButtonContent pending={busy} label={nextLabel}>
                 {nextLabel} {step < 4 ? "→" : ""}

@@ -32,19 +32,14 @@ import { StepDetails } from "./step-details";
 import { StepPhotos } from "./step-photos";
 import { ProductWaitlistPanel } from "@/components/admin/product-waitlist-panel";
 import { ProductStatusBadge } from "@/components/admin/product-status-badge";
-import {
-  isStorefrontVisible,
-  productStatusLabel,
-  type ProductStatus,
-} from "@/lib/product-status";
+import { isStorefrontVisible, type ProductStatus } from "@/lib/product-status";
 import { StepPublishing } from "./step-publishing";
 import { StepVariants } from "./step-variants";
 import {
-  placeholderVariant,
   productToBasics,
   randomKey,
-  rowsToVariants,
   validateVariantRows,
+  variantsForSave,
   variantsToRows,
 } from "./shared";
 import {
@@ -97,7 +92,6 @@ export function ProductEditView({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<UploadProgressItem[]>([]);
-  const [publishBusy, setPublishBusy] = useState(false);
   const [mediaReorderBusy, setMediaReorderBusy] = useState(false);
 
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -169,10 +163,7 @@ export function ProductEditView({
       isNewSeason: basics.isNewSeason,
       status,
       collectionSlugs,
-      variants:
-        variantRows.length > 0
-          ? rowsToVariants(variantRows)
-          : placeholderVariant(effectiveSlug),
+      variants: variantsForSave(variantRows, effectiveSlug, status),
     };
   }, [basics, collectionSlugs, effectiveSlug, status, variantRows]);
 
@@ -248,66 +239,6 @@ export function ProductEditView({
     }
   }
 
-  async function persistStatus(next: ProductStatus) {
-    if (next === status) return;
-    setPublishBusy(true);
-    try {
-      if (next === "published") {
-        if (!basics.name.trim() || !basics.colour.trim() || !variantRows.length) {
-          toast.error("Fix required fields in Basics and Variants before publishing");
-          return;
-        }
-        const errors = validateVariantRows(variantRows, { requirePrice: true });
-        setSkuErrors(errors);
-        if (Object.keys(errors).length) {
-          toast.error("Fix variant errors before publishing");
-          scrollToSection("variants");
-          return;
-        }
-      }
-      if (next === "coming_soon") {
-        if (!basics.description.trim() || !collectionSlugs.length) {
-          toast.error("Coming soon needs a description and collection");
-          return;
-        }
-        if (variantRows.length) {
-          const errors = validateVariantRows(variantRows, { requirePrice: false });
-          setSkuErrors(errors);
-          if (Object.keys(errors).length) {
-            toast.error("Remove sale prices before setting coming soon");
-            scrollToSection("variants");
-            return;
-          }
-        }
-      }
-      const previousSlug = lastSavedSlugRef.current;
-      const updated = await updateAdminProduct(productId, {
-        ...buildPayload(),
-        status: next,
-      });
-      setProduct(updated);
-      setStatus(
-        updated.status ?? (updated.isPublished ? "published" : "draft"),
-      );
-      setVariantRows(variantsToRows(updated));
-      setDirty(false);
-      lastSavedSlugRef.current = updated.slug;
-      await revalidateStorefrontCatalog({
-        slug: updated.slug,
-        previousSlug:
-          previousSlug !== updated.slug ? previousSlug : undefined,
-      });
-      toast.success(`Status set to ${productStatusLabel(next)}`);
-      if (typeof window !== "undefined") {
-        dispatchCatalogChanged();
-      }
-      onRefresh();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not update status");
-    } finally {
-      setPublishBusy(false);
-    }
-  }
 
   async function handleUpload(files: FileList) {
     setUploadError(null);
@@ -516,6 +447,7 @@ export function ProductEditView({
               className="scroll-mt-24 py-10"
             >
               <StepVariants
+                showPricing={status === "published"}
                 rows={variantRows}
                 selectedLengths={selectedLengths}
                 density={density}
@@ -629,8 +561,10 @@ export function ProductEditView({
               <StepPublishing
                 status={status}
                 isNewSeason={basics.isNewSeason}
-                onStatus={(v) => void persistStatus(v)}
-                statusBusy={publishBusy}
+                onStatus={(v) => {
+                  setStatus(v);
+                  markDirty();
+                }}
                 onIsNewSeason={(v) => {
                   setBasics((b) => ({ ...b, isNewSeason: v }));
                   markDirty();

@@ -68,11 +68,13 @@ export function ProductCard({
         </p>
         <div className="mt-2 flex items-center justify-between gap-2">
           {product.comingSoon ? (
-            <p className="text-sm text-stone-600">Join the waitlist</p>
-          ) : (
+            <p className="text-sm text-stone-600">Coming soon</p>
+          ) : product.priceKobo > 0 ? (
             <p className="text-sm font-medium text-stone-900">
               <DisplayPrice kobo={product.priceKobo} from={showFrom} />
             </p>
+          ) : (
+            <p className="text-sm text-stone-600">No price</p>
           )}
           {showQuickAdd ? (
             <PlainLink

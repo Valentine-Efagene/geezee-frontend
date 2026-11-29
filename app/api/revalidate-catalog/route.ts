@@ -36,6 +36,7 @@ export async function POST(request: Request) {
   revalidateTag("store-settings", profile);
   revalidatePath("/");
   revalidatePath("/shop");
+  revalidatePath("/contact");
 
   if (body.slug) {
     revalidateTag(`product-${body.slug}`, profile);

@@ -1,9 +1,6 @@
 import { getSession } from "@/lib/auth";
 
-export async function revalidateStorefrontCatalog(options?: {
-  slug?: string;
-  previousSlug?: string;
-}) {
+async function postRevalidate(body: Record<string, unknown>) {
   const session = getSession();
   if (!session?.accessToken) return;
   try {
@@ -13,12 +10,23 @@ export async function revalidateStorefrontCatalog(options?: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${session.accessToken}`,
       },
-      body: JSON.stringify({
-        slug: options?.slug,
-        previousSlug: options?.previousSlug,
-      }),
+      body: JSON.stringify(body),
     });
   } catch {
     // Storefront may stay stale until ISR window; admin save still succeeded.
   }
+}
+
+export async function revalidateStorefrontCatalog(options?: {
+  slug?: string;
+  previousSlug?: string;
+}) {
+  await postRevalidate({
+    slug: options?.slug,
+    previousSlug: options?.previousSlug,
+  });
+}
+
+export async function revalidateStorefrontSettings() {
+  await postRevalidate({ settings: true });
 }

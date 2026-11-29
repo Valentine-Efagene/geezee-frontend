@@ -32,6 +32,10 @@ type Props = {
   values: BasicsFormState;
   onChange: (patch: Partial<BasicsFormState>) => void;
   colourError: boolean;
+  nameError?: string;
+  slugError?: string;
+  descriptionError?: string;
+  collectionError?: string;
   slugPath: string;
   /** Wizard includes care/delivery/new season; edit page uses a separate Details section. */
   includeOptionalDetails?: boolean;
@@ -52,6 +56,10 @@ export function StepBasics({
   values,
   onChange,
   colourError,
+  nameError,
+  slugError,
+  descriptionError,
+  collectionError,
   slugPath,
   includeOptionalDetails = true,
   collectionSlug = "",
@@ -81,7 +89,11 @@ export function StepBasics({
               required
             />
           </label>
-          {nameEmpty ? (
+          {nameError ? (
+            <p className="mt-1 text-xs text-red-600" role="alert">
+              {nameError}
+            </p>
+          ) : nameEmpty ? (
             <p className="mt-1 text-xs text-red-600" role="alert">
               Name is required.
             </p>
@@ -121,7 +133,13 @@ export function StepBasics({
               </button>
             </p>
           )}
-          {slugOk && values.slug ? <FieldSuccess>Available</FieldSuccess> : null}
+          {slugError ? (
+            <p className="mt-1 text-xs text-red-600" role="alert">
+              {slugError}
+            </p>
+          ) : slugOk && values.slug ? (
+            <FieldSuccess>Available</FieldSuccess>
+          ) : null}
         </div>
 
         <div>
@@ -137,6 +155,11 @@ export function StepBasics({
               onChange={(e) => onChange({ description: e.target.value })}
             />
           </label>
+          {descriptionError ? (
+            <p className="mt-1 text-xs text-red-600" role="alert">
+              {descriptionError}
+            </p>
+          ) : null}
           <p className="mt-1 text-xs text-stone-500">
             {values.description.length} / {DESCRIPTION_MAX}
           </p>
@@ -156,7 +179,11 @@ export function StepBasics({
                 label: c.label,
               }))}
             />
-            {!collectionSlug ? (
+            {collectionError ? (
+              <p className="text-xs text-red-600" role="alert">
+                {collectionError}
+              </p>
+            ) : !collectionSlug ? (
               <p className="text-xs text-red-600" role="alert">
                 Choose Classic or Elite so filters work on the shop.
               </p>

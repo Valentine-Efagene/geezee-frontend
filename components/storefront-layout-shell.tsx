@@ -10,7 +10,6 @@ import { SiteHeader } from "@/components/site-header";
 import { StorefrontChromeProvider } from "@/components/storefront-chrome-context";
 import { StorefrontMain } from "@/components/storefront-main";
 import { StickyStorefrontChrome } from "@/components/sticky-storefront-chrome";
-import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { isAuthPath } from "@/lib/auth-routes";
 
 export function StorefrontLayoutShell({
@@ -39,7 +38,6 @@ export function StorefrontLayoutShell({
             <StorefrontMain>{children}</StorefrontMain>
             {footer}
             <BagDrawer />
-            <WhatsAppFloat />
           </>
         )}
       </SearchProvider>

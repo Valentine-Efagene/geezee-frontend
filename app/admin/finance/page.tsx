@@ -39,6 +39,7 @@ export default function FinanceOverviewPage() {
   const [activity, setActivity] = useState<JournalEntry[]>([]);
   const [orders, setOrders] = useState<PaidOrderRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const chartRange = useMemo(() => {
     const to = endOfLagosDay();
@@ -64,11 +65,13 @@ export default function FinanceOverviewPage() {
     if (ordersRes.status === "fulfilled") setOrders(ordersRes.value);
     if (chartRes.status === "fulfilled") setChartJournal(chartRes.value);
     setError(errors.length ? errors.join(" · ") : null);
+    setLoading(false);
   }, [rangeCtl.range, chartRange]);
 
   const [chartJournal, setChartJournal] = useState<JournalEntry[]>([]);
 
   useEffect(() => {
+    setLoading(true);
     void load();
   }, [load]);
 
@@ -276,7 +279,11 @@ export default function FinanceOverviewPage() {
           <GoToCard
             href="/admin/finance/orders"
             title="Orders"
-            body={`${orders.length} paid order${orders.length === 1 ? "" : "s"} on file.`}
+            body={
+              loading || summary == null
+                ? "Loading paid orders…"
+                : `${summary.paidOrderCount} paid order${summary.paidOrderCount === 1 ? "" : "s"} in this period.`
+            }
           />
           <GoToCard
             href="/admin/finance/refunds"

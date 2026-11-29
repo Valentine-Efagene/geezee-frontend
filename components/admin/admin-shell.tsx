@@ -28,11 +28,6 @@ const topNavItems = [
     match: (p: string) => p.startsWith("/admin/catalog"),
   },
   {
-    href: "/admin/finance",
-    label: "Finance",
-    match: (p: string) => p.startsWith("/admin/finance"),
-  },
-  {
     href: "/admin/settings",
     label: "Settings",
     match: (p: string) => p.startsWith("/admin/settings"),
@@ -91,6 +86,27 @@ type AdminNavProps = {
   showCloseInHeader?: boolean;
 };
 
+function FinanceChevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      aria-hidden
+      className={cn("transition-transform", open ? "rotate-180" : "")}
+    >
+      <path
+        d="m3 4.5 3 3 3-3"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function AdminNav({
   pathname,
   sessionEmail,
@@ -98,6 +114,14 @@ function AdminNav({
   onSignOut,
   showCloseInHeader,
 }: AdminNavProps) {
+  const [financeOpen, setFinanceOpen] = useState(() =>
+    pathname.startsWith("/admin/finance"),
+  );
+
+  useEffect(() => {
+    if (pathname.startsWith("/admin/finance")) setFinanceOpen(true);
+  }, [pathname]);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-b border-stone-100 px-4 py-5">
@@ -149,33 +173,41 @@ function AdminNav({
           );
         })}
         <div className="mt-2 px-3 pt-2">
-          <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
+          <button
+            type="button"
+            className="flex w-full items-center justify-between rounded-sm px-3 py-1.5 text-left text-xs font-medium uppercase tracking-wider text-stone-400 hover:text-stone-600"
+            aria-expanded={financeOpen}
+            onClick={() => setFinanceOpen((v) => !v)}
+          >
             Finance
-          </p>
-          <div className="mt-1 flex flex-col gap-0.5">
-            {financeNavItems.map(({ href, label, ...rest }) => {
-              const exact = "exact" in rest && rest.exact;
-              const active = exact
-                ? pathname === href
-                : pathname === href || pathname.startsWith(`${href}/`);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => onNavigate?.()}
-                  className={cn(
-                    "rounded-sm px-3 py-1.5 text-sm transition-colors",
-                    active
-                      ? "bg-stone-900 font-medium text-white"
-                      : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
-                  )}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {label}
-                </Link>
-              );
-            })}
-          </div>
+            <FinanceChevron open={financeOpen} />
+          </button>
+          {financeOpen ? (
+            <div className="mt-1 flex flex-col gap-0.5">
+              {financeNavItems.map(({ href, label, ...rest }) => {
+                const exact = "exact" in rest && rest.exact;
+                const active = exact
+                  ? pathname === href
+                  : pathname === href || pathname.startsWith(`${href}/`);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => onNavigate?.()}
+                    className={cn(
+                      "rounded-sm px-3 py-1.5 text-sm transition-colors",
+                      active
+                        ? "bg-stone-900 font-medium text-white"
+                        : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
+                    )}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       </nav>
       <div className="mt-auto border-t border-stone-100 p-4">

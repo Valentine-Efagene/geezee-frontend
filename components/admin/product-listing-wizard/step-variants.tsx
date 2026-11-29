@@ -42,6 +42,8 @@ type Props = {
   onRemoveRow: (key: string) => void;
   onAddRow: () => void;
   onSetDefault: (key: string) => void;
+  /** When false (coming soon / draft), length rows need no price or stock. */
+  showPricing?: boolean;
 };
 
 export function StepVariants({
@@ -61,6 +63,7 @@ export function StepVariants({
   onRemoveRow,
   onAddRow,
   onSetDefault,
+  showPricing = true,
 }: Props) {
   function toggleLength(length: string) {
     onSelectedLengths(
@@ -83,10 +86,12 @@ export function StepVariants({
     <section className="space-y-8">
       <header>
         <h2 className="font-serif text-xl text-stone-900">
-          Variants and pricing
+          {showPricing ? "Variants and pricing" : "Lengths (optional)"}
         </h2>
         <p className="mt-2 text-sm text-stone-600">
-          Prices are saved in kobo. You type naira.
+          {showPricing
+            ? "Prices are saved in kobo. You type naira."
+            : "Add length rows if you want — no prices until you publish."}
         </p>
       </header>
 
@@ -137,12 +142,12 @@ export function StepVariants({
 
       {rows.length === 0 ? (
         <p className="rounded-none border border-dashed border-stone-300 bg-stone-50 px-4 py-8 text-center text-sm text-stone-600">
-          Pick lengths and click <strong className="font-medium">Create rows</strong>{" "}
-          to add variants and set prices.
+          Pick lengths and click <strong className="font-medium">Create rows</strong>
+          {showPricing ? " to add variants and set prices." : " to add length rows."}
         </p>
       ) : null}
 
-      {rows.length > 0 ? (
+      {rows.length > 0 && showPricing ? (
       <div className="flex flex-wrap items-end gap-3 rounded-none border border-stone-200 bg-stone-50 p-4">
         <span className="w-full text-xs font-medium uppercase tracking-wider text-stone-500">
           Set for all rows
@@ -183,8 +188,12 @@ export function StepVariants({
               <th className="px-3 py-2 font-medium">Label</th>
               <th className="px-3 py-2 font-medium">Length</th>
               <th className="px-3 py-2 font-medium">Density</th>
-              <th className="px-3 py-2 font-medium">Price</th>
-              <th className="px-3 py-2 font-medium">Stock</th>
+              {showPricing ? (
+                <>
+                  <th className="px-3 py-2 font-medium">Price</th>
+                  <th className="px-3 py-2 font-medium">Stock</th>
+                </>
+              ) : null}
               <th className="px-3 py-2 font-medium">Default</th>
               <th className="px-3 py-2" />
             </tr>
@@ -226,37 +235,39 @@ export function StepVariants({
                   <td className="px-3 py-2 align-top text-stone-600">
                     {row.density || "—"}
                   </td>
-                  <td className="px-3 py-2 align-top">
-                    <Input
-                      className="w-24 text-xs"
-                      inputMode="decimal"
-                      min={0}
-                      value={row.priceNaira}
-                      onChange={(e) =>
-                        onRowChange(row.key, {
-                          priceNaira: sanitizeNairaInput(e.target.value),
-                        })
-                      }
-                    />
-                  </td>
-                  <td className="px-3 py-2 align-top">
-                    <Input
-                      className={cn(
-                        "w-16 text-xs",
-                        stock === 0 && "border-amber-400",
-                      )}
-                      inputMode="numeric"
-                      value={row.stock}
-                      onChange={(e) =>
-                        onRowChange(row.key, { stock: e.target.value })
-                      }
-                    />
-                    {stock === 0 ? (
-                      <p className="mt-1 text-xs text-amber-800">
-                        Sold out
-                      </p>
-                    ) : null}
-                  </td>
+                  {showPricing ? (
+                    <>
+                      <td className="px-3 py-2 align-top">
+                        <Input
+                          className="w-24 text-xs"
+                          inputMode="decimal"
+                          min={0}
+                          value={row.priceNaira}
+                          onChange={(e) =>
+                            onRowChange(row.key, {
+                              priceNaira: sanitizeNairaInput(e.target.value),
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="px-3 py-2 align-top">
+                        <Input
+                          className={cn(
+                            "w-16 text-xs",
+                            stock === 0 && "border-amber-400",
+                          )}
+                          inputMode="numeric"
+                          value={row.stock}
+                          onChange={(e) =>
+                            onRowChange(row.key, { stock: e.target.value })
+                          }
+                        />
+                        {stock === 0 ? (
+                          <p className="mt-1 text-xs text-amber-800">Sold out</p>
+                        ) : null}
+                      </td>
+                    </>
+                  ) : null}
                   <td className="px-3 py-2 align-top">
                     <input
                       type="radio"

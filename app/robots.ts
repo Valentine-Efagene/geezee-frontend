@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/site";
+import { assertSiteUrlConfigured, siteUrl } from "@/lib/site";
+
+assertSiteUrlConfigured();
 
 export default function robots(): MetadataRoute.Robots {
   const base = siteUrl();
