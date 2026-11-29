@@ -3,14 +3,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { DeleteProductConfirmDialog } from "@/components/admin/delete-product-dialog";
 import { Button, linkButtonClassName } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PageLoader } from "@/components/ui/page-loader";
 import {
   deleteAdminProduct,
   listAdminProducts,
   type AdminProductListItem,
 } from "@/lib/admin-catalog";
+import {
+  CATALOG_CHANGED_EVENT,
+  dispatchCatalogChanged,
+  type CatalogChangedDetail,
+} from "@/lib/catalog-events";
 import { defaultProductImage } from "@/lib/placeholder-media";
 
 function formatNaira(kobo: number) {
@@ -30,14 +35,16 @@ export default function AdminCatalogPage() {
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = useCallback(() => {
-    setLoading(true);
+  const load = useCallback((opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoading(true);
     listAdminProducts()
       .then(setItems)
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Could not load products"),
       )
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!opts?.silent) setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -45,20 +52,29 @@ export default function AdminCatalogPage() {
   }, [load]);
 
   useEffect(() => {
-    const refresh = () => load();
-    window.addEventListener("geezee:catalog-changed", refresh);
-    return () => window.removeEventListener("geezee:catalog-changed", refresh);
+    const refresh = (event: Event) => {
+      const detail = (event as CustomEvent<CatalogChangedDetail>).detail;
+      if (detail?.deletedProductId) {
+        setItems((prev) =>
+          prev.filter((p) => p.id !== detail.deletedProductId),
+        );
+      }
+      load({ silent: true });
+    };
+    window.addEventListener(CATALOG_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(CATALOG_CHANGED_EVENT, refresh);
   }, [load]);
 
   async function confirmDelete() {
     if (!deleteTarget) return;
+    const deletedId = deleteTarget.id;
     setDeleting(true);
     try {
-      await deleteAdminProduct(deleteTarget.id);
+      await deleteAdminProduct(deletedId);
       setDeleteTarget(null);
-      load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Delete failed");
+      setItems((prev) => prev.filter((p) => p.id !== deletedId));
+      dispatchCatalogChanged({ deletedProductId: deletedId });
+      load({ silent: true });
     } finally {
       setDeleting(false);
     }
@@ -136,19 +152,17 @@ export default function AdminCatalogPage() {
           ))}
         </ul>
       )}
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        onOpenChange={(open) => {
-          if (!open && !deleting) setDeleteTarget(null);
-        }}
-        title={
-          deleteTarget ? `Delete “${deleteTarget.name}”?` : "Delete product?"
-        }
-        confirmLabel="Delete"
-        onConfirm={confirmDelete}
-        confirming={deleting}
-        destructive
-      />
+      {deleteTarget ? (
+        <DeleteProductConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !deleting) setDeleteTarget(null);
+          }}
+          productName={deleteTarget.name}
+          onConfirm={confirmDelete}
+          confirming={deleting}
+        />
+      ) : null}
     </div>
   );
 }

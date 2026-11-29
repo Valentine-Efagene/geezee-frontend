@@ -12,7 +12,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DeleteProductConfirmDialog } from "@/components/admin/delete-product-dialog";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   deleteAdminProduct,
@@ -23,6 +23,7 @@ import {
   type AdminProductDetail,
   type CreateProductInput,
 } from "@/lib/admin-catalog";
+import { dispatchCatalogChanged } from "@/lib/catalog-events";
 import { revalidateStorefrontCatalog } from "@/lib/revalidate-catalog-client";
 import { EditSectionNav } from "./edit-section-nav";
 import { ShopPreviewPanel } from "./shop-preview-panel";
@@ -207,7 +208,7 @@ export function ProductEditView({
       });
       toast.success("Product saved");
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("geezee:catalog-changed"));
+        dispatchCatalogChanged();
       }
       onRefresh();
     } catch (err) {
@@ -250,7 +251,7 @@ export function ProductEditView({
       });
       toast.success(next ? "Product published" : "Product unpublished");
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("geezee:catalog-changed"));
+        dispatchCatalogChanged();
       }
       onRefresh();
     } catch (err) {
@@ -330,11 +331,9 @@ export function ProductEditView({
       const slug = product.slug;
       await deleteAdminProduct(productId);
       await revalidateStorefrontCatalog({ slug });
-      toast.success("Product deleted");
+      dispatchCatalogChanged({ deletedProductId: productId });
       setDeleteDialogOpen(false);
       router.push("/admin/catalog");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Delete failed");
     } finally {
       setDeleting(false);
     }
@@ -633,17 +632,14 @@ export function ProductEditView({
           </div>
         </div>
       </footer>
-      <ConfirmDialog
+      <DeleteProductConfirmDialog
         open={deleteDialogOpen}
         onOpenChange={(open) => {
           if (!deleting) setDeleteDialogOpen(open);
         }}
-        title={`Delete “${basics.name}”?`}
-        description="This permanently removes the product and cannot be undone."
-        confirmLabel="Delete"
+        productName={basics.name}
         onConfirm={handleDeleteConfirm}
         confirming={deleting}
-        destructive
       />
     </div>
   );

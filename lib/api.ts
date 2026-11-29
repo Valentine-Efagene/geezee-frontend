@@ -5,6 +5,30 @@ import { publicApiUrl } from "@/lib/env";
 
 const apiBase = publicApiUrl();
 
+export class ApiHttpError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiHttpError";
+    this.status = status;
+  }
+}
+
+function parseApiErrorMessage(text: string, status: number): string {
+  if (!text.trim()) {
+    return status === 404 ? "Not found" : "Request failed";
+  }
+  try {
+    const data = JSON.parse(text) as { message?: string | string[] };
+    if (typeof data.message === "string") return data.message;
+    if (Array.isArray(data.message)) return data.message.join(", ");
+  } catch {
+    // plain text body
+  }
+  return text;
+}
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
@@ -21,7 +45,10 @@ export async function apiFetch<T>(
   const res = await fetchWithResumeRetry(`${apiBase}${path}`, { ...init, headers });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(text || res.statusText);
+    throw new ApiHttpError(
+      res.status,
+      parseApiErrorMessage(text, res.status),
+    );
   }
   if (res.status === 204 || res.headers.get("content-length") === "0") {
     return undefined as T;
