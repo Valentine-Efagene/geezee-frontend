@@ -12,10 +12,10 @@ import {
   deleteProductMedia,
   listAdminCollections,
   updateAdminProduct,
-  uploadProductImage,
   type AdminProductDetail,
   type CreateProductInput,
 } from "@/lib/admin-catalog";
+import { revalidateStorefrontCatalog } from "@/lib/revalidate-catalog-client";
 import { EditSectionNav } from "./edit-section-nav";
 import { ShopPreviewPanel } from "./shop-preview-panel";
 import { StepBasics } from "./step-basics";
@@ -30,6 +30,13 @@ import {
   validateVariantRows,
   variantsToRows,
 } from "./shared";
+import {
+  moveImage,
+  patchImageAlt,
+  setCoverImage,
+  uploadImagesWithProgress,
+} from "./product-media-actions";
+import type { UploadProgressItem } from "./step-photos";
 
 type Props = {
   productId: string;
@@ -67,8 +74,11 @@ export function ProductEditView({
   const [deleting, setDeleting] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<UploadProgressItem[]>([]);
+  const [publishBusy, setPublishBusy] = useState(false);
 
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const lastSavedSlugRef = useRef(initialProduct.slug);
 
   useEffect(() => {
     setProduct(initialProduct);
@@ -140,7 +150,17 @@ export function ProductEditView({
       setProduct(updated);
       setVariantRows(variantsToRows(updated));
       setDirty(false);
+      const previousSlug = lastSavedSlugRef.current;
+      lastSavedSlugRef.current = updated.slug;
+      await revalidateStorefrontCatalog({
+        slug: updated.slug,
+        previousSlug:
+          previousSlug !== updated.slug ? previousSlug : undefined,
+      });
       toast.success("Product saved");
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("geezee:catalog-changed"));
+      }
       onRefresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");
@@ -149,34 +169,112 @@ export function ProductEditView({
     }
   }
 
+  async function persistPublished(next: boolean) {
+    setPublishBusy(true);
+    try {
+      if (next) {
+        if (!basics.name.trim() || !basics.colour.trim() || !variantRows.length) {
+          toast.error("Fix required fields in Basics and Variants before publishing");
+          return;
+        }
+        const errors = validateVariantRows(variantRows);
+        setSkuErrors(errors);
+        if (Object.keys(errors).length) {
+          toast.error("Fix variant errors before publishing");
+          scrollToSection("variants");
+          return;
+        }
+      }
+      const previousSlug = lastSavedSlugRef.current;
+      const updated = await updateAdminProduct(
+        productId,
+        next ? { ...buildPayload(), isPublished: true } : { isPublished: false },
+      );
+      setProduct(updated);
+      setIsPublished(updated.isPublished);
+      setVariantRows(variantsToRows(updated));
+      setDirty(false);
+      lastSavedSlugRef.current = updated.slug;
+      await revalidateStorefrontCatalog({
+        slug: updated.slug,
+        previousSlug:
+          previousSlug !== updated.slug ? previousSlug : undefined,
+      });
+      toast.success(next ? "Product published" : "Product unpublished");
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("geezee:catalog-changed"));
+      }
+      onRefresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update status");
+    } finally {
+      setPublishBusy(false);
+    }
+  }
+
   async function handleUpload(files: FileList) {
     setUploadError(null);
     setUploading(true);
-    const sortBase = product.media.length;
+    setUploadProgress([]);
+    const sortBase = product.media.filter((m) => m.kind === "image").length;
     try {
-      let latest = product;
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i]!;
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-          setUploadError(
-            `${file.name}: only JPG, PNG or WebP files can be uploaded.`,
-          );
-          continue;
-        }
-        if (file.size > 8 * 1024 * 1024) {
-          setUploadError(`${file.name}: max size is 8 MB.`);
-          continue;
-        }
-        latest = await uploadProductImage(productId, file, {
-          sortOrder: sortBase + i,
-        });
-      }
+      const latest = await uploadImagesWithProgress(
+        productId,
+        basics.name.trim(),
+        files,
+        sortBase,
+        setUploadProgress,
+      );
       setProduct(latest);
       markDirty();
+      await revalidateStorefrontCatalog({ slug: effectiveSlug });
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
+      setUploadProgress([]);
+    }
+  }
+
+  async function handleAltChange(mediaId: string, alt: string) {
+    try {
+      const updated = await patchImageAlt(productId, mediaId, alt);
+      setProduct(updated);
+      await revalidateStorefrontCatalog({ slug: effectiveSlug });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save alt text");
+    }
+  }
+
+  async function handleMoveMedia(
+    mediaId: string,
+    direction: "up" | "down",
+  ) {
+    try {
+      const updated = await moveImage(
+        productId,
+        product.media,
+        mediaId,
+        direction,
+      );
+      if (!updated) return;
+      setProduct(updated);
+      markDirty();
+      await revalidateStorefrontCatalog({ slug: effectiveSlug });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not reorder photo");
+    }
+  }
+
+  async function handleSetCover(mediaId: string) {
+    try {
+      const updated = await setCoverImage(productId, product.media, mediaId);
+      if (!updated) return;
+      setProduct(updated);
+      markDirty();
+      await revalidateStorefrontCatalog({ slug: effectiveSlug });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not set cover");
     }
   }
 
@@ -193,7 +291,9 @@ export function ProductEditView({
   async function handleDeleteConfirm() {
     setDeleting(true);
     try {
+      const slug = product.slug;
       await deleteAdminProduct(productId);
+      await revalidateStorefrontCatalog({ slug });
       toast.success("Product deleted");
       setDeleteDialogOpen(false);
       router.push("/admin/catalog");
@@ -269,16 +369,25 @@ export function ProductEditView({
             </button>
           </li>
           <li>
-            <button
-              type="button"
-              className="hover:text-stone-900"
-              onClick={() => {
-                setIsPublished(false);
-                markDirty();
-              }}
-            >
-              Unpublish
-            </button>
+            {isPublished ? (
+              <button
+                type="button"
+                className="hover:text-stone-900 disabled:opacity-50"
+                disabled={publishBusy || saving}
+                onClick={() => void persistPublished(false)}
+              >
+                Unpublish
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="hover:text-stone-900 disabled:opacity-50"
+                disabled={publishBusy || saving}
+                onClick={() => void persistPublished(true)}
+              >
+                Publish
+              </button>
+            )}
           </li>
         </ul>
       </header>
@@ -317,11 +426,16 @@ export function ProductEditView({
             >
               <StepPhotos
                 productId={productId}
+                productName={basics.name}
                 media={product.media}
                 uploading={uploading}
                 uploadError={uploadError}
+                uploadProgress={uploadProgress}
                 onUploadFiles={handleUpload}
                 onRemove={handleRemoveMedia}
+                onAltChange={handleAltChange}
+                onMove={handleMoveMedia}
+                onSetCover={handleSetCover}
               />
             </div>
 
@@ -354,9 +468,13 @@ export function ProductEditView({
                   markDirty();
                 }}
                 onRowChange={(key, patch) => {
-                  setVariantRows((rows) =>
-                    rows.map((r) => (r.key === key ? { ...r, ...patch } : r)),
-                  );
+                  setVariantRows((rows) => {
+                    const next = rows.map((r) =>
+                      r.key === key ? { ...r, ...patch } : r,
+                    );
+                    setSkuErrors(validateVariantRows(next));
+                    return next;
+                  });
                   markDirty();
                 }}
                 onRemoveRow={(key) => {
@@ -428,8 +546,8 @@ export function ProductEditView({
                 isPublished={isPublished}
                 isNewSeason={basics.isNewSeason}
                 onIsPublished={(v) => {
-                  setIsPublished(v);
-                  markDirty();
+                  if (v === isPublished) return;
+                  void persistPublished(v);
                 }}
                 onIsNewSeason={(v) => {
                   setBasics((b) => ({ ...b, isNewSeason: v }));
@@ -450,6 +568,9 @@ export function ProductEditView({
           coverUrl={coverUrl}
           isDraft={!isPublished}
           minPriceKobo={minPriceKobo}
+          hasRealVariants={variantRows.some(
+            (r) => Number.parseFloat(r.priceNaira) > 0,
+          )}
         />
       </div>
 

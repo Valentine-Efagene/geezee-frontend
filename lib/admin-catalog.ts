@@ -125,10 +125,60 @@ export function deleteProductMedia(productId: string, mediaId: string) {
   );
 }
 
+export function patchProductMedia(
+  productId: string,
+  mediaId: string,
+  body: { alt?: string; sortOrder?: number },
+) {
+  return apiFetch<AdminProductDetail>(
+    `/admin/products/${productId}/media/${mediaId}`,
+    { method: "PATCH", body: JSON.stringify(body) },
+  );
+}
+
+export function reorderProductMedia(productId: string, mediaIds: string[]) {
+  return apiFetch<AdminProductDetail>(
+    `/admin/products/${productId}/media/order`,
+    { method: "PUT", body: JSON.stringify({ mediaIds }) },
+  );
+}
+
+function uploadFileWithProgress(
+  url: string,
+  file: File,
+  contentType: string,
+  onProgress?: (pct: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", contentType);
+    if (onProgress) {
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          onProgress(Math.round((e.loaded / e.total) * 100));
+        }
+      };
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error(`Upload failed (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new Error("Upload failed"));
+    xhr.send(file);
+  });
+}
+
 export async function uploadProductImage(
   productId: string,
   file: File,
-  options?: { alt?: string; sortOrder?: number },
+  options?: {
+    alt?: string;
+    sortOrder?: number;
+    productName?: string;
+    imageIndex?: number;
+    onProgress?: (pct: number) => void;
+  },
 ): Promise<AdminProductDetail> {
   const contentType = file.type as "image/jpeg" | "image/png" | "image/webp";
   if (
@@ -142,19 +192,23 @@ export async function uploadProductImage(
     file.name,
     contentType,
   );
-  const put = await fetch(uploadUrl, {
-    method: "PUT",
-    body: file,
-    headers: { "Content-Type": contentType },
-  });
-  if (!put.ok) {
-    throw new Error(`Upload failed (${put.status})`);
-  }
+  await uploadFileWithProgress(
+    uploadUrl,
+    file,
+    contentType,
+    options?.onProgress,
+  );
+  const defaultAlt =
+    options?.productName && options.imageIndex != null
+      ? `${options.productName} — photo ${options.imageIndex + 1}`
+      : options?.productName
+        ? options.productName
+        : file.name;
   return apiFetch<AdminProductDetail>(`/admin/products/${productId}/media`, {
     method: "POST",
     body: JSON.stringify({
       url: publicUrl,
-      alt: options?.alt ?? file.name,
+      alt: options?.alt ?? defaultAlt,
       kind: "image",
       sortOrder: options?.sortOrder ?? 0,
     }),

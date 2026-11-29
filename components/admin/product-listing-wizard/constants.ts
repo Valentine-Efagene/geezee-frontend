@@ -16,7 +16,21 @@ export const COLOUR_CHIPS = [
   "Burgundy",
 ] as const;
 
-export const LENGTH_CHIPS = ['14"', '16"', '18"', '20"', '22"', '24"'] as const;
+export const LENGTH_CHIPS = [
+  '10"',
+  '12"',
+  '14"',
+  '16"',
+  '18"',
+  '20"',
+  '22"',
+  '24"',
+] as const;
+
+export const RANGE_COLLECTION_OPTIONS = [
+  { slug: "classic", label: "Classic" },
+  { slug: "elite", label: "Elite" },
+] as const;
 
 export const DENSITY_OPTIONS = ["150%", "180%", "200%", "250%"] as const;
 

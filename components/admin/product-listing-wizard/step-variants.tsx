@@ -216,6 +216,7 @@ export function StepVariants({
                     <Input
                       className="w-24 text-xs"
                       inputMode="decimal"
+                      min={0}
                       value={row.priceNaira}
                       onChange={(e) =>
                         onRowChange(row.key, { priceNaira: e.target.value })

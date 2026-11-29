@@ -8,6 +8,7 @@ import {
   DESCRIPTION_MAX,
   LACE_TYPES,
   NAME_MAX,
+  RANGE_COLLECTION_OPTIONS,
   TEXTURES,
 } from "./constants";
 import { SwitchField } from "@/components/ui/switch-field";
@@ -34,6 +35,8 @@ type Props = {
   slugPath: string;
   /** Wizard includes care/delivery/new season; edit page uses a separate Details section. */
   includeOptionalDetails?: boolean;
+  collectionSlug?: string;
+  onCollectionSlug?: (slug: string) => void;
 };
 
 function FieldSuccess({ children }: { children: string }) {
@@ -51,9 +54,12 @@ export function StepBasics({
   colourError,
   slugPath,
   includeOptionalDetails = true,
+  collectionSlug = "",
+  onCollectionSlug,
 }: Props) {
   const nameOk = values.name.trim().length >= 2;
   const slugOk = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(values.slug);
+  const nameEmpty = !values.name.trim();
 
   return (
     <section className="space-y-8">
@@ -75,7 +81,17 @@ export function StepBasics({
               required
             />
           </label>
-          {nameOk ? <FieldSuccess>Looks good</FieldSuccess> : null}
+          {nameEmpty ? (
+            <p className="mt-1 text-xs text-red-600" role="alert">
+              Name is required.
+            </p>
+          ) : nameOk ? (
+            <FieldSuccess>Looks good</FieldSuccess>
+          ) : (
+            <p className="mt-1 text-xs text-red-600" role="alert">
+              Use at least 2 characters.
+            </p>
+          )}
           <p className="mt-1 text-xs text-stone-500">
             {values.name.length} / {NAME_MAX}
           </p>
@@ -125,6 +141,28 @@ export function StepBasics({
             {values.description.length} / {DESCRIPTION_MAX}
           </p>
         </div>
+
+        {onCollectionSlug ? (
+          <div className="space-y-2">
+            <span className="text-sm font-medium text-stone-800">
+              Collection <span className="text-stone-400">(required)</span>
+            </span>
+            <SegmentedControl
+              name="Collection"
+              value={collectionSlug}
+              onChange={onCollectionSlug}
+              options={RANGE_COLLECTION_OPTIONS.map((c) => ({
+                value: c.slug,
+                label: c.label,
+              }))}
+            />
+            {!collectionSlug ? (
+              <p className="text-xs text-red-600" role="alert">
+                Choose Classic or Elite so filters work on the shop.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="space-y-2">

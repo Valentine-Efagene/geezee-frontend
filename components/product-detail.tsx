@@ -94,10 +94,10 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           ) : null}
           {product.variants.length > 1 ? (
             <div className="mt-8">
-              <p className="text-sm font-medium text-stone-800">Your edit</p>
+              <p className="text-sm font-medium text-stone-800">Choose length</p>
               {needsVariant ? (
                 <p className="mt-1 text-xs text-stone-500" role="status">
-                  Choose an edit to continue.
+                  Pick a length to continue.
                 </p>
               ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
@@ -115,8 +115,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                       v.stock <= 0 && "opacity-40",
                     )}
                   >
-                    {v.label}
-                    {v.length ? ` · ${v.length}` : ""}
+                    {v.length || v.label}
                   </Button>
                 ))}
               </div>

@@ -87,8 +87,12 @@ export function validateVariantRows(rows: VariantRow[]): Record<string, string> 
       seen.set(row.sku.trim().toLowerCase(), row.key);
     }
     const price = Number.parseFloat(row.priceNaira);
-    if (!Number.isFinite(price) || price <= 0) {
+    if (row.priceNaira.trim() === "") {
+      errors[row.key] = "Price is required";
+    } else if (!Number.isFinite(price) || price < 0) {
       errors[row.key] = "Enter a valid price";
+    } else if (price === 0) {
+      errors[row.key] = "Price must be greater than zero";
     }
   }
   return errors;

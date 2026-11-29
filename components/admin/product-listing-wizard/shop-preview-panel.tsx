@@ -11,6 +11,7 @@ type Props = {
   coverUrl: string | null;
   isDraft: boolean;
   minPriceKobo: number | null;
+  hasRealVariants?: boolean;
 };
 
 export function ShopPreviewPanel({
@@ -21,6 +22,7 @@ export function ShopPreviewPanel({
   coverUrl,
   isDraft,
   minPriceKobo,
+  hasRealVariants = true,
 }: Props) {
   const image = coverUrl ?? defaultProductImage;
   const lace = formatLaceLabel(laceType);
@@ -65,11 +67,9 @@ export function ShopPreviewPanel({
               {metaParts.length ? metaParts.join(" · ") : "Texture · colour · lace"}
             </p>
             <p className="text-sm font-medium text-stone-900">
-              {minPriceKobo != null && minPriceKobo > 0
-                ? minPriceKobo > 100
-                  ? `From ${formatNgn(minPriceKobo)}`
-                  : formatNgn(minPriceKobo)
-                : "Price appears after step 3"}
+              {hasRealVariants && minPriceKobo != null && minPriceKobo > 100
+                ? `From ${formatNgn(minPriceKobo)}`
+                : "Add a variant to set price"}
             </p>
           </div>
         </div>

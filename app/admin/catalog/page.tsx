@@ -44,6 +44,12 @@ export default function AdminCatalogPage() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    const refresh = () => load();
+    window.addEventListener("geezee:catalog-changed", refresh);
+    return () => window.removeEventListener("geezee:catalog-changed", refresh);
+  }, [load]);
+
   async function confirmDelete() {
     if (!deleteTarget) return;
     setDeleting(true);

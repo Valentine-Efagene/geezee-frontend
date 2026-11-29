@@ -1,31 +1,49 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { AdminProductDetail } from "@/lib/admin-catalog";
 import { plainLinkClassName } from "@/lib/plain-link";
 
+export type UploadProgressItem = {
+  id: string;
+  name: string;
+  percent: number;
+};
+
 type Props = {
   productId: string | null;
+  productName: string;
   media: AdminProductDetail["media"];
   uploading: boolean;
   uploadError: string | null;
+  uploadProgress?: UploadProgressItem[];
   onUploadFiles: (files: FileList) => Promise<void>;
   onRemove: (mediaId: string) => Promise<void>;
+  onAltChange: (mediaId: string, alt: string) => Promise<void>;
+  onMove: (mediaId: string, direction: "up" | "down") => Promise<void>;
+  onSetCover: (mediaId: string) => Promise<void>;
 };
 
 const ACCEPT = "image/jpeg,image/png,image/webp";
 
 export function StepPhotos({
   productId,
+  productName,
   media,
   uploading,
   uploadError,
+  uploadProgress = [],
   onUploadFiles,
   onRemove,
+  onAltChange,
+  onMove,
+  onSetCover,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [altDraft, setAltDraft] = useState<Record<string, string>>({});
 
   const images = media.filter((m) => m.kind === "image");
   const coverId = images[0]?.id;
@@ -39,6 +57,25 @@ export function StepPhotos({
     await onUploadFiles(files);
   }
 
+  function displayAlt(m: (typeof images)[0], index: number) {
+    if (altDraft[m.id] !== undefined) return altDraft[m.id]!;
+    if (m.alt?.trim()) return m.alt;
+    const base = productName.trim() || "Product";
+    return `${base} — photo ${index + 1}`;
+  }
+
+  async function commitAlt(mediaId: string, index: number, value: string) {
+    const trimmed = value.trim();
+    const fallback = `${productName.trim() || "Product"} — photo ${index + 1}`;
+    const next = trimmed || fallback;
+    await onAltChange(mediaId, next);
+    setAltDraft((d) => {
+      const copy = { ...d };
+      delete copy[mediaId];
+      return copy;
+    });
+  }
+
   return (
     <section className="space-y-6">
       <header>
@@ -48,7 +85,7 @@ export function StepPhotos({
           in the shop grid.
         </p>
         {!productId ? (
-          <p className="mt-3 rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p className="mt-3 rounded-none border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
             Complete step 1 first — we save a draft when you continue so you can
             upload photos.
           </p>
@@ -56,7 +93,7 @@ export function StepPhotos({
       </header>
 
       <div
-        className={`rounded-sm border border-dashed px-6 py-10 text-center transition-colors ${
+        className={`rounded-none border border-dashed px-6 py-10 text-center transition-colors ${
           dragOver ? "border-stone-400 bg-stone-50" : "border-stone-300 bg-white"
         }`}
         onDragOver={(e: React.DragEvent) => {
@@ -93,6 +130,19 @@ export function StepPhotos({
         />
       </div>
 
+      {uploadProgress.length ? (
+        <ul className="space-y-2 text-sm text-stone-600">
+          {uploadProgress.map((item) => (
+            <li key={item.id} className="flex items-center gap-3">
+              <span className="min-w-0 flex-1 truncate">{item.name}</span>
+              <span className="text-xs tabular-nums text-stone-500">
+                {item.percent}%
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       {uploadError ? (
         <p className="text-sm text-red-600" role="alert">
           {uploadError}
@@ -110,7 +160,7 @@ export function StepPhotos({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={m.url}
-                  alt={m.alt ?? ""}
+                  alt={displayAlt(m, index)}
                   className="h-full w-full object-cover"
                 />
                 {m.id === coverId ? (
@@ -118,25 +168,47 @@ export function StepPhotos({
                     Cover
                   </span>
                 ) : null}
-                {index > 0 ? (
-                  <span className="absolute right-2 top-2 rounded bg-white/90 px-1.5 text-xs text-stone-600">
-                    {index + 1}
-                  </span>
-                ) : null}
               </p>
               <div className="space-y-2 p-3">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={index === 0}
+                    onClick={() => void onMove(m.id, "up")}
+                  >
+                    Up
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={index === images.length - 1}
+                    onClick={() => void onMove(m.id, "down")}
+                  >
+                    Down
+                  </Button>
+                  {m.id !== coverId ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void onSetCover(m.id)}
+                    >
+                      Set as cover
+                    </Button>
+                  ) : null}
+                </div>
                 <Textarea
                   className="min-h-[64px] text-xs"
                   placeholder="Describe this photo for accessibility"
-                  defaultValue={m.alt ?? ""}
-                  readOnly
-                  title="Alt text editing will sync with media updates soon"
+                  value={displayAlt(m, index)}
+                  onChange={(e) =>
+                    setAltDraft((d) => ({ ...d, [m.id]: e.target.value }))
+                  }
+                  onBlur={(e) => void commitAlt(m.id, index, e.target.value)}
                 />
-                {!m.alt?.trim() ? (
-                  <p className="text-xs text-amber-800">
-                    Alt text helps shoppers using screen readers.
-                  </p>
-                ) : null}
                 <button
                   type="button"
                   className={plainLinkClassName({ tone: "muted", size: "xs" })}

@@ -10,10 +10,10 @@ import {
   createAdminProduct,
   deleteProductMedia,
   updateAdminProduct,
-  uploadProductImage,
   type AdminProductDetail,
   type CreateProductInput,
 } from "@/lib/admin-catalog";
+import { revalidateStorefrontCatalog } from "@/lib/revalidate-catalog-client";
 import { plainLinkClassName } from "@/lib/plain-link";
 import { slugifyProductName } from "@/lib/slugify";
 import { EXAMPLE_WIZARD_BASICS } from "./constants";
@@ -31,6 +31,13 @@ import {
   validateVariantRows,
   variantsToRows,
 } from "./shared";
+import {
+  moveImage,
+  patchImageAlt,
+  setCoverImage,
+  uploadImagesWithProgress,
+} from "./product-media-actions";
+import type { UploadProgressItem } from "./step-photos";
 
 type Props = {
   initialProduct?: AdminProductDetail;
@@ -81,6 +88,12 @@ export function ProductListingWizard({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [saveNote, setSaveNote] = useState<string | null>(null);
   const [skuErrors, setSkuErrors] = useState<Record<string, string>>({});
+  const [collectionSlug, setCollectionSlug] = useState(
+    initialProduct?.collectionSlugs[0] ?? "",
+  );
+  const [uploadProgress, setUploadProgress] = useState<UploadProgressItem[]>(
+    [],
+  );
 
   const effectiveSlug = useMemo(() => {
     if (basics.slugManual) return basics.slug.trim();
@@ -100,7 +113,8 @@ export function ProductListingWizard({
   const step1Issues =
     (colourMissing ? 1 : 0) +
     (!nameValid ? 1 : 0) +
-    (!slugValid ? 1 : 0);
+    (!slugValid ? 1 : 0) +
+    (!collectionSlug ? 1 : 0);
 
   const coverUrl = product?.media.find((m) => m.kind === "image")?.url ?? null;
   const minPriceKobo = useMemo(() => {
@@ -131,9 +145,10 @@ export function ProductListingWizard({
       laceType: basics.laceType,
       isNewSeason: basics.isNewSeason,
       isPublished,
+      collectionSlugs: collectionSlug ? [collectionSlug] : [],
       variants,
     }),
-    [basics, effectiveSlug, isPublished],
+    [basics, collectionSlug, effectiveSlug, isPublished],
   );
 
   async function persistDraft(
@@ -225,7 +240,8 @@ export function ProductListingWizard({
     if (step === 4) {
       setBusy(true);
       try {
-        await persistDraft(rowsToVariants(variantRows));
+        const saved = await persistDraft(rowsToVariants(variantRows));
+        await revalidateStorefrontCatalog({ slug: saved.slug });
         toast.success(isPublished ? "Product published" : "Product saved");
         router.push("/admin/catalog");
       } catch (err) {
@@ -273,29 +289,63 @@ export function ProductListingWizard({
     if (!productId) return;
     setUploadError(null);
     setUploading(true);
-    const sortBase = product?.media.length ?? 0;
+    setUploadProgress([]);
+    const sortBase = product?.media.filter((m) => m.kind === "image").length ?? 0;
     try {
-      let latest = product;
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i]!;
-        const contentType = file.type;
-        if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
-          setUploadError(`${file.name}: only JPG, PNG or WebP files can be uploaded.`);
-          continue;
-        }
-        if (file.size > 8 * 1024 * 1024) {
-          setUploadError(`${file.name}: max size is 8 MB.`);
-          continue;
-        }
-        latest = await uploadProductImage(productId, file, {
-          sortOrder: sortBase + i,
-        });
-      }
-      if (latest) setProduct(latest);
+      const latest = await uploadImagesWithProgress(
+        productId,
+        basics.name.trim(),
+        files,
+        sortBase,
+        setUploadProgress,
+      );
+      setProduct(latest);
+      await revalidateStorefrontCatalog({ slug: effectiveSlug });
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
+      setUploadProgress([]);
+    }
+  }
+
+  async function handleAltChange(mediaId: string, alt: string) {
+    if (!productId) return;
+    try {
+      const updated = await patchImageAlt(productId, mediaId, alt);
+      setProduct(updated);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save alt text");
+    }
+  }
+
+  async function handleMoveMedia(
+    mediaId: string,
+    direction: "up" | "down",
+  ) {
+    if (!productId || !product) return;
+    try {
+      const updated = await moveImage(
+        productId,
+        product.media,
+        mediaId,
+        direction,
+      );
+      if (!updated) return;
+      setProduct(updated);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not reorder photo");
+    }
+  }
+
+  async function handleSetCover(mediaId: string) {
+    if (!productId || !product) return;
+    try {
+      const updated = await setCoverImage(productId, product.media, mediaId);
+      if (!updated) return;
+      setProduct(updated);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not set cover");
     }
   }
 
@@ -364,18 +414,25 @@ export function ProductListingWizard({
             <StepBasics
               values={basics}
               onChange={(patch) => setBasics((b) => ({ ...b, ...patch }))}
-              colourError={colourMissing && basics.name.length > 0}
+              colourError={colourMissing}
               slugPath={`/shop/${effectiveSlug || "…"}`}
+              collectionSlug={collectionSlug}
+              onCollectionSlug={setCollectionSlug}
             />
           ) : null}
           {step === 2 ? (
             <StepPhotos
               productId={productId}
+              productName={basics.name}
               media={product?.media ?? []}
               uploading={uploading}
               uploadError={uploadError}
+              uploadProgress={uploadProgress}
               onUploadFiles={handleUpload}
               onRemove={handleRemoveMedia}
+              onAltChange={handleAltChange}
+              onMove={handleMoveMedia}
+              onSetCover={handleSetCover}
             />
           ) : null}
           {step === 3 ? (
@@ -393,9 +450,13 @@ export function ProductListingWizard({
               onCreateRows={createVariantRows}
               onApplyBulk={applyBulk}
               onRowChange={(key, patch) =>
-                setVariantRows((rows) =>
-                  rows.map((r) => (r.key === key ? { ...r, ...patch } : r)),
-                )
+                setVariantRows((rows) => {
+                  const next = rows.map((r) =>
+                    r.key === key ? { ...r, ...patch } : r,
+                  );
+                  setSkuErrors(validateVariantRows(next));
+                  return next;
+                })
               }
               onRemoveRow={(key) =>
                 setVariantRows((rows) => rows.filter((r) => r.key !== key))
@@ -447,6 +508,9 @@ export function ProductListingWizard({
           coverUrl={coverUrl}
           isDraft={!isPublished}
           minPriceKobo={minPriceKobo}
+          hasRealVariants={variantRows.some(
+            (r) => Number.parseFloat(r.priceNaira) > 0,
+          )}
         />
       </div>
 

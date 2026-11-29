@@ -59,9 +59,12 @@ function apiBase() {
   return publicApiUrl();
 }
 
-async function catalogGet<T>(path: string): Promise<T> {
+async function catalogGet<T>(
+  path: string,
+  tags: string[] = ["catalog"],
+): Promise<T> {
   return fetchCatalogJson<T>(`${apiBase()}${path}`, {
-    next: { revalidate: 30 },
+    next: { revalidate: 30, tags },
   });
 }
 
@@ -84,7 +87,10 @@ export function listProducts(params?: Record<string, string>) {
 }
 
 export function getProduct(slug: string) {
-  return catalogGet<ProductDetail>(`/products/${slug}`);
+  return catalogGet<ProductDetail>(`/products/${slug}`, [
+    "catalog",
+    `product-${slug}`,
+  ]);
 }
 
 export function listCollections() {
