@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FinanceDateRange } from "@/components/admin/finance/finance-date-range";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
@@ -21,9 +22,11 @@ const KINDS = [
 ] as const;
 
 export default function FinanceJournalPage() {
+  const searchParams = useSearchParams();
+  const initialAccount = searchParams.get("accountCode") ?? "";
   const rangeCtl = useFinanceRange("all");
   const [kind, setKind] = useState("");
-  const [accountCode, setAccountCode] = useState("");
+  const [accountCode, setAccountCode] = useState(initialAccount);
   const [accounts, setAccounts] = useState<LedgerAccountRow[]>([]);
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [error, setError] = useState<string | null>(null);

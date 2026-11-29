@@ -41,6 +41,7 @@ const topNavItems = [
 
 const financeNavItems = [
   { href: "/admin/finance", label: "Overview", exact: true },
+  { href: "/admin/finance/accounts", label: "Accounts" },
   { href: "/admin/finance/orders", label: "Orders" },
   { href: "/admin/finance/refunds", label: "Refunds" },
   { href: "/admin/finance/settlements", label: "Settlements" },

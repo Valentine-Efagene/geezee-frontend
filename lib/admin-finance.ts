@@ -64,7 +64,8 @@ export type RefundListRow = {
 export type LedgerAccountRow = {
   code: string;
   name: string;
-  type: string;
+  type: "asset" | "revenue" | "contra_revenue" | string;
+  balanceKobo?: number;
 };
 
 export type RefundContext = {
