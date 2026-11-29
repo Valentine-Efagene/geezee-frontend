@@ -96,3 +96,8 @@ export function getProduct(slug: string) {
 export function listCollections() {
   return catalogGet<CollectionListItem[]>("/collections");
 }
+
+export async function fetchPublishedProductSlugs(): Promise<string[]> {
+  const items = await listProducts();
+  return items.map((p) => p.slug);
+}

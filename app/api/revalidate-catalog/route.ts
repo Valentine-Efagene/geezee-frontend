@@ -33,6 +33,7 @@ export async function POST(request: Request) {
 
   const profile = "max" as const;
   revalidateTag("catalog", profile);
+  revalidateTag("store-settings", profile);
   revalidatePath("/");
   revalidatePath("/shop");
 

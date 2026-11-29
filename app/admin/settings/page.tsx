@@ -1,0 +1,132 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { SpinnerButtonContent } from "@/components/ui/spinner-button";
+import {
+  getAdminShopSettings,
+  updateAdminShopSettings,
+  type AdminShopSettings,
+} from "@/lib/admin-settings";
+
+export default function AdminSettingsPage() {
+  const [settings, setSettings] = useState<AdminShopSettings | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(() => {
+    getAdminShopSettings()
+      .then(setSettings)
+      .catch((err) =>
+        toast.error(err instanceof Error ? err.message : "Could not load settings"),
+      );
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function save() {
+    if (!settings) return;
+    setSaving(true);
+    try {
+      const updated = await updateAdminShopSettings({
+        contactEmail: settings.contactEmail,
+        contactPhone: settings.contactPhone,
+        whatsappNumber: settings.whatsappNumber,
+        instagramUrl: settings.instagramUrl,
+        tiktokUrl: settings.tiktokUrl,
+        facebookUrl: settings.facebookUrl,
+        twitterUrl: settings.twitterUrl,
+        businessAddress: settings.businessAddress,
+        defaultDeliveryFeeKobo: settings.defaultDeliveryFeeKobo,
+        geonamesUsername: settings.geonamesUsername,
+      });
+      setSettings(updated);
+      toast.success("Settings saved");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!settings) {
+    return <p className="text-sm text-stone-600">Loading settings…</p>;
+  }
+
+  function patch(partial: Partial<AdminShopSettings>) {
+    setSettings((s) => (s ? { ...s, ...partial } : s));
+  }
+
+  return (
+    <div className="mx-auto max-w-xl space-y-8">
+      <header>
+        <h1 className="font-serif text-2xl text-stone-900">Store settings</h1>
+        <p className="mt-2 text-sm text-stone-600">
+          Contact details and social links on the storefront footer and contact
+          page.
+        </p>
+      </header>
+      <div className="space-y-4">
+        <label className="block text-sm">
+          <span className="text-stone-600">WhatsApp number (E.164)</span>
+          <Input
+            className="mt-1"
+            value={settings.whatsappNumber ?? ""}
+            onChange={(e) => patch({ whatsappNumber: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-stone-600">Contact email</span>
+          <Input
+            className="mt-1"
+            type="email"
+            value={settings.contactEmail ?? ""}
+            onChange={(e) => patch({ contactEmail: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-stone-600">Contact phone</span>
+          <Input
+            className="mt-1"
+            value={settings.contactPhone ?? ""}
+            onChange={(e) => patch({ contactPhone: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-stone-600">Business address</span>
+          <Textarea
+            className="mt-1"
+            rows={3}
+            value={settings.businessAddress ?? ""}
+            onChange={(e) => patch({ businessAddress: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-stone-600">Instagram URL</span>
+          <Input
+            className="mt-1"
+            value={settings.instagramUrl ?? ""}
+            onChange={(e) => patch({ instagramUrl: e.target.value })}
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-stone-600">TikTok URL</span>
+          <Input
+            className="mt-1"
+            value={settings.tiktokUrl ?? ""}
+            onChange={(e) => patch({ tiktokUrl: e.target.value })}
+          />
+        </label>
+      </div>
+      <Button type="button" onClick={() => void save()} disabled={saving}>
+        <SpinnerButtonContent pending={saving} label="Save settings">
+          Save settings
+        </SpinnerButtonContent>
+      </Button>
+    </div>
+  );
+}

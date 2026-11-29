@@ -28,6 +28,11 @@ const topNavItems = [
     match: (p: string) => p.startsWith("/admin/catalog"),
   },
   {
+    href: "/admin/settings",
+    label: "Settings",
+    match: (p: string) => p.startsWith("/admin/settings"),
+  },
+  {
     href: "/admin/email-templates",
     label: "Email templates",
     match: (p: string) => p.startsWith("/admin/email-templates"),

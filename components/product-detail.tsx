@@ -171,13 +171,23 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               <Disclosure title="Delivery">
                 <p>
                   Nationwide shipping. Typical timelines and fees are in our{" "}
-                  <PlainLink href="/policies/shipping-delivery" tone="default">
+                  <PlainLink href="/shipping" tone="default">
                     shipping policy
                   </PlainLink>
                   .
                 </p>
               </Disclosure>
             )}
+            <Disclosure title="Returns">
+              <p>
+                See our{" "}
+                <PlainLink href="/returns" tone="default">
+                  returns policy
+                </PlainLink>{" "}
+                for eligibility, timelines, and how refunds work after your
+                order is delivered.
+              </p>
+            </Disclosure>
           </div>
         </div>
       </div>

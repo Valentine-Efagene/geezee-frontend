@@ -6,7 +6,6 @@ import { AnnouncementBar } from "@/components/announcement-bar";
 import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { BagDrawer } from "@/components/bag/bag-drawer";
 import { SearchProvider } from "@/components/search/search-provider";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StorefrontChromeProvider } from "@/components/storefront-chrome-context";
 import { StorefrontMain } from "@/components/storefront-main";
@@ -38,6 +37,6 @@ export function StorefrontLayoutShell({ children }: { children: ReactNode }) {
           </>
         )}
       </SearchProvider>
-    </StorefrontChromeProvider>
+            {footer}
   );
 }

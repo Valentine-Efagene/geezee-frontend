@@ -1,6 +1,6 @@
 import { Logo } from "@/components/logo";
 import { PlainLink } from "@/components/ui/plain-link";
-import { whatsappSupportUrl } from "@/lib/contact";
+import { getStoreContact, getWhatsappSupportUrl } from "@/lib/store-settings";
 
 const shopLinks = [
   { href: "/shop", label: "Shop all" },
@@ -14,15 +14,18 @@ type FooterItem = { href: string; label: string; external?: boolean };
 const helpLinks: FooterItem[] = [
   { href: "/login", label: "Sign in" },
   { href: "/dashboard", label: "Your orders" },
-  { href: "/policies", label: "All policies" },
-  { href: whatsappSupportUrl, label: "Questions on WhatsApp", external: true },
+  { href: "/contact", label: "Contact" },
+  { href: "/about", label: "About" },
 ];
 
 const policyLinks: FooterItem[] = [
-  { href: "/policies/shipping-delivery", label: "Shipping & delivery" },
-  { href: "/policies/returns", label: "Returns & refunds" },
-  { href: "/policies/privacy", label: "Privacy" },
-  { href: "/policies/terms", label: "Terms" },
+  { href: "/shipping", label: "Shipping" },
+  { href: "/returns", label: "Returns" },
+  { href: "/exchanges", label: "Exchanges" },
+  { href: "/cancellations", label: "Cancellations" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/policies", label: "All policies" },
 ];
 
 function FooterLink({
@@ -46,8 +49,19 @@ function FooterLink({
   );
 }
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const year = new Date().getFullYear();
+  const [store, whatsappUrl] = await Promise.all([
+    getStoreContact(),
+    getWhatsappSupportUrl(),
+  ]);
+
+  const socials = [
+    { label: "Instagram", href: store.instagramUrl },
+    { label: "TikTok", href: store.tiktokUrl },
+    { label: "Facebook", href: store.facebookUrl },
+    { label: "X", href: store.twitterUrl },
+  ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
   return (
     <footer className="border-t border-stone-800 bg-stone-950 text-stone-300">
@@ -62,6 +76,15 @@ export function SiteFooter() {
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-400">
               Premium wigs and lace units from Nigeria.
             </p>
+            {socials.length ? (
+              <ul className="mt-4 flex flex-wrap gap-3">
+                {socials.map((s) => (
+                  <li key={s.label}>
+                    <FooterLink href={s.href} label={s.label} external />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           <nav aria-label="Shop">
@@ -84,13 +107,16 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2.5">
               {helpLinks.map((item) => (
                 <li key={item.href}>
-                  <FooterLink
-                    href={item.href}
-                    label={item.label}
-                    external={item.external}
-                  />
+                  <FooterLink href={item.href} label={item.label} />
                 </li>
               ))}
+              <li>
+                <FooterLink
+                  href={whatsappUrl}
+                  label="WhatsApp"
+                  external
+                />
+              </li>
             </ul>
           </nav>
 
@@ -129,7 +155,7 @@ export function SiteFooter() {
         <div className="mt-12 flex flex-col gap-4 border-t border-stone-800 pt-8 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Geezee Hairs. All rights reserved.</p>
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
-            {policyLinks.map((item) => (
+            {policyLinks.slice(0, 4).map((item) => (
               <li key={item.href}>
                 <FooterLink href={item.href} label={item.label} />
               </li>
