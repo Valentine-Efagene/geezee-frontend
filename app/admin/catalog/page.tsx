@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Button, linkButtonClassName } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import {
   listAdminProducts,
   type AdminProductListItem,
 } from "@/lib/admin-catalog";
+import { defaultProductImage } from "@/lib/placeholder-media";
 
 function formatNaira(kobo: number) {
   return new Intl.NumberFormat("en-NG", {
@@ -75,12 +77,22 @@ export default function AdminCatalogPage() {
       {loading ? (
         <PageLoader className="mt-4 py-10" label="Loading catalog" />
       ) : (
-        <ul className="mt-6 divide-y divide-stone-200 border border-stone-200 rounded-lg bg-white">
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((p) => (
             <li
               key={p.id}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
+              className="flex flex-col overflow-hidden rounded-lg border border-stone-200 bg-white"
             >
+              <div className="relative aspect-[4/3] bg-stone-100">
+                <Image
+                  src={p.imageUrl ?? defaultProductImage}
+                  alt={p.name}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 640px) 100vw, 33vw"
+                />
+              </div>
+              <div className="flex flex-1 flex-col gap-3 p-4">
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-stone-900">{p.name}</p>
                 <p className="text-xs text-stone-500">
@@ -112,6 +124,7 @@ export default function AdminCatalogPage() {
                 >
                   Delete
                 </Button>
+              </div>
               </div>
             </li>
           ))}
