@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -11,6 +18,7 @@ import {
   deleteAdminProduct,
   deleteProductMedia,
   listAdminCollections,
+  reorderProductMedia,
   updateAdminProduct,
   type AdminProductDetail,
   type CreateProductInput,
@@ -24,6 +32,7 @@ import { StepPhotos } from "./step-photos";
 import { StepPublishing } from "./step-publishing";
 import { StepVariants } from "./step-variants";
 import {
+  placeholderVariant,
   productToBasics,
   randomKey,
   rowsToVariants,
@@ -31,9 +40,11 @@ import {
   variantsToRows,
 } from "./shared";
 import {
-  moveImage,
+  createMediaReorderSync,
+  imageIdsInOrder,
+  moveImageLocally,
   patchImageAlt,
-  setCoverImage,
+  setCoverImageLocally,
   uploadImagesWithProgress,
 } from "./product-media-actions";
 import type { UploadProgressItem } from "./step-photos";
@@ -76,9 +87,18 @@ export function ProductEditView({
   const [dirty, setDirty] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<UploadProgressItem[]>([]);
   const [publishBusy, setPublishBusy] = useState(false);
+  const [mediaReorderBusy, setMediaReorderBusy] = useState(false);
 
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const lastSavedSlugRef = useRef(initialProduct.slug);
+  const productRef = useRef(initialProduct);
+  const mediaSyncRef = useRef<ReturnType<typeof createMediaReorderSync> | null>(
+    null,
+  );
+
+  useLayoutEffect(() => {
+    productRef.current = product;
+  }, [product]);
 
   useEffect(() => {
     setProduct(initialProduct);
@@ -93,6 +113,14 @@ export function ProductEditView({
       .then(setCollections)
       .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    mediaSyncRef.current = createMediaReorderSync(
+      productId,
+      (next) => setProduct(next),
+      setMediaReorderBusy,
+    );
+  }, [productId]);
 
   const effectiveSlug = basics.slug.trim();
   const colourMissing = !basics.colour.trim();
@@ -127,25 +155,45 @@ export function ProductEditView({
       isNewSeason: basics.isNewSeason,
       isPublished,
       collectionSlugs,
-      variants: rowsToVariants(variantRows),
+      variants:
+        variantRows.length > 0
+          ? rowsToVariants(variantRows)
+          : placeholderVariant(effectiveSlug),
     };
   }, [basics, collectionSlugs, effectiveSlug, isPublished, variantRows]);
 
   async function handleSave() {
-    if (!basics.name.trim() || !basics.colour.trim() || !variantRows.length) {
-      toast.error("Fix required fields in Basics and Variants");
+    if (!basics.name.trim() || !basics.colour.trim()) {
+      toast.error("Fix required fields in Basics");
       return;
     }
-    const errors = validateVariantRows(variantRows);
-    setSkuErrors(errors);
-    if (Object.keys(errors).length) {
-      toast.error("Fix variant errors before saving");
+    if (isPublished && !variantRows.length) {
+      toast.error("Add at least one variant before saving a published product");
       scrollToSection("variants");
       return;
+    }
+    if (variantRows.length) {
+      const errors = validateVariantRows(variantRows);
+      setSkuErrors(errors);
+      if (Object.keys(errors).length) {
+        toast.error("Fix variant errors before saving");
+        scrollToSection("variants");
+        return;
+      }
     }
 
     setSaving(true);
     try {
+      if (mediaSyncRef.current) {
+        await mediaSyncRef.current.schedule(
+          imageIdsInOrder(productRef.current.media),
+        );
+      } else if (imageIdsInOrder(productRef.current.media).length > 0) {
+        await reorderProductMedia(
+          productId,
+          imageIdsInOrder(productRef.current.media),
+        );
+      }
       const updated = await updateAdminProduct(productId, buildPayload());
       setProduct(updated);
       setVariantRows(variantsToRows(updated));
@@ -246,36 +294,24 @@ export function ProductEditView({
     }
   }
 
-  async function handleMoveMedia(
-    mediaId: string,
-    direction: "up" | "down",
-  ) {
-    try {
-      const updated = await moveImage(
-        productId,
-        product.media,
-        mediaId,
-        direction,
-      );
-      if (!updated) return;
-      setProduct(updated);
+  function handleMoveMedia(mediaId: string, direction: "up" | "down") {
+    setProduct((prev) => {
+      const next = moveImageLocally(prev, mediaId, direction);
+      if (!next) return prev;
       markDirty();
-      await revalidateStorefrontCatalog({ slug: effectiveSlug });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not reorder photo");
-    }
+      void mediaSyncRef.current?.schedule(imageIdsInOrder(next.media));
+      return next;
+    });
   }
 
-  async function handleSetCover(mediaId: string) {
-    try {
-      const updated = await setCoverImage(productId, product.media, mediaId);
-      if (!updated) return;
-      setProduct(updated);
+  function handleSetCover(mediaId: string) {
+    setProduct((prev) => {
+      const next = setCoverImageLocally(prev, mediaId);
+      if (!next) return prev;
       markDirty();
-      await revalidateStorefrontCatalog({ slug: effectiveSlug });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not set cover");
-    }
+      void mediaSyncRef.current?.schedule(imageIdsInOrder(next.media));
+      return next;
+    });
   }
 
   async function handleRemoveMedia(mediaId: string) {
@@ -436,6 +472,7 @@ export function ProductEditView({
                 onAltChange={handleAltChange}
                 onMove={handleMoveMedia}
                 onSetCover={handleSetCover}
+                reorderBusy={mediaReorderBusy}
               />
             </div>
 

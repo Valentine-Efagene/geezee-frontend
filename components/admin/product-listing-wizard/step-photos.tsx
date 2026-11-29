@@ -22,8 +22,9 @@ type Props = {
   onUploadFiles: (files: FileList) => Promise<void>;
   onRemove: (mediaId: string) => Promise<void>;
   onAltChange: (mediaId: string, alt: string) => Promise<void>;
-  onMove: (mediaId: string, direction: "up" | "down") => Promise<void>;
-  onSetCover: (mediaId: string) => Promise<void>;
+  onMove: (mediaId: string, direction: "up" | "down") => void | Promise<void>;
+  onSetCover: (mediaId: string) => void | Promise<void>;
+  reorderBusy?: boolean;
 };
 
 const ACCEPT = "image/jpeg,image/png,image/webp";
@@ -40,6 +41,7 @@ export function StepPhotos({
   onAltChange,
   onMove,
   onSetCover,
+  reorderBusy = false,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -175,7 +177,7 @@ export function StepPhotos({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    disabled={index === 0}
+                    disabled={index === 0 || reorderBusy}
                     onClick={() => void onMove(m.id, "up")}
                   >
                     Up
@@ -184,7 +186,7 @@ export function StepPhotos({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    disabled={index === images.length - 1}
+                    disabled={index === images.length - 1 || reorderBusy}
                     onClick={() => void onMove(m.id, "down")}
                   >
                     Down
@@ -194,6 +196,7 @@ export function StepPhotos({
                       type="button"
                       variant="ghost"
                       size="sm"
+                      disabled={reorderBusy}
                       onClick={() => void onSetCover(m.id)}
                     >
                       Set as cover

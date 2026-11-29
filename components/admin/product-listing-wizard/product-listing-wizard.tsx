@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
@@ -32,9 +32,11 @@ import {
   variantsToRows,
 } from "./shared";
 import {
-  moveImage,
+  createMediaReorderSync,
+  imageIdsInOrder,
+  moveImageLocally,
   patchImageAlt,
-  setCoverImage,
+  setCoverImageLocally,
   uploadImagesWithProgress,
 } from "./product-media-actions";
 import type { UploadProgressItem } from "./step-photos";
@@ -94,6 +96,22 @@ export function ProductListingWizard({
   const [uploadProgress, setUploadProgress] = useState<UploadProgressItem[]>(
     [],
   );
+  const [mediaReorderBusy, setMediaReorderBusy] = useState(false);
+  const mediaSyncRef = useRef<ReturnType<typeof createMediaReorderSync> | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!productId) {
+      mediaSyncRef.current = null;
+      return;
+    }
+    mediaSyncRef.current = createMediaReorderSync(
+      productId,
+      (next) => setProduct(next),
+      setMediaReorderBusy,
+    );
+  }, [productId]);
 
   const effectiveSlug = useMemo(() => {
     if (basics.slugManual) return basics.slug.trim();
@@ -319,34 +337,26 @@ export function ProductListingWizard({
     }
   }
 
-  async function handleMoveMedia(
-    mediaId: string,
-    direction: "up" | "down",
-  ) {
-    if (!productId || !product) return;
-    try {
-      const updated = await moveImage(
-        productId,
-        product.media,
-        mediaId,
-        direction,
-      );
-      if (!updated) return;
-      setProduct(updated);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not reorder photo");
-    }
+  function handleMoveMedia(mediaId: string, direction: "up" | "down") {
+    if (!productId) return;
+    setProduct((prev) => {
+      if (!prev) return prev;
+      const next = moveImageLocally(prev, mediaId, direction);
+      if (!next) return prev;
+      void mediaSyncRef.current?.schedule(imageIdsInOrder(next.media));
+      return next;
+    });
   }
 
-  async function handleSetCover(mediaId: string) {
-    if (!productId || !product) return;
-    try {
-      const updated = await setCoverImage(productId, product.media, mediaId);
-      if (!updated) return;
-      setProduct(updated);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not set cover");
-    }
+  function handleSetCover(mediaId: string) {
+    if (!productId) return;
+    setProduct((prev) => {
+      if (!prev) return prev;
+      const next = setCoverImageLocally(prev, mediaId);
+      if (!next) return prev;
+      void mediaSyncRef.current?.schedule(imageIdsInOrder(next.media));
+      return next;
+    });
   }
 
   async function handleRemoveMedia(mediaId: string) {
@@ -428,6 +438,7 @@ export function ProductListingWizard({
               uploading={uploading}
               uploadError={uploadError}
               uploadProgress={uploadProgress}
+              reorderBusy={mediaReorderBusy}
               onUploadFiles={handleUpload}
               onRemove={handleRemoveMedia}
               onAltChange={handleAltChange}

@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/cn";
 import { plainLinkClassName } from "@/lib/plain-link";
 import { DENSITY_OPTIONS, LENGTH_CHIPS } from "./constants";
+import { sanitizeNairaInput } from "./shared";
 
 export type VariantRow = {
   key: string;
@@ -134,6 +135,14 @@ export function StepVariants({
         </Button>
       </div>
 
+      {rows.length === 0 ? (
+        <p className="rounded-none border border-dashed border-stone-300 bg-stone-50 px-4 py-8 text-center text-sm text-stone-600">
+          Pick lengths and click <strong className="font-medium">Create rows</strong>{" "}
+          to add variants and set prices.
+        </p>
+      ) : null}
+
+      {rows.length > 0 ? (
       <div className="flex flex-wrap items-end gap-3 rounded-none border border-stone-200 bg-stone-50 p-4">
         <span className="w-full text-xs font-medium uppercase tracking-wider text-stone-500">
           Set for all rows
@@ -143,8 +152,11 @@ export function StepVariants({
           <Input
             className="mt-1 w-32"
             inputMode="decimal"
+            min={0}
             value={bulkPrice}
-            onChange={(e) => onBulkPrice(e.target.value)}
+            onChange={(e) =>
+              onBulkPrice(sanitizeNairaInput(e.target.value))
+            }
           />
         </label>
         <label className="text-sm">
@@ -160,7 +172,9 @@ export function StepVariants({
           Apply to all rows
         </Button>
       </div>
+      ) : null}
 
+      {rows.length > 0 ? (
       <div className="max-w-full overflow-x-auto rounded-none border border-stone-200">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500">
@@ -219,7 +233,9 @@ export function StepVariants({
                       min={0}
                       value={row.priceNaira}
                       onChange={(e) =>
-                        onRowChange(row.key, { priceNaira: e.target.value })
+                        onRowChange(row.key, {
+                          priceNaira: sanitizeNairaInput(e.target.value),
+                        })
                       }
                     />
                   </td>
@@ -265,7 +281,9 @@ export function StepVariants({
           </tbody>
         </table>
       </div>
+      ) : null}
 
+      {rows.length > 0 ? (
       <button
         type="button"
         className={plainLinkClassName({
@@ -277,6 +295,7 @@ export function StepVariants({
       >
         + Add a variant
       </button>
+      ) : null}
 
       <p className="text-sm text-stone-600">
         {rows.length} variant{rows.length === 1 ? "" : "s"}

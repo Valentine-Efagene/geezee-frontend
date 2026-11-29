@@ -24,8 +24,28 @@ export function productToBasics(p: AdminProductDetail): BasicsFormState {
   };
 }
 
+export function isPlaceholderVariant(
+  v: AdminProductDetail["variants"][number],
+): boolean {
+  return (
+    v.sku.endsWith("-draft") &&
+    v.label === "Draft" &&
+    v.priceKobo === 100 &&
+    (v.stock ?? 0) === 0
+  );
+}
+
+export function sanitizeNairaInput(raw: string): string {
+  const stripped = raw.replace(/-/g, "").replace(/[^\d.]/g, "");
+  const dot = stripped.indexOf(".");
+  if (dot === -1) return stripped;
+  const head = stripped.slice(0, dot);
+  const tail = stripped.slice(dot + 1).replace(/\./g, "");
+  return `${head}.${tail}`;
+}
+
 export function variantsToRows(p: AdminProductDetail): VariantRow[] {
-  return p.variants.map((v) => ({
+  return p.variants.filter((v) => !isPlaceholderVariant(v)).map((v) => ({
     key: v.id,
     sku: v.sku,
     label: v.label,
