@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   COLOUR_OPTIONS,
   LACE_OPTIONS,
+  RANGE_OPTIONS,
   SORT_OPTIONS,
   TEXTURE_OPTIONS,
 } from "@/lib/shop-filter-options";
@@ -247,6 +248,18 @@ function FilterSheet({
         <div className="mt-8 flex-1 space-y-8 overflow-y-auto">
           <section>
             <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
+              Range
+            </p>
+            <div className="mt-3 border-b border-stone-200 pb-4">
+              <FilterSegment
+                options={RANGE_OPTIONS}
+                value={draft.collection}
+                onChange={(collection) => set({ collection })}
+              />
+            </div>
+          </section>
+          <section>
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
               Texture
             </p>
             <div className="mt-3 border-b border-stone-200 pb-4">
@@ -341,6 +354,8 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
   const [draft, setDraft] = useState<FilterState>(() => readFilters(params));
 
   const active = readFilters(params);
+  const rangeLabel =
+    RANGE_OPTIONS.find((r) => r.value === active.collection)?.label ?? "All";
   const colourLabel =
     COLOUR_OPTIONS.find((c) => c.value === active.colour)?.label ?? "All";
   const sortLabel =
@@ -380,7 +395,18 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
     <>
       <div className="mt-8 border-y border-stone-200 py-4">
         <div className="hidden flex-col gap-4 lg:flex lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 xl:gap-x-8">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
+                Range
+              </span>
+              <FilterSegment
+                options={RANGE_OPTIONS}
+                value={active.collection}
+                onChange={(collection) => patch({ collection })}
+              />
+            </div>
+            <span className="hidden h-4 w-px bg-stone-200 lg:block" aria-hidden />
             <FilterSegment
               options={TEXTURE_OPTIONS}
               value={active.texture}
@@ -455,7 +481,9 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
             onClick={openSheet}
           >
             Filter
-            {hasActiveFilters ? (
+            {active.collection ? (
+              <span className="ml-1 text-stone-500">· {rangeLabel}</span>
+            ) : hasActiveFilters ? (
               <span className="ml-1 text-stone-500">· on</span>
             ) : null}
           </Button>

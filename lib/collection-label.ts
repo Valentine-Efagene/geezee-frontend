@@ -4,11 +4,14 @@ const LABELS: Record<string, string> = {
 };
 
 /** First known range slug for product eyebrows (GHG-style). */
-export function primaryCollectionEyebrow(slugs: string[]): string | null {
+export function primaryCollectionEyebrow(
+  slugs: string[] | null | undefined,
+): string | null {
+  const list = slugs ?? [];
   for (const key of ["elite", "classic"] as const) {
-    if (slugs.includes(key)) return LABELS[key];
+    if (list.includes(key)) return LABELS[key];
   }
-  const first = slugs[0];
+  const first = list[0];
   if (!first) return null;
   if (first === "all-wigs") return null;
   return LABELS[first] ?? first.replace(/-/g, " ");

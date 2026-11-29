@@ -11,6 +11,7 @@ import { UserIcon } from "@/components/icons/user-icon";
 import { Logo } from "@/components/logo";
 import { StorefrontPrimaryNav } from "@/components/storefront-primary-nav";
 import { ShoppingRegionControl } from "@/components/shopping-region-control";
+import { useSearch } from "@/components/search/search-provider";
 import { useStorefrontChrome } from "@/components/storefront-chrome-context";
 import { cn } from "@/lib/cn";
 
@@ -47,8 +48,7 @@ export function SiteHeader() {
       ? pathname === "/admin" || pathname.startsWith("/admin/")
       : pathname === "/dashboard" || pathname.startsWith("/settings");
 
-  const shopSearchActive =
-    pathname === "/shop" || pathname.startsWith("/shop/");
+  const { open: searchOpen, openSearch } = useSearch();
 
   const accountAriaLabel = !session
     ? "Sign in"
@@ -61,14 +61,16 @@ export function SiteHeader() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3 sm:gap-4 sm:py-4">
           <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-            <Link
-              href="/shop"
-              className={navIconClass(shopSearchActive, overlay)}
-              aria-label="Search shop"
-              aria-current={shopSearchActive ? "page" : undefined}
+            <button
+              type="button"
+              className={navIconClass(searchOpen, overlay)}
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              aria-haspopup="dialog"
+              onClick={openSearch}
             >
               <SearchIcon />
-            </Link>
+            </button>
             <ShoppingRegionControl className="hidden sm:block" />
           </div>
 

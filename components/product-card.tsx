@@ -11,17 +11,27 @@ import { defaultProductImage } from "@/lib/placeholder-media";
 type Props = {
   product: ProductListItem;
   showQuickAdd?: boolean;
+  /** Fires when a card link is clicked (e.g. close search overlay). */
+  onNavigate?: () => void;
 };
 
-export function ProductCard({ product, showQuickAdd = true }: Props) {
+export function ProductCard({
+  product,
+  showQuickAdd = true,
+  onNavigate,
+}: Props) {
   const image = product.imageUrl ?? defaultProductImage;
   const rangeLabel = primaryCollectionEyebrow(product.collectionSlugs ?? []);
-  const showFrom =
-    product.maxPriceKobo > product.priceKobo && product.priceKobo > 0;
+  const maxKobo = product.maxPriceKobo ?? product.priceKobo;
+  const showFrom = maxKobo > product.priceKobo && product.priceKobo > 0;
 
   return (
     <article className="group flex flex-col">
-      <Link href={`/products/${product.slug}`} className="relative block">
+      <Link
+        href={`/products/${product.slug}`}
+        className="relative block"
+        onClick={() => onNavigate?.()}
+      >
         <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-stone-100">
           <Image
             src={image}
@@ -45,6 +55,7 @@ export function ProductCard({ product, showQuickAdd = true }: Props) {
         <Link
           href={`/products/${product.slug}`}
           className="font-medium leading-snug text-stone-900"
+          onClick={() => onNavigate?.()}
         >
           {product.name}
         </Link>
@@ -63,6 +74,7 @@ export function ProductCard({ product, showQuickAdd = true }: Props) {
                 size: "xs",
                 pill: true,
               })}
+              onClick={() => onNavigate?.()}
             >
               Choose
             </Link>

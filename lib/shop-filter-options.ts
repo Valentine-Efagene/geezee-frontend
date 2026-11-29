@@ -1,3 +1,9 @@
+export const RANGE_OPTIONS = [
+  { value: "", label: "All" },
+  { value: "classic", label: "Classic" },
+  { value: "elite", label: "Elite" },
+] as const;
+
 export const TEXTURE_OPTIONS = [
   { value: "", label: "All" },
   { value: "straight", label: "Straight" },
