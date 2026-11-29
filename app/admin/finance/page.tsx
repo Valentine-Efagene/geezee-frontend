@@ -16,6 +16,8 @@ import {
   fetchPaidOrders,
   fetchRefundContext,
   formatKobo,
+  parseNairaToKobo,
+  syncPaystackSettlements,
   type FinanceSummary,
   type JournalEntry,
   type PaidOrderRow,
@@ -31,22 +33,29 @@ export default function AdminFinancePage() {
   const [selectedOrderId, setSelectedOrderId] = useState("");
   const [refundCtx, setRefundCtx] = useState<RefundContext | null>(null);
   const [deductionPercent, setDeductionPercent] = useState("");
-  const [productRefundKobo, setProductRefundKobo] = useState("");
+  const [productRefundNaira, setProductRefundNaira] = useState("");
   const [includeShipping, setIncludeShipping] = useState(false);
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
+  const [syncingSettlements, setSyncingSettlements] = useState(false);
+  const [settlementSyncMessage, setSettlementSyncMessage] = useState<
+    string | null
+  >(null);
+  const [rangePreset, setRangePreset] = useState<"month" | "all" | "custom">(
+    "month",
+  );
   const [fromDate, setFromDate] = useState(() =>
     formatLagosDateInput(startOfLagosMonth()),
   );
   const [toDate, setToDate] = useState(() => formatLagosDateInput());
 
-  const range = useMemo(
-    () => ({
+  const range = useMemo(() => {
+    if (rangePreset === "all") return {};
+    return {
       from: startOfLagosDay(parseLagosDateInput(fromDate)).toISOString(),
       to: endOfLagosDay(parseLagosDateInput(toDate)).toISOString(),
-    }),
-    [fromDate, toDate],
-  );
+    };
+  }, [rangePreset, fromDate, toDate]);
 
   const load = useCallback(async () => {
     const [summaryRes, journalRes, ordersRes] = await Promise.allSettled([
@@ -117,10 +126,10 @@ export default function AdminFinancePage() {
           shippingRefundKobo,
           note: note || undefined,
         });
-      } else if (productRefundKobo.trim()) {
+      } else if (productRefundNaira.trim()) {
         await createRefund({
           orderId: refundCtx.orderId,
-          productRefundKobo: Number(productRefundKobo),
+          productRefundKobo: parseNairaToKobo(productRefundNaira),
           shippingRefundKobo,
           note: note || undefined,
         });
@@ -134,7 +143,7 @@ export default function AdminFinancePage() {
       }
       setNote("");
       setDeductionPercent("");
-      setProductRefundKobo("");
+      setProductRefundNaira("");
       await load();
       const ctx = await fetchRefundContext(refundCtx.orderId);
       setRefundCtx(ctx);
@@ -144,6 +153,68 @@ export default function AdminFinancePage() {
       setPending(false);
     }
   }
+
+  async function handleSyncSettlements() {
+    setSyncingSettlements(true);
+    setSettlementSyncMessage(null);
+    setError(null);
+    try {
+      const result = await syncPaystackSettlements();
+      setSettlementSyncMessage(
+        `Synced ${result.scanned} settlement(s): ${result.posted} posted, ${result.duplicate} already booked, ${result.skipped} skipped.`,
+      );
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Settlement sync failed");
+    } finally {
+      setSyncingSettlements(false);
+    }
+  }
+
+  const summaryCards: {
+    label: string;
+    kobo: number;
+    scope: "period" | "balance";
+  }[] = summary
+    ? [
+        {
+          label: "Gross product",
+          kobo: summary.grossProductRevenueKobo,
+          scope: "period",
+        },
+        {
+          label: "Gross shipping",
+          kobo: summary.grossShippingRevenueKobo,
+          scope: "period",
+        },
+        { label: "Net total", kobo: summary.netTotalKobo, scope: "period" },
+        {
+          label: "Product refunds",
+          kobo: summary.productRefundsKobo,
+          scope: "period",
+        },
+        {
+          label: "Shipping refunds",
+          kobo: summary.shippingRefundsKobo,
+          scope: "period",
+        },
+        {
+          label: "Restocking withheld",
+          kobo: summary.withheldRestockingKobo,
+          scope: "period",
+        },
+        {
+          label: "Paystack clearing",
+          kobo: summary.paystackClearingBalanceKobo,
+          scope: "balance",
+        },
+        {
+          label: "Bank / cash",
+          kobo: summary.bankAndCashBalanceKobo,
+          scope: "balance",
+        },
+      ]
+    : [];
 
   return (
     <div className="min-w-0 max-w-full space-y-10">
@@ -157,13 +228,45 @@ export default function AdminFinancePage() {
           time.
         </p>
         <div className="mt-4 flex flex-wrap items-end gap-3">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`rounded border px-3 py-2 text-sm ${
+                rangePreset === "month"
+                  ? "border-stone-900 bg-stone-900 text-white"
+                  : "border-stone-300 bg-white text-stone-800"
+              }`}
+              onClick={() => {
+                setRangePreset("month");
+                setFromDate(formatLagosDateInput(startOfLagosMonth()));
+                setToDate(formatLagosDateInput());
+              }}
+            >
+              This month
+            </button>
+            <button
+              type="button"
+              className={`rounded border px-3 py-2 text-sm ${
+                rangePreset === "all"
+                  ? "border-stone-900 bg-stone-900 text-white"
+                  : "border-stone-300 bg-white text-stone-800"
+              }`}
+              onClick={() => setRangePreset("all")}
+            >
+              All time
+            </button>
+          </div>
           <label className="block text-sm">
             From
             <input
               type="date"
               className="mt-1 block rounded border border-stone-300 px-3 py-2"
               value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
+              disabled={rangePreset === "all"}
+              onChange={(e) => {
+                setRangePreset("custom");
+                setFromDate(e.target.value);
+              }}
             />
           </label>
           <label className="block text-sm">
@@ -172,10 +275,25 @@ export default function AdminFinancePage() {
               type="date"
               className="mt-1 block rounded border border-stone-300 px-3 py-2"
               value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
+              disabled={rangePreset === "all"}
+              onChange={(e) => {
+                setRangePreset("custom");
+                setToDate(e.target.value);
+              }}
             />
           </label>
+          <button
+            type="button"
+            disabled={syncingSettlements}
+            onClick={() => void handleSyncSettlements()}
+            className="rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 hover:bg-stone-50 disabled:opacity-50"
+          >
+            {syncingSettlements ? "Syncing…" : "Sync Paystack settlements"}
+          </button>
         </div>
+        {settlementSyncMessage ? (
+          <p className="mt-2 text-sm text-stone-600">{settlementSyncMessage}</p>
+        ) : null}
       </div>
 
       {error ? (
@@ -186,25 +304,21 @@ export default function AdminFinancePage() {
 
       {summary ? (
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            ["Gross product", summary.grossProductRevenueKobo],
-            ["Gross shipping", summary.grossShippingRevenueKobo],
-            ["Net total", summary.netTotalKobo],
-            ["Product refunds", summary.productRefundsKobo],
-            ["Shipping refunds", summary.shippingRefundsKobo],
-            ["Restocking withheld", summary.withheldRestockingKobo],
-            ["Paystack clearing", summary.paystackClearingBalanceKobo],
-            ["Bank / cash", summary.bankAndCashBalanceKobo],
-          ].map(([label, kobo]) => (
+          {summaryCards.map(({ label, kobo, scope }) => (
             <div
               key={label}
               className="rounded-lg border border-stone-200 bg-white p-4"
             >
               <p className="text-xs uppercase tracking-wide text-stone-500">
                 {label}
+                {scope === "balance"
+                  ? " · all-time balance"
+                  : rangePreset === "all"
+                    ? " · all time"
+                    : " · selected period"}
               </p>
               <p className="mt-1 text-lg font-medium text-stone-900">
-                {formatKobo(kobo as number)}
+                {formatKobo(kobo)}
               </p>
             </div>
           ))}
@@ -264,13 +378,15 @@ export default function AdminFinancePage() {
           </label>
 
           <label className="block text-sm">
-            Product refund (kobo, optional if using %)
+            Product refund (₦ naira, optional if using %)
             <input
               type="number"
               min={0}
+              step={0.01}
               className="mt-1 w-full rounded border border-stone-300 px-3 py-2"
-              value={productRefundKobo}
-              onChange={(e) => setProductRefundKobo(e.target.value)}
+              placeholder="e.g. 1500.00"
+              value={productRefundNaira}
+              onChange={(e) => setProductRefundNaira(e.target.value)}
             />
           </label>
 
