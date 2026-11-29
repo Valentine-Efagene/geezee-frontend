@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CatalogOfflineBanner } from "@/components/catalog-offline-banner";
-import { HeroMedia } from "@/components/hero-media";
+import { HomeHero } from "@/components/home-hero";
 import { HomeEditorialSection } from "@/components/home-editorial-section";
 import { HomeRangesSection } from "@/components/home-ranges-section";
 import { EmptyState } from "@/components/empty-state";
@@ -17,39 +17,11 @@ export default async function HomePage() {
   return (
     <>
       <CatalogOfflineBanner live={catalogLive} />
-      <section className="relative min-h-dvh overflow-hidden bg-stone-900 text-white">
-        <HeroMedia
-          imageUrl={home.heroImageUrl || defaultHeroImage}
-          alt="Geezee campaign"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-900/35 to-stone-900/20" />
-        <div className="relative mx-auto flex min-h-dvh max-w-6xl flex-col justify-end px-4 pb-16 pt-[9.5rem] sm:pt-[10.5rem]">
-          <p className="text-xs font-medium uppercase tracking-[0.25em] text-stone-200">
-            Geezee Hairs · Nigeria
-          </p>
-          <h1 className="mt-3 max-w-2xl font-serif text-4xl leading-tight sm:text-5xl md:text-6xl">
-            {home.tagline}
-          </h1>
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-stone-200 sm:text-base">
-            HD lace fronts and ready-to-wear units — natural textures, couture lengths, and
-            careful finishing in every drop.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/shop"
-              className="inline-flex rounded-sm bg-white px-6 py-3 text-sm font-medium text-stone-900"
-            >
-              Shop all wigs
-            </Link>
-            <Link
-              href="/shop?sort=newest"
-              className="inline-flex rounded-sm border border-white/40 px-6 py-3 text-sm font-medium text-white backdrop-blur-sm"
-            >
-              New this season
-            </Link>
-          </div>
-        </div>
-      </section>
+      <HomeHero
+        tagline={home.tagline}
+        heroImageUrl={home.heroImageUrl || defaultHeroImage}
+        trust={home.trust}
+      />
 
       <HomeRangesSection />
 
@@ -109,16 +81,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-stone-200 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:grid-cols-3">
-          {home.trust.map((item) => (
-            <div key={item.title} className="rounded-sm border border-stone-100 bg-[#faf8f5] p-6">
-              <h3 className="text-sm font-medium text-stone-900">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600">{item.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
     </>
   );
 }
