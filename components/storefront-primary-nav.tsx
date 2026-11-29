@@ -32,11 +32,6 @@ const LINKS = [
       !collection &&
       sort !== "newest",
   },
-  {
-    href: "/shop",
-    label: "Hair care",
-    match: () => false,
-  },
 ] as const;
 
 function navLinkClass(active: boolean, overlay: boolean) {

@@ -14,7 +14,15 @@ type FooterItem = { href: string; label: string; external?: boolean };
 const helpLinks: FooterItem[] = [
   { href: "/login", label: "Sign in" },
   { href: "/dashboard", label: "Your orders" },
+  { href: "/policies", label: "All policies" },
   { href: whatsappSupportUrl, label: "Questions on WhatsApp", external: true },
+];
+
+const policyLinks: FooterItem[] = [
+  { href: "/policies/shipping-delivery", label: "Shipping & delivery" },
+  { href: "/policies/returns", label: "Returns & refunds" },
+  { href: "/policies/privacy", label: "Privacy" },
+  { href: "/policies/terms", label: "Terms" },
 ];
 
 function FooterLink({
@@ -53,7 +61,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-stone-800 bg-stone-950 text-stone-300">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
           <div className="sm:col-span-2 lg:col-span-1">
             <Logo
               href="/"
@@ -95,6 +103,19 @@ export function SiteFooter() {
             </ul>
           </nav>
 
+          <nav aria-label="Policies">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">
+              Policies
+            </p>
+            <ul className="mt-4 space-y-2.5">
+              {policyLinks.map((item) => (
+                <li key={item.href}>
+                  <FooterLink href={item.href} label={item.label} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">
               Nigeria
@@ -112,8 +133,15 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-stone-800 pt-8 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-stone-800 pt-8 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Geezee Hairs. All rights reserved.</p>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {policyLinks.map((item) => (
+              <li key={item.href}>
+                <FooterLink href={item.href} label={item.label} />
+              </li>
+            ))}
+          </ul>
           <p className="text-stone-600">Pay in ₦</p>
         </div>
       </div>

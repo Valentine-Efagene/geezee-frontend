@@ -174,7 +174,20 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               <Disclosure title="Delivery">
                 <p>{product.deliveryInfo}</p>
               </Disclosure>
-            ) : null}
+            ) : (
+              <Disclosure title="Delivery">
+                <p>
+                  Nationwide shipping. Typical timelines and fees are in our{" "}
+                  <Link
+                    href="/policies/shipping-delivery"
+                    className="underline decoration-stone-400 underline-offset-2 hover:text-stone-900"
+                  >
+                    shipping policy
+                  </Link>
+                  .
+                </p>
+              </Disclosure>
+            )}
           </div>
         </div>
       </div>

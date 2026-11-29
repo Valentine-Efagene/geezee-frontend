@@ -258,6 +258,30 @@ export default function CheckoutPage() {
       >
         {busy ? "Redirecting to Paystack…" : "Pay with Paystack"}
       </Button>
+      <p className="mt-4 text-center text-xs leading-relaxed text-stone-500">
+        By paying, you agree to our{" "}
+        <Link
+          href="/policies/terms"
+          className="underline decoration-stone-300 underline-offset-2 hover:text-stone-800"
+        >
+          terms
+        </Link>
+        ,{" "}
+        <Link
+          href="/policies/shipping-delivery"
+          className="underline decoration-stone-300 underline-offset-2 hover:text-stone-800"
+        >
+          delivery policy
+        </Link>
+        , and{" "}
+        <Link
+          href="/policies/returns"
+          className="underline decoration-stone-300 underline-offset-2 hover:text-stone-800"
+        >
+          returns policy
+        </Link>
+        .
+      </p>
     </div>
   );
 }
