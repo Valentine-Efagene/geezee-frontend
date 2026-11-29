@@ -2,8 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { Logo } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 
 const navItems = [
@@ -34,79 +44,205 @@ const navItems = [
   },
 ] as const;
 
+function MenuIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+      <path
+        d="M3 5h14M3 10h14M3 15h14"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+      <path
+        d="M5 5l10 10M15 5L5 15"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+type AdminNavProps = {
+  pathname: string;
+  sessionEmail: string | null;
+  onNavigate?: () => void;
+  onSignOut: () => void;
+  showCloseInHeader?: boolean;
+};
+
+function AdminNav({
+  pathname,
+  sessionEmail,
+  onNavigate,
+  onSignOut,
+  showCloseInHeader,
+}: AdminNavProps) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="border-b border-stone-100 px-4 py-5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <Link
+              href="/admin"
+              className="block"
+              onClick={() => onNavigate?.()}
+            >
+              <Logo height={28} className="h-7 w-auto" />
+            </Link>
+            <p className="mt-2 text-xs font-medium uppercase tracking-wider text-stone-500">
+              Admin
+            </p>
+          </div>
+          {showCloseInHeader ? (
+            <SheetClose asChild>
+              <Button
+                type="button"
+                variant="icon"
+                size="iconMd"
+                aria-label="Close menu"
+              >
+                <CloseIcon />
+              </Button>
+            </SheetClose>
+          ) : null}
+        </div>
+      </div>
+      <nav className="flex flex-col gap-1 px-3 py-4" aria-label="Admin">
+        {navItems.map(({ href, label, match }) => {
+          const active = match(pathname);
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => onNavigate?.()}
+              className={cn(
+                "rounded-sm px-3 py-2 text-sm transition-colors",
+                active
+                  ? "bg-stone-900 font-medium text-white"
+                  : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
+              )}
+              aria-current={active ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-auto border-t border-stone-100 p-4">
+        {sessionEmail ? (
+          <p className="truncate text-xs text-stone-500" title={sessionEmail}>
+            {sessionEmail}
+          </p>
+        ) : null}
+        <div className="mt-3 flex flex-col gap-2 text-sm">
+          <Link
+            href="/shop"
+            className="text-stone-600 hover:text-stone-900"
+            onClick={() => onNavigate?.()}
+          >
+            View storefront
+          </Link>
+          <Link
+            href="/settings/password"
+            className="text-stone-600 hover:text-stone-900"
+            onClick={() => onNavigate?.()}
+          >
+            Change password
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              onSignOut();
+              onNavigate?.();
+            }}
+            className="text-left text-stone-500 hover:text-stone-800"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { session, signOut } = useAuth();
+  const [navOpen, setNavOpen] = useState(false);
+
+  useEffect(() => {
+    setNavOpen(false);
+  }, [pathname]);
+
+  const activePage =
+    navItems.find((item) => item.match(pathname))?.label ?? "Admin";
+
+  function handleSignOut() {
+    signOut();
+    router.push("/login");
+  }
+
+  const navProps: AdminNavProps = {
+    pathname,
+    sessionEmail: session?.email ?? null,
+    onSignOut: handleSignOut,
+  };
 
   return (
     <div className="flex min-h-[calc(100vh-0px)] flex-col overflow-x-clip bg-stone-100 md:flex-row">
-      <aside className="flex w-full shrink-0 flex-col border-b border-stone-200 bg-white md:w-60 md:border-b-0 md:border-r">
-        <div className="border-b border-stone-100 px-4 py-5">
-          <Link href="/admin" className="block">
-            <Logo height={28} className="h-7 w-auto" />
-          </Link>
-          <p className="mt-2 text-xs font-medium uppercase tracking-wider text-stone-500">
-            Admin
-          </p>
-        </div>
-        <nav
-          className="flex flex-col gap-1 px-3 py-4"
-          aria-label="Admin"
-        >
-          {navItems.map(({ href, label, match }) => {
-            const active = match(pathname);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "rounded-sm px-3 py-2 text-sm transition-colors",
-                  active
-                    ? "bg-stone-900 font-medium text-white"
-                    : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
-                )}
-                aria-current={active ? "page" : undefined}
-              >
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="border-t border-stone-100 p-4 md:mt-auto">
-          {session ? (
-            <p className="truncate text-xs text-stone-500" title={session.email}>
-              {session.email}
-            </p>
-          ) : null}
-          <div className="mt-3 flex flex-col gap-2 text-sm">
-            <Link
-              href="/shop"
-              className="text-stone-600 hover:text-stone-900"
-            >
-              View storefront
-            </Link>
-            <Link
-              href="/settings/password"
-              className="text-stone-600 hover:text-stone-900"
-            >
-              Change password
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                signOut();
-                router.push("/login");
-              }}
-              className="text-left text-stone-500 hover:text-stone-800"
-            >
-              Sign out
-            </button>
-          </div>
-        </div>
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-stone-200 bg-white md:flex md:min-h-[calc(100vh-0px)]">
+        <AdminNav {...navProps} />
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3 md:hidden">
+          <div className="min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
+              {activePage}
+            </p>
+            <Link href="/admin" className="mt-0.5 inline-block">
+              <Logo height={24} className="h-6 w-auto" />
+            </Link>
+          </div>
+          <Button
+            type="button"
+            variant="icon"
+            size="iconMd"
+            aria-label="Open admin menu"
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen(true)}
+          >
+            <MenuIcon />
+          </Button>
+        </header>
+
+        <Sheet open={navOpen} onOpenChange={setNavOpen}>
+          <SheetContent side="left" className="w-[min(100%,18rem)] p-0">
+            <SheetHeader className="sr-only">
+              <SheetTitle>Admin navigation</SheetTitle>
+              <SheetDescription>
+                Links to admin sections and account actions
+              </SheetDescription>
+            </SheetHeader>
+            <div className="flex h-full min-h-0 flex-col">
+              <AdminNav
+                {...navProps}
+                onNavigate={() => setNavOpen(false)}
+                showCloseInHeader
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
+
         <main className="min-w-0 flex-1 overflow-x-auto overflow-y-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
