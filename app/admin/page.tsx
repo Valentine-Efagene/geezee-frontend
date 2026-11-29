@@ -149,7 +149,12 @@ export default function AdminOverviewPage() {
                     data.recentOrders.map((o) => (
                       <tr key={o.id} className="text-stone-800">
                         <td className="px-4 py-3 font-mono text-xs">
-                          {o.orderNumber}
+                          <Link
+                            href={`/admin/orders/${o.id}`}
+                            className="text-stone-900 underline-offset-2 hover:underline"
+                          >
+                            {o.orderNumber}
+                          </Link>
                         </td>
                         <td className="px-4 py-3">
                           <p className="font-medium">{o.customerName}</p>

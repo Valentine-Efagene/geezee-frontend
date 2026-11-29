@@ -12,6 +12,7 @@ export type FinanceSummary = {
   cashOutRefundsKobo: number;
   paystackClearingBalanceKobo: number;
   bankAndCashBalanceKobo: number;
+  paidOrderCount: number;
 };
 
 export type JournalEntry = {
@@ -70,15 +71,24 @@ export function parseNairaToKobo(naira: string): number {
 }
 
 export type FinanceRange = {
+  all?: boolean;
   from?: string;
   to?: string;
+  journalLimit?: number;
 };
 
 function financeQuery(range?: FinanceRange): string {
-  if (!range?.from && !range?.to) return "";
   const params = new URLSearchParams();
-  if (range.from) params.set("from", range.from);
-  if (range.to) params.set("to", range.to);
+  if (range?.all) {
+    params.set("all", "1");
+  } else {
+    if (range?.from) params.set("from", range.from);
+    if (range?.to) params.set("to", range.to);
+  }
+  if (range?.journalLimit) {
+    params.set("limit", String(range.journalLimit));
+  }
+  if (!params.toString()) return "";
   return `?${params.toString()}`;
 }
 

@@ -18,6 +18,7 @@ import {
   formatKobo,
   parseNairaToKobo,
   syncPaystackSettlements,
+  type FinanceRange,
   type FinanceSummary,
   type JournalEntry,
   type PaidOrderRow,
@@ -49,8 +50,10 @@ export default function AdminFinancePage() {
   );
   const [toDate, setToDate] = useState(() => formatLagosDateInput());
 
-  const range = useMemo(() => {
-    if (rangePreset === "all") return {};
+  const range = useMemo((): FinanceRange => {
+    if (rangePreset === "all") {
+      return { all: true, journalLimit: 100 };
+    }
     return {
       from: startOfLagosDay(parseLagosDateInput(fromDate)).toISOString(),
       to: endOfLagosDay(parseLagosDateInput(toDate)).toISOString(),
@@ -175,6 +178,7 @@ export default function AdminFinancePage() {
     label: string;
     kobo: number;
     scope: "period" | "balance";
+    count?: boolean;
   }[] = summary
     ? [
         {
@@ -188,6 +192,12 @@ export default function AdminFinancePage() {
           scope: "period",
         },
         { label: "Net total", kobo: summary.netTotalKobo, scope: "period" },
+        {
+          label: "Paid orders",
+          kobo: summary.paidOrderCount,
+          scope: "period",
+          count: true,
+        },
         {
           label: "Product refunds",
           kobo: summary.productRefundsKobo,
@@ -251,7 +261,11 @@ export default function AdminFinancePage() {
                   ? "border-stone-900 bg-stone-900 text-white"
                   : "border-stone-300 bg-white text-stone-800"
               }`}
-              onClick={() => setRangePreset("all")}
+              onClick={() => {
+                setRangePreset("all");
+                setFromDate("");
+                setToDate("");
+              }}
             >
               All time
             </button>
@@ -261,8 +275,9 @@ export default function AdminFinancePage() {
             <input
               type="date"
               className="mt-1 block rounded border border-stone-300 px-3 py-2"
-              value={fromDate}
+              value={rangePreset === "all" ? "" : fromDate}
               disabled={rangePreset === "all"}
+              placeholder={rangePreset === "all" ? "All time" : undefined}
               onChange={(e) => {
                 setRangePreset("custom");
                 setFromDate(e.target.value);
@@ -274,8 +289,9 @@ export default function AdminFinancePage() {
             <input
               type="date"
               className="mt-1 block rounded border border-stone-300 px-3 py-2"
-              value={toDate}
+              value={rangePreset === "all" ? "" : toDate}
               disabled={rangePreset === "all"}
+              placeholder={rangePreset === "all" ? "All time" : undefined}
               onChange={(e) => {
                 setRangePreset("custom");
                 setToDate(e.target.value);
@@ -304,7 +320,7 @@ export default function AdminFinancePage() {
 
       {summary ? (
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {summaryCards.map(({ label, kobo, scope }) => (
+          {summaryCards.map(({ label, kobo, scope, count }) => (
             <div
               key={label}
               className="rounded-lg border border-stone-200 bg-white p-4"
@@ -318,7 +334,7 @@ export default function AdminFinancePage() {
                     : " · selected period"}
               </p>
               <p className="mt-1 text-lg font-medium text-stone-900">
-                {formatKobo(kobo)}
+                {count ? String(kobo) : formatKobo(kobo)}
               </p>
             </div>
           ))}
@@ -344,6 +360,14 @@ export default function AdminFinancePage() {
               ))}
             </select>
           </label>
+          {selectedOrderId ? (
+            <Link
+              href={`/admin/orders/${selectedOrderId}`}
+              className="text-sm text-stone-700 underline"
+            >
+              View order detail
+            </Link>
+          ) : null}
 
           {refundCtx ? (
             <dl className="grid gap-2 text-sm text-stone-700 sm:grid-cols-2">

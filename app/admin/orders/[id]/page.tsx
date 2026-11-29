@@ -1,0 +1,210 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { formatKobo } from "@/lib/admin-finance";
+import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
+import { formatApiError } from "@/lib/api-error";
+import { formatLagosDateTime } from "@/lib/lagos-time";
+import { PageLoader } from "@/components/ui/page-loader";
+
+export default function AdminOrderDetailPage() {
+  const params = useParams();
+  const id = typeof params.id === "string" ? params.id : "";
+  const [order, setOrder] = useState<AdminOrderDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    fetchAdminOrder(id)
+      .then(setOrder)
+      .catch((e) =>
+        setError(
+          formatApiError(
+            e instanceof Error ? e.message : "Failed to load order",
+            "Failed to load order",
+          ),
+        ),
+      );
+  }, [id]);
+
+  if (error) {
+    return (
+      <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+        {error}
+      </p>
+    );
+  }
+
+  if (!order) {
+    return <PageLoader label="Loading order" className="py-16" />;
+  }
+
+  return (
+    <div className="mx-auto min-w-0 max-w-3xl space-y-8">
+      <div>
+        <Link
+          href="/admin"
+          className="text-sm text-stone-600 hover:text-stone-900"
+        >
+          ← Admin
+        </Link>
+        <h1 className="mt-2 font-serif text-2xl text-stone-900">
+          Order {order.orderNumber}
+        </h1>
+        <p className="mt-1 text-sm capitalize text-stone-600">
+          Status: {order.status}
+        </p>
+      </div>
+
+      <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+        <h2 className="font-medium text-stone-900">Timeline (Lagos)</h2>
+        <dl className="mt-3 space-y-1 text-stone-700">
+          <div>
+            <dt className="inline font-medium">Created: </dt>
+            <dd className="inline">{formatLagosDateTime(order.createdAt)}</dd>
+          </div>
+          {order.paidAt ? (
+            <div>
+              <dt className="inline font-medium">Paid: </dt>
+              <dd className="inline">{formatLagosDateTime(order.paidAt)}</dd>
+            </div>
+          ) : null}
+        </dl>
+      </section>
+
+      <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+        <h2 className="font-medium text-stone-900">Customer</h2>
+        <p className="mt-2 text-stone-800">{order.customerName}</p>
+        <p className="text-stone-600">{order.customerEmail}</p>
+        <p className="text-stone-600">{order.customerPhone}</p>
+        {order.delivery ? (
+          <p className="mt-3 text-stone-700">
+            {order.delivery.state}
+            {order.delivery.city ? ` · ${order.delivery.city}` : ""}
+            {order.delivery.address ? (
+              <>
+                <br />
+                <span className="text-stone-600">{order.delivery.address}</span>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+      </section>
+
+      <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+        <h2 className="font-medium text-stone-900">Line items</h2>
+        <ul className="mt-3 divide-y divide-stone-100">
+          {order.items.map((item, i) => (
+            <li
+              key={i}
+              className="flex justify-between gap-4 py-2 text-stone-800"
+            >
+              <span>
+                {item.productName} — {item.variantLabel} × {item.quantity}
+              </span>
+              <span className="shrink-0">{formatKobo(item.lineTotalKobo)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="mt-4 space-y-1 border-t border-stone-100 pt-3">
+          <div className="flex justify-between">
+            <dt>Subtotal</dt>
+            <dd>{formatKobo(order.subtotalKobo)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt>Delivery</dt>
+            <dd>{formatKobo(order.deliveryFeeKobo)}</dd>
+          </div>
+          <div className="flex justify-between font-medium">
+            <dt>Total</dt>
+            <dd>{formatKobo(order.totalKobo)}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+        <h2 className="font-medium text-stone-900">Paystack</h2>
+        <dl className="mt-2 space-y-1 font-mono text-xs text-stone-700">
+          <div>
+            <dt className="font-sans text-stone-500">Reference</dt>
+            <dd className="break-all">{order.paystackReference}</dd>
+          </div>
+          <div>
+            <dt className="font-sans text-stone-500">Transaction ID</dt>
+            <dd>{order.paystackTransactionId ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className="font-sans text-stone-500">Order ID</dt>
+            <dd className="break-all">{order.id}</dd>
+          </div>
+        </dl>
+      </section>
+
+      {order.refundCaps || order.refunds.length > 0 ? (
+        <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+          <h2 className="font-medium text-stone-900">Refunds</h2>
+          {order.refundCaps ? (
+            <p className="mt-2 text-stone-600">
+              Remaining: product {formatKobo(order.refundCaps.productRemainingKobo)}
+              , shipping {formatKobo(order.refundCaps.shippingRemainingKobo)}
+            </p>
+          ) : null}
+          <ul className="mt-3 space-y-2">
+            {order.refunds.map((r) => (
+              <li
+                key={r.id}
+                className="rounded border border-stone-100 px-3 py-2 text-stone-700"
+              >
+                {formatLagosDateTime(r.createdAt)} — product{" "}
+                {formatKobo(r.productRefundKobo)}, shipping{" "}
+                {formatKobo(r.shippingRefundKobo)}
+                {r.note ? (
+                  <span className="block text-stone-500">{r.note}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/admin/finance"
+            className="mt-3 inline-block text-sm text-stone-700 underline"
+          >
+            Record another refund
+          </Link>
+        </section>
+      ) : null}
+
+      <section>
+        <h2 className="text-lg font-medium text-stone-900">Journal entries</h2>
+        <ul className="mt-3 space-y-4">
+          {order.journal.length === 0 ? (
+            <li className="text-sm text-stone-500">No journal entries yet.</li>
+          ) : (
+            order.journal.map((entry) => (
+              <li
+                key={entry.id}
+                className="rounded-lg border border-stone-200 bg-white p-4 text-sm"
+              >
+                <p className="font-medium text-stone-900">
+                  {entry.kind} — {entry.reference}
+                </p>
+                <p className="text-stone-500">
+                  {formatLagosDateTime(entry.postedAt)}
+                </p>
+                <ul className="mt-2 space-y-1 overflow-x-auto font-mono text-xs break-all text-stone-700">
+                  {entry.lines.map((line, i) => (
+                    <li key={i}>
+                      {line.accountCode} Dr {line.debitKobo} / Cr{" "}
+                      {line.creditKobo}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))
+          )}
+        </ul>
+      </section>
+    </div>
+  );
+}

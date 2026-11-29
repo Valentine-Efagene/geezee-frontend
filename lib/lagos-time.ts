@@ -34,3 +34,12 @@ export function parseLagosDateInput(value: string): Date {
   const [y, m, d] = value.split("-").map((n) => Number(n));
   return new Date(Date.UTC(y, m - 1, d) - LAGOS_OFFSET_MS);
 }
+
+export function formatLagosDateTime(iso: string | Date): string {
+  const date = typeof iso === "string" ? new Date(iso) : iso;
+  return new Intl.DateTimeFormat("en-NG", {
+    timeZone: "Africa/Lagos",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
