@@ -27,6 +27,7 @@ export function formatLongDate(date = new Date()): string {
     weekday: "long",
     day: "numeric",
     month: "long",
+    timeZone: "Africa/Lagos",
   });
 }
 

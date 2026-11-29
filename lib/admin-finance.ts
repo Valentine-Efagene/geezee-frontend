@@ -56,12 +56,29 @@ export function formatKobo(kobo: number): string {
   })}`;
 }
 
-export async function fetchFinanceSummary() {
-  return apiFetch<FinanceSummary>("/admin/finance/summary");
+export type FinanceRange = {
+  from?: string;
+  to?: string;
+};
+
+function financeQuery(range?: FinanceRange): string {
+  if (!range?.from && !range?.to) return "";
+  const params = new URLSearchParams();
+  if (range.from) params.set("from", range.from);
+  if (range.to) params.set("to", range.to);
+  return `?${params.toString()}`;
 }
 
-export async function fetchJournal() {
-  return apiFetch<JournalEntry[]>("/admin/finance/journal");
+export async function fetchFinanceSummary(range?: FinanceRange) {
+  return apiFetch<FinanceSummary>(
+    `/admin/finance/summary${financeQuery(range)}`,
+  );
+}
+
+export async function fetchJournal(range?: FinanceRange) {
+  return apiFetch<JournalEntry[]>(
+    `/admin/finance/journal${financeQuery(range)}`,
+  );
 }
 
 export async function fetchPaidOrders() {

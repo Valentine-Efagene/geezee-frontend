@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  endOfLagosDay,
+  formatLagosDateInput,
+  parseLagosDateInput,
+  startOfLagosDay,
+  startOfLagosMonth,
+} from "@/lib/lagos-time";
 import {
   createRefund,
   fetchFinanceSummary,
@@ -28,11 +35,23 @@ export default function AdminFinancePage() {
   const [includeShipping, setIncludeShipping] = useState(false);
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
+  const [fromDate, setFromDate] = useState(() =>
+    formatLagosDateInput(startOfLagosMonth()),
+  );
+  const [toDate, setToDate] = useState(() => formatLagosDateInput());
+
+  const range = useMemo(
+    () => ({
+      from: startOfLagosDay(parseLagosDateInput(fromDate)).toISOString(),
+      to: endOfLagosDay(parseLagosDateInput(toDate)).toISOString(),
+    }),
+    [fromDate, toDate],
+  );
 
   const load = useCallback(async () => {
     const [summaryRes, journalRes, ordersRes] = await Promise.allSettled([
-      fetchFinanceSummary(),
-      fetchJournal(),
+      fetchFinanceSummary(range),
+      fetchJournal(range),
       fetchPaidOrders(),
     ]);
     const errors: string[] = [];
@@ -64,7 +83,7 @@ export default function AdminFinancePage() {
       errors.push(`Orders: ${formatApiError(msg, "Orders failed")}`);
     }
     setError(errors.length ? errors.join(" ") : null);
-  }, []);
+  }, [range]);
 
   useEffect(() => {
     void load();
@@ -134,8 +153,29 @@ export default function AdminFinancePage() {
         </Link>
         <h1 className="mt-2 font-serif text-2xl text-stone-900">Finance</h1>
         <p className="mt-1 text-sm text-stone-600">
-          Ledger summary and off-Paystack refunds (bank/cash).
+          Ledger summary and off-Paystack refunds (bank/cash). Dates use Lagos
+          time.
         </p>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <label className="block text-sm">
+            From
+            <input
+              type="date"
+              className="mt-1 block rounded border border-stone-300 px-3 py-2"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+            />
+          </label>
+          <label className="block text-sm">
+            To
+            <input
+              type="date"
+              className="mt-1 block rounded border border-stone-300 px-3 py-2"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+            />
+          </label>
+        </div>
       </div>
 
       {error ? (
