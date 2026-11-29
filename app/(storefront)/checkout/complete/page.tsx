@@ -13,6 +13,7 @@ function CheckoutCompleteContent() {
   const reference =
     search.get("reference")?.trim() ||
     search.get("trxref")?.trim() ||
+    search.get("orderId")?.trim() ||
     "";
   const [phone, setPhone] = useState("");
   const [status, setStatus] = useState<string | null>(null);
