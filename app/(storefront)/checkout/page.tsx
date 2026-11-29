@@ -10,6 +10,7 @@ import { useAuth } from "@/components/auth-provider";
 import { EmptyState } from "@/components/empty-state";
 import { cartSubtotalKobo } from "@/lib/cart";
 import { formatNgn } from "@/lib/format";
+import { formatApiError } from "@/lib/api-error";
 import {
   fetchCheckoutSettings,
   fetchNgCities,
@@ -35,6 +36,7 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [citiesError, setCitiesError] = useState<string | null>(null);
 
   useEffect(() => {
     if (session?.name) setName(session.name);
@@ -52,11 +54,26 @@ export default function CheckoutPage() {
     if (!stateCode) {
       setCities([]);
       setCity("");
+      setCitiesError(null);
       return;
     }
+    setCitiesError(null);
     void fetchNgCities(stateCode)
-      .then((r) => setCities(r.items))
-      .catch(() => setCities([]));
+      .then((r) => {
+        setCities(r.items);
+        if (r.items.length === 0) {
+          setCitiesError("No areas returned for this state. Try again later.");
+        }
+      })
+      .catch((err) => {
+        setCities([]);
+        setCitiesError(
+          formatApiError(
+            err instanceof Error ? err.message : "",
+            "Could not load areas for this state",
+          ),
+        );
+      });
   }, [stateCode]);
 
   const total = subtotal + deliveryFeeKobo;
@@ -67,6 +84,17 @@ export default function CheckoutPage() {
     setError(null);
     if (lines.length === 0) {
       setError("Your bag is empty.");
+      return;
+    }
+    if (
+      !name.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !stateCode ||
+      !city.trim() ||
+      !address.trim()
+    ) {
+      setError("Fill in contact details, state, area, and street address.");
       return;
     }
     setBusy(true);
@@ -98,7 +126,9 @@ export default function CheckoutPage() {
       }
       window.location.href = payment.checkoutUrl;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Checkout failed");
+      const raw = e instanceof Error ? e.message : "";
+      setError(formatApiError(raw, "Checkout failed"));
+    } finally {
       setBusy(false);
     }
   }
@@ -171,7 +201,7 @@ export default function CheckoutPage() {
           <Select
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            disabled={!stateCode}
+            disabled={!stateCode || Boolean(citiesError)}
             required
           >
             <option value="">Select area</option>
@@ -181,6 +211,11 @@ export default function CheckoutPage() {
               </option>
             ))}
           </Select>
+          {citiesError ? (
+            <p className="mt-1.5 text-xs text-red-700" role="alert">
+              {citiesError}
+            </p>
+          ) : null}
         </Field>
         <Field label="Street address">
           <Input
