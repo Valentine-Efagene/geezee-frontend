@@ -38,12 +38,16 @@ export default async function HomePage() {
             View all
           </Link>
         </div>
-        {catalogLive && home.newThisSeason.length === 0 ? (
+        {home.newThisSeason.length === 0 ? (
           <EmptyState
             compact
             className="mt-8 rounded-sm border border-stone-100 bg-[#faf8f5]"
             title="Nothing new yet"
-            description="Check back soon for fresh drops."
+            description={
+              catalogLive
+                ? "Check back soon for fresh drops."
+                : "Catalog unavailable — try again after the API is back."
+            }
             action={{ label: "Shop all", href: "/shop" }}
           />
         ) : (
@@ -75,12 +79,16 @@ export default async function HomePage() {
               View all
             </Link>
           </div>
-          {catalogLive && home.featured.length === 0 ? (
+          {home.featured.length === 0 ? (
             <EmptyState
               compact
               className="mt-8 rounded-sm border border-stone-100 bg-[#faf8f5]"
               title="No featured edits yet"
-              description="Curated picks will appear here."
+              description={
+                catalogLive
+                  ? "Curated picks will appear here."
+                  : "Catalog unavailable — try again after the API is back."
+              }
               action={{ label: "Shop all", href: "/shop" }}
             />
           ) : (
