@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { CartProvider } from "@/components/cart-provider";
+import { ShoppingRegionProvider } from "@/components/shopping-region-provider";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -42,10 +43,12 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col bg-[#faf8f5] text-stone-900">
         <NavigationProgress />
         <AuthProvider>
-          <CartProvider>
-            {children}
-            <Toaster />
-          </CartProvider>
+          <ShoppingRegionProvider>
+            <CartProvider>
+              {children}
+              <Toaster />
+            </CartProvider>
+          </ShoppingRegionProvider>
         </AuthProvider>
       </body>
     </html>

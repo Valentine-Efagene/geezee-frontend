@@ -1,6 +1,6 @@
 /**
  * Free, high-quality placeholders until Ofure campaign assets ship.
- * Sources: Unsplash (+ optional loop via NEXT_PUBLIC_HERO_MOTION_URL).
+ * Hero stills: `public/hero/` and `lib/campaign-media.ts` (Unsplash until campaign art ships).
  */
 
 const qs = (w: number) =>
@@ -25,12 +25,3 @@ export const productPlaceholderImages: string[] = [
   unsplash.beautyFlatlay,
   unsplash.glamStyling,
 ];
-
-/**
- * Optional hero loop (optimized GIF or short MP4). Set in web/.env.local, e.g. from
- * Unsplash+, Pexels, or Coverr. Empty = slow Ken Burns on still only.
- */
-export function heroMotionUrl(): string | null {
-  const url = process.env.NEXT_PUBLIC_HERO_MOTION_URL?.trim();
-  return url ? url : null;
-}

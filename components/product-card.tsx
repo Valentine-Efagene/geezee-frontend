@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { formatNgn } from "@/lib/format";
+import { DisplayPrice } from "@/components/display-price";
 import type { ProductListItem } from "@/lib/catalog";
+import { primaryCollectionEyebrow } from "@/lib/collection-label";
 import { linkButtonClassName } from "@/components/ui/button";
 import { defaultProductImage } from "@/lib/placeholder-media";
 
@@ -14,6 +15,9 @@ type Props = {
 
 export function ProductCard({ product, showQuickAdd = true }: Props) {
   const image = product.imageUrl ?? defaultProductImage;
+  const rangeLabel = primaryCollectionEyebrow(product.collectionSlugs ?? []);
+  const showFrom =
+    product.maxPriceKobo > product.priceKobo && product.priceKobo > 0;
 
   return (
     <article className="group flex flex-col">
@@ -26,7 +30,11 @@ export function ProductCard({ product, showQuickAdd = true }: Props) {
             className="object-cover transition duration-500 group-hover:scale-[1.03]"
             sizes="(max-width: 640px) 50vw, 25vw"
           />
-          {product.isNewSeason ? (
+          {rangeLabel ? (
+            <span className="absolute left-2 top-2 bg-white/95 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone-800">
+              {rangeLabel}
+            </span>
+          ) : product.isNewSeason ? (
             <span className="absolute left-2 top-2 bg-white/95 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone-800">
               New
             </span>
@@ -45,7 +53,7 @@ export function ProductCard({ product, showQuickAdd = true }: Props) {
         </p>
         <div className="mt-2 flex items-center justify-between gap-2">
           <p className="text-sm font-medium text-stone-900">
-            {formatNgn(product.priceKobo)}
+            <DisplayPrice kobo={product.priceKobo} from={showFrom} />
           </p>
           {showQuickAdd ? (
             <Link

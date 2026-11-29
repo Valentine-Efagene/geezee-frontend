@@ -15,6 +15,7 @@ type FilterState = {
   lace: string;
   colour: string;
   sort: string;
+  collection: string;
 };
 
 const emptyFilters: FilterState = {
@@ -22,6 +23,7 @@ const emptyFilters: FilterState = {
   lace: "",
   colour: "",
   sort: "newest",
+  collection: "",
 };
 
 function readFilters(params: URLSearchParams): FilterState {
@@ -30,11 +32,13 @@ function readFilters(params: URLSearchParams): FilterState {
     lace: params.get("lace") ?? "",
     colour: params.get("colour") ?? "",
     sort: params.get("sort") ?? "newest",
+    collection: params.get("collection") ?? "",
   };
 }
 
 function filtersToParams(state: FilterState) {
   const next = new URLSearchParams();
+  if (state.collection) next.set("collection", state.collection);
   if (state.texture) next.set("texture", state.texture);
   if (state.lace) next.set("lace", state.lace);
   if (state.colour) next.set("colour", state.colour);
@@ -369,6 +373,7 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
     Boolean(active.texture) ||
     Boolean(active.lace) ||
     Boolean(active.colour) ||
+    Boolean(active.collection) ||
     active.sort !== "newest";
 
   return (

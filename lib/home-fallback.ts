@@ -14,6 +14,8 @@ function demoProduct(
   laceType: string,
   priceKobo: number,
   isNewSeason: boolean,
+  collectionSlugs: string[] = ["classic"],
+  maxPriceKobo?: number,
 ): ProductListItem {
   return {
     id: `demo-${slug}`,
@@ -25,6 +27,8 @@ function demoProduct(
     isNewSeason,
     imageUrl: productPlaceholderImages[index % productPlaceholderImages.length],
     priceKobo,
+    maxPriceKobo: maxPriceKobo ?? priceKobo,
+    collectionSlugs,
     inStock: true,
   };
 }
@@ -34,8 +38,8 @@ export const fallbackHome: HomePayload = {
   tagline: "Made for the slay",
   heroImageUrl: defaultHeroImage,
   newThisSeason: [
-    demoProduct(0, "glam-wave-lob", "Glam Wave — Lob Edit", "wavy", "1B natural black", "13x6", 185_000_00, true),
-    demoProduct(1, "riviera-hollywood", "Riviera — Hollywood Edit", "straight", "Mocha brown", "13x4", 245_000_00, true),
+    demoProduct(0, "glam-wave-lob", "Glam Wave — Lob Edit", "wavy", "1B natural black", "13x6", 185_000_00, true, ["classic"], 210_000_00),
+    demoProduct(1, "riviera-hollywood", "Riviera — Hollywood Edit", "straight", "Mocha brown", "13x4", 245_000_00, true, ["elite"], 320_000_00),
     demoProduct(2, "raw-sea-wavy", "Raw SEA wavy", "wavy", "Natural black", "13x6", 275_000_00, true),
     demoProduct(3, "raw-indian-curly", "13×6 HD lace raw Indian curly", "curly", "2 toned brown", "13x6", 290_000_00, true),
   ],

@@ -1,7 +1,6 @@
-"use client";
-
 import Image from "next/image";
-import { heroMotionUrl } from "@/lib/placeholder-media";
+import { cn } from "@/lib/cn";
+import { heroCampaignPoster } from "@/lib/campaign-media";
 
 type Props = {
   imageUrl: string;
@@ -9,43 +8,19 @@ type Props = {
 };
 
 export function HeroMedia({ imageUrl, alt }: Props) {
-  const motion = heroMotionUrl();
-  const isGif = motion?.includes(".gif");
+  const src = imageUrl || heroCampaignPoster();
 
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <div className="relative h-full w-full min-h-[78vh]">
+      <div className="relative h-full w-full">
         <Image
-          src={imageUrl}
+          src={src}
           alt={alt}
           fill
           priority
-          className="object-cover opacity-80 motion-safe:animate-hero-ken-burns"
+          className={cn("object-cover motion-safe:animate-hero-ken-burns")}
           sizes="100vw"
         />
-        {motion && !isGif ? (
-          <video
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-75 motion-reduce:hidden"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster={imageUrl}
-            aria-hidden
-          >
-            <source src={motion} />
-          </video>
-        ) : null}
-        {motion && isGif ? (
-          // eslint-disable-next-line @next/next/no-img-element -- GIF loops; next/image does not animate GIFs reliably
-          <img
-            src={motion}
-            alt=""
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-75 motion-reduce:hidden"
-            aria-hidden
-          />
-        ) : null}
       </div>
     </div>
   );

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { CatalogOfflineBanner } from "@/components/catalog-offline-banner";
 import { HeroMedia } from "@/components/hero-media";
+import { HomeEditorialSection } from "@/components/home-editorial-section";
+import { HomeRangesSection } from "@/components/home-ranges-section";
+import { EmptyState } from "@/components/empty-state";
 import { HomeTextureStrip } from "@/components/home-texture-strip";
 import { ProductCard } from "@/components/product-card";
 import { getHomeOptional } from "@/lib/catalog";
@@ -14,13 +17,13 @@ export default async function HomePage() {
   return (
     <>
       <CatalogOfflineBanner live={catalogLive} />
-      <section className="relative min-h-[78vh] overflow-hidden bg-stone-900 text-white">
+      <section className="relative min-h-dvh overflow-hidden bg-stone-900 text-white">
         <HeroMedia
           imageUrl={home.heroImageUrl || defaultHeroImage}
           alt="Geezee campaign"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-900/35 to-stone-900/20" />
-        <div className="relative mx-auto flex min-h-[78vh] max-w-6xl flex-col justify-end px-4 pb-16 pt-28 sm:pt-32">
+        <div className="relative mx-auto flex min-h-dvh max-w-6xl flex-col justify-end px-4 pb-16 pt-[9.5rem] sm:pt-[10.5rem]">
           <p className="text-xs font-medium uppercase tracking-[0.25em] text-stone-200">
             Geezee Hairs · Nigeria
           </p>
@@ -48,6 +51,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <HomeRangesSection />
+
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -61,24 +66,46 @@ export default async function HomePage() {
             View all
           </Link>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {home.newThisSeason.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+        {catalogLive && home.newThisSeason.length === 0 ? (
+          <EmptyState
+            compact
+            className="mt-8 rounded-sm border border-stone-100 bg-[#faf8f5]"
+            title="Nothing new yet"
+            description="Check back soon for fresh drops."
+            action={{ label: "Shop all", href: "/shop" }}
+          />
+        ) : (
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {home.newThisSeason.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
       </section>
 
       <HomeTextureStrip />
+
+      <HomeEditorialSection />
 
       <section className="border-t border-stone-200 bg-[#faf8f5]">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="font-serif text-2xl text-stone-900">Featured edits</h2>
           <p className="mt-1 text-sm text-stone-600">Curated picks from the Geezee catalogue.</p>
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
-            {home.featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          {catalogLive && home.featured.length === 0 ? (
+            <EmptyState
+              compact
+              className="mt-8 rounded-sm border border-stone-100 bg-white"
+              title="No featured edits yet"
+              description="Curated picks will appear here."
+              action={{ label: "Shop all", href: "/shop" }}
+            />
+          ) : (
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+              {home.featured.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

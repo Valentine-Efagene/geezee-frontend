@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { OrderProgress } from "@/components/account/order-progress";
+import { EmptyState } from "@/components/empty-state";
 import { SuggestedBadge } from "@/components/admin/suggested-badge";
 import { useAuth } from "@/components/auth-provider";
 import { linkButtonClassName } from "@/components/ui/button";
@@ -152,9 +153,14 @@ export default function AccountOverviewPage() {
       <section id="orders">
         <h2 className="font-medium text-stone-900">Past orders</h2>
         {pastOrders.length === 0 ? (
-          <p className="mt-3 text-sm text-stone-500">
-            Orders you place while signed in will show up here.
-          </p>
+          <div className="mt-4 rounded-sm border border-stone-200 bg-white">
+            <EmptyState
+              compact
+              title="No orders yet"
+              description="Orders you place while signed in will show up here."
+              action={{ label: "Shop now", href: "/shop" }}
+            />
+          </div>
         ) : (
           <ul className="mt-4 divide-y divide-stone-200 rounded-sm border border-stone-200 bg-white">
             {pastOrders.map((o) => {

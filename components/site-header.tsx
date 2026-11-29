@@ -1,86 +1,134 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 import { useAuth } from "@/components/auth-provider";
+import { BagIcon } from "@/components/icons/bag-icon";
+import { SearchIcon } from "@/components/icons/search-icon";
+import { UserIcon } from "@/components/icons/user-icon";
 import { Logo } from "@/components/logo";
+import { StorefrontPrimaryNav } from "@/components/storefront-primary-nav";
+import { ShoppingRegionControl } from "@/components/shopping-region-control";
+import { useStorefrontChrome } from "@/components/storefront-chrome-context";
+import { cn } from "@/lib/cn";
 
-function navLinkClass(active: boolean) {
-  return active
-    ? "font-medium text-stone-900 underline decoration-stone-900/50 underline-offset-[6px]"
-    : "text-stone-600 hover:text-stone-900";
+function navIconClass(active: boolean, overlay: boolean) {
+  return cn(
+    "inline-flex h-9 w-9 items-center justify-center rounded-sm transition-colors duration-300",
+    overlay
+      ? active
+        ? "bg-white/15 text-white"
+        : "text-white/90 hover:bg-white/10 hover:text-white"
+      : active
+        ? "bg-stone-100 text-stone-900"
+        : "text-stone-700 hover:bg-stone-100/80 hover:text-stone-900",
+  );
 }
 
 export function SiteHeader() {
-  const { count } = useCart();
+  const { overlay } = useStorefrontChrome();
+  const { count, openBag, bagOpen } = useCart();
   const { session } = useAuth();
   const pathname = usePathname();
-  const shopActive =
-    pathname === "/shop" || pathname.startsWith("/shop/") || pathname.startsWith("/products/");
-  const cartActive = pathname === "/cart" || pathname.startsWith("/cart/");
-  const accountActive =
-    pathname === "/login" ||
-    pathname.startsWith("/login/") ||
-    pathname === "/signup" ||
-    pathname.startsWith("/signup/") ||
-    pathname === "/forgot-password" ||
-    pathname.startsWith("/forgot-password/");
+
   const accountHref = !session
     ? "/login"
     : session.role === "admin"
       ? "/admin"
       : "/dashboard";
 
+  const accountPageActive = !session
+    ? pathname === "/login" ||
+      pathname.startsWith("/signup") ||
+      pathname.startsWith("/forgot-password")
+    : session.role === "admin"
+      ? pathname === "/admin" || pathname.startsWith("/admin/")
+      : pathname === "/dashboard" || pathname.startsWith("/settings");
+
+  const shopSearchActive =
+    pathname === "/shop" || pathname.startsWith("/shop/");
+
+  const accountAriaLabel = !session
+    ? "Sign in"
+    : session.role === "admin"
+      ? "Admin"
+      : "Account";
+
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#faf8f5]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16">
-        <Logo height={34} className="h-[34px] w-auto sm:h-9" priority />
-        <nav className="flex items-center gap-5 text-sm" aria-label="Main">
-          <Link href="/shop" className={navLinkClass(shopActive)} aria-current={shopActive ? "page" : undefined}>
-            Shop
-          </Link>
-          <Link
-            href="/cart"
-            className={`relative ${navLinkClass(cartActive)}`}
-            aria-current={cartActive ? "page" : undefined}
-          >
-            Bag
-            {count > 0 ? (
-              <span className="absolute -right-3 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-stone-900 px-1 text-[10px] text-white">
-                {count}
-              </span>
-            ) : null}
-          </Link>
-          <Link
-            href={accountHref}
-            className={`hidden sm:inline ${navLinkClass(
-              session
-                ? session.role === "admin"
-                  ? pathname === "/admin" || pathname.startsWith("/admin/")
-                  : pathname === "/dashboard" ||
-                    pathname.startsWith("/settings")
-                : accountActive,
-            )}`}
-            aria-current={
-              session
-                ? session.role === "admin"
-                  ? pathname === "/admin" || pathname.startsWith("/admin/")
-                    ? "page"
-                    : undefined
-                  : pathname === "/dashboard" ||
-                      pathname.startsWith("/settings")
-                    ? "page"
-                    : undefined
-                : accountActive
-                  ? "page"
-                  : undefined
-            }
-          >
-            {session?.role === "admin" ? "Admin" : "Account"}
-          </Link>
-        </nav>
+    <header className={cn("transition-colors duration-300", !overlay && "bg-white")}>
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3 sm:gap-4 sm:py-4">
+          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+            <Link
+              href="/shop"
+              className={navIconClass(shopSearchActive, overlay)}
+              aria-label="Search shop"
+              aria-current={shopSearchActive ? "page" : undefined}
+            >
+              <SearchIcon />
+            </Link>
+            <ShoppingRegionControl className="hidden sm:block" />
+          </div>
+
+          <div className="flex flex-col items-center justify-self-center">
+            <Logo
+              height={34}
+              className="h-[34px] w-auto sm:h-9"
+              inverted={overlay}
+              priority
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-4 sm:gap-6">
+            <ShoppingRegionControl className="sm:hidden" />
+            <Link
+              href={accountHref}
+              className={navIconClass(accountPageActive, overlay)}
+              aria-label={accountAriaLabel}
+              aria-current={accountPageActive ? "page" : undefined}
+            >
+              <UserIcon />
+            </Link>
+            <button
+              type="button"
+              className={cn(
+                navIconClass(cartActive(pathname) || bagOpen, overlay),
+                "relative",
+              )}
+              aria-haspopup="dialog"
+              aria-expanded={bagOpen}
+              aria-label={
+                count > 0 ? `Open bag, ${count} items` : "Open bag"
+              }
+              onClick={openBag}
+            >
+              <BagIcon />
+              {count > 0 ? (
+                <span
+                  className={cn(
+                    "absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium tabular-nums",
+                    overlay
+                      ? "bg-white text-stone-900"
+                      : "bg-stone-900 text-white",
+                  )}
+                >
+                  {count > 9 ? "9+" : count}
+                </span>
+              ) : null}
+            </button>
+          </div>
+        </div>
+
+        <Suspense fallback={null}>
+          <StorefrontPrimaryNav />
+        </Suspense>
       </div>
     </header>
   );
+}
+
+function cartActive(pathname: string) {
+  return pathname === "/cart" || pathname.startsWith("/cart/");
 }

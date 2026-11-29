@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useState,
   useSyncExternalStore,
 } from "react";
 import {
@@ -19,22 +20,38 @@ import {
 type CartContextValue = {
   lines: CartLine[];
   count: number;
-  addLine: (line: Omit<CartLine, "quantity">, quantity?: number) => void;
+  bagOpen: boolean;
+  setBagOpen: (open: boolean) => void;
+  openBag: () => void;
+  addLine: (
+    line: Omit<CartLine, "quantity">,
+    quantity?: number,
+    options?: { openBag?: boolean },
+  ) => void;
   setQuantity: (variantId: string, quantity: number) => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [bagOpen, setBagOpen] = useState(false);
+
   const lines = useSyncExternalStore(
     subscribeCart,
     getCartSnapshot,
     getServerCartSnapshot,
   );
 
+  const openBag = useCallback(() => setBagOpen(true), []);
+
   const addLine = useCallback(
-    (line: Omit<CartLine, "quantity">, quantity = 1) => {
+    (
+      line: Omit<CartLine, "quantity">,
+      quantity = 1,
+      options?: { openBag?: boolean },
+    ) => {
       cartAdd(line, quantity);
+      if (options?.openBag !== false) setBagOpen(true);
     },
     [],
   );
@@ -49,8 +66,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ lines, count, addLine, setQuantity }),
-    [lines, count, addLine, setQuantity],
+    () => ({
+      lines,
+      count,
+      bagOpen,
+      setBagOpen,
+      openBag,
+      addLine,
+      setQuantity,
+    }),
+    [lines, count, bagOpen, openBag, addLine, setQuantity],
   );
 
   return (

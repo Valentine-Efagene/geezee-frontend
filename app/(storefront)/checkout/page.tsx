@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useAuth } from "@/components/auth-provider";
+import { EmptyState } from "@/components/empty-state";
 import { cartSubtotalKobo } from "@/lib/cart";
 import { formatNgn } from "@/lib/format";
 import {
@@ -104,11 +105,12 @@ export default function CheckoutPage() {
 
   if (lines.length === 0) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <p className="text-stone-600">Your bag is empty.</p>
-        <Link href="/shop" className="mt-4 inline-block underline">
-          Continue shopping
-        </Link>
+      <div className="mx-auto max-w-lg px-4">
+        <EmptyState
+          title="Your bag is empty"
+          description="Add a unit before checkout."
+          action={{ label: "Shop now", href: "/shop" }}
+        />
       </div>
     );
   }

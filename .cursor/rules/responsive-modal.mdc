@@ -21,6 +21,10 @@ For overlays (confirmations, forms, filters, detail panels), use **shadcn’s re
    - Exposes shared slots: trigger, title, description, body, footer/actions.
    - Keeps one `open` / `onOpenChange` API for callers.
 
+## Bag drawer
+
+Use shadcn **`Sheet`** (`@/components/ui/sheet`), `side="right"` — not a custom fixed aside.
+
 ## Do / don’t
 
 - **Do** reuse the wrapper for new overlay flows.

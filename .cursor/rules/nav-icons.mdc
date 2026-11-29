@@ -1,0 +1,35 @@
+---
+description: Icon-first nav and actions for multilingual / international shoppers
+globs: app/(storefront)/**/*,components/site-header.tsx,components/bag/**/*,components/icons/**/*
+alwaysApply: false
+---
+
+# Icons over English labels (storefront)
+
+Geezee is **multi-region** (display currency, diaspora, future locales). Prefer **universal icons** for actions so shoppers aren’t blocked by English chrome.
+
+## Use icons (no redundant text beside them)
+
+| Action | Pattern |
+|--------|---------|
+| Bag | `BagIcon` + count badge · `aria-label` |
+| Account / sign in | `UserIcon` · `aria-label` |
+| Close sheet / dialog | X icon · `aria-label="Close"` |
+| Search, menu (when added) | Standard glyph · `aria-label` |
+
+Put shared SVGs in `components/icons/`.
+
+## Keep text
+
+- **Shop / ranges** — discovery and SEO (localize later).
+- **Product names, prices, CTAs on cards** — commerce content.
+- **Empty states & forms** — short copy still required; icons optional as support, not replacement for meaning.
+
+## Accessibility
+
+- Every icon control needs **`aria-label`** (English until i18n). Don’t rely on `title` alone.
+- Bag copy elsewhere still says **bag**, not basket (`ui-copy.mdc`).
+
+## Agent behavior
+
+When adding header actions, cart chrome, or mobile controls, default to **icon-first** like GHG — not English-only text buttons in the nav bar.

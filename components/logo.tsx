@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { cn } from "@/lib/cn";
 
 const LOGO_WIDTH = 583;
 const LOGO_HEIGHT = 352;
@@ -8,6 +9,8 @@ type LogoProps = {
   /** Rendered logo height in px (width scales from asset aspect ratio). */
   height?: number;
   className?: string;
+  /** Light mark for dark hero overlays. */
+  inverted?: boolean;
   /** When set, wraps the mark in a home link. Pass `null` for image only. */
   href?: string | null;
   priority?: boolean;
@@ -16,6 +19,7 @@ type LogoProps = {
 export function Logo({
   height = 36,
   className,
+  inverted = false,
   href = "/",
   priority = false,
 }: LogoProps) {
@@ -26,7 +30,7 @@ export function Logo({
       alt="Geezee"
       width={width}
       height={height}
-      className={className}
+      className={cn(className, inverted && "brightness-0 invert")}
       priority={priority}
     />
   );

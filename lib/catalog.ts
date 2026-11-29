@@ -8,7 +8,15 @@ export type ProductListItem = {
   isNewSeason: boolean;
   imageUrl: string | null;
   priceKobo: number;
+  maxPriceKobo: number;
+  collectionSlugs: string[];
   inStock: boolean;
+};
+
+export type CollectionListItem = {
+  slug: string;
+  name: string;
+  description: string | null;
 };
 
 export type ProductDetail = {
@@ -77,4 +85,8 @@ export function listProducts(params?: Record<string, string>) {
 
 export function getProduct(slug: string) {
   return catalogGet<ProductDetail>(`/products/${slug}`);
+}
+
+export function listCollections() {
+  return catalogGet<CollectionListItem[]>("/collections");
 }

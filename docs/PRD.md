@@ -26,6 +26,10 @@ A self-serve online wig store where customers buy on their own and Ofure only ha
    - Products are named by texture, colour and lace (e.g. "Raw SEA wavy", "Blonde x brown highlights", "13x6 HD lace raw Indian wavy").
    - Take from it: the editorial, glam hero feel, the "New this season" homepage section, and filtering by texture, colour and lace type.
 
+3. **Good Hair Global:** https://goodhairglobal.com/
+   - Luxury positioning: country/currency on entry, two ranges (Essentials vs Premium — Geezee maps to **Classic** and **Elite**), editorial homepage blocks, range labels on product cards, bag overlay, founder story.
+   - Take from it: elegance, dual-range navigation, international **display** currency, and a considered shop → bag → checkout rhythm — not GHG branding or copy.
+
 Don't copy their branding, images or text. Use Geezee's own branding and Ofure's campaign photos.
 
 ## Users
@@ -70,7 +74,7 @@ Don't copy their branding, images or text. Use Geezee's own branding and Ofure's
 ## Out of scope (for now)
 
 - WhatsApp ordering or chat-based checkout
-- Multi-currency and international shipping
+- Charging cards in foreign currencies and full international shipping (display FX for diaspora shoppers may still be in scope — see [DESIGN-INSPIRATION.md](./DESIGN-INSPIRATION.md))
 - Loyalty points and coupons (nice to have later)
 
 ## Technical notes (keep as already planned)

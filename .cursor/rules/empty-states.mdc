@@ -1,0 +1,36 @@
+---
+description: Use the shared EmptyState pattern whenever a shopper-facing list or bag has nothing to show
+globs: app/(storefront)/**/*,components/**/*,lib/**/*
+alwaysApply: false
+---
+
+# Empty states (storefront)
+
+Whenever UI depends on **zero items** (bag, shop results, orders, related products, rails), show an **empty state** — not a blank gap or a lone sentence.
+
+## Pattern
+
+Use `EmptyState` from `@/components/empty-state`:
+
+- **Title** — what’s empty (e.g. “Your bag is empty”).
+- **Description** — one short line, optional (`text-sm text-stone-600`).
+- **Primary action** — single CTA (`Shop now`, `Clear filters`, `Continue shopping`).
+
+Match bag drawer tone: factual + one next step. See `ui-copy.mdc` (no overexplaining).
+
+## Where to apply
+
+| Surface | When |
+|---------|------|
+| Bag drawer / `/cart` | No lines |
+| Checkout | Bag empty before form |
+| Shop | No products for filters/collection |
+| Home rails | Live catalog but zero items in section (don’t hide the section silently) |
+| PDP | Skip “You may also like” block entirely if none; don’t render an empty grid |
+| Account orders | No past orders |
+
+## Don’t
+
+- Leave `products.map` with no fallback when length is 0.
+- Use only “No results” without a CTA when the user can shop or clear filters.
+- Invent a second empty-state layout; extend `EmptyState` if a variant is needed.

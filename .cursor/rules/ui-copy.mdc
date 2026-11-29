@@ -1,0 +1,37 @@
+---
+description: Keep storefront UI copy short; no overexplaining in labels, hints, or empty states
+globs: app/**/*,components/**/*
+alwaysApply: false
+---
+
+# UI copy — don’t overexplain
+
+Shoppers should get **just enough** context to act. Prefer **one short line** (or none) over paragraphs, bullet disclaimers, or “how it works” sidebars.
+
+## Vocabulary
+
+- Cart UI is **bag**, not basket (**Your bag**, **Add to bag**, drawer). Header uses a bag **icon** only (`nav-icons.mdc`). Don’t copy GHG’s “basket” wording.
+
+## Do
+
+- State the fact that matters for the next step in plain language.
+- Use muted helper text (`text-xs` / `text-stone-500`) for optional context — same tone as the currency picker note.
+
+**Canonical example** (`ShoppingRegionControl`):
+
+> Prices for browsing. Checkout in ₦.
+
+Two clauses, no FX lecture, no links to docs.
+
+## Don’t
+
+- Repeat the same idea in the heading, subtitle, tooltip, and footer.
+- Explain backend behavior, settlement, webhooks, or admin workflows on customer pages unless the user explicitly asked for it.
+- Add “Learn more”, expandable FAQ blocks, or multi-sentence warnings for simple controls (currency, delivery, payment method).
+- Wallpaper forms with instructional copy when labels and placeholders already suffice.
+
+## Agent behavior
+
+When adding or editing storefront UI (`app/(storefront)/**`, header controls, checkout/cart), **trim** verbose helper text toward this style. If a constraint is non-obvious, one sentence max — then stop.
+
+For **nav and repeated actions**, prefer icons over English labels — see `nav-icons.mdc` (international shoppers).
