@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { ShoppingRegionProvider } from "@/components/shopping-region-provider";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { Toaster } from "@/components/ui/sonner";
+import { rootMetadata } from "@/lib/site-metadata";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,18 +17,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Geezee Hairs",
-    template: "%s · Geezee Hairs",
-  },
-  description:
-    "Premium wigs and lace units in Nigeria. Straight, wavy, and curly edits with nationwide delivery.",
-  icons: {
-    icon: [{ url: "/favicon.ico", sizes: "32x32" }],
-    apple: "/apple-touch-icon.png",
-  },
-};
+export const metadata = rootMetadata;
 
 export default function RootLayout({
   children,

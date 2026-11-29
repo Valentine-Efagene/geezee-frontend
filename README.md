@@ -17,7 +17,8 @@ Default API: `http://localhost:30001` (k8s port-forward or local Nest).
 Host on **AWS Amplify** (app `geezee-frontend`, `d25g2ul96gjuuh`).
 
 1. **`NEXT_PUBLIC_API_URL`** — set in **Amplify → Environment variables** (app or branch). No trailing slash. Redeploy after changes (Next bakes `NEXT_PUBLIC_*` at build time). Get the current API URL with `npm run sls:info -w api` (dev stage) after deploy.
-2. **CORS** — the API Serverless config must include this site’s Amplify origin (e.g. `https://dev.d25g2ul96gjuuh.amplifyapp.com`).
+2. **`NEXT_PUBLIC_SITE_URL`** — canonical storefront origin (no trailing slash) for Open Graph / link previews. Use your Amplify branch URL or custom domain.
+3. **CORS** — the API Serverless config must include this site’s Amplify origin (e.g. `https://dev.d25g2ul96gjuuh.amplifyapp.com`).
 
 When the API URL changes, sync Amplify from the API repo runbook: [api/infra/aws/README.md](../api/infra/aws/README.md#storefront-amplify--next_public_api_url) (uses `serverless info` + `aws amplify update-app`).
 
