@@ -1,0 +1,58 @@
+import type { JournalEntry } from "./admin-finance";
+import { formatKobo } from "./admin-finance";
+
+export function orderIdFromJournalReference(reference: string): string | null {
+  const pay = reference.match(/^order-payment:([0-9a-f-]{36})$/i);
+  if (pay) return pay[1];
+  return null;
+}
+
+export function orderNumberFromUuid(id: string): string {
+  return id.slice(0, 8).toUpperCase();
+}
+
+export function journalKindLabel(kind: string): string {
+  switch (kind) {
+    case "order_payment":
+      return "order_payment";
+    case "order_refund":
+      return "order_refund";
+    case "paystack_settlement":
+      return "paystack_settlement";
+    default:
+      return kind;
+  }
+}
+
+export function formatJournalLineAmount(kobo: number): string {
+  if (kobo === 0) return "—";
+  return formatKobo(kobo);
+}
+
+export function journalActivityTitle(entry: JournalEntry): string {
+  const orderId = orderIdFromJournalReference(entry.reference);
+  if (entry.kind === "order_payment" && orderId) {
+    return `Payment received — ${orderNumberFromUuid(orderId)}`;
+  }
+  if (entry.kind === "order_refund") {
+    const metaOrder = entry.description?.match(/order\s+([0-9a-f]{8})/i);
+    return metaOrder
+      ? `Manual refund on ${metaOrder[1].toUpperCase()}`
+      : "Manual refund";
+  }
+  if (entry.kind === "paystack_settlement") {
+    return "Paystack settlement synced";
+  }
+  return `${entry.kind} — ${entry.reference}`;
+}
+
+export function journalActivityAmountKobo(entry: JournalEntry): number {
+  if (entry.kind === "order_payment") {
+    return entry.lines.reduce((s, l) => s + l.creditKobo, 0);
+  }
+  if (entry.kind === "order_refund") {
+    const bank = entry.lines.find((l) => l.accountCode === "1200");
+    return bank?.creditKobo ?? 0;
+  }
+  return 0;
+}

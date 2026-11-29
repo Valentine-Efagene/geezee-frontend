@@ -167,7 +167,7 @@ export default function AdminOrderDetailPage() {
             ))}
           </ul>
           <Link
-            href="/admin/finance"
+            href="/admin/finance/refunds"
             className="mt-3 inline-block text-sm text-stone-700 underline"
           >
             Record another refund

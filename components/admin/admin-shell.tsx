@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 
-const navItems = [
+const topNavItems = [
   {
     href: "/admin",
     label: "Overview",
@@ -33,15 +33,18 @@ const navItems = [
     match: (p: string) => p.startsWith("/admin/email-templates"),
   },
   {
-    href: "/admin/finance",
-    label: "Finance",
-    match: (p: string) => p.startsWith("/admin/finance"),
-  },
-  {
     href: "/admin/document-templates",
     label: "Documents",
     match: (p: string) => p.startsWith("/admin/document-templates"),
   },
+] as const;
+
+const financeNavItems = [
+  { href: "/admin/finance", label: "Overview", exact: true },
+  { href: "/admin/finance/orders", label: "Orders" },
+  { href: "/admin/finance/refunds", label: "Refunds" },
+  { href: "/admin/finance/settlements", label: "Settlements" },
+  { href: "/admin/finance/journal", label: "Journal" },
 ] as const;
 
 function MenuIcon() {
@@ -116,7 +119,7 @@ function AdminNav({
         </div>
       </div>
       <nav className="flex flex-col gap-1 px-3 py-4" aria-label="Admin">
-        {navItems.map(({ href, label, match }) => {
+        {topNavItems.map(({ href, label, match }) => {
           const active = match(pathname);
           return (
             <Link
@@ -135,6 +138,35 @@ function AdminNav({
             </Link>
           );
         })}
+        <div className="mt-2 px-3 pt-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
+            Finance
+          </p>
+          <div className="mt-1 flex flex-col gap-0.5">
+            {financeNavItems.map(({ href, label, ...rest }) => {
+              const exact = "exact" in rest && rest.exact;
+              const active = exact
+                ? pathname === href
+                : pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => onNavigate?.()}
+                  className={cn(
+                    "rounded-sm px-3 py-1.5 text-sm transition-colors",
+                    active
+                      ? "bg-stone-900 font-medium text-white"
+                      : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
+                  )}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
       </nav>
       <div className="mt-auto border-t border-stone-100 p-4">
         {sessionEmail ? (
@@ -184,7 +216,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   const activePage =
-    navItems.find((item) => item.match(pathname))?.label ?? "Admin";
+    financeNavItems.find((item) =>
+      "exact" in item && item.exact
+        ? pathname === item.href
+        : pathname === item.href || pathname.startsWith(`${item.href}/`),
+    )?.label ??
+    topNavItems.find((item) => item.match(pathname))?.label ??
+    (pathname.startsWith("/admin/orders") ? "Orders" : "Admin");
 
   function handleSignOut() {
     signOut();

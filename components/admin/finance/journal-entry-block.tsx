@@ -1,0 +1,90 @@
+import Link from "next/link";
+import type { JournalEntry } from "@/lib/admin-finance";
+import { formatLagosDateTime } from "@/lib/lagos-time";
+import {
+  formatJournalLineAmount,
+  journalKindLabel,
+  orderIdFromJournalReference,
+  orderNumberFromUuid,
+} from "@/lib/finance-journal-ui";
+
+export function JournalEntryBlock({ entry }: { entry: JournalEntry }) {
+  const orderId = orderIdFromJournalReference(entry.reference);
+  const orderNum = orderId ? orderNumberFromUuid(orderId) : null;
+
+  return (
+    <article className="rounded-sm border border-stone-200 bg-white p-4 text-sm">
+      <JournalEntryBlockHeader
+        entry={entry}
+        orderId={orderId}
+        orderNum={orderNum}
+      />
+      <table className="mt-3 w-full text-left text-xs">
+        <thead className="text-stone-500">
+          <tr>
+            <th className="pb-2 font-medium">Account</th>
+            <th className="pb-2 text-right font-medium">Debit</th>
+            <th className="pb-2 text-right font-medium">Credit</th>
+          </tr>
+        </thead>
+        <tbody className="text-stone-800">
+          {entry.lines.map((line) => (
+            <tr key={`${entry.id}-${line.accountCode}`} className="border-t border-stone-100">
+              <td className="py-2">
+                <span className="font-mono text-stone-600">{line.accountCode}</span>{" "}
+                {line.accountName.replace(/([A-Z])/g, " $1").trim()}
+              </td>
+              <td className="py-2 text-right font-mono tabular-nums">
+                {formatJournalLineAmount(line.debitKobo)}
+              </td>
+              <td className="py-2 text-right font-mono tabular-nums">
+                {formatJournalLineAmount(line.creditKobo)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </article>
+  );
+}
+
+function JournalEntryBlockHeader({
+  entry,
+  orderId,
+  orderNum,
+}: {
+  entry: JournalEntry;
+  orderId: string | null;
+  orderNum: string | null;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <p className="font-medium text-stone-900">
+          {journalKindLabel(entry.kind)}
+          {orderNum && orderId ? (
+            <>
+              {" "}
+              — Order{" "}
+              <Link
+                href={`/admin/orders/${orderId}`}
+                className="font-mono underline-offset-2 hover:underline"
+              >
+                {orderNum}
+              </Link>
+            </>
+          ) : null}
+        </p>
+        <p className="mt-0.5 break-all font-mono text-xs text-stone-500">
+          {entry.reference}
+        </p>
+        {entry.description ? (
+          <p className="mt-1 text-stone-600 italic">{entry.description}</p>
+        ) : null}
+      </div>
+      <time className="shrink-0 text-xs text-stone-500">
+        {formatLagosDateTime(entry.postedAt)}
+      </time>
+    </div>
+  );
+}

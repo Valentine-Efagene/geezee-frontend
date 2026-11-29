@@ -13,6 +13,7 @@ export type FinanceSummary = {
   paystackClearingBalanceKobo: number;
   bankAndCashBalanceKobo: number;
   paidOrderCount: number;
+  refundCount: number;
 };
 
 export type JournalEntry = {
@@ -31,12 +32,39 @@ export type JournalEntry = {
 
 export type PaidOrderRow = {
   id: string;
+  orderNumber: string;
   customerName: string;
+  customerEmail: string;
   customerPhone: string;
   subtotalKobo: number;
   deliveryFeeKobo: number;
   totalKobo: number;
+  paidAt: string;
   createdAt: string;
+  itemsSummary: string;
+  productRefundedKobo: number;
+  shippingRefundedKobo: number;
+  productRemainingKobo: number;
+  shippingRemainingKobo: number;
+  totalRemainingKobo: number;
+  refundStatus: "paid" | "partial_refund";
+};
+
+export type RefundListRow = {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  customerName: string;
+  productRefundKobo: number;
+  shippingRefundKobo: number;
+  note: string | null;
+  createdAt: string;
+};
+
+export type LedgerAccountRow = {
+  code: string;
+  name: string;
+  type: string;
 };
 
 export type RefundContext = {
@@ -75,9 +103,14 @@ export type FinanceRange = {
   from?: string;
   to?: string;
   journalLimit?: number;
+  kind?: JournalEntry["kind"];
+  accountCode?: string;
 };
 
-function financeQuery(range?: FinanceRange): string {
+function financeQuery(
+  range?: FinanceRange,
+  extra?: Record<string, string | undefined>,
+): string {
   const params = new URLSearchParams();
   if (range?.all) {
     params.set("all", "1");
@@ -87,6 +120,13 @@ function financeQuery(range?: FinanceRange): string {
   }
   if (range?.journalLimit) {
     params.set("limit", String(range.journalLimit));
+  }
+  if (range?.kind) params.set("kind", range.kind);
+  if (range?.accountCode) params.set("accountCode", range.accountCode);
+  if (extra) {
+    for (const [k, v] of Object.entries(extra)) {
+      if (v) params.set(k, v);
+    }
   }
   if (!params.toString()) return "";
   return `?${params.toString()}`;
@@ -152,4 +192,18 @@ export async function syncPaystackSettlements() {
   return apiFetch<SyncSettlementsResult>("/admin/finance/sync-settlements", {
     method: "POST",
   });
+}
+
+export async function fetchRefundList(range?: FinanceRange) {
+  return apiFetch<RefundListRow[]>(
+    `/admin/finance/refunds${financeQuery(range)}`,
+  );
+}
+
+export async function fetchSettlements() {
+  return apiFetch<JournalEntry[]>("/admin/finance/settlements");
+}
+
+export async function fetchLedgerAccounts() {
+  return apiFetch<LedgerAccountRow[]>("/admin/finance/accounts");
 }

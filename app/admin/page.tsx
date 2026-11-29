@@ -275,7 +275,7 @@ export default function AdminOverviewPage() {
             <ul className="space-y-2 text-sm">
               <QuickLink href="/admin/catalog/new">New product</QuickLink>
               <QuickLink href="/admin/catalog">Update stock or prices</QuickLink>
-              <QuickLink href="/admin/finance">Record a refund</QuickLink>
+              <QuickLink href="/admin/finance/refunds">Record a refund</QuickLink>
               <QuickLink href="/admin/document-templates">
                 Print templates
               </QuickLink>
