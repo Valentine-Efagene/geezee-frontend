@@ -95,6 +95,7 @@ function LoginForm() {
         >
           <Input
             id="email"
+            edges="line"
             type="email"
             autoComplete="email"
             value={email}

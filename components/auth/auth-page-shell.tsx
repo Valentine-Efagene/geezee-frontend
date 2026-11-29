@@ -1,0 +1,45 @@
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { unsplash } from "@/lib/placeholder-media";
+
+type Props = {
+  children: ReactNode;
+};
+
+/** Split editorial + form — mobile banner, desktop image column. */
+export function AuthPageShell({ children }: Props) {
+  return (
+    <div className="flex flex-1 flex-col lg:grid lg:min-h-[calc(100dvh-3.75rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <div className="relative min-h-[11rem] overflow-hidden sm:min-h-[13rem] lg:min-h-0">
+        <Image
+          src={unsplash.editorialHero}
+          alt=""
+          fill
+          className="object-cover"
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          priority
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-stone-950/92 via-stone-900/35 to-stone-800/25"
+          aria-hidden
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_30%_100%,transparent_0%,rgba(28,25,23,0.35)_100%)]" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-400">
+            Your Geezee account
+          </p>
+          <p className="mt-2 max-w-sm font-serif text-2xl leading-snug text-white sm:text-[1.65rem] lg:text-3xl">
+            Past orders and a bag that follows you.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col bg-white lg:border-l lg:border-stone-200">
+        <div className="flex flex-1 flex-col">{children}</div>
+        <p className="shrink-0 border-t border-stone-100 px-4 py-4 text-center text-[11px] uppercase tracking-[0.14em] text-stone-400">
+          Checkout in ₦ · Delivery across Nigeria
+        </p>
+      </div>
+    </div>
+  );
+}

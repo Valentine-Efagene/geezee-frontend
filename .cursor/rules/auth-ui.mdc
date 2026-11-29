@@ -1,0 +1,24 @@
+---
+description: Auth pages — minimal chrome, sharp fields, editorial labels
+globs: app/(storefront)/login/**/*,app/(storefront)/signup/**/*,app/(storefront)/forgot-password/**/*,components/auth/**/*
+alwaysApply: false
+---
+
+# Auth UI
+
+Sign-in flows use the **minimal storefront shell** (`isAuthPath` in `lib/auth-routes.ts`): logo + continue shopping, no announcement, bag drawer, WhatsApp float, or full nav. **`AuthPageShell`** adds the editorial image column (desktop split / mobile banner), white form column, and trust footnote.
+
+## Fields & actions
+
+- `Input` / `PasswordInput` with **`edges="line"`** (underline fields, not boxes) — pairs with sharp primary `Button` (`storefront-buttons.mdc`).
+- Labels: `authLabelClass` (uppercase tracking), not default `text-sm` alone.
+- Sign-up **first / last name**: stack on mobile (`grid-cols-1`), two columns from `sm` — line fields are too tight in a 2-col mobile grid.
+- Notices: `authNoticeClass` — **left rule**, not rounded alert boxes.
+
+## Copy
+
+- One short subtitle line (`ui-copy.mdc`). Sign-up: *Track orders and checkout faster.*
+
+## Agent behavior
+
+New auth routes must be added to `AUTH_PATHS` in `lib/auth-routes.ts` and use `AuthScaffold` + shared `auth-styles`.

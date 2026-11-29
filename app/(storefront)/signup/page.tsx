@@ -116,10 +116,11 @@ function SignupForm() {
 
   return (
     <AuthScaffold
+      kicker={step === "register" ? "Join Geezee" : "Almost there"}
       title={step === "register" ? "Create account" : "Confirm email"}
       subtitle={
         step === "register"
-          ? "Join Geezee to track orders and save your details."
+          ? "Track orders and checkout faster."
           : "Enter the code we sent to your inbox."
       }
       footer={
@@ -129,11 +130,12 @@ function SignupForm() {
       }
     >
       {step === "register" ? (
-        <form onSubmit={onRegister} className="space-y-5" noValidate>
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={onRegister} className="space-y-6 sm:space-y-5" noValidate>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
             <AuthField id="givenName" label="First name" error={fieldErrors.givenName}>
               <Input
                 id="givenName"
+                edges="line"
                 autoComplete="given-name"
                 value={givenName}
                 onChange={(e) => setGivenName(e.target.value)}
@@ -142,6 +144,7 @@ function SignupForm() {
             <AuthField id="familyName" label="Last name" error={fieldErrors.familyName}>
               <Input
                 id="familyName"
+                edges="line"
                 autoComplete="family-name"
                 value={familyName}
                 onChange={(e) => setFamilyName(e.target.value)}
@@ -151,6 +154,7 @@ function SignupForm() {
           <AuthField id="email" label="Email" error={fieldErrors.email}>
             <Input
               id="email"
+              edges="line"
               type="email"
               autoComplete="email"
               value={email}
@@ -181,6 +185,7 @@ function SignupForm() {
           <AuthField id="code" label="Confirmation code" error={fieldErrors.code}>
             <Input
               id="code"
+              edges="line"
               autoComplete="one-time-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}

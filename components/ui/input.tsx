@@ -1,16 +1,39 @@
 import { type ComponentProps, forwardRef } from "react";
-import { controlClassName } from "@/components/ui/field-styles";
+import {
+  authControlClassName,
+  controlClassName,
+  lineControlClassName,
+} from "@/components/ui/field-styles";
+import { cn } from "@/lib/cn";
 
-const baseClassName = `${controlClassName} w-full px-3 py-2 placeholder:text-stone-400`;
+export type InputEdges = "soft" | "sharp" | "line";
 
-export const Input = forwardRef<HTMLInputElement, ComponentProps<"input">>(
-  function Input({ className, ...props }, ref) {
-    return (
-      <input
-        ref={ref}
-        className={className ? `${baseClassName} ${className}` : baseClassName}
-        {...props}
-      />
-    );
-  },
-);
+const chromeByEdges: Record<InputEdges, string> = {
+  soft: controlClassName,
+  sharp: authControlClassName,
+  line: lineControlClassName,
+};
+
+const padByEdges: Record<InputEdges, string> = {
+  soft: "px-3 py-2",
+  sharp: "px-3 py-2",
+  line: "px-0 py-2.5",
+};
+
+export const Input = forwardRef<
+  HTMLInputElement,
+  ComponentProps<"input"> & { edges?: InputEdges }
+>(function Input({ className, edges = "soft", ...props }, ref) {
+  return (
+    <input
+      ref={ref}
+      className={cn(
+        chromeByEdges[edges],
+        "w-full",
+        padByEdges[edges],
+        className,
+      )}
+      {...props}
+    />
+  );
+});

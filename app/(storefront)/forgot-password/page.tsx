@@ -72,6 +72,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthScaffold
+      kicker="Password"
       title={step === "request" ? "Forgot password" : "Reset password"}
       subtitle={
         step === "request"
@@ -89,6 +90,7 @@ export default function ForgotPasswordPage() {
           <AuthField id="email" label="Email" error={fieldErrors.email}>
             <Input
               id="email"
+              edges="line"
               type="email"
               autoComplete="email"
               value={email}
@@ -116,6 +118,7 @@ export default function ForgotPasswordPage() {
           <AuthField id="code" label="Verification code" error={fieldErrors.code}>
             <Input
               id="code"
+              edges="line"
               autoComplete="one-time-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}

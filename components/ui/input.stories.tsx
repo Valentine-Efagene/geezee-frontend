@@ -20,3 +20,15 @@ export const WithValue: Story = { args: { defaultValue: "hello@geezee.shop" } };
 export const Disabled: Story = {
   args: { disabled: true, defaultValue: "Read only" },
 };
+
+/** Sign-in / sign-up fields — underline, not boxed. */
+export const LineAuth: Story = {
+  args: { edges: "line", placeholder: "you@example.com", type: "email" },
+  decorators: [
+    (Story) => (
+      <div className="w-[min(100%,18rem)] bg-white p-4">
+        <Story />
+      </div>
+    ),
+  ],
+};

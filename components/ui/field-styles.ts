@@ -1,3 +1,12 @@
-/** Shared chrome for text inputs, selects, and similar controls. */
-export const controlClassName =
-  "rounded-sm border border-stone-200 bg-white text-sm text-stone-900 transition-[border-color,box-shadow] placeholder:text-stone-400 focus:border-stone-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f5] disabled:cursor-not-allowed disabled:opacity-50";
+const controlBase =
+  "border border-stone-200 bg-white text-sm text-stone-900 transition-[border-color,box-shadow] placeholder:text-stone-400 focus:border-stone-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f5] disabled:cursor-not-allowed disabled:opacity-50";
+
+/** Shared chrome for text inputs, selects, and similar controls (admin / shop filters). */
+export const controlClassName = `${controlBase} rounded-sm`;
+
+/** Sharp boxed fields (rare — prefer `line` on auth). */
+export const authControlClassName = `${controlBase} rounded-none`;
+
+/** Underline fields for sign-in, sign-up, and account forms. */
+export const lineControlClassName =
+  "rounded-none border-0 border-b border-stone-300 bg-transparent text-sm text-stone-900 shadow-none transition-[border-color] placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus-visible:border-stone-900 focus-visible:ring-0 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50";
