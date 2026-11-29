@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SuggestedBadge } from "@/components/admin/suggested-badge";
 import { PageLoader } from "@/components/ui/page-loader";
+import { PlainLink } from "@/components/ui/plain-link";
 import {
   fetchAdminDashboard,
   type AdminDashboard,
@@ -112,7 +113,7 @@ export default function AdminOverviewPage() {
         <div className="space-y-8">
           <section
             id="orders"
-            className="overflow-hidden rounded-sm border border-stone-200 bg-white"
+            className="overflow-hidden rounded-none border border-stone-200 bg-white"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-4 py-3">
               <h2 className="text-sm font-medium text-stone-900">
@@ -149,12 +150,13 @@ export default function AdminOverviewPage() {
                     data.recentOrders.map((o) => (
                       <tr key={o.id} className="text-stone-800">
                         <td className="px-4 py-3 font-mono text-xs">
-                          <Link
+                          <PlainLink
                             href={`/admin/orders/${o.id}`}
-                            className="text-stone-900 underline-offset-2 hover:underline"
+                            tone="emphasis"
+                            className="font-mono text-xs"
                           >
                             {o.orderNumber}
-                          </Link>
+                          </PlainLink>
                         </td>
                         <td className="px-4 py-3">
                           <p className="font-medium">{o.customerName}</p>
@@ -179,7 +181,7 @@ export default function AdminOverviewPage() {
             </div>
           </section>
 
-          <section className="rounded-sm border border-stone-200 bg-white p-4 sm:p-5">
+          <section className="rounded-none border border-stone-200 bg-white p-4 sm:p-5">
             <h2 className="text-sm font-medium text-stone-900">
               Top products this month
             </h2>
@@ -236,12 +238,14 @@ export default function AdminOverviewPage() {
                     >
                       {v.stock} left
                     </p>
-                    <Link
+                    <PlainLink
                       href="/admin/catalog"
-                      className="mt-1 inline-block text-xs text-stone-600 underline"
+                      tone="muted"
+                      size="xs"
+                      className="mt-1 inline-block"
                     >
                       Restock
-                    </Link>
+                    </PlainLink>
                   </li>
                 ))
               )}
@@ -321,7 +325,7 @@ function MetricCard({
   suggested?: boolean;
 }) {
   return (
-    <div className="rounded-sm border border-stone-200 bg-white p-4 shadow-sm shadow-stone-900/5">
+    <div className="rounded-none border border-stone-200 bg-white p-4 shadow-sm shadow-stone-900/5">
       <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
         {label}
         {suggested ? <SuggestedBadge className="ml-1" /> : null}
@@ -340,7 +344,7 @@ function Widget({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-sm border border-stone-200 bg-white p-4">
+    <div className="rounded-none border border-stone-200 bg-white p-4">
       <h3 className="text-xs font-medium uppercase tracking-wide text-stone-500">
         {title}
       </h3>

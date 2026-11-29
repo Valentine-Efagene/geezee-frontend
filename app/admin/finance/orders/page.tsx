@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PlainLink } from "@/components/ui/plain-link";
 import { useEffect, useState } from "react";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
 import { fetchPaidOrders, formatKobo, type PaidOrderRow } from "@/lib/admin-finance";
@@ -29,7 +29,7 @@ export default function FinanceOrdersPage() {
       {error ? (
         <p className="text-sm text-red-700">{error}</p>
       ) : null}
-      <div className="overflow-hidden rounded-sm border border-stone-200 bg-white">
+      <div className="overflow-hidden rounded-none border border-stone-200 bg-white">
         <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
           <h2 className="text-sm font-medium text-stone-900">Paid orders</h2>
           <span className="text-xs text-stone-500">{orders.length} orders</span>
@@ -61,12 +61,13 @@ export default function FinanceOrdersPage() {
                   return (
                     <tr key={o.id} className="text-stone-800">
                       <td className="px-4 py-3">
-                        <Link
+                        <PlainLink
                           href={`/admin/orders/${o.id}`}
-                          className="font-mono text-xs font-semibold text-stone-900 underline-offset-2 hover:underline"
+                          tone="emphasis"
+                          className="font-mono text-xs font-semibold"
                         >
                           {o.orderNumber}
-                        </Link>
+                        </PlainLink>
                         <p className="mt-1 max-w-[220px] truncate text-xs text-stone-500">
                           {o.itemsSummary || "—"}
                         </p>

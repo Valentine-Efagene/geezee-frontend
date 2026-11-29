@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { plainLinkClassName } from "@/lib/plain-link";
 import { Textarea } from "@/components/ui/textarea";
 import {
   COLOUR_CHIPS,
@@ -97,7 +98,7 @@ export function StepBasics({
               Made from the name as you type.{" "}
               <button
                 type="button"
-                className="text-stone-700 underline underline-offset-2"
+                className={plainLinkClassName({ tone: "default" })}
                 onClick={() => onChange({ slugManual: true })}
               >
                 Edit manually

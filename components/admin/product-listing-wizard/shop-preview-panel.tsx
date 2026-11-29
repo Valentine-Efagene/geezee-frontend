@@ -32,11 +32,11 @@ export function ShopPreviewPanel({
 
   return (
     <aside className="hidden lg:block">
-      <div className="sticky top-6 rounded-sm border border-stone-200 bg-white p-5 shadow-sm">
+      <div className="sticky top-6 rounded-none border border-stone-200 bg-white p-5 shadow-sm">
         <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
           Shop preview
         </p>
-        <div className="mt-4 rounded-sm border border-stone-100 bg-stone-50 p-3">
+        <div className="mt-4 rounded-none border border-stone-100 bg-stone-50 p-3">
           <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-stone-200">
             {coverUrl ? (
               <Image

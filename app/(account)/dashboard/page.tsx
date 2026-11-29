@@ -1,10 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import {
+  applyDashboardOrderFilters,
+  DashboardOrderFilters,
+  defaultDashboardOrderFilters,
+  type DashboardOrderFilterState,
+} from "@/components/account/dashboard-order-filters";
 import { OrderProgress } from "@/components/account/order-progress";
 import { EmptyState } from "@/components/empty-state";
 import { SuggestedBadge } from "@/components/admin/suggested-badge";
@@ -47,6 +53,9 @@ export default function AccountOverviewPage() {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [orderFilters, setOrderFilters] = useState<DashboardOrderFilterState>(
+    defaultDashboardOrderFilters,
+  );
 
   useEffect(() => {
     if (!authReady) return;
@@ -77,6 +86,10 @@ export default function AccountOverviewPage() {
     () => orders.filter((o) => o.id !== currentOrder?.id),
     [orders, currentOrder],
   );
+  const filteredPastOrders = useMemo(
+    () => applyDashboardOrderFilters(pastOrders, orderFilters),
+    [pastOrders, orderFilters],
+  );
 
   if (!authReady || !session) {
     return <PageLoader label="Loading account" />;
@@ -98,7 +111,7 @@ export default function AccountOverviewPage() {
       </header>
 
       {currentOrder ? (
-        <section className="rounded-sm border border-stone-200 bg-white p-5 shadow-sm shadow-stone-900/5">
+        <section className="rounded-none border border-stone-200 bg-white p-5 shadow-sm shadow-stone-900/5">
           <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
             Your current order
           </p>
@@ -143,21 +156,23 @@ export default function AccountOverviewPage() {
           </dl>
         </section>
       ) : (
-        <section className="rounded-sm border border-dashed border-stone-300 bg-white/60 p-6 text-center text-sm text-stone-600">
+        <section className="rounded-none border border-dashed border-stone-300 bg-white/60 p-6 text-center text-sm text-stone-600">
           No active orders.{" "}
-          <Link
-            href="/shop"
-            className={`font-medium ${plainLinkClass} text-stone-900`}
-          >
+          <PlainLink href="/shop" tone="emphasis" size="md">
             Continue shopping
-          </Link>
+          </PlainLink>
         </section>
       )}
 
       <section id="orders">
         <h2 className="font-medium text-stone-900">Past orders</h2>
+        <DashboardOrderFilters
+          orders={pastOrders}
+          value={orderFilters}
+          onChange={setOrderFilters}
+        />
         {pastOrders.length === 0 ? (
-          <div className="mt-4 rounded-sm border border-stone-200 bg-white">
+          <div className="mt-4 rounded-none border border-stone-200 bg-white">
             <EmptyState
               compact
               title="No orders yet"
@@ -165,9 +180,17 @@ export default function AccountOverviewPage() {
               action={{ label: "Shop now", href: "/shop" }}
             />
           </div>
+        ) : filteredPastOrders.length === 0 ? (
+          <div className="mt-4 rounded-none border border-stone-200 bg-white">
+            <EmptyState
+              compact
+              title="No orders match"
+              description="Try clearing filters or choose a different status."
+            />
+          </div>
         ) : (
-          <ul className="mt-4 divide-y divide-stone-200 rounded-sm border border-stone-200 bg-white">
-            {pastOrders.map((o) => {
+          <ul className="mt-4 divide-y divide-stone-200 rounded-none border border-stone-200 bg-white">
+            {filteredPastOrders.map((o) => {
               const line = o.items[0];
               const more = o.items.length - 1;
               return (
@@ -196,7 +219,7 @@ export default function AccountOverviewPage() {
         )}
       </section>
 
-      <section className="rounded-sm border border-dashed border-stone-300 bg-stone-50/50 p-5">
+      <section className="rounded-none border border-dashed border-stone-300 bg-stone-50/50 p-5">
         <h2 className="flex items-center text-sm font-medium text-stone-800">
           Saved addresses
           <SuggestedBadge />
@@ -206,7 +229,7 @@ export default function AccountOverviewPage() {
         </p>
       </section>
 
-      <section className="rounded-sm border border-dashed border-stone-300 bg-stone-50/50 p-5">
+      <section className="rounded-none border border-dashed border-stone-300 bg-stone-50/50 p-5">
         <h2 className="flex items-center text-sm font-medium text-stone-800">
           Wishlist
           <SuggestedBadge />
@@ -223,7 +246,7 @@ export default function AccountOverviewPage() {
         >
           Account settings
         </h2>
-        <dl className="mt-4 divide-y divide-stone-200 rounded-sm border border-stone-200 bg-white text-sm">
+        <dl className="mt-4 divide-y divide-stone-200 rounded-none border border-stone-200 bg-white text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <dt className="text-stone-500">Name</dt>
             <dd className="font-medium text-stone-900">
@@ -237,12 +260,9 @@ export default function AccountOverviewPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <dt className="text-stone-500">Password</dt>
             <dd>
-              <Link
-                href="/settings/password"
-                className={`font-medium ${plainLinkClass} text-stone-900`}
-              >
+              <PlainLink href="/settings/password" tone="emphasis" size="md">
                 Change
-              </Link>
+              </PlainLink>
             </dd>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-stone-500">

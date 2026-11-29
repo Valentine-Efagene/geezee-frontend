@@ -15,13 +15,9 @@ Shoppers should get **just enough** context to act. Prefer **one short line** (o
 ## Do
 
 - State the fact that matters for the next step in plain language.
-- Use muted helper text (`text-xs` / `text-stone-500`) for optional context — same tone as the currency picker note.
+- Use muted helper text (`text-xs` / `text-stone-500`) only when the control is genuinely ambiguous without it.
 
-**Canonical example** (`ShoppingRegionControl`):
-
-> Prices for browsing. Checkout in ₦.
-
-Two clauses, no FX lecture, no links to docs.
+**Currency / checkout:** Do **not** repeat “Pay in ₦”, “Checkout in ₦”, or “charged in naira” on footer, bag, PDP, auth chrome, or region picker — shoppers see prices; checkout still settles in ₦ via Paystack without nagging copy.
 
 ## Don’t
 

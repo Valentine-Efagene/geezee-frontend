@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PlainLink } from "@/components/ui/plain-link";
 import { useCallback, useEffect, useState } from "react";
 import { FinanceDateRange } from "@/components/admin/finance/finance-date-range";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
@@ -56,7 +56,7 @@ export default function FinanceRefundsPage() {
       />
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0 rounded-sm border border-stone-200 bg-white">
+        <div className="min-w-0 rounded-none border border-stone-200 bg-white">
           <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
             <h2 className="text-sm font-medium text-stone-900">
               Recorded refunds
@@ -94,12 +94,13 @@ export default function FinanceRefundsPage() {
                         {formatLagosDateTime(r.createdAt)}
                       </td>
                       <td className="px-4 py-3">
-                        <Link
+                        <PlainLink
                           href={`/admin/orders/${r.orderId}`}
-                          className="font-mono text-xs font-semibold hover:underline"
+                          tone="emphasis"
+                          className="font-mono text-xs font-semibold"
                         >
                           {r.orderNumber}
-                        </Link>
+                        </PlainLink>
                         <p className="text-xs text-stone-500">{r.customerName}</p>
                       </td>
                       <td className="max-w-[140px] truncate px-4 py-3 text-stone-600">

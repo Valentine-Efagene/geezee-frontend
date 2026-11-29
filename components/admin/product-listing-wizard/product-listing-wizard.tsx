@@ -14,6 +14,7 @@ import {
   type AdminProductDetail,
   type CreateProductInput,
 } from "@/lib/admin-catalog";
+import { plainLinkClassName } from "@/lib/plain-link";
 import { slugifyProductName } from "@/lib/slugify";
 import { EXAMPLE_WIZARD_BASICS } from "./constants";
 import { ShopPreviewPanel } from "./shop-preview-panel";
@@ -343,7 +344,7 @@ export function ProductListingWizard({
         <button
           type="button"
           onClick={applyExampleData}
-          className="rounded-sm border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium uppercase tracking-wider text-stone-600 hover:bg-stone-50"
+          className="rounded-none border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium uppercase tracking-wider text-stone-600 hover:bg-stone-50"
         >
           Example data
         </button>
@@ -358,7 +359,7 @@ export function ProductListingWizard({
       />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="min-w-0 rounded-sm border border-stone-200 bg-white p-6 sm:p-8">
+        <div className="min-w-0 rounded-none border border-stone-200 bg-white p-6 sm:p-8">
           {step === 1 ? (
             <StepBasics
               values={basics}
@@ -475,7 +476,11 @@ export function ProductListingWizard({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              className="text-sm font-medium text-stone-700 underline underline-offset-2"
+              className={plainLinkClassName({
+                tone: "default",
+                size: "sm",
+                className: "font-medium",
+              })}
               onClick={() => void saveDraftQuiet()}
               disabled={busy || step1Issues > 0}
             >

@@ -5,6 +5,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FinanceDateRange } from "@/components/admin/finance/finance-date-range";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
 import { JournalEntryBlock } from "@/components/admin/finance/journal-entry-block";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useFinanceRange } from "@/components/admin/finance/use-finance-range";
 import {
   fetchJournal,
@@ -76,35 +83,46 @@ export default function FinanceJournalPage() {
         onCustomFrom={() => rangeCtl.setRangePreset("custom")}
         onCustomTo={() => rangeCtl.setRangePreset("custom")}
       />
-      <div className="flex flex-wrap gap-3">
-        <label className="text-sm text-stone-700">
+      <div className="flex flex-wrap gap-4">
+        <label className="min-w-[12rem] flex-1 text-sm text-stone-700">
           Type
-          <select
-            className="ml-2 rounded-sm border border-stone-300 px-2 py-1.5 text-sm"
-            value={kind}
-            onChange={(e) => setKind(e.target.value)}
+          <Select
+            value={kind || "__all__"}
+            onValueChange={(v) => setKind(v === "__all__" ? "" : v)}
           >
-            {KINDS.map((k) => (
-              <option key={k.value || "all"} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="mt-1">
+              <SelectValue placeholder="All types" />
+            </SelectTrigger>
+            <SelectContent>
+              {KINDS.map((k) => (
+                <SelectItem
+                  key={k.value || "all"}
+                  value={k.value || "__all__"}
+                >
+                  {k.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
-        <label className="text-sm text-stone-700">
+        <label className="min-w-[14rem] flex-1 text-sm text-stone-700">
           Account
-          <select
-            className="ml-2 rounded-sm border border-stone-300 px-2 py-1.5 text-sm"
-            value={accountCode}
-            onChange={(e) => setAccountCode(e.target.value)}
+          <Select
+            value={accountCode || "__all__"}
+            onValueChange={(v) => setAccountCode(v === "__all__" ? "" : v)}
           >
-            <option value="">All accounts</option>
-            {accounts.map((a) => (
-              <option key={a.code} value={a.code}>
-                {a.code} {a.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="mt-1">
+              <SelectValue placeholder="All accounts" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">All accounts</SelectItem>
+              {accounts.map((a) => (
+                <SelectItem key={a.code} value={a.code}>
+                  {a.code} {a.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
       </div>
       {error ? <p className="text-sm text-red-700">{error}</p> : null}

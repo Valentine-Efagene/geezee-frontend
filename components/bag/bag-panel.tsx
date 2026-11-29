@@ -4,15 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DisplayPrice } from "@/components/display-price";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
+import { plainLinkClassName } from "@/lib/plain-link";
 import { useCart } from "@/components/cart-provider";
-import { useShoppingRegion } from "@/components/shopping-region-provider";
 import { Button } from "@/components/ui/button";
 import { NumberField } from "@/components/ui/number-field";
 import { EmptyState } from "@/components/empty-state";
 import { cartSubtotalKobo } from "@/lib/cart";
-import { formatNgn } from "@/lib/format";
-
 type Props = {
   /** Compact layout for the sidesheet header area */
   variant?: "drawer" | "page";
@@ -21,7 +19,6 @@ type Props = {
 
 export function BagPanel({ variant = "drawer", onClose }: Props) {
   const { lines, setQuantity } = useCart();
-  const { isBrowseCurrency } = useShoppingRegion();
   const router = useRouter();
   const subtotal = cartSubtotalKobo(lines);
 
@@ -119,7 +116,7 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
                 />
                 <button
                   type="button"
-                  className={`text-xs ${plainLinkClass} text-stone-500 hover:text-stone-800`}
+                  className={plainLinkClassName({ tone: "subtle", size: "xs" })}
                   onClick={() => setQuantity(line.variantId, 0)}
                 >
                   Remove
@@ -163,11 +160,6 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
             <DisplayPrice kobo={subtotal} />
           </span>
         </div>
-        {isBrowseCurrency ? (
-          <p className="mt-2 text-xs text-stone-500">
-            Charged in ₦ — {formatNgn(subtotal)} at checkout.
-          </p>
-        ) : null}
         <Button
           type="button"
           fullWidth
@@ -180,13 +172,14 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
           Checkout with Paystack
         </Button>
         {variant === "drawer" ? (
-          <Link
+          <PlainLink
             href="/cart"
-            className={`mt-4 block text-center text-sm ${plainLinkClass} text-stone-600 hover:text-stone-900`}
+            tone="muted"
+            className="mt-4 block text-center"
             onClick={() => onClose?.()}
           >
             View full bag
-          </Link>
+          </PlainLink>
         ) : null}
       </div>
     </div>

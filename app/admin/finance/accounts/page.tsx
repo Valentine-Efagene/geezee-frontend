@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PlainLink } from "@/components/ui/plain-link";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
 import {
   fetchLedgerAccounts,
@@ -48,7 +48,7 @@ export default function FinanceAccountsPage() {
           {error}
         </p>
       ) : null}
-      <div className="overflow-hidden rounded-sm border border-stone-200 bg-white">
+      <div className="overflow-hidden rounded-none border border-stone-200 bg-white">
         <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
           <h2 className="text-sm font-medium text-stone-900">Ledger accounts</h2>
           <span className="text-xs text-stone-500">{accounts.length} active</span>
@@ -99,12 +99,13 @@ export default function FinanceAccountsPage() {
                         : "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link
+                      <PlainLink
                         href={`/admin/finance/journal?accountCode=${encodeURIComponent(a.code)}`}
-                        className="text-sm text-stone-600 underline decoration-stone-300 underline-offset-2 hover:text-stone-900"
+                        tone="muted"
+                        size="sm"
                       >
                         Journal
-                      </Link>
+                      </PlainLink>
                     </td>
                   </tr>
                 ))

@@ -2,6 +2,7 @@
 
 import { SwitchField } from "@/components/ui/switch-field";
 import { formatNgn } from "@/lib/format";
+import { plainLinkClassName } from "@/lib/plain-link";
 import { formatLaceLabel, formatTextureLabel } from "@/lib/admin-catalog";
 import type { BasicsFormState } from "./step-basics";
 import type { VariantRow } from "./step-variants";
@@ -49,7 +50,7 @@ export function StepReview({
         </p>
       </header>
 
-      <ul className="divide-y divide-stone-200 rounded-sm border border-stone-200 bg-white">
+      <ul className="divide-y divide-stone-200 rounded-none border border-stone-200 bg-white">
         <SummaryRow
           title="Basics"
           onEdit={() => onEditStep(1)}
@@ -119,7 +120,11 @@ function SummaryRow({
       </div>
       <button
         type="button"
-        className="shrink-0 text-sm text-stone-600 underline underline-offset-2 hover:text-stone-900"
+        className={plainLinkClassName({
+          tone: "muted",
+          size: "sm",
+          className: "shrink-0",
+        })}
         onClick={onEdit}
       >
         Edit

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { POLICIES } from "@/lib/policies";
-import { plainLinkClass } from "@/lib/plain-link";
+import { plainLinkClassName } from "@/lib/plain-link";
 
 export const metadata: Metadata = {
   title: "Policies",
@@ -35,7 +35,11 @@ export default function PoliciesIndexPage() {
               <h2 className="font-serif text-lg text-stone-900">{policy.title}</h2>
               <p className="mt-1 text-sm text-stone-600">{policy.summary}</p>
               <span
-                className={`mt-2 inline-block text-sm font-medium ${plainLinkClass} text-stone-800 hover:text-stone-900`}
+                className={plainLinkClassName({
+                  tone: "default",
+                  size: "md",
+                  className: "mt-2 inline-block",
+                })}
               >
                 Read policy
               </span>

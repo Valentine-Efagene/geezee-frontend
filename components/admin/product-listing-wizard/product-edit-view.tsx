@@ -284,7 +284,7 @@ export function ProductEditView({
       </header>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="min-w-0 overflow-hidden rounded-sm border border-stone-200 bg-white">
+        <div className="min-w-0 overflow-hidden rounded-none border border-stone-200 bg-white">
           <EditSectionNav
             activeId={activeSection}
             onNavigate={scrollToSection}

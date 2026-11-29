@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
+import { Button } from "@/components/ui/button";
 import {
   fetchFinanceSummary,
   fetchSettlements,
@@ -63,14 +64,14 @@ export default function FinanceSettlementsPage() {
         title="Settlements"
         description="When Paystack pays out, sync brings that settlement into the books: money leaves 1100 Paystack clearing and lands in 1200 Bank and cash."
         action={
-          <button
+          <Button
             type="button"
+            variant="secondary"
             disabled={syncing}
             onClick={() => void handleSync()}
-            className="rounded-sm border border-stone-300 bg-white px-4 py-2 text-sm text-stone-800 hover:bg-stone-50 disabled:opacity-50"
           >
             {syncing ? "Syncing…" : "Sync Paystack settlements"}
-          </button>
+          </Button>
         }
       />
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
@@ -103,7 +104,7 @@ export default function FinanceSettlementsPage() {
           />
         </div>
       ) : null}
-      <section className="rounded-sm border border-stone-200 bg-stone-50 p-4 text-sm leading-relaxed text-stone-700">
+      <section className="rounded-none border border-stone-200 bg-stone-50 p-4 text-sm leading-relaxed text-stone-700">
         <h2 className="font-medium text-stone-900">How this works</h2>
         <ul className="mt-2 list-inside list-disc space-y-1 text-stone-600">
           <li>
@@ -118,7 +119,7 @@ export default function FinanceSettlementsPage() {
           <li>Syncing does not issue a Paystack refund.</li>
         </ul>
       </section>
-      <div className="rounded-sm border border-stone-200 bg-white">
+      <div className="rounded-none border border-stone-200 bg-white">
         <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
           <h2 className="text-sm font-medium text-stone-900">Settlements</h2>
           <span className="text-xs text-stone-500">
@@ -160,7 +161,7 @@ function BalanceCard({
   negative?: boolean;
 }) {
   return (
-    <div className="rounded-sm border border-stone-200 bg-white p-4">
+    <div className="rounded-none border border-stone-200 bg-white p-4">
       <p className="text-xs uppercase tracking-wide text-stone-500">{label}</p>
       <p
         className={cn(

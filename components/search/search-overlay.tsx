@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { ProductCard } from "@/components/product-card";
@@ -135,13 +135,13 @@ export function SearchOverlay() {
               ) : results.length === 0 ? (
                 <p className="py-6 text-center text-sm text-stone-600">
                   No pieces match.{" "}
-                  <Link
+                  <PlainLink
                     href="/shop"
-                    className={`${plainLinkClass} text-stone-900`}
+                    tone="emphasis"
                     onClick={close}
                   >
                     Browse the shop
-                  </Link>
+                  </PlainLink>
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">

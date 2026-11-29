@@ -21,9 +21,10 @@ Geezee’s **shop and marketing** surfaces use an editorial, **square** chrome �
 - `radius="sm"` / `rounded-sm` on storefront **buttons** (bags, PDP, shop filters primary actions, hero CTAs).
 - One-off `rounded-*` on `Button` in `(storefront)` unless the user explicitly asks for an exception.
 
-## Admin & auth
+## Admin, account & cards
 
-- `app/admin/**`, `app/(account)/**`, and auth flows may use `radius="sm"` on buttons or shared controls when density calls for it.
+- `app/admin/**` and `app/(account)/**` use the same sharp **Button** default as the shop — no `radius="sm"` on CTAs.
+- Bordered panels use `@/components/ui/card` (`rounded-none`), not one-off `rounded-sm` / `rounded-lg` wrappers.
 - **Switch** toggles stay pill-shaped (`boolean-controls.mdc`) — that rule is only for on/off controls, not CTAs.
 
 ## Agent behavior

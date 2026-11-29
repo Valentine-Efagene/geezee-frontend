@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Input } from "@/components/ui/input";
+import { plainLinkClassName } from "@/lib/plain-link";
 import { AuthField } from "./auth-field";
 
 const meta = {
@@ -31,7 +32,7 @@ export const WithError: Story = {
 export const WithLabelAside: Story = {
   args: {
     labelAside: (
-      <a href="#" className="text-xs text-stone-500 underline underline-offset-2">
+      <a href="#" className={plainLinkClassName({ tone: "subtle", size: "xs" })}>
         Forgot?
       </a>
     ),

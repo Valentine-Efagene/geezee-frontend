@@ -1,8 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { plainLinkClass } from "@/lib/plain-link";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { CheckboxField } from "@/components/ui/checkbox";
+import { Combobox } from "@/components/ui/combobox";
+import { Input } from "@/components/ui/input";
+import { PlainLink } from "@/components/ui/plain-link";
+import { Textarea } from "@/components/ui/textarea";
 import {
   createRefund,
   fetchPaidOrders,
@@ -28,6 +33,15 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const orderOptions = useMemo(
+    () =>
+      orders.map((o) => ({
+        value: o.id,
+        label: `${o.orderNumber} — ${o.customerName} (${formatKobo(o.totalKobo)})`,
+      })),
+    [orders],
+  );
 
   useEffect(() => {
     fetchPaidOrders().then(setOrders).catch(() => undefined);
@@ -94,7 +108,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
   }
 
   return (
-    <div className="rounded-sm border border-stone-200 bg-white p-5">
+    <Card className="p-5">
       <h2 className="text-sm font-medium text-stone-900">Record refund</h2>
       {error ? (
         <p className="mt-2 text-sm text-red-700">{error}</p>
@@ -102,29 +116,26 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
       <form onSubmit={submit} className="mt-4 space-y-4">
         <label className="block text-sm text-stone-700">
           Paid order
-          <select
-            className="mt-1 w-full rounded-sm border border-stone-300 px-3 py-2 text-sm"
-            value={selectedOrderId}
-            onChange={(e) => setSelectedOrderId(e.target.value)}
-          >
-            <option value="">Select order…</option>
-            {orders.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.orderNumber} — {o.customerName} ({formatKobo(o.totalKobo)})
-              </option>
-            ))}
-          </select>
+          <div className="mt-1">
+            <Combobox
+              options={orderOptions}
+              value={selectedOrderId || undefined}
+              onValueChange={setSelectedOrderId}
+              placeholder="Select order…"
+              searchPlaceholder="Search orders…"
+            />
+          </div>
         </label>
         {selectedOrderId ? (
-          <Link
+          <PlainLink
             href={`/admin/orders/${selectedOrderId}`}
-            className={`text-sm ${plainLinkClass} text-stone-600 hover:text-stone-900`}
+            tone="muted"
           >
             View order detail
-          </Link>
+          </PlainLink>
         ) : null}
         {refundCtx ? (
-          <dl className="grid gap-2 rounded-sm bg-stone-50 p-3 text-sm text-stone-700">
+          <dl className="grid gap-2 rounded-none border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700">
             <div>Product paid: {formatKobo(refundCtx.subtotalKobo)}</div>
             <div>
               Product remaining: {formatKobo(refundCtx.productRemainingKobo)}
@@ -138,11 +149,12 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
         ) : null}
         <label className="block text-sm text-stone-700">
           Product restocking % (optional)
-          <input
+          <Input
             type="number"
             min={0}
             max={100}
-            className="mt-1 w-full rounded-sm border border-stone-300 px-3 py-2"
+            edges="sharp"
+            className="mt-1"
             placeholder="e.g. 10"
             value={deductionPercent}
             onChange={(e) => setDeductionPercent(e.target.value)}
@@ -150,28 +162,27 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
         </label>
         <label className="block text-sm text-stone-700">
           Product refund (₦ naira, optional if using %)
-          <input
+          <Input
             type="number"
             min={0}
             step={0.01}
-            className="mt-1 w-full rounded-sm border border-stone-300 px-3 py-2"
+            edges="sharp"
+            className="mt-1"
             placeholder="e.g. 1500.00"
             value={productRefundNaira}
             onChange={(e) => setProductRefundNaira(e.target.value)}
           />
         </label>
-        <label className="flex items-center gap-2 text-sm text-stone-700">
-          <input
-            type="checkbox"
-            checked={includeShipping}
-            onChange={(e) => setIncludeShipping(e.target.checked)}
-          />
-          Refund remaining shipping
-        </label>
+        <CheckboxField
+          id="refund-shipping"
+          label="Refund remaining shipping"
+          checked={includeShipping}
+          onCheckedChange={setIncludeShipping}
+        />
         <label className="block text-sm text-stone-700">
           Note
-          <textarea
-            className="mt-1 w-full rounded-sm border border-stone-300 px-3 py-2"
+          <Textarea
+            className="mt-1 min-h-[4.5rem]"
             rows={2}
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -182,14 +193,14 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
           restocking % withholds that share from the product refund. The entry
           always hits 1200 and 4900, not Paystack clearing.
         </p>
-        <button
+        <Button
           type="submit"
+          fullWidth
           disabled={pending || !refundCtx}
-          className="w-full rounded-sm bg-stone-900 px-4 py-2.5 text-sm text-white disabled:opacity-50"
         >
           {pending ? "Saving…" : "Record refund"}
-        </button>
+        </Button>
       </form>
-    </div>
+    </Card>
   );
 }

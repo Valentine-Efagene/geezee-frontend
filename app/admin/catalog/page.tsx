@@ -81,7 +81,7 @@ export default function AdminCatalogPage() {
           {items.map((p) => (
             <li
               key={p.id}
-              className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-stone-200 bg-white"
+              className="flex min-w-0 flex-col overflow-hidden rounded-none border border-stone-200 bg-white"
             >
               <div className="relative aspect-[4/3] min-w-0 bg-stone-100">
                 <Image

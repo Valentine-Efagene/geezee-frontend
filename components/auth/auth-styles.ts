@@ -1,7 +1,7 @@
 import { buttonClassName } from "@/components/ui/button";
-import { plainLinkClass } from "@/lib/plain-link";
+import { plainLinkClassName } from "@/lib/plain-link";
 
-export const authLinkClass = `${plainLinkClass} text-stone-600 hover:text-stone-900`;
+export const authLinkClass = plainLinkClassName({ tone: "muted" });
 
 export const authLabelClass =
   "text-[11px] font-medium uppercase tracking-[0.16em] text-stone-500";

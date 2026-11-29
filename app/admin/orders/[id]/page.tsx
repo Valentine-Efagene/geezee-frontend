@@ -8,6 +8,7 @@ import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
 import { formatApiError } from "@/lib/api-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 import { PageLoader } from "@/components/ui/page-loader";
+import { PlainLink } from "@/components/ui/plain-link";
 
 export default function AdminOrderDetailPage() {
   const params = useParams();
@@ -58,7 +59,7 @@ export default function AdminOrderDetailPage() {
         </p>
       </div>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+      <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
         <h2 className="font-medium text-stone-900">Timeline (Lagos)</h2>
         <dl className="mt-3 space-y-1 text-stone-700">
           <div>
@@ -74,7 +75,7 @@ export default function AdminOrderDetailPage() {
         </dl>
       </section>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+      <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
         <h2 className="font-medium text-stone-900">Customer</h2>
         <p className="mt-2 text-stone-800">{order.customerName}</p>
         <p className="text-stone-600">{order.customerEmail}</p>
@@ -93,7 +94,7 @@ export default function AdminOrderDetailPage() {
         ) : null}
       </section>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+      <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
         <h2 className="font-medium text-stone-900">Line items</h2>
         <ul className="mt-3 divide-y divide-stone-100">
           {order.items.map((item, i) => (
@@ -124,7 +125,7 @@ export default function AdminOrderDetailPage() {
         </dl>
       </section>
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+      <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
         <h2 className="font-medium text-stone-900">Paystack</h2>
         <dl className="mt-2 space-y-1 font-mono text-xs text-stone-700">
           <div>
@@ -143,7 +144,7 @@ export default function AdminOrderDetailPage() {
       </section>
 
       {order.refundCaps || order.refunds.length > 0 ? (
-        <section className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
+        <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
           <h2 className="font-medium text-stone-900">Refunds</h2>
           {order.refundCaps ? (
             <p className="mt-2 text-stone-600">
@@ -166,12 +167,13 @@ export default function AdminOrderDetailPage() {
               </li>
             ))}
           </ul>
-          <Link
+          <PlainLink
             href="/admin/finance/refunds"
-            className="mt-3 inline-block text-sm text-stone-700 underline"
+            tone="default"
+            className="mt-3 inline-block"
           >
             Record another refund
-          </Link>
+          </PlainLink>
         </section>
       ) : null}
 
@@ -184,7 +186,7 @@ export default function AdminOrderDetailPage() {
             order.journal.map((entry) => (
               <li
                 key={entry.id}
-                className="rounded-lg border border-stone-200 bg-white p-4 text-sm"
+                className="rounded-none border border-stone-200 bg-white p-4 text-sm"
               >
                 <p className="font-medium text-stone-900">
                   {entry.kind} — {entry.reference}

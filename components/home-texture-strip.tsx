@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
 import { textureSpotlights } from "@/lib/home-fallback";
 
 export function HomeTextureStrip() {
@@ -14,12 +14,9 @@ export function HomeTextureStrip() {
               Find the movement that matches your vibe.
             </p>
           </div>
-          <Link
-            href="/shop"
-            className={`text-sm font-medium ${plainLinkClass} text-stone-800 hover:text-stone-900`}
-          >
+          <PlainLink href="/shop" tone="default" size="md">
             Full catalogue
-          </Link>
+          </PlainLink>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           {textureSpotlights.map((item) => (

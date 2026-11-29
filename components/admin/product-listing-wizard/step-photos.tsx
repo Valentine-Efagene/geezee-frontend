@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import type { AdminProductDetail } from "@/lib/admin-catalog";
+import { plainLinkClassName } from "@/lib/plain-link";
 
 type Props = {
   productId: string | null;
@@ -73,7 +74,7 @@ export function StepPhotos({
           Drop photos here or{" "}
           <button
             type="button"
-            className="font-medium text-stone-900 underline underline-offset-2"
+            className={plainLinkClassName({ tone: "emphasis", size: "md" })}
             onClick={pickFiles}
             disabled={!productId || uploading}
           >
@@ -103,7 +104,7 @@ export function StepPhotos({
           {images.map((m, index) => (
             <li
               key={m.id}
-              className="overflow-hidden rounded-sm border border-stone-200 bg-white"
+              className="overflow-hidden rounded-none border border-stone-200 bg-white"
             >
               <p className="relative aspect-[4/3] bg-stone-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -138,7 +139,7 @@ export function StepPhotos({
                 ) : null}
                 <button
                   type="button"
-                  className="text-xs text-stone-600 underline underline-offset-2 hover:text-stone-900"
+                  className={plainLinkClassName({ tone: "muted", size: "xs" })}
                   onClick={() => void onRemove(m.id)}
                 >
                   Remove

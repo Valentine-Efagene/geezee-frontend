@@ -7,7 +7,7 @@ import { fetchOrderByReference } from "@/lib/checkout";
 import { formatNgn } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/page-loader";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
 
 function CheckoutCompleteContent() {
   const search = useSearchParams();
@@ -63,12 +63,9 @@ function CheckoutCompleteContent() {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
         <p>Missing payment reference.</p>
-        <Link
-          href="/shop"
-          className={`mt-4 inline-block ${plainLinkClass} text-stone-800 hover:text-stone-900`}
-        >
+        <PlainLink href="/shop" tone="default" className="mt-4 inline-block">
           Back to shop
-        </Link>
+        </PlainLink>
       </div>
     );
   }
@@ -99,7 +96,7 @@ function CheckoutCompleteContent() {
       ) : null}
 
       {status === "paid" && orderNumber ? (
-        <div className="mt-8 rounded-md border border-stone-200 bg-stone-50 p-6">
+        <div className="mt-8 rounded-none border border-stone-200 bg-stone-50 p-6">
           <p className="text-sm text-stone-600">Order confirmed</p>
           <p className="mt-2 font-serif text-2xl text-stone-900">
             #{orderNumber}

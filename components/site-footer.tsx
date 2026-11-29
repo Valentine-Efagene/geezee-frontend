@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { PlainLink } from "@/components/ui/plain-link";
 import { whatsappSupportUrl } from "@/lib/contact";
-import { plainLinkClass, plainLinkOnDarkClass } from "@/lib/plain-link";
 
 const shopLinks = [
   { href: "/shop", label: "Shop all" },
@@ -35,23 +34,15 @@ function FooterLink({
   label: string;
   external?: boolean;
 }) {
-  const className = `text-sm ${plainLinkOnDarkClass}`;
-  if (external) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
-        {label}
-      </a>
-    );
-  }
   return (
-    <Link href={href} className={className}>
+    <PlainLink
+      href={href}
+      tone="onDark"
+      size="sm"
+      {...(external ? { external: true as const } : {})}
+    >
       {label}
-    </Link>
+    </PlainLink>
   );
 }
 
@@ -124,12 +115,14 @@ export function SiteFooter() {
               Nationwide delivery. Lagos 2–3 business days; other states 3–7
               after payment confirms.
             </p>
-            <Link
+            <PlainLink
               href="/shop"
-              className={`mt-5 inline-block text-sm font-medium text-white ${plainLinkClass}`}
+              tone="inverse"
+              size="md"
+              className="mt-5 inline-block"
             >
               Start shopping
-            </Link>
+            </PlainLink>
           </div>
         </div>
 
@@ -142,7 +135,6 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
-          <p className="text-stone-600">Pay in ₦</p>
         </div>
       </div>
     </footer>

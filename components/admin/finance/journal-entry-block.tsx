@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PlainLink } from "@/components/ui/plain-link";
 import type { JournalEntry } from "@/lib/admin-finance";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 import {
@@ -13,7 +13,7 @@ export function JournalEntryBlock({ entry }: { entry: JournalEntry }) {
   const orderNum = orderId ? orderNumberFromUuid(orderId) : null;
 
   return (
-    <article className="rounded-sm border border-stone-200 bg-white p-4 text-sm">
+    <article className="rounded-none border border-stone-200 bg-white p-4 text-sm">
       <JournalEntryBlockHeader
         entry={entry}
         orderId={orderId}
@@ -66,12 +66,13 @@ function JournalEntryBlockHeader({
             <>
               {" "}
               — Order{" "}
-              <Link
+              <PlainLink
                 href={`/admin/orders/${orderId}`}
-                className="font-mono underline-offset-2 hover:underline"
+                tone="emphasis"
+                className="font-mono"
               >
                 {orderNum}
-              </Link>
+              </PlainLink>
             </>
           ) : null}
         </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PlainLink } from "@/components/ui/plain-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FinanceDateRange } from "@/components/admin/finance/finance-date-range";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
@@ -145,7 +146,7 @@ export default function FinanceOverviewPage() {
                 : "No refunds recorded in this period."
             }
           />
-          <div className="rounded-sm border border-stone-200 bg-white p-4">
+          <div className="rounded-none border border-stone-200 bg-white p-4">
             <p className="text-xs uppercase tracking-wide text-stone-500">
               Balances · all time
             </p>
@@ -179,7 +180,7 @@ export default function FinanceOverviewPage() {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-sm border border-stone-200 bg-white p-4">
+        <section className="rounded-none border border-stone-200 bg-white p-4">
           <h2 className="text-sm font-medium text-stone-900">
             Net revenue · last 7 days
           </h2>
@@ -215,7 +216,7 @@ export default function FinanceOverviewPage() {
             })}
           </ul>
         </section>
-        <section className="rounded-sm border border-stone-200 bg-white p-4">
+        <section className="rounded-none border border-stone-200 bg-white p-4">
           <h2 className="text-sm font-medium text-stone-900">Recent activity</h2>
           <ul className="mt-3 divide-y divide-stone-100">
             {activity.length === 0 ? (
@@ -232,12 +233,13 @@ export default function FinanceOverviewPage() {
                   >
                     <div>
                       {orderId && entry.kind !== "paystack_settlement" ? (
-                        <Link
+                        <PlainLink
                           href={`/admin/orders/${orderId}`}
-                          className="font-medium text-stone-900 hover:underline"
+                          tone="emphasis"
+                          size="md"
                         >
                           {title}
-                        </Link>
+                        </PlainLink>
                       ) : (
                         <p className="font-medium text-stone-900">{title}</p>
                       )}
@@ -311,7 +313,7 @@ function MetricCard({
   hint: string;
 }) {
   return (
-    <div className="rounded-sm border border-stone-200 bg-white p-4">
+    <div className="rounded-none border border-stone-200 bg-white p-4">
       <p className="text-xs uppercase tracking-wide text-stone-500">{label}</p>
       <p className="mt-2 text-2xl font-medium tabular-nums text-stone-900">
         {value}
@@ -333,7 +335,7 @@ function GoToCard({
   return (
     <Link
       href={href}
-      className="block rounded-sm border border-stone-200 bg-white p-4 transition-colors hover:border-stone-300 hover:bg-stone-50"
+      className="block rounded-none border border-stone-200 bg-white p-4 transition-colors hover:border-stone-300 hover:bg-stone-50"
     >
       <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
         {title}

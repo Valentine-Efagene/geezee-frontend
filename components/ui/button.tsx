@@ -1,5 +1,6 @@
 import { type ButtonHTMLAttributes, forwardRef } from "react";
 import { cn } from "@/lib/cn";
+import { plainLinkClassName } from "@/lib/plain-link";
 
 export const buttonVariants = {
   primary:
@@ -10,7 +11,7 @@ export const buttonVariants = {
     "border border-stone-900 bg-transparent text-stone-900 hover:bg-stone-900 hover:text-white active:bg-stone-950",
   ghost:
     "bg-transparent text-stone-600 hover:bg-stone-100 hover:text-stone-900 active:bg-stone-200/80",
-  link: "plain-link bg-transparent text-stone-600 hover:text-stone-900",
+  link: plainLinkClassName({ tone: "muted", className: "bg-transparent" }),
   icon: "bg-transparent text-stone-500 hover:bg-stone-100 hover:text-stone-800 active:bg-stone-200/70",
 } as const;
 
@@ -31,7 +32,7 @@ const disabledClass =
 
 export type ButtonVariant = keyof typeof buttonVariants;
 export type ButtonSize = keyof typeof buttonSizes;
-/** Storefront default is `none` (sharp). Admin dense UI may use `sm`. */
+/** Default is sharp (`none`) sitewide — avoid `sm` on buttons. */
 export type ButtonRadius = "none" | "sm" | "pill";
 
 const buttonRadiusClass: Record<ButtonRadius, string> = {

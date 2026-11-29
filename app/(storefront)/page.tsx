@@ -41,7 +41,7 @@ export default async function HomePage() {
         {home.newThisSeason.length === 0 ? (
           <EmptyState
             compact
-            className="mt-8 rounded-sm border border-stone-100 bg-[#faf8f5]"
+            className="mt-8 rounded-none border border-stone-100 bg-[#faf8f5]"
             title="Nothing new yet"
             description={
               catalogLive
@@ -82,7 +82,7 @@ export default async function HomePage() {
           {home.featured.length === 0 ? (
             <EmptyState
               compact
-              className="mt-8 rounded-sm border border-stone-100 bg-[#faf8f5]"
+              className="mt-8 rounded-none border border-stone-100 bg-[#faf8f5]"
               title="No featured edits yet"
               description={
                 catalogLive

@@ -1,7 +1,16 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/cn";
+import { plainLinkClassName } from "@/lib/plain-link";
 import { DENSITY_OPTIONS, LENGTH_CHIPS } from "./constants";
 
 export type VariantRow = {
@@ -107,28 +116,25 @@ export function StepVariants({
           <span className="text-xs font-medium uppercase tracking-wider text-stone-500">
             Density
           </span>
-          <select
-            className="mt-2 block rounded-sm border border-stone-200 bg-white px-3 py-2 text-sm"
-            value={density}
-            onChange={(e) => onDensity(e.target.value)}
-          >
-            {DENSITY_OPTIONS.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+          <Select value={density} onValueChange={onDensity}>
+            <SelectTrigger className="mt-2 w-full min-w-[8rem]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DENSITY_OPTIONS.map((d) => (
+                <SelectItem key={d} value={d}>
+                  {d}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
-        <button
-          type="button"
-          className="rounded-sm border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 hover:bg-stone-50"
-          onClick={onCreateRows}
-        >
+        <Button type="button" variant="secondary" onClick={onCreateRows}>
           Create rows
-        </button>
+        </Button>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-sm border border-stone-200 bg-stone-50 p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-none border border-stone-200 bg-stone-50 p-4">
         <span className="w-full text-xs font-medium uppercase tracking-wider text-stone-500">
           Set for all rows
         </span>
@@ -150,16 +156,12 @@ export function StepVariants({
             onChange={(e) => onBulkStock(e.target.value)}
           />
         </label>
-        <button
-          type="button"
-          className="rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800"
-          onClick={onApplyBulk}
-        >
+        <Button type="button" variant="secondary" onClick={onApplyBulk}>
           Apply to all rows
-        </button>
+        </Button>
       </div>
 
-      <div className="max-w-full overflow-x-auto rounded-sm border border-stone-200">
+      <div className="max-w-full overflow-x-auto rounded-none border border-stone-200">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500">
             <tr>
@@ -265,7 +267,11 @@ export function StepVariants({
 
       <button
         type="button"
-        className="text-sm font-medium text-stone-700 underline underline-offset-2"
+        className={plainLinkClassName({
+          tone: "default",
+          size: "sm",
+          className: "font-medium",
+        })}
         onClick={onAddRow}
       >
         + Add a variant

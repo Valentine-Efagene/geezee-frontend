@@ -1,15 +1,25 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Select } from "./select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./select";
 
 const meta = {
   title: "UI/Select",
   component: Select,
-  render: (args) => (
-    <Select {...args}>
-      <option value="">All textures</option>
-      <option value="straight">Straight</option>
-      <option value="wavy">Wavy</option>
-      <option value="curly">Curly</option>
+  render: () => (
+    <Select defaultValue="wavy">
+      <SelectTrigger className="w-56" aria-label="Texture">
+        <SelectValue placeholder="Choose texture" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="straight">Straight</SelectItem>
+        <SelectItem value="wavy">Wavy</SelectItem>
+        <SelectItem value="curly">Curly</SelectItem>
+      </SelectContent>
     </Select>
   ),
 } satisfies Meta<typeof Select>;
@@ -19,8 +29,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithSelection: Story = { args: { defaultValue: "wavy" } };
-
 export const Disabled: Story = {
-  args: { disabled: true, defaultValue: "straight" },
+  render: () => (
+    <Select defaultValue="straight" disabled>
+      <SelectTrigger className="w-56">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="straight">Straight</SelectItem>
+      </SelectContent>
+    </Select>
+  ),
 };

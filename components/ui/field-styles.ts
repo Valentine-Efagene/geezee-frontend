@@ -1,8 +1,8 @@
 const controlBase =
   "border border-stone-200 bg-white text-sm text-stone-900 transition-[border-color,box-shadow] placeholder:text-stone-400 focus:border-stone-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f5] disabled:cursor-not-allowed disabled:opacity-50";
 
-/** Shared chrome for text inputs, selects, and similar controls (admin / shop filters). */
-export const controlClassName = `${controlBase} rounded-sm`;
+/** Shared chrome for text inputs and similar controls (sharp / flat). */
+export const controlClassName = `${controlBase} rounded-none`;
 
 /** Sharp boxed fields (rare — prefer `line` on auth). */
 export const authControlClassName = `${controlBase} rounded-none`;

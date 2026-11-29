@@ -26,7 +26,7 @@ export function SwitchField({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-4 rounded-sm border border-stone-200 px-4 py-3 text-sm",
+        "flex items-center justify-between gap-4 rounded-none border border-stone-200 px-4 py-3 text-sm",
         className,
       )}
     >

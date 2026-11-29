@@ -83,7 +83,6 @@ export function FinanceDateRange({
           type="button"
           variant={rangePreset === "month" ? "primary" : "secondary"}
           size="sm"
-          radius="sm"
           onClick={onMonth}
         >
           This month
@@ -92,7 +91,6 @@ export function FinanceDateRange({
           type="button"
           variant={rangePreset === "all" ? "primary" : "secondary"}
           size="sm"
-          radius="sm"
           onClick={onAll}
         >
           All time
@@ -105,7 +103,6 @@ export function FinanceDateRange({
             type="button"
             variant="secondary"
             size="sm"
-            radius="sm"
             disabled={rangePreset === "all"}
             className="min-w-[13rem] justify-between gap-2 font-normal text-stone-800"
             aria-label="Choose custom date range"

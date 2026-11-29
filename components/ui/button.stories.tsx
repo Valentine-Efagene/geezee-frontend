@@ -8,7 +8,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Default radius is **sharp** (`rounded-none`) for storefront/marketing. Use `radius=\"sm\"` in admin forms when a softer control fits dense UI. Do not use `pill` / `radius=\"pill\"` on shop, PDP, or homepage CTAs.",
+          "Default radius is **sharp** (`rounded-none`) sitewide. Do not use `radius=\"sm\"` on buttons. **Switch** toggles stay pill-shaped per boolean-controls rules — not CTAs.",
       },
     },
   },
@@ -45,7 +45,17 @@ export const Outline: Story = {
 
 export const Ghost: Story = { args: { variant: "ghost" } };
 
-export const Link: Story = { args: { variant: "link" } };
+export const Link: Story = {
+  args: { variant: "link" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Uses the same growing underline as `UI/PlainLink` (`plainLinkClassName`).",
+      },
+    },
+  },
+};
 
 export const FullWidth: Story = {
   args: { fullWidth: true },

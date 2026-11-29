@@ -1,6 +1,7 @@
 "use client";
 
 import { SwitchField } from "@/components/ui/switch-field";
+import { plainLinkClassName } from "@/lib/plain-link";
 
 type Props = {
   isPublished: boolean;
@@ -47,7 +48,11 @@ export function StepPublishing({
         </p>
         <button
           type="button"
-          className="mt-4 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-900 disabled:opacity-50"
+          className={plainLinkClassName({
+            tone: "danger",
+            size: "sm",
+            className: "mt-4 disabled:opacity-50",
+          })}
           onClick={onDelete}
           disabled={deleting}
         >

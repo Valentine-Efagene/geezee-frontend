@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { DisplayPrice } from "@/components/display-price";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
 import type { ProductListItem } from "@/lib/catalog";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
 import { defaultProductImage } from "@/lib/placeholder-media";
@@ -67,13 +67,15 @@ export function ProductCard({
             <DisplayPrice kobo={product.priceKobo} from={showFrom} />
           </p>
           {showQuickAdd ? (
-            <Link
+            <PlainLink
               href={`/products/${product.slug}`}
-              className={`shrink-0 text-[11px] font-medium uppercase tracking-[0.16em] ${plainLinkClass} text-stone-700 hover:text-stone-900`}
+              tone="default"
+              size="label"
+              className="shrink-0"
               onClick={() => onNavigate?.()}
             >
               Choose
-            </Link>
+            </PlainLink>
           ) : null}
         </div>
         {!product.inStock ? (

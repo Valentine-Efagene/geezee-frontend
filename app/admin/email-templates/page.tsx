@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { PlainLink } from "@/components/ui/plain-link";
 import { Button, linkButtonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageLoader } from "@/components/ui/page-loader";
@@ -114,12 +114,9 @@ export default function AdminEmailTemplatesPage() {
 
   return (
     <div className="min-w-0 max-w-full">
-      <Link
-        href="/admin"
-        className="text-sm text-stone-600 underline decoration-stone-300 underline-offset-4"
-      >
+      <PlainLink href="/admin" tone="muted">
         ← Admin
-      </Link>
+      </PlainLink>
       <h1 className="mt-2 font-serif text-2xl text-stone-900">Email templates</h1>
       <p className="mt-1 text-sm text-stone-600">
         Edit copy and layout. Use {"{{placeholders}}"} for dynamic values.
@@ -130,7 +127,7 @@ export default function AdminEmailTemplatesPage() {
         </p>
       ) : null}
       <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,240px)_1fr]">
-        <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+        <ul className="divide-y divide-stone-200 rounded-none border border-stone-200 bg-white">
           {list.map((t) => (
             <li key={t.code}>
               <button
@@ -235,7 +232,7 @@ export default function AdminEmailTemplatesPage() {
             </div>
 
             {preview ? (
-              <div className="rounded-lg border border-stone-200 bg-white p-4">
+              <div className="rounded-none border border-stone-200 bg-white p-4">
                 {preview.subject ? (
                   <p className="mb-3 text-sm">
                     <span className="text-stone-500">Subject: </span>

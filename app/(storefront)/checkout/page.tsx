@@ -1,12 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuth } from "@/components/auth-provider";
 import { EmptyState } from "@/components/empty-state";
 import { cartSubtotalKobo } from "@/lib/cart";
@@ -151,9 +156,9 @@ export default function CheckoutPage() {
       <h1 className="font-serif text-3xl text-stone-900">Checkout</h1>
       <p className="mt-2 text-sm text-stone-600">
         Guest checkout — no account required.{" "}
-        <Link href="/login" className={`${plainLinkClass} text-stone-800 hover:text-stone-900`}>
+        <PlainLink href="/login" tone="emphasis">
           Sign in
-        </Link>{" "}
+        </PlainLink>{" "}
         to link this order to your profile.
       </p>
 
@@ -186,31 +191,42 @@ export default function CheckoutPage() {
         </Field>
         <Field label="State">
           <Select
-            value={stateCode}
-            onChange={(e) => setStateCode(e.target.value)}
+            value={stateCode || undefined}
+            onValueChange={(v) => {
+              setStateCode(v);
+              setCity("");
+            }}
             required
           >
-            <option value="">Select state</option>
-            {states.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.name}
-              </option>
-            ))}
+            <SelectTrigger aria-required>
+              <SelectValue placeholder="Select state" />
+            </SelectTrigger>
+            <SelectContent>
+              {states.map((s) => (
+                <SelectItem key={s.code} value={s.code}>
+                  {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         </Field>
         <Field label="LGA / area">
           <Select
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
+            value={city || undefined}
+            onValueChange={setCity}
             disabled={!stateCode || Boolean(citiesError)}
             required
           >
-            <option value="">Select area</option>
-            {cities.map((c) => (
-              <option key={c.name} value={c.name}>
-                {c.name}
-              </option>
-            ))}
+            <SelectTrigger aria-required>
+              <SelectValue placeholder="Select area" />
+            </SelectTrigger>
+            <SelectContent>
+              {cities.map((c) => (
+                <SelectItem key={c.name} value={c.name}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
           {citiesError ? (
             <p className="mt-1.5 text-xs text-red-700" role="alert">
@@ -261,26 +277,17 @@ export default function CheckoutPage() {
       </Button>
       <p className="mt-4 text-center text-xs leading-relaxed text-stone-500">
         By paying, you agree to our{" "}
-        <Link
-          href="/policies/terms"
-          className={`${plainLinkClass} text-stone-600 hover:text-stone-900`}
-        >
+        <PlainLink href="/policies/terms" tone="muted">
           terms
-        </Link>
+        </PlainLink>
         ,{" "}
-        <Link
-          href="/policies/shipping-delivery"
-          className={`${plainLinkClass} text-stone-600 hover:text-stone-900`}
-        >
+        <PlainLink href="/policies/shipping-delivery" tone="muted">
           delivery policy
-        </Link>
+        </PlainLink>
         , and{" "}
-        <Link
-          href="/policies/returns"
-          className={`${plainLinkClass} text-stone-600 hover:text-stone-900`}
-        >
+        <PlainLink href="/policies/returns" tone="muted">
           returns policy
-        </Link>
+        </PlainLink>
         .
       </p>
     </div>

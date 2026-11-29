@@ -12,7 +12,7 @@ type Props = {
 export function SegmentedControl({ options, value, onChange, name }: Props) {
   return (
     <div
-      className="flex flex-wrap gap-0 rounded-sm border border-stone-200 bg-stone-50 p-0.5"
+      className="flex flex-wrap gap-0 rounded-none border border-stone-200 bg-stone-50 p-0.5"
       role="group"
       aria-label={name}
     >

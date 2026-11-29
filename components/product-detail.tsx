@@ -11,12 +11,12 @@ import { DisplayPrice } from "@/components/display-price";
 import { useShoppingRegion } from "@/components/shopping-region-provider";
 import type { ProductDetail } from "@/lib/catalog";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
 import { NumberField } from "@/components/ui/number-field";
 
 export function ProductDetailView({ product }: { product: ProductDetail }) {
   const { addLine } = useCart();
-  const { isBrowseCurrency, formatKobo } = useShoppingRegion();
+  const { formatKobo } = useShoppingRegion();
   const rangeLabel = primaryCollectionEyebrow(product.collectionSlugs);
 
   const defaultVariant = useMemo(
@@ -66,12 +66,9 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
         />
 
         <div className="px-4 py-8 lg:px-0 lg:py-0">
-          <Link
-            href="/shop"
-            className={`text-xs ${plainLinkClass} text-stone-500 hover:text-stone-800`}
-          >
+          <PlainLink href="/shop" tone="subtle" size="xs">
             Back to shop
-          </Link>
+          </PlainLink>
 
           {rangeLabel ? (
             <p className="mt-6 text-xs font-medium uppercase tracking-[0.2em] text-stone-500">
@@ -95,10 +92,6 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               <DisplayPrice kobo={variant.priceKobo} />
             </p>
           ) : null}
-          {isBrowseCurrency ? (
-            <p className="mt-1 text-xs text-stone-500">Checkout in ₦.</p>
-          ) : null}
-
           {product.variants.length > 1 ? (
             <div className="mt-8">
               <p className="text-sm font-medium text-stone-800">Your edit</p>
@@ -179,12 +172,9 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               <Disclosure title="Delivery">
                 <p>
                   Nationwide shipping. Typical timelines and fees are in our{" "}
-                  <Link
-                    href="/policies/shipping-delivery"
-                    className={`${plainLinkClass} text-stone-700 hover:text-stone-900`}
-                  >
+                  <PlainLink href="/policies/shipping-delivery" tone="default">
                     shipping policy
-                  </Link>
+                  </PlainLink>
                   .
                 </p>
               </Disclosure>

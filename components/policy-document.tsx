@@ -1,19 +1,18 @@
-import Link from "next/link";
 import {
   formatPolicyDate,
   POLICIES,
   type PolicyDoc,
 } from "@/lib/policies";
-import { plainLinkClass } from "@/lib/plain-link";
+import { PlainLink } from "@/components/ui/plain-link";
 
 export function PolicyDocument({ policy }: { policy: PolicyDoc }) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
       <header className="border-b border-stone-200 pb-8">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-stone-500">
-          <Link href="/policies" className={`${plainLinkClass} text-stone-500 hover:text-stone-800`}>
+          <PlainLink href="/policies" tone="subtle">
             Policies
-          </Link>
+          </PlainLink>
           {" · "}
           {policy.title}
         </p>
@@ -63,12 +62,9 @@ function PolicyCrossLinks({ currentSlug }: { currentSlug: string }) {
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
         {others.map((p) => (
           <li key={p.slug}>
-            <Link
-              href={`/policies/${p.slug}`}
-              className={`${plainLinkClass} text-stone-700 hover:text-stone-900`}
-            >
+            <PlainLink href={`/policies/${p.slug}`} tone="default">
               {p.title}
-            </Link>
+            </PlainLink>
           </li>
         ))}
       </ul>
