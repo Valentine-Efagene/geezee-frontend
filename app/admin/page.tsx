@@ -295,7 +295,7 @@ export default function AdminOverviewPage() {
                   href="/admin/finance"
                   className="text-stone-600 hover:text-stone-900"
                 >
-                  Finance &amp; delivery fees
+                  Finance summary
                 </Link>
               </li>
             </ul>

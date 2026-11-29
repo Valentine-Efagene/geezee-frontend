@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FinanceDateRange } from "@/components/admin/finance/finance-date-range";
@@ -70,7 +71,15 @@ export default function FinanceJournalPage() {
       <FinancePageHeader
         section="Journal"
         title="Journal"
-        description="Every money movement, with debit and credit in naira. Filter by account, type or date. Dates use Lagos time."
+        description="Every money movement, with debit and credit in naira. Filter by account, type or date. Dates use Lagos time. Need account codes? See chart of accounts."
+        action={
+          <Link
+            href="/admin/finance/accounts"
+            className="text-sm text-stone-600 underline hover:text-stone-900"
+          >
+            Chart of accounts
+          </Link>
+        }
       />
       <FinanceDateRange
         rangePreset={rangeCtl.rangePreset}

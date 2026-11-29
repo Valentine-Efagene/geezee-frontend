@@ -97,8 +97,8 @@ export default function FinanceOverviewPage() {
   return (
     <div className="mx-auto min-w-0 max-w-5xl space-y-8">
       <FinancePageHeader
-        section="Overview"
-        title="Finance"
+        section="Summary"
+        title="Summary"
         description="Revenue, refunds, and ledger balances. Filter by period; clearing and bank balances are all-time."
       />
       <FinanceDateRange

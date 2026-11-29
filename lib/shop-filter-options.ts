@@ -35,3 +35,9 @@ export const SORT_OPTIONS = [
   { value: "price_asc", label: "Price: low to high" },
   { value: "price_desc", label: "Price: high to low" },
 ] as const;
+
+export const AVAILABILITY_OPTIONS = [
+  { value: "", label: "All" },
+  { value: "published", label: "In stock" },
+  { value: "coming_soon", label: "Coming soon" },
+] as const;

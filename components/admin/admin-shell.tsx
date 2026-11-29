@@ -28,6 +28,11 @@ const topNavItems = [
     match: (p: string) => p.startsWith("/admin/catalog"),
   },
   {
+    href: "/admin/finance",
+    label: "Finance",
+    match: (p: string) => p.startsWith("/admin/finance"),
+  },
+  {
     href: "/admin/settings",
     label: "Settings",
     match: (p: string) => p.startsWith("/admin/settings"),
@@ -45,8 +50,7 @@ const topNavItems = [
 ] as const;
 
 const financeNavItems = [
-  { href: "/admin/finance", label: "Overview", exact: true },
-  { href: "/admin/finance/accounts", label: "Accounts" },
+  { href: "/admin/finance", label: "Summary", exact: true },
   { href: "/admin/finance/orders", label: "Orders" },
   { href: "/admin/finance/refunds", label: "Refunds" },
   { href: "/admin/finance/settlements", label: "Settlements" },

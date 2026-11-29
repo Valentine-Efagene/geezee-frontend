@@ -18,6 +18,7 @@ export type CheckoutBody = {
   customerEmail: string;
   delivery: CheckoutDelivery;
   lines: CheckoutLine[];
+  idempotencyKey?: string;
 };
 
 export type CheckoutResult = {

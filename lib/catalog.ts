@@ -1,3 +1,5 @@
+import type { ProductStatus } from "@/lib/product-status";
+
 export type ProductListItem = {
   id: string;
   slug: string;
@@ -6,6 +8,8 @@ export type ProductListItem = {
   colour: string;
   laceType: string;
   isNewSeason: boolean;
+  status: ProductStatus;
+  comingSoon: boolean;
   imageUrl: string | null;
   priceKobo: number;
   maxPriceKobo: number;
@@ -30,6 +34,8 @@ export type ProductDetail = {
   colour: string;
   laceType: string;
   isNewSeason: boolean;
+  status: ProductStatus;
+  comingSoon: boolean;
   media: { id: string; url: string; alt: string | null; kind: string }[];
   variants: {
     id: string;

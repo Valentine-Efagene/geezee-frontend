@@ -1,14 +1,27 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductDetailView } from "@/components/product-detail";
+import { ProductJsonLd } from "@/components/product-json-ld";
 import { ProductRelated } from "@/components/product-related";
 import { getProduct } from "@/lib/catalog";
 import { loadRelatedProducts } from "@/lib/related-products";
+import { productPageMetadata } from "@/lib/seo-product";
 
-export default async function ProductPage({
+type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const product = await getProduct(slug);
+    return productPageMetadata(product);
+  } catch {
+    return { title: "Product" };
+  }
+}
+
+export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params;
 
   let product;
@@ -22,6 +35,7 @@ export default async function ProductPage({
 
   return (
     <>
+      <ProductJsonLd product={product} />
       <ProductDetailView product={product} />
       <ProductRelated products={related} />
     </>

@@ -24,6 +24,10 @@ import { StepReview } from "./step-review";
 import { StepVariants, type VariantRow } from "./step-variants";
 import { WizardStepper } from "./wizard-stepper";
 import {
+  productStatusLabel,
+  type ProductStatus,
+} from "@/lib/product-status";
+import {
   placeholderVariant,
   productToBasics,
   randomKey,
@@ -82,8 +86,9 @@ export function ProductListingWizard({
   const [density, setDensity] = useState("200%");
   const [bulkPrice, setBulkPrice] = useState("");
   const [bulkStock, setBulkStock] = useState("");
-  const [isPublished, setIsPublished] = useState(
-    initialProduct?.isPublished ?? false,
+  const [status, setStatus] = useState<ProductStatus>(
+    initialProduct?.status ??
+      (initialProduct?.isPublished ? "published" : "draft"),
   );
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -162,11 +167,11 @@ export function ProductListingWizard({
       colour: basics.colour.trim(),
       laceType: basics.laceType,
       isNewSeason: basics.isNewSeason,
-      isPublished,
+      status,
       collectionSlugs: collectionSlug ? [collectionSlug] : [],
       variants,
     }),
-    [basics, collectionSlug, effectiveSlug, isPublished],
+    [basics, collectionSlug, effectiveSlug, status],
   );
 
   async function persistDraft(
@@ -203,10 +208,14 @@ export function ProductListingWizard({
     }
   }
 
-  function validateVariants(): boolean {
-    const errors = validateVariantRows(variantRows);
+  function validateVariants(forStatus: ProductStatus): boolean {
+    if (forStatus === "published" && variantRows.length === 0) return false;
+    if (variantRows.length === 0) return true;
+    const errors = validateVariantRows(variantRows, {
+      requirePrice: forStatus === "published",
+    });
     setSkuErrors(errors);
-    return Object.keys(errors).length === 0 && variantRows.length > 0;
+    return Object.keys(errors).length === 0;
   }
 
   async function goNext() {
@@ -240,7 +249,7 @@ export function ProductListingWizard({
     }
 
     if (step === 3) {
-      if (!validateVariants()) return;
+      if (variantRows.length > 0 && !validateVariants("published")) return;
       setBusy(true);
       try {
         await persistDraft(rowsToVariants(variantRows));
@@ -256,14 +265,42 @@ export function ProductListingWizard({
     }
 
     if (step === 4) {
+      if (status === "published" && !validateVariants("published")) {
+        toast.error("Fix variants before publishing");
+        return;
+      }
+      if (status === "coming_soon") {
+        if (!basics.description.trim()) {
+          toast.error("Coming soon needs a description");
+          return;
+        }
+        if (!collectionSlug) {
+          toast.error("Coming soon needs a collection");
+          return;
+        }
+        if (variantRows.length && !validateVariants("coming_soon")) {
+          toast.error("Remove sale prices for coming soon");
+          return;
+        }
+      }
       setBusy(true);
       try {
-        const saved = await persistDraft(rowsToVariants(variantRows));
+        const variants =
+          status === "published" && variantRows.length
+            ? rowsToVariants(variantRows)
+            : variantRows.length
+              ? rowsToVariants(variantRows)
+              : placeholderVariant(effectiveSlug);
+        const saved = await persistDraft(variants);
         await revalidateStorefrontCatalog({ slug: saved.slug });
-        toast.success(isPublished ? "Product published" : "Product saved");
+        toast.success(
+          status === "draft"
+            ? "Product saved as draft"
+            : `Product saved — ${productStatusLabel(status)}`,
+        );
         router.push("/admin/catalog");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not publish");
+        toast.error(err instanceof Error ? err.message : "Could not save");
       } finally {
         setBusy(false);
       }
@@ -376,9 +413,11 @@ export function ProductListingWizard({
         ? "Next: Variants & pricing"
         : step === 3
           ? "Next: Review & publish"
-          : isPublished
+          : status === "published"
             ? "Publish product"
-            : "Save as draft";
+            : status === "coming_soon"
+              ? "Save as coming soon"
+              : "Save as draft";
 
   const footerIssue =
     step === 1 && step1Issues > 0
@@ -501,8 +540,8 @@ export function ProductListingWizard({
                 product?.media.filter((m) => m.kind === "image").length ?? 0
               }
               variants={variantRows}
-              isPublished={isPublished}
-              onIsPublished={setIsPublished}
+              status={status}
+              onStatus={setStatus}
               onIsNewSeason={(isNewSeason) =>
                 setBasics((b) => ({ ...b, isNewSeason }))
               }
@@ -517,7 +556,7 @@ export function ProductListingWizard({
           colour={basics.colour}
           laceType={basics.laceType}
           coverUrl={coverUrl}
-          isDraft={!isPublished}
+          status={status}
           minPriceKobo={minPriceKobo}
           hasRealVariants={variantRows.some(
             (r) => Number.parseFloat(r.priceNaira) > 0,
@@ -564,11 +603,7 @@ export function ProductListingWizard({
             <Button
               type="button"
               onClick={() => void goNext()}
-              disabled={
-                busy ||
-                (step === 1 && step1Issues > 0) ||
-                (step === 3 && variantRows.length === 0)
-              }
+              disabled={busy || (step === 1 && step1Issues > 0)}
             >
               <SpinnerButtonContent pending={busy} label={nextLabel}>
                 {nextLabel} {step < 4 ? "→" : ""}

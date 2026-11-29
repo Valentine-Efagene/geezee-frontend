@@ -1,42 +1,50 @@
 "use client";
 
 import { SwitchField } from "@/components/ui/switch-field";
+import { ProductStatusField } from "@/components/admin/product-status-field";
 import { plainLinkClassName } from "@/lib/plain-link";
+import type { ProductStatus } from "@/lib/product-status";
 
 type Props = {
-  isPublished: boolean;
+  status: ProductStatus;
   isNewSeason: boolean;
-  onIsPublished: (v: boolean) => void;
+  onStatus: (v: ProductStatus) => void;
   onIsNewSeason: (v: boolean) => void;
   onDelete: () => void;
   deleting: boolean;
+  statusBusy?: boolean;
 };
 
 export function StepPublishing({
-  isPublished,
+  status,
   isNewSeason,
-  onIsPublished,
+  onStatus,
   onIsNewSeason,
   onDelete,
   deleting,
+  statusBusy,
 }: Props) {
   return (
     <section className="space-y-8">
       <header>
         <h2 className="font-serif text-xl text-stone-900">Publishing</h2>
+        <p className="mt-2 text-sm text-stone-600">
+          Draft stays internal. Coming soon appears on the shop with a waitlist.
+          Published is buyable.
+        </p>
       </header>
 
-      <SwitchField
-        label="Published on shop"
-        checked={isPublished}
-        onCheckedChange={onIsPublished}
-        className="bg-stone-50"
+      <ProductStatusField
+        value={status}
+        onChange={onStatus}
+        disabled={statusBusy || deleting}
       />
 
       <SwitchField
         label="Mark as new season"
         checked={isNewSeason}
         onCheckedChange={onIsNewSeason}
+        className="bg-stone-50"
       />
 
       <section className="border-t border-red-200 pt-8">

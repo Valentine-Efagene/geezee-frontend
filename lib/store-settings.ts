@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { apiFetch } from "@/lib/api";
+import { publicApiUrl } from "@/lib/env";
 
 export type StoreContact = {
   contactEmail: string | null;
@@ -14,8 +14,29 @@ export type StoreContact = {
   updatedAt: string;
 };
 
+const EMPTY_STORE_CONTACT: StoreContact = {
+  contactEmail: null,
+  contactPhone: null,
+  whatsappNumber: null,
+  whatsappUrl: null,
+  instagramUrl: null,
+  tiktokUrl: null,
+  facebookUrl: null,
+  twitterUrl: null,
+  businessAddress: null,
+  updatedAt: new Date(0).toISOString(),
+};
+
 async function fetchStoreContact(): Promise<StoreContact> {
-  return apiFetch<StoreContact>("/settings/store");
+  try {
+    const res = await fetch(`${publicApiUrl()}/settings/store`, {
+      next: { revalidate: 300, tags: ["store-settings"] },
+    });
+    if (!res.ok) return EMPTY_STORE_CONTACT;
+    return (await res.json()) as StoreContact;
+  } catch {
+    return EMPTY_STORE_CONTACT;
+  }
 }
 
 export const getStoreContact = unstable_cache(

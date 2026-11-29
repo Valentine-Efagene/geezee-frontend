@@ -25,6 +25,7 @@ import {
   startOrderPayment,
   type GeoState,
 } from "@/lib/checkout";
+import { getCheckoutIdempotencyKey } from "@/lib/checkout-idempotency";
 
 export default function CheckoutPage() {
   const { lines } = useCart();
@@ -119,6 +120,7 @@ export default function CheckoutPage() {
           variantId: l.variantId,
           quantity: l.quantity,
         })),
+        idempotencyKey: getCheckoutIdempotencyKey(lines),
       });
       const payment = await startOrderPayment(
         checkout.orderId,
@@ -163,16 +165,18 @@ export default function CheckoutPage() {
       </p>
 
       <div className="mt-8 space-y-4">
-        <Field label="Full name">
+        <Field id="checkout-name" label="Full name">
           <Input
+            id="checkout-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
             required
           />
         </Field>
-        <Field label="Email">
+        <Field id="checkout-email" label="Email">
           <Input
+            id="checkout-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -180,8 +184,9 @@ export default function CheckoutPage() {
             required
           />
         </Field>
-        <Field label="Phone (WhatsApp)">
+        <Field id="checkout-phone" label="Phone (WhatsApp)">
           <Input
+            id="checkout-phone"
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -189,7 +194,7 @@ export default function CheckoutPage() {
             required
           />
         </Field>
-        <Field label="State">
+        <Field id="checkout-state" label="State">
           <Select
             value={stateCode || undefined}
             onValueChange={(v) => {
@@ -198,7 +203,7 @@ export default function CheckoutPage() {
             }}
             required
           >
-            <SelectTrigger aria-required>
+            <SelectTrigger id="checkout-state" aria-required>
               <SelectValue placeholder="Select state" />
             </SelectTrigger>
             <SelectContent>
@@ -210,14 +215,14 @@ export default function CheckoutPage() {
             </SelectContent>
           </Select>
         </Field>
-        <Field label="LGA / area">
+        <Field id="checkout-city" label="LGA / area">
           <Select
             value={city || undefined}
             onValueChange={setCity}
             disabled={!stateCode || Boolean(citiesError)}
             required
           >
-            <SelectTrigger aria-required>
+            <SelectTrigger id="checkout-city" aria-required>
               <SelectValue placeholder="Select area" />
             </SelectTrigger>
             <SelectContent>
@@ -234,8 +239,9 @@ export default function CheckoutPage() {
             </p>
           ) : null}
         </Field>
-        <Field label="Street address">
+        <Field id="checkout-address" label="Street address">
           <Input
+            id="checkout-address"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             autoComplete="street-address"
@@ -271,6 +277,7 @@ export default function CheckoutPage() {
         type="button"
         className="mt-6 w-full"
         disabled={busy}
+        aria-busy={busy}
         onClick={() => void onPay()}
       >
         {busy ? "Redirecting to Paystack…" : "Pay with Paystack"}
@@ -295,16 +302,20 @@ export default function CheckoutPage() {
 }
 
 function Field({
+  id,
   label,
   children,
 }: {
+  id: string;
   label: string;
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-sm">
-      <span className="font-medium text-stone-800">{label}</span>
+    <div className="block text-sm">
+      <label htmlFor={id} className="font-medium text-stone-800">
+        {label}
+      </label>
       <div className="mt-1.5">{children}</div>
-    </label>
+    </div>
   );
 }

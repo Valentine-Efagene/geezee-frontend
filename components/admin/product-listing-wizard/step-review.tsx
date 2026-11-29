@@ -1,9 +1,11 @@
 "use client";
 
 import { SwitchField } from "@/components/ui/switch-field";
+import { ProductStatusField } from "@/components/admin/product-status-field";
 import { formatNgn } from "@/lib/format";
 import { plainLinkClassName } from "@/lib/plain-link";
 import { formatLaceLabel, formatTextureLabel } from "@/lib/admin-catalog";
+import type { ProductStatus } from "@/lib/product-status";
 import type { BasicsFormState } from "./step-basics";
 import type { VariantRow } from "./step-variants";
 
@@ -11,8 +13,8 @@ type Props = {
   basics: BasicsFormState;
   mediaCount: number;
   variants: VariantRow[];
-  isPublished: boolean;
-  onIsPublished: (v: boolean) => void;
+  status: ProductStatus;
+  onStatus: (v: ProductStatus) => void;
   onEditStep: (step: number) => void;
   onIsNewSeason?: (v: boolean) => void;
 };
@@ -21,8 +23,8 @@ export function StepReview({
   basics,
   mediaCount,
   variants,
-  isPublished,
-  onIsPublished,
+  status,
+  onStatus,
   onEditStep,
   onIsNewSeason,
 }: Props) {
@@ -46,15 +48,12 @@ export function StepReview({
       <header>
         <h2 className="font-serif text-xl text-stone-900">Review and publish</h2>
         <p className="mt-2 text-sm text-stone-600">
-          Check everything looks right, then publish or save as draft.
+          Check everything, then choose a status and finish.
         </p>
       </header>
 
       <ul className="divide-y divide-stone-200 rounded-none border border-stone-200 bg-white">
-        <SummaryRow
-          title="Basics"
-          onEdit={() => onEditStep(1)}
-        >
+        <SummaryRow title="Basics" onEdit={() => onEditStep(1)}>
           <p className="font-medium text-stone-900">{basics.name}</p>
           <p className="text-sm text-stone-500">
             {formatTextureLabel(basics.texture)}
@@ -71,10 +70,17 @@ export function StepReview({
         </SummaryRow>
         <SummaryRow title="Variants" onEdit={() => onEditStep(3)}>
           <p className="text-sm text-stone-700">
-            {variants.length} variant{variants.length === 1 ? "" : "s"}
+            {variants.length
+              ? `${variants.length} variant${variants.length === 1 ? "" : "s"}`
+              : "No variants"}
             {minPriceKobo ? ` · from ${formatNgn(minPriceKobo)}` : ""}
           </p>
-          {outOfStock.length ? (
+          {status === "coming_soon" ? (
+            <p className="mt-1 text-xs text-stone-500">
+              Coming soon products should not have sale prices yet.
+            </p>
+          ) : null}
+          {outOfStock.length && status === "published" ? (
             <p className="mt-1 text-sm text-amber-800">
               {outOfStock.map((v) => v.label).join(", ")} out of stock
             </p>
@@ -82,11 +88,7 @@ export function StepReview({
         </SummaryRow>
       </ul>
 
-      <SwitchField
-        label="Published on shop"
-        checked={isPublished}
-        onCheckedChange={onIsPublished}
-      />
+      <ProductStatusField value={status} onChange={onStatus} />
 
       <SwitchField
         label="Mark as new season"

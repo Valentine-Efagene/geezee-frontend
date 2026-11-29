@@ -91,7 +91,11 @@ export function rowsToVariants(
   });
 }
 
-export function validateVariantRows(rows: VariantRow[]): Record<string, string> {
+export function validateVariantRows(
+  rows: VariantRow[],
+  opts?: { requirePrice?: boolean },
+): Record<string, string> {
+  const requirePrice = opts?.requirePrice ?? true;
   const errors: Record<string, string> = {};
   const seen = new Map<string, string>();
   for (const row of rows) {
@@ -107,12 +111,16 @@ export function validateVariantRows(rows: VariantRow[]): Record<string, string> 
       seen.set(row.sku.trim().toLowerCase(), row.key);
     }
     const price = Number.parseFloat(row.priceNaira);
-    if (row.priceNaira.trim() === "") {
-      errors[row.key] = "Price is required";
-    } else if (!Number.isFinite(price) || price < 0) {
-      errors[row.key] = "Enter a valid price";
-    } else if (price === 0) {
-      errors[row.key] = "Price must be greater than zero";
+    if (requirePrice) {
+      if (row.priceNaira.trim() === "") {
+        errors[row.key] = "Price is required";
+      } else if (!Number.isFinite(price) || price < 0) {
+        errors[row.key] = "Enter a valid price";
+      } else if (price === 0) {
+        errors[row.key] = "Price must be greater than zero";
+      }
+    } else if (row.priceNaira.trim() !== "" && Number.isFinite(price) && price > 0) {
+      errors[row.key] = "Remove sale prices for coming soon";
     }
   }
   return errors;
@@ -123,5 +131,6 @@ export const EDIT_SECTIONS = [
   { id: "photos", label: "Photos" },
   { id: "variants", label: "Variants" },
   { id: "details", label: "Details" },
+  { id: "waitlist", label: "Waitlist" },
   { id: "publishing", label: "Publishing" },
 ] as const;

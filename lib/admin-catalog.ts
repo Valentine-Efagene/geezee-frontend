@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import type { ProductStatus } from "@/lib/product-status";
 
 export type AdminProductListItem = {
   id: string;
@@ -9,9 +10,11 @@ export type AdminProductListItem = {
   laceType: string;
   isNewSeason: boolean;
   isPublished: boolean;
+  status: ProductStatus;
   imageUrl: string | null;
   priceKobo: number;
   stockTotal: number;
+  waitlistCount: number;
 };
 
 export type AdminProductDetail = {
@@ -26,7 +29,10 @@ export type AdminProductDetail = {
   laceType: string;
   isNewSeason: boolean;
   isPublished: boolean;
+  status: ProductStatus;
   featuredSortOrder: number | null;
+  waitlistCount: number;
+  canNotifyWaitlist: boolean;
   media: { id: string; url: string; alt: string | null; kind: string }[];
   variants: {
     id: string;
@@ -51,7 +57,9 @@ export type CreateProductInput = {
   colour: string;
   laceType: "13x4" | "13x6" | "4x4" | "5x5" | "none";
   isNewSeason?: boolean;
+  /** @deprecated Prefer `status`. */
   isPublished?: boolean;
+  status?: ProductStatus;
   collectionSlugs?: string[];
   variants: {
     sku: string;

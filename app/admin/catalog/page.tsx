@@ -16,7 +16,9 @@ import {
   dispatchCatalogChanged,
   type CatalogChangedDetail,
 } from "@/lib/catalog-events";
+import { ProductStatusBadge } from "@/components/admin/product-status-badge";
 import { defaultProductImage } from "@/lib/placeholder-media";
+import type { ProductStatus } from "@/lib/product-status";
 
 function formatNaira(kobo: number) {
   return new Intl.NumberFormat("en-NG", {
@@ -118,14 +120,13 @@ export default function AdminCatalogPage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-stone-900">{p.name}</p>
                 <p className="truncate text-xs text-stone-500">
-                  {p.slug} · {formatNaira(p.priceKobo)} · stock {p.stockTotal}
+                  {p.slug}
+                  {p.priceKobo > 0 ? ` · ${formatNaira(p.priceKobo)}` : ""}
+                  {p.status === "published" ? ` · stock ${p.stockTotal}` : ""}
+                  {p.waitlistCount > 0 ? ` · ${p.waitlistCount} on waitlist` : ""}
                 </p>
-                <p className="mt-1 text-xs">
-                  {p.isPublished ? (
-                    <span className="text-emerald-700">Published</span>
-                  ) : (
-                    <span className="text-amber-700">Draft</span>
-                  )}
+                <p className="mt-2">
+                  <ProductStatusBadge status={(p.status ?? (p.isPublished ? "published" : "draft")) as ProductStatus} />
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">

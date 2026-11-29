@@ -3,13 +3,15 @@ import { defaultProductImage } from "@/lib/placeholder-media";
 import { formatNgn } from "@/lib/format";
 import { formatLaceLabel, formatTextureLabel } from "@/lib/admin-catalog";
 
+import type { ProductStatus } from "@/lib/product-status";
+
 type Props = {
   name: string;
   texture: string;
   colour: string;
   laceType: string;
   coverUrl: string | null;
-  isDraft: boolean;
+  status: ProductStatus;
   minPriceKobo: number | null;
   hasRealVariants?: boolean;
 };
@@ -20,10 +22,16 @@ export function ShopPreviewPanel({
   colour,
   laceType,
   coverUrl,
-  isDraft,
+  status,
   minPriceKobo,
   hasRealVariants = true,
 }: Props) {
+  const badge =
+    status === "coming_soon"
+      ? "Coming soon"
+      : status === "draft"
+        ? "Draft"
+        : null;
   const image = coverUrl ?? defaultProductImage;
   const lace = formatLaceLabel(laceType);
   const metaParts = [
@@ -53,9 +61,9 @@ export function ShopPreviewPanel({
                 Your cover photo appears here
               </div>
             )}
-            {isDraft ? (
+            {badge ? (
               <span className="absolute right-2 top-2 bg-stone-900/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
-                Draft
+                {badge}
               </span>
             ) : null}
           </div>
@@ -67,9 +75,11 @@ export function ShopPreviewPanel({
               {metaParts.length ? metaParts.join(" · ") : "Texture · colour · lace"}
             </p>
             <p className="text-sm font-medium text-stone-900">
-              {hasRealVariants && minPriceKobo != null && minPriceKobo > 100
-                ? `From ${formatNgn(minPriceKobo)}`
-                : "Add a variant to set price"}
+              {status === "coming_soon"
+                ? "Waitlist"
+                : hasRealVariants && minPriceKobo != null && minPriceKobo > 100
+                  ? `From ${formatNgn(minPriceKobo)}`
+                  : "Add a variant to set price"}
             </p>
           </div>
         </div>

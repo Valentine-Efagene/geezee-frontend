@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { linkButtonClassName } from "@/components/ui/button";
+import { PlainLink } from "@/components/ui/plain-link";
 
 export default function StorefrontNotFound() {
   return (
@@ -9,14 +10,31 @@ export default function StorefrontNotFound() {
       </p>
       <h1 className="mt-2 font-serif text-3xl text-stone-900">Page not found</h1>
       <p className="mt-3 text-sm text-stone-600">
-        This link may be outdated or the page was moved.
+        This link may be outdated, or the product may have moved.
       </p>
-      <Link
-        href="/shop"
-        className={`${linkButtonClassName({ variant: "primary" })} mt-8 inline-flex`}
-      >
-        Go to shop
-      </Link>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          href="/shop"
+          className={linkButtonClassName({ variant: "primary" })}
+        >
+          Shop all
+        </Link>
+        <Link
+          href="/"
+          className={linkButtonClassName({ variant: "secondary" })}
+        >
+          Home
+        </Link>
+      </div>
+      <p className="mt-6 text-sm text-stone-500">
+        <PlainLink href="/contact" tone="default">
+          Contact us
+        </PlainLink>
+        {" · "}
+        <PlainLink href="/policies" tone="default">
+          Policies
+        </PlainLink>
+      </p>
     </div>
   );
 }

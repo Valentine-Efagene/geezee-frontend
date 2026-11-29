@@ -40,7 +40,11 @@ export function ProductCard({
             className="object-cover transition duration-500 group-hover:scale-[1.03]"
             sizes="(max-width: 640px) 50vw, 25vw"
           />
-          {rangeLabel ? (
+          {product.comingSoon ? (
+            <span className="absolute left-2 top-2 bg-stone-900/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
+              Coming soon
+            </span>
+          ) : rangeLabel ? (
             <span className="absolute left-2 top-2 bg-white/95 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone-800">
               {rangeLabel}
             </span>
@@ -63,9 +67,13 @@ export function ProductCard({
           {product.texture} · {product.colour}
         </p>
         <div className="mt-2 flex items-center justify-between gap-2">
-          <p className="text-sm font-medium text-stone-900">
-            <DisplayPrice kobo={product.priceKobo} from={showFrom} />
-          </p>
+          {product.comingSoon ? (
+            <p className="text-sm text-stone-600">Join the waitlist</p>
+          ) : (
+            <p className="text-sm font-medium text-stone-900">
+              <DisplayPrice kobo={product.priceKobo} from={showFrom} />
+            </p>
+          )}
           {showQuickAdd ? (
             <PlainLink
               href={`/products/${product.slug}`}
@@ -74,11 +82,11 @@ export function ProductCard({
               className="shrink-0"
               onClick={() => onNavigate?.()}
             >
-              Choose
+              {product.comingSoon ? "Notify me" : "Choose"}
             </PlainLink>
           ) : null}
         </div>
-        {!product.inStock ? (
+        {!product.comingSoon && !product.inStock ? (
           <p className="mt-1 text-xs text-amber-800">Out of stock</p>
         ) : null}
       </div>

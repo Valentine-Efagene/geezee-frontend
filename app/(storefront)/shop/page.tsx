@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { ProductCard } from "@/components/product-card";
 import { ShopFilters } from "@/components/shop-filters";
 import { shopHeadingForCollection } from "@/lib/collection-label";
 import { listProducts } from "@/lib/catalog";
+
+export const metadata: Metadata = {
+  title: "Shop",
+  description:
+    "Browse Geezee lace units and wigs — filter by texture, colour, range, and coming soon drops.",
+  alternates: { canonical: "/shop" },
+};
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -26,6 +34,7 @@ export default async function ShopPage({
     lace: param(sp, "lace"),
     sort: param(sp, "sort") ?? "newest",
     collection,
+    availability: param(sp, "availability"),
   };
 
   const filters: Record<string, string> = {};
@@ -34,6 +43,7 @@ export default async function ShopPage({
   if (query.lace) filters.lace = query.lace;
   if (query.sort) filters.sort = query.sort;
   if (query.collection) filters.collection = query.collection;
+  if (query.availability) filters.availability = query.availability;
 
   let products: Awaited<ReturnType<typeof listProducts>> = [];
   try {
@@ -48,6 +58,7 @@ export default async function ShopPage({
     Boolean(query.colour) ||
     Boolean(query.lace) ||
     Boolean(collection) ||
+    Boolean(query.availability) ||
     query.sort !== "newest";
 
   return (

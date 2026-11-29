@@ -30,6 +30,13 @@ import { ShopPreviewPanel } from "./shop-preview-panel";
 import { StepBasics } from "./step-basics";
 import { StepDetails } from "./step-details";
 import { StepPhotos } from "./step-photos";
+import { ProductWaitlistPanel } from "@/components/admin/product-waitlist-panel";
+import { ProductStatusBadge } from "@/components/admin/product-status-badge";
+import {
+  isStorefrontVisible,
+  productStatusLabel,
+  type ProductStatus,
+} from "@/lib/product-status";
 import { StepPublishing } from "./step-publishing";
 import { StepVariants } from "./step-variants";
 import {
@@ -73,7 +80,10 @@ export function ProductEditView({
   const [collections, setCollections] = useState<
     { slug: string; name: string }[]
   >([]);
-  const [isPublished, setIsPublished] = useState(initialProduct.isPublished);
+  const [status, setStatus] = useState<ProductStatus>(
+    initialProduct.status ??
+      (initialProduct.isPublished ? "published" : "draft"),
+  );
   const [selectedLengths, setSelectedLengths] = useState<string[]>([]);
   const [density, setDensity] = useState("200%");
   const [bulkPrice, setBulkPrice] = useState("");
@@ -106,7 +116,10 @@ export function ProductEditView({
     setBasics(productToBasics(initialProduct));
     setVariantRows(variantsToRows(initialProduct));
     setCollectionSlugs(initialProduct.collectionSlugs);
-    setIsPublished(initialProduct.isPublished);
+    setStatus(
+      initialProduct.status ??
+        (initialProduct.isPublished ? "published" : "draft"),
+    );
   }, [initialProduct]);
 
   useEffect(() => {
@@ -154,27 +167,41 @@ export function ProductEditView({
       colour: basics.colour.trim(),
       laceType: basics.laceType,
       isNewSeason: basics.isNewSeason,
-      isPublished,
+      status,
       collectionSlugs,
       variants:
         variantRows.length > 0
           ? rowsToVariants(variantRows)
           : placeholderVariant(effectiveSlug),
     };
-  }, [basics, collectionSlugs, effectiveSlug, isPublished, variantRows]);
+  }, [basics, collectionSlugs, effectiveSlug, status, variantRows]);
 
   async function handleSave() {
     if (!basics.name.trim() || !basics.colour.trim()) {
       toast.error("Fix required fields in Basics");
       return;
     }
-    if (isPublished && !variantRows.length) {
+    if (status === "published" && !variantRows.length) {
       toast.error("Add at least one variant before saving a published product");
       scrollToSection("variants");
       return;
     }
+    if (status === "coming_soon") {
+      if (!basics.description.trim()) {
+        toast.error("Coming soon products need a description");
+        scrollToSection("basics");
+        return;
+      }
+      if (!collectionSlugs.length) {
+        toast.error("Coming soon products need a collection");
+        scrollToSection("details");
+        return;
+      }
+    }
     if (variantRows.length) {
-      const errors = validateVariantRows(variantRows);
+      const errors = validateVariantRows(variantRows, {
+        requirePrice: status === "published",
+      });
       setSkuErrors(errors);
       if (Object.keys(errors).length) {
         toast.error("Fix variant errors before saving");
@@ -197,6 +224,9 @@ export function ProductEditView({
       }
       const updated = await updateAdminProduct(productId, buildPayload());
       setProduct(updated);
+      setStatus(
+        updated.status ?? (updated.isPublished ? "published" : "draft"),
+      );
       setVariantRows(variantsToRows(updated));
       setDirty(false);
       const previousSlug = lastSavedSlugRef.current;
@@ -218,15 +248,16 @@ export function ProductEditView({
     }
   }
 
-  async function persistPublished(next: boolean) {
+  async function persistStatus(next: ProductStatus) {
+    if (next === status) return;
     setPublishBusy(true);
     try {
-      if (next) {
+      if (next === "published") {
         if (!basics.name.trim() || !basics.colour.trim() || !variantRows.length) {
           toast.error("Fix required fields in Basics and Variants before publishing");
           return;
         }
-        const errors = validateVariantRows(variantRows);
+        const errors = validateVariantRows(variantRows, { requirePrice: true });
         setSkuErrors(errors);
         if (Object.keys(errors).length) {
           toast.error("Fix variant errors before publishing");
@@ -234,13 +265,30 @@ export function ProductEditView({
           return;
         }
       }
+      if (next === "coming_soon") {
+        if (!basics.description.trim() || !collectionSlugs.length) {
+          toast.error("Coming soon needs a description and collection");
+          return;
+        }
+        if (variantRows.length) {
+          const errors = validateVariantRows(variantRows, { requirePrice: false });
+          setSkuErrors(errors);
+          if (Object.keys(errors).length) {
+            toast.error("Remove sale prices before setting coming soon");
+            scrollToSection("variants");
+            return;
+          }
+        }
+      }
       const previousSlug = lastSavedSlugRef.current;
-      const updated = await updateAdminProduct(
-        productId,
-        next ? { ...buildPayload(), isPublished: true } : { isPublished: false },
-      );
+      const updated = await updateAdminProduct(productId, {
+        ...buildPayload(),
+        status: next,
+      });
       setProduct(updated);
-      setIsPublished(updated.isPublished);
+      setStatus(
+        updated.status ?? (updated.isPublished ? "published" : "draft"),
+      );
       setVariantRows(variantsToRows(updated));
       setDirty(false);
       lastSavedSlugRef.current = updated.slug;
@@ -249,7 +297,7 @@ export function ProductEditView({
         previousSlug:
           previousSlug !== updated.slug ? previousSlug : undefined,
       });
-      toast.success(next ? "Product published" : "Product unpublished");
+      toast.success(`Status set to ${productStatusLabel(next)}`);
       if (typeof window !== "undefined") {
         dispatchCatalogChanged();
       }
@@ -375,25 +423,32 @@ export function ProductEditView({
             {basics.name || "Edit product"}
           </h1>
           <ul className="mt-2 flex flex-wrap gap-2">
-            <StatusBadge tone={isPublished ? "ok" : "muted"}>
-              {isPublished ? "Published" : "Draft"}
-            </StatusBadge>
-            {isPublished ? (
-              <StatusBadge tone="ok">Available in store</StatusBadge>
+            <li>
+              <ProductStatusBadge status={status} />
+            </li>
+            {isStorefrontVisible(status) ? (
+              <StatusBadge tone="ok">Visible on shop</StatusBadge>
+            ) : null}
+            {product.waitlistCount > 0 ? (
+              <StatusBadge tone="muted">
+                {product.waitlistCount} on waitlist
+              </StatusBadge>
             ) : null}
           </ul>
         </div>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-600">
-          <li>
-            <Link
-              href={`/products/${effectiveSlug}`}
-              className="hover:text-stone-900"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Preview on shop
-            </Link>
-          </li>
+          {isStorefrontVisible(status) ? (
+            <li>
+              <Link
+                href={`/products/${effectiveSlug}`}
+                className="hover:text-stone-900"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Preview on shop
+              </Link>
+            </li>
+          ) : null}
           <li>
             <button
               type="button"
@@ -402,27 +457,6 @@ export function ProductEditView({
             >
               Duplicate product
             </button>
-          </li>
-          <li>
-            {isPublished ? (
-              <button
-                type="button"
-                className="hover:text-stone-900 disabled:opacity-50"
-                disabled={publishBusy || saving}
-                onClick={() => void persistPublished(false)}
-              >
-                Unpublish
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="hover:text-stone-900 disabled:opacity-50"
-                disabled={publishBusy || saving}
-                onClick={() => void persistPublished(true)}
-              >
-                Publish
-              </button>
-            )}
           </li>
         </ul>
       </header>
@@ -574,17 +608,29 @@ export function ProductEditView({
 
             <div
               ref={(el) => {
+                sectionRefs.current.waitlist = el;
+              }}
+              className="scroll-mt-24 py-10"
+            >
+              <ProductWaitlistPanel
+                productId={productId}
+                waitlistCount={product.waitlistCount}
+                canNotifyWaitlist={product.canNotifyWaitlist}
+                onRefresh={onRefresh}
+              />
+            </div>
+
+            <div
+              ref={(el) => {
                 sectionRefs.current.publishing = el;
               }}
               className="scroll-mt-24 pt-10"
             >
               <StepPublishing
-                isPublished={isPublished}
+                status={status}
                 isNewSeason={basics.isNewSeason}
-                onIsPublished={(v) => {
-                  if (v === isPublished) return;
-                  void persistPublished(v);
-                }}
+                onStatus={(v) => void persistStatus(v)}
+                statusBusy={publishBusy}
                 onIsNewSeason={(v) => {
                   setBasics((b) => ({ ...b, isNewSeason: v }));
                   markDirty();
@@ -602,7 +648,7 @@ export function ProductEditView({
           colour={basics.colour}
           laceType={basics.laceType}
           coverUrl={coverUrl}
-          isDraft={!isPublished}
+          status={status}
           minPriceKobo={minPriceKobo}
           hasRealVariants={variantRows.some(
             (r) => Number.parseFloat(r.priceNaira) > 0,

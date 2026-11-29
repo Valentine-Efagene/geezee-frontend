@@ -13,6 +13,7 @@ import type { ProductDetail } from "@/lib/catalog";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
 import { PlainLink } from "@/components/ui/plain-link";
 import { NumberField } from "@/components/ui/number-field";
+import { ProductWaitlistForm } from "@/components/product-waitlist-form";
 
 export function ProductDetailView({ product }: { product: ProductDetail }) {
   const { addLine } = useCart();
@@ -29,9 +30,10 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
   const variant =
     product.variants.find((v) => v.id === variantId) ?? defaultVariant;
 
-  const canAdd = Boolean(variant && variant.stock > 0);
+  const comingSoon = product.comingSoon ?? product.status === "coming_soon";
+  const canAdd = !comingSoon && Boolean(variant && variant.stock > 0);
   const needsVariant =
-    product.variants.length > 1 && !variantId;
+    !comingSoon && product.variants.length > 1 && !variantId;
 
   function onAdd() {
     if (!variant || variant.stock <= 0) return;
@@ -87,12 +89,16 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           <p className="mt-2 text-sm text-stone-600">
             {product.texture} · {product.colour} · {product.laceType} lace
           </p>
-          {variant ? (
+          {comingSoon ? (
+            <p className="mt-4 text-sm font-medium uppercase tracking-wider text-stone-600">
+              Coming soon
+            </p>
+          ) : variant ? (
             <p className="mt-4 text-xl font-medium text-stone-900">
               <DisplayPrice kobo={variant.priceKobo} />
             </p>
           ) : null}
-          {product.variants.length > 1 ? (
+          {!comingSoon && product.variants.length > 1 ? (
             <div className="mt-8">
               <p className="text-sm font-medium text-stone-800">Choose length</p>
               {needsVariant ? (
@@ -122,35 +128,46 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
             </div>
           ) : null}
 
-          <div className="mt-6 flex flex-wrap items-center gap-6">
-            <div>
-              <p className="text-sm font-medium text-stone-800">Quantity</p>
-              <NumberField
-                className="mt-2"
-                variant="plain"
-                value={quantity}
-                min={1}
-                max={variant?.stock ?? 99}
-                aria-label="Quantity"
-                onValueChange={setQuantity}
+          {comingSoon ? (
+            <div className="mt-8">
+              <ProductWaitlistForm
+                productSlug={product.slug}
+                productName={product.name}
               />
             </div>
-            <p className="text-sm text-stone-600">
-              {variant && variant.stock > 0
-                ? `${variant.stock} in stock`
-                : "Out of stock"}
-            </p>
-          </div>
+          ) : (
+            <>
+              <div className="mt-6 flex flex-wrap items-center gap-6">
+                <div>
+                  <p className="text-sm font-medium text-stone-800">Quantity</p>
+                  <NumberField
+                    className="mt-2"
+                    variant="plain"
+                    value={quantity}
+                    min={1}
+                    max={variant?.stock ?? 99}
+                    aria-label="Quantity"
+                    onValueChange={setQuantity}
+                  />
+                </div>
+                <p className="text-sm text-stone-600">
+                  {variant && variant.stock > 0
+                    ? `${variant.stock} in stock`
+                    : "Out of stock"}
+                </p>
+              </div>
 
-          <Button
-            type="button"
-            disabled={!canAdd || needsVariant}
-            onClick={onAdd}
-            fullWidth
-            className="mt-8 hidden disabled:opacity-40 lg:inline-flex lg:w-auto lg:min-w-[220px]"
-          >
-            {addLabel}
-          </Button>
+              <Button
+                type="button"
+                disabled={!canAdd || needsVariant}
+                onClick={onAdd}
+                fullWidth
+                className="mt-8 hidden disabled:opacity-40 lg:inline-flex lg:w-auto lg:min-w-[220px]"
+              >
+                {addLabel}
+              </Button>
+            </>
+          )}
 
           <div className="mt-10">
             {product.description ? (
@@ -192,20 +209,22 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 border-t border-stone-200 bg-[#faf8f5]/95 p-4 backdrop-blur lg:hidden">
-        <Button
-          type="button"
-          disabled={!canAdd || needsVariant}
-          onClick={onAdd}
-          fullWidth
-          className="disabled:opacity-40"
-        >
-          {addLabel}
-          {variant && canAdd && !needsVariant
-            ? ` · ${formatKobo(variant.priceKobo * quantity)}`
-            : ""}
-        </Button>
-      </div>
+      {!comingSoon ? (
+        <div className="fixed bottom-0 left-0 right-0 border-t border-stone-200 bg-[#faf8f5]/95 p-4 backdrop-blur lg:hidden">
+          <Button
+            type="button"
+            disabled={!canAdd || needsVariant}
+            onClick={onAdd}
+            fullWidth
+            className="disabled:opacity-40"
+          >
+            {addLabel}
+            {variant && canAdd && !needsVariant
+              ? ` · ${formatKobo(variant.priceKobo * quantity)}`
+              : ""}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

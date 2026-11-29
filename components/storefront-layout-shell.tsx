@@ -13,7 +13,13 @@ import { StickyStorefrontChrome } from "@/components/sticky-storefront-chrome";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { isAuthPath } from "@/lib/auth-routes";
 
-export function StorefrontLayoutShell({ children }: { children: ReactNode }) {
+export function StorefrontLayoutShell({
+  children,
+  footer,
+}: {
+  children: ReactNode;
+  footer: ReactNode;
+}) {
   const pathname = usePathname();
   const auth = isAuthPath(pathname);
 
@@ -31,12 +37,12 @@ export function StorefrontLayoutShell({ children }: { children: ReactNode }) {
               <SiteHeader />
             </StickyStorefrontChrome>
             <StorefrontMain>{children}</StorefrontMain>
-            <SiteFooter />
+            {footer}
             <BagDrawer />
             <WhatsAppFloat />
           </>
         )}
       </SearchProvider>
-            {footer}
+    </StorefrontChromeProvider>
   );
 }

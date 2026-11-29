@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
+  AVAILABILITY_OPTIONS,
   COLOUR_OPTIONS,
   LACE_OPTIONS,
   RANGE_OPTIONS,
@@ -17,6 +18,7 @@ type FilterState = {
   colour: string;
   sort: string;
   collection: string;
+  availability: string;
 };
 
 const emptyFilters: FilterState = {
@@ -25,6 +27,7 @@ const emptyFilters: FilterState = {
   colour: "",
   sort: "newest",
   collection: "",
+  availability: "",
 };
 
 function readFilters(params: URLSearchParams): FilterState {
@@ -34,6 +37,7 @@ function readFilters(params: URLSearchParams): FilterState {
     colour: params.get("colour") ?? "",
     sort: params.get("sort") ?? "newest",
     collection: params.get("collection") ?? "",
+    availability: params.get("availability") ?? "",
   };
 }
 
@@ -43,6 +47,7 @@ function filtersToParams(state: FilterState) {
   if (state.texture) next.set("texture", state.texture);
   if (state.lace) next.set("lace", state.lace);
   if (state.colour) next.set("colour", state.colour);
+  if (state.availability) next.set("availability", state.availability);
   if (state.sort && state.sort !== "newest") next.set("sort", state.sort);
   return next;
 }
@@ -230,7 +235,13 @@ function FilterSheet({
     onDraftChange({ ...draft, ...patch });
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal>
+    <div
+      id="shop-filter-sheet"
+      className="fixed inset-0 z-50 lg:hidden"
+      role="dialog"
+      aria-modal
+      aria-labelledby="shop-filter-sheet-title"
+    >
       <button
         type="button"
         className="absolute inset-0 bg-stone-900/20"
@@ -239,7 +250,9 @@ function FilterSheet({
       />
       <div className="relative flex h-full max-h-[100dvh] flex-col bg-background px-4 pb-6 pt-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl text-stone-900">Filter</h2>
+          <h2 id="shop-filter-sheet-title" className="font-serif text-2xl text-stone-900">
+            Filter
+          </h2>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Close
           </Button>
@@ -280,6 +293,19 @@ function FilterSheet({
                 options={LACE_OPTIONS}
                 value={draft.lace}
                 onChange={(lace) => set({ lace })}
+              />
+            </div>
+          </section>
+
+          <section>
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
+              Availability
+            </p>
+            <div className="mt-3 border-b border-stone-200 pb-4">
+              <FilterSegment
+                options={AVAILABILITY_OPTIONS}
+                value={draft.availability}
+                onChange={(availability) => set({ availability })}
               />
             </div>
           </section>
@@ -360,7 +386,6 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
     COLOUR_OPTIONS.find((c) => c.value === active.colour)?.label ?? "All";
   const sortLabel =
     SORT_OPTIONS.find((s) => s.value === active.sort)?.label ?? "Newest";
-
   function push(state: FilterState) {
     const q = filtersToParams(state).toString();
     router.push(q ? `/shop?${q}` : "/shop");
@@ -389,6 +414,7 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
     Boolean(active.lace) ||
     Boolean(active.colour) ||
     Boolean(active.collection) ||
+    Boolean(active.availability) ||
     active.sort !== "newest";
 
   return (
@@ -417,6 +443,12 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
               options={LACE_OPTIONS}
               value={active.lace}
               onChange={(lace) => patch({ lace })}
+            />
+            <span className="hidden h-4 w-px bg-stone-200 xl:block" aria-hidden />
+            <FilterSegment
+              options={AVAILABILITY_OPTIONS}
+              value={active.availability}
+              onChange={(availability) => patch({ availability })}
             />
           </div>
           <div className="flex items-center gap-6">
@@ -478,6 +510,8 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
             variant="link"
             size="sm"
             className="px-0 text-stone-900 decoration-stone-900/40"
+            aria-expanded={sheetOpen}
+            aria-controls="shop-filter-sheet"
             onClick={openSheet}
           >
             Filter
