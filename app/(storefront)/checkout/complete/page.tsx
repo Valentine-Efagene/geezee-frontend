@@ -7,6 +7,7 @@ import { fetchOrderByReference } from "@/lib/checkout";
 import { formatNgn } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/page-loader";
+import { plainLinkClass } from "@/lib/plain-link";
 
 function CheckoutCompleteContent() {
   const search = useSearchParams();
@@ -62,7 +63,10 @@ function CheckoutCompleteContent() {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
         <p>Missing payment reference.</p>
-        <Link href="/shop" className="mt-4 inline-block underline">
+        <Link
+          href="/shop"
+          className={`mt-4 inline-block ${plainLinkClass} text-stone-800 hover:text-stone-900`}
+        >
           Back to shop
         </Link>
       </div>

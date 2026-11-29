@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { DisplayPrice } from "@/components/display-price";
+import { plainLinkClass } from "@/lib/plain-link";
 import type { ProductListItem } from "@/lib/catalog";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
 import { defaultProductImage } from "@/lib/placeholder-media";
@@ -68,7 +69,7 @@ export function ProductCard({
           {showQuickAdd ? (
             <Link
               href={`/products/${product.slug}`}
-              className="shrink-0 text-[11px] font-medium uppercase tracking-[0.16em] text-stone-700 underline decoration-stone-300 underline-offset-[3px] transition-colors hover:text-stone-900 hover:decoration-stone-500"
+              className={`shrink-0 text-[11px] font-medium uppercase tracking-[0.16em] ${plainLinkClass} text-stone-700 hover:text-stone-900`}
               onClick={() => onNavigate?.()}
             >
               Choose

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { plainLinkClass } from "@/lib/plain-link";
 import {
   createRefund,
   fetchPaidOrders,
@@ -117,7 +118,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
         {selectedOrderId ? (
           <Link
             href={`/admin/orders/${selectedOrderId}`}
-            className="text-sm text-stone-600 underline"
+            className={`text-sm ${plainLinkClass} text-stone-600 hover:text-stone-900`}
           >
             View order detail
           </Link>

@@ -2,6 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
+import { plainLinkClass } from "@/lib/plain-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { ProductCard } from "@/components/product-card";
@@ -136,7 +137,7 @@ export function SearchOverlay() {
                   No pieces match.{" "}
                   <Link
                     href="/shop"
-                    className="text-stone-900 underline underline-offset-4"
+                    className={`${plainLinkClass} text-stone-900`}
                     onClick={close}
                   >
                     Browse the shop

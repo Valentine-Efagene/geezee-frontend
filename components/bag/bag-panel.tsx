@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DisplayPrice } from "@/components/display-price";
+import { plainLinkClass } from "@/lib/plain-link";
 import { useCart } from "@/components/cart-provider";
 import { useShoppingRegion } from "@/components/shopping-region-provider";
 import { Button } from "@/components/ui/button";
@@ -118,7 +119,7 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
                 />
                 <button
                   type="button"
-                  className="text-xs text-stone-500 underline decoration-stone-300 underline-offset-4 hover:text-stone-800"
+                  className={`text-xs ${plainLinkClass} text-stone-500 hover:text-stone-800`}
                   onClick={() => setQuantity(line.variantId, 0)}
                 >
                   Remove
@@ -181,7 +182,7 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
         {variant === "drawer" ? (
           <Link
             href="/cart"
-            className="mt-4 block text-center text-sm text-stone-600 underline decoration-stone-300 underline-offset-4 hover:text-stone-900"
+            className={`mt-4 block text-center text-sm ${plainLinkClass} text-stone-600 hover:text-stone-900`}
             onClick={() => onClose?.()}
           >
             View full bag

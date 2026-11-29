@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { whatsappSupportUrl } from "@/lib/contact";
+import { plainLinkClass, plainLinkOnDarkClass } from "@/lib/plain-link";
 
 const shopLinks = [
   { href: "/shop", label: "Shop all" },
@@ -34,8 +35,7 @@ function FooterLink({
   label: string;
   external?: boolean;
 }) {
-  const className =
-    "text-sm text-stone-400 transition-colors hover:text-white";
+  const className = `text-sm ${plainLinkOnDarkClass}`;
   if (external) {
     return (
       <a
@@ -126,7 +126,7 @@ export function SiteFooter() {
             </p>
             <Link
               href="/shop"
-              className="mt-5 inline-block text-sm font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+              className={`mt-5 inline-block text-sm font-medium text-white ${plainLinkClass}`}
             >
               Start shopping
             </Link>

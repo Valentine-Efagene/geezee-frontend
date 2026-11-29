@@ -4,13 +4,14 @@ import {
   POLICIES,
   type PolicyDoc,
 } from "@/lib/policies";
+import { plainLinkClass } from "@/lib/plain-link";
 
 export function PolicyDocument({ policy }: { policy: PolicyDoc }) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
       <header className="border-b border-stone-200 pb-8">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-stone-500">
-          <Link href="/policies" className="hover:text-stone-800">
+          <Link href="/policies" className={`${plainLinkClass} text-stone-500 hover:text-stone-800`}>
             Policies
           </Link>
           {" · "}
@@ -64,7 +65,7 @@ function PolicyCrossLinks({ currentSlug }: { currentSlug: string }) {
           <li key={p.slug}>
             <Link
               href={`/policies/${p.slug}`}
-              className="text-stone-700 underline decoration-stone-300 underline-offset-4 hover:text-stone-900 hover:decoration-stone-500"
+              className={`${plainLinkClass} text-stone-700 hover:text-stone-900`}
             >
               {p.title}
             </Link>

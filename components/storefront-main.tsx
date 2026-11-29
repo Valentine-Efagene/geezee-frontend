@@ -15,7 +15,7 @@ export function StorefrontMain({ children }: { children: ReactNode }) {
     <main
       className={cn(
         "flex-1",
-        auth && "flex min-h-[calc(100dvh-3.5rem)] flex-col sm:min-h-[calc(100dvh-3.75rem)]",
+        auth && "flex min-h-dvh flex-col",
         !auth && !onHomeHero && "pt-[7.6rem] sm:pt-[8.35rem]",
       )}
     >

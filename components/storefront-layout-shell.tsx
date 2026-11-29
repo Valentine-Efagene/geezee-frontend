@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AnnouncementBar } from "@/components/announcement-bar";
-import { AuthMinimalChrome } from "@/components/auth/auth-minimal-chrome";
 import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { BagDrawer } from "@/components/bag/bag-drawer";
 import { SearchProvider } from "@/components/search/search-provider";
@@ -23,12 +22,9 @@ export function StorefrontLayoutShell({ children }: { children: ReactNode }) {
     <StorefrontChromeProvider>
       <SearchProvider>
         {auth ? (
-          <>
-            <AuthMinimalChrome />
-            <StorefrontMain>
-              <AuthPageShell>{children}</AuthPageShell>
-            </StorefrontMain>
-          </>
+          <StorefrontMain>
+            <AuthPageShell>{children}</AuthPageShell>
+          </StorefrontMain>
         ) : (
           <>
             <StickyStorefrontChrome>

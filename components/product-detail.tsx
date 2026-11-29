@@ -11,6 +11,7 @@ import { DisplayPrice } from "@/components/display-price";
 import { useShoppingRegion } from "@/components/shopping-region-provider";
 import type { ProductDetail } from "@/lib/catalog";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
+import { plainLinkClass } from "@/lib/plain-link";
 import { NumberField } from "@/components/ui/number-field";
 
 export function ProductDetailView({ product }: { product: ProductDetail }) {
@@ -67,7 +68,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
         <div className="px-4 py-8 lg:px-0 lg:py-0">
           <Link
             href="/shop"
-            className="text-xs text-stone-500 underline decoration-stone-300 underline-offset-4 hover:text-stone-800"
+            className={`text-xs ${plainLinkClass} text-stone-500 hover:text-stone-800`}
           >
             Back to shop
           </Link>
@@ -180,7 +181,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                   Nationwide shipping. Typical timelines and fees are in our{" "}
                   <Link
                     href="/policies/shipping-delivery"
-                    className="underline decoration-stone-400 underline-offset-2 hover:text-stone-900"
+                    className={`${plainLinkClass} text-stone-700 hover:text-stone-900`}
                   >
                     shipping policy
                   </Link>

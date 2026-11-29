@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
+import { plainLinkClass } from "@/lib/plain-link";
 
 type Props = Omit<React.ComponentProps<typeof Input>, "type">;
 
@@ -32,7 +33,7 @@ export function PasswordInput({
         type="button"
         onClick={() => setVisible((v) => !v)}
         className={cn(
-          "absolute inset-y-0 right-0 text-xs text-stone-500 underline decoration-stone-300 underline-offset-2 hover:text-stone-800",
+          `absolute inset-y-0 right-0 text-xs ${plainLinkClass} text-stone-500 hover:text-stone-800`,
           edges === "line" ? "px-0" : "px-3",
         )}
         aria-pressed={visible}

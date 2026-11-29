@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { plainLinkClass } from "@/lib/plain-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -144,7 +145,10 @@ export default function AccountOverviewPage() {
       ) : (
         <section className="rounded-sm border border-dashed border-stone-300 bg-white/60 p-6 text-center text-sm text-stone-600">
           No active orders.{" "}
-          <Link href="/shop" className="font-medium text-stone-900 underline">
+          <Link
+            href="/shop"
+            className={`font-medium ${plainLinkClass} text-stone-900`}
+          >
             Continue shopping
           </Link>
         </section>
@@ -235,7 +239,7 @@ export default function AccountOverviewPage() {
             <dd>
               <Link
                 href="/settings/password"
-                className="font-medium text-stone-900 underline"
+                className={`font-medium ${plainLinkClass} text-stone-900`}
               >
                 Change
               </Link>

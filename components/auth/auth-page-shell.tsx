@@ -1,5 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/logo";
+import { plainLinkClass } from "@/lib/plain-link";
 import { unsplash } from "@/lib/placeholder-media";
 
 type Props = {
@@ -9,7 +12,16 @@ type Props = {
 /** Split editorial + form — mobile banner, desktop image column. */
 export function AuthPageShell({ children }: Props) {
   return (
-    <div className="flex flex-1 flex-col lg:grid lg:min-h-[calc(100dvh-3.75rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+    <div className="relative flex min-h-dvh flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-4 px-6 pt-6 sm:px-8 sm:pt-8 lg:px-10 lg:pt-10">
+        <Logo height={32} className="pointer-events-auto h-8 w-auto" inverted href="/" priority />
+        <Link
+          href="/shop"
+          className={`${plainLinkClass} pointer-events-auto shrink-0 pt-1 text-[11px] font-medium uppercase tracking-[0.18em] text-white/90 hover:text-white lg:text-stone-600 lg:hover:text-stone-900`}
+        >
+          Continue shopping
+        </Link>
+      </div>
       <div className="relative min-h-[11rem] overflow-hidden sm:min-h-[13rem] lg:min-h-0">
         <Image
           src={unsplash.editorialHero}

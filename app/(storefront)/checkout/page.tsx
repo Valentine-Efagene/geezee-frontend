@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { plainLinkClass } from "@/lib/plain-link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
@@ -150,7 +151,7 @@ export default function CheckoutPage() {
       <h1 className="font-serif text-3xl text-stone-900">Checkout</h1>
       <p className="mt-2 text-sm text-stone-600">
         Guest checkout — no account required.{" "}
-        <Link href="/login" className="underline">
+        <Link href="/login" className={`${plainLinkClass} text-stone-800 hover:text-stone-900`}>
           Sign in
         </Link>{" "}
         to link this order to your profile.
@@ -262,21 +263,21 @@ export default function CheckoutPage() {
         By paying, you agree to our{" "}
         <Link
           href="/policies/terms"
-          className="underline decoration-stone-300 underline-offset-2 hover:text-stone-800"
+          className={`${plainLinkClass} text-stone-600 hover:text-stone-900`}
         >
           terms
         </Link>
         ,{" "}
         <Link
           href="/policies/shipping-delivery"
-          className="underline decoration-stone-300 underline-offset-2 hover:text-stone-800"
+          className={`${plainLinkClass} text-stone-600 hover:text-stone-900`}
         >
           delivery policy
         </Link>
         , and{" "}
         <Link
           href="/policies/returns"
-          className="underline decoration-stone-300 underline-offset-2 hover:text-stone-800"
+          className={`${plainLinkClass} text-stone-600 hover:text-stone-900`}
         >
           returns policy
         </Link>

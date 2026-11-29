@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { plainLinkClass } from "@/lib/plain-link";
 import { textureSpotlights } from "@/lib/home-fallback";
 
 export function HomeTextureStrip() {
@@ -13,7 +14,10 @@ export function HomeTextureStrip() {
               Find the movement that matches your vibe.
             </p>
           </div>
-          <Link href="/shop" className="text-sm font-medium text-stone-800 underline-offset-4 hover:underline">
+          <Link
+            href="/shop"
+            className={`text-sm font-medium ${plainLinkClass} text-stone-800 hover:text-stone-900`}
+          >
             Full catalogue
           </Link>
         </div>

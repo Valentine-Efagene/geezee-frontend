@@ -76,3 +76,61 @@ select:-webkit-autofill {
     animation: hero-ken-burns 28s ease-in-out infinite alternate;
   }
 }
+
+/* Plain text links — underline grows from the left on hover */
+.plain-link {
+  position: relative;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.plain-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.12em;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.35;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .plain-link:hover::after,
+  .plain-link:focus-visible::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plain-link::after {
+    transform: scaleX(1);
+    opacity: 0.45;
+    transition: none;
+  }
+}
+
+.plain-link:disabled::after,
+.plain-link[disabled]::after {
+  display: none;
+}
+
+.plain-link-on-dark {
+  color: rgb(214 211 209 / 0.92);
+}
+
+.plain-link-on-dark::after {
+  opacity: 0.45;
+}
+
+@media (hover: hover) {
+  .plain-link-on-dark:hover {
+    color: white;
+  }
+}

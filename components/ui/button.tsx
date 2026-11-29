@@ -10,7 +10,7 @@ export const buttonVariants = {
     "border border-stone-900 bg-transparent text-stone-900 hover:bg-stone-900 hover:text-white active:bg-stone-950",
   ghost:
     "bg-transparent text-stone-600 hover:bg-stone-100 hover:text-stone-900 active:bg-stone-200/80",
-  link: "bg-transparent text-stone-600 underline decoration-stone-300 underline-offset-4 hover:text-stone-900 hover:decoration-stone-500",
+  link: "plain-link bg-transparent text-stone-600 hover:text-stone-900",
   icon: "bg-transparent text-stone-500 hover:bg-stone-100 hover:text-stone-800 active:bg-stone-200/70",
 } as const;
 

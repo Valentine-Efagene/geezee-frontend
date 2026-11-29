@@ -273,7 +273,7 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
           type="button"
           variant="link"
           size="sm"
-          className="px-0 text-stone-900 decoration-stone-900/40"
+          className="px-0 text-stone-900"
           onClick={openSheet}
         >
           Filter &amp; sort
