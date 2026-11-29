@@ -11,7 +11,7 @@ type Props = {
 export function EditSectionNav({ activeId, onNavigate }: Props) {
   return (
     <nav
-      className="sticky top-0 z-10 -mx-6 flex gap-1 overflow-x-auto border-b border-stone-200 bg-white px-6 py-0 sm:-mx-8 sm:px-8"
+      className="sticky top-0 z-10 flex max-w-full gap-1 overflow-x-auto border-b border-stone-200 bg-white px-3 py-0 sm:px-4 [scrollbar-width:thin]"
       aria-label="Product sections"
     >
       {EDIT_SECTIONS.map((section) => {

@@ -159,7 +159,7 @@ export function StepVariants({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-sm border border-stone-200">
+      <div className="max-w-full overflow-x-auto rounded-sm border border-stone-200">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500">
             <tr>

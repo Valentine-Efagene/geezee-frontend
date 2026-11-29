@@ -59,9 +59,9 @@ export default function AdminCatalogPage() {
   }
 
   return (
-    <>
+    <div className="min-w-0 max-w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-2xl text-stone-900">Catalog</h1>
+        <h1 className="min-w-0 font-serif text-2xl text-stone-900">Catalog</h1>
         <Link
           href="/admin/catalog/new"
           className={linkButtonClassName({ variant: "primary" })}
@@ -77,25 +77,25 @@ export default function AdminCatalogPage() {
       {loading ? (
         <PageLoader className="mt-4 py-10" label="Loading catalog" />
       ) : (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-6 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((p) => (
             <li
               key={p.id}
-              className="flex flex-col overflow-hidden rounded-lg border border-stone-200 bg-white"
+              className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-stone-200 bg-white"
             >
-              <div className="relative aspect-[4/3] bg-stone-100">
+              <div className="relative aspect-[4/3] min-w-0 bg-stone-100">
                 <Image
                   src={p.imageUrl ?? defaultProductImage}
                   alt={p.name}
                   fill
                   className="object-cover"
-                  sizes="(max-width: 640px) 100vw, 33vw"
+                  sizes="(max-width: 640px) 100%, (max-width: 1280px) 50vw, 33vw"
                 />
               </div>
-              <div className="flex flex-1 flex-col gap-3 p-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-stone-900">{p.name}</p>
-                <p className="text-xs text-stone-500">
+                <p className="truncate font-medium text-stone-900">{p.name}</p>
+                <p className="truncate text-xs text-stone-500">
                   {p.slug} · {formatNaira(p.priceKobo)} · stock {p.stockTotal}
                 </p>
                 <p className="mt-1 text-xs">
@@ -106,7 +106,7 @@ export default function AdminCatalogPage() {
                   )}
                 </p>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <Link
                   href={`/admin/catalog/${p.id}/edit`}
                   className={linkButtonClassName({
@@ -143,6 +143,6 @@ export default function AdminCatalogPage() {
         confirming={deleting}
         destructive
       />
-    </>
+    </div>
   );
 }

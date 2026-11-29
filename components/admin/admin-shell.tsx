@@ -40,7 +40,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { session, signOut } = useAuth();
 
   return (
-    <div className="flex min-h-[calc(100vh-0px)] flex-col bg-stone-100 md:flex-row">
+    <div className="flex min-h-[calc(100vh-0px)] flex-col overflow-x-clip bg-stone-100 md:flex-row">
       <aside className="flex w-full shrink-0 flex-col border-b border-stone-200 bg-white md:w-60 md:border-b-0 md:border-r">
         <div className="border-b border-stone-100 px-4 py-5">
           <Link href="/admin" className="block">
@@ -107,7 +107,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <main className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 overflow-x-auto overflow-y-auto p-4 sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

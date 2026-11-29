@@ -67,7 +67,7 @@ export default function AdminOverviewPage() {
   const paidRecent = data.recentOrders.filter((o) => o.status === "paid");
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-6">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-stone-500">

@@ -146,7 +146,7 @@ export default function AdminFinancePage() {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="min-w-0 max-w-full space-y-10">
       <div>
         <Link href="/admin" className="text-sm text-stone-600 hover:text-stone-900">
           ← Admin
@@ -317,7 +317,7 @@ export default function AdminFinancePage() {
               <p className="text-stone-500">
                 {new Date(entry.postedAt).toLocaleString()}
               </p>
-              <ul className="mt-2 space-y-1 font-mono text-xs text-stone-700">
+              <ul className="mt-2 space-y-1 overflow-x-auto font-mono text-xs break-all text-stone-700">
                 {entry.lines.map((line, i) => (
                   <li key={i}>
                     {line.accountCode} Dr {line.debitKobo} / Cr{" "}

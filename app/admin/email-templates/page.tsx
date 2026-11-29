@@ -113,7 +113,7 @@ export default function AdminEmailTemplatesPage() {
   }
 
   return (
-    <>
+    <div className="min-w-0 max-w-full">
       <Link
         href="/admin"
         className="text-sm text-stone-600 underline decoration-stone-300 underline-offset-4"
@@ -129,7 +129,7 @@ export default function AdminEmailTemplatesPage() {
           {error}
         </p>
       ) : null}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,240px)_1fr]">
+      <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,240px)_1fr]">
         <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
           {list.map((t) => (
             <li key={t.code}>
@@ -287,6 +287,6 @@ export default function AdminEmailTemplatesPage() {
           <PageLoader className="py-8" label="Select a template" />
         )}
       </div>
-    </>
+    </div>
   );
 }

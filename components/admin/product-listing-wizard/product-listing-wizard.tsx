@@ -329,7 +329,7 @@ export function ProductListingWizard({
           : null;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto min-w-0 max-w-6xl">
       <nav className="text-sm text-stone-500" aria-label="Breadcrumb">
         <Link href="/admin/catalog" className="hover:text-stone-800">
           Catalog
@@ -449,7 +449,7 @@ export function ProductListingWizard({
         />
       </div>
 
-      <footer className="sticky bottom-0 z-10 -mx-4 mt-8 border-t border-stone-200 bg-[#faf8f5]/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <footer className="sticky bottom-0 z-10 mt-8 border-t border-stone-200 bg-[#faf8f5]/95 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4 text-sm">
             {step > 1 ? (
