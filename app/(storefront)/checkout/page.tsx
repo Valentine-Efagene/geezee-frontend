@@ -232,10 +232,12 @@ export default function CheckoutPage() {
           <span className="text-stone-600">Subtotal</span>
           <span>{formatNgn(subtotal)}</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-stone-600">Delivery</span>
-          <span>{formatNgn(deliveryFeeKobo)}</span>
-        </div>
+        {deliveryFeeKobo > 0 ? (
+          <div className="flex justify-between">
+            <span className="text-stone-600">Delivery</span>
+            <span>{formatNgn(deliveryFeeKobo)}</span>
+          </div>
+        ) : null}
         <div className="flex justify-between font-medium text-stone-900">
           <span>Total</span>
           <span>{formatNgn(total)}</span>

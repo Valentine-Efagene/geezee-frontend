@@ -186,11 +186,7 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
           >
             View full bag
           </Link>
-        ) : (
-          <p className="mt-2 text-xs text-stone-500">
-            Delivery calculated at checkout (coming soon).
-          </p>
-        )}
+        ) : null}
       </div>
     </div>
   );
