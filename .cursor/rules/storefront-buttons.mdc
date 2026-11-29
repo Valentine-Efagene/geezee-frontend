@@ -1,0 +1,31 @@
+---
+description: Sharp storefront buttons — no border radius on shop, PDP, and marketing
+globs: app/(storefront)/**/*,components/bag/**/*,components/search/**/*,components/product-*.tsx,components/home-*.tsx,components/shop-*.tsx,components/empty-state.tsx,components/site-header.tsx,components/storefront-*.tsx,components/disclosure.tsx,components/cart-provider.tsx
+alwaysApply: false
+---
+
+# Storefront buttons & corners
+
+Geezee’s **shop and marketing** surfaces use an editorial, **square** chrome — not Shopify-style rounded CTAs.
+
+## Do
+
+- Use `@/components/ui/button` with default **`radius`** (sharp / `rounded-none`).
+- **Variant chips** (length, edit): `size="sm"`, `variant="primary"` | `"secondary"`, **no** `pill`.
+- **Primary commerce** (Add to bag, Checkout): `variant="primary"`, full width on mobile bars when needed.
+- **Secondary actions** on homepage/editorial blocks: uppercase label + hairline rule + arrow (see `home-hero`, `home-ranges-section`) or `variant="link"` — not boxed outline pills.
+
+## Don’t
+
+- `pill` or `radius="pill"` on storefront pages.
+- `radius="sm"` / `rounded-sm` on storefront **buttons** (bags, PDP, shop filters primary actions, hero CTAs).
+- One-off `rounded-*` on `Button` in `(storefront)` unless the user explicitly asks for an exception.
+
+## Admin & auth
+
+- `app/admin/**`, `app/(account)/**`, and auth flows may use `radius="sm"` on buttons or shared controls when density calls for it.
+- **Switch** toggles stay pill-shaped (`boolean-controls.mdc`) — that rule is only for on/off controls, not CTAs.
+
+## Agent behavior
+
+When touching storefront UI or `button.stories.tsx`, keep Storybook’s **StorefrontVariantChip** story aligned with PDP chips. If you add a new storefront CTA pattern, document it in Storybook or reuse an existing editorial link pattern.

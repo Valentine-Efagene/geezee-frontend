@@ -59,14 +59,26 @@ export default async function HomePage() {
 
       <HomeEditorialSection />
 
-      <section className="border-t border-stone-200 bg-[#faf8f5]">
+      <section className="border-t border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="font-serif text-2xl text-stone-900">Featured edits</h2>
-          <p className="mt-1 text-sm text-stone-600">Curated picks from the Geezee catalogue.</p>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl text-stone-900">Featured edits</h2>
+              <p className="mt-1 text-sm text-stone-600">
+                Curated picks from the Geezee catalogue.
+              </p>
+            </div>
+            <Link
+              href="/shop"
+              className="shrink-0 text-sm text-stone-600 hover:text-stone-900"
+            >
+              View all
+            </Link>
+          </div>
           {catalogLive && home.featured.length === 0 ? (
             <EmptyState
               compact
-              className="mt-8 rounded-sm border border-stone-100 bg-white"
+              className="mt-8 rounded-sm border border-stone-100 bg-[#faf8f5]"
               title="No featured edits yet"
               description="Curated picks will appear here."
               action={{ label: "Shop all", href: "/shop" }}

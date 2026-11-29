@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, linkButtonClassName } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
 type Action =
@@ -38,7 +38,10 @@ export function EmptyState({
         action.href ? (
           <Link
             href={action.href}
-            className="mt-8 inline-flex items-center justify-center rounded-sm bg-stone-900 px-4 py-3 text-sm font-medium text-white"
+            className={linkButtonClassName({
+              variant: "primary",
+              className: "mt-8",
+            })}
           >
             {action.label}
           </Link>

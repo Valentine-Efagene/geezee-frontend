@@ -2,6 +2,43 @@ import Image from "next/image";
 import Link from "next/link";
 import { storyCampaignPoster } from "@/lib/campaign-media";
 
+function ArrowUpRight({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="M4 12 12 4M12 4H6M12 4v6"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function RangeCta({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="group inline-flex flex-col text-white/90 transition-colors hover:text-white"
+    >
+      <span className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.2em]">
+        {label}
+        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </span>
+      <span
+        className="mt-2 h-px w-full min-w-[10rem] bg-white/35 transition-colors group-hover:bg-white/60"
+        aria-hidden
+      />
+    </Link>
+  );
+}
+
 export function HomeEditorialSection() {
   const poster = storyCampaignPoster();
 
@@ -19,7 +56,7 @@ export function HomeEditorialSection() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-stone-950/40 to-transparent lg:from-transparent lg:to-stone-950/50" />
         </div>
         <div className="flex flex-col justify-center px-4 py-14 lg:px-12 lg:py-20">
-          <p className="text-xs font-medium uppercase tracking-[0.25em] text-stone-300">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-400">
             The Geezee standard
           </p>
           <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">
@@ -30,19 +67,9 @@ export function HomeEditorialSection() {
             climates and global slay — Classic for everyday elevation, Elite when
             you want the room to pause.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/shop?collection=classic"
-              className="inline-flex rounded-sm bg-white px-5 py-2.5 text-sm font-medium text-stone-900"
-            >
-              Shop Classic
-            </Link>
-            <Link
-              href="/shop?collection=elite"
-              className="inline-flex rounded-sm border border-white/35 px-5 py-2.5 text-sm font-medium text-white"
-            >
-              Shop Elite
-            </Link>
+          <div className="mt-10 flex flex-col gap-8 sm:flex-row sm:gap-14">
+            <RangeCta href="/shop?collection=classic" label="Shop Classic" />
+            <RangeCta href="/shop?collection=elite" label="Shop Elite" />
           </div>
         </div>
       </div>

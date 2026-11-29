@@ -62,7 +62,6 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
         <ProductGallery
           items={product.media}
           productName={product.name}
-          className="lg:rounded-sm"
         />
 
         <div className="px-4 py-8 lg:px-0 lg:py-0">
@@ -112,7 +111,6 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                   <Button
                     key={v.id}
                     type="button"
-                    pill
                     size="sm"
                     variant={variantId === v.id ? "primary" : "secondary"}
                     disabled={v.stock <= 0}

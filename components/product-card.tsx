@@ -5,7 +5,6 @@ import Link from "next/link";
 import { DisplayPrice } from "@/components/display-price";
 import type { ProductListItem } from "@/lib/catalog";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
-import { linkButtonClassName } from "@/components/ui/button";
 import { defaultProductImage } from "@/lib/placeholder-media";
 
 type Props = {
@@ -32,7 +31,7 @@ export function ProductCard({
         className="relative block"
         onClick={() => onNavigate?.()}
       >
-        <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-stone-100">
+        <div className="relative aspect-square overflow-hidden bg-stone-100">
           <Image
             src={image}
             alt={product.name}
@@ -69,11 +68,7 @@ export function ProductCard({
           {showQuickAdd ? (
             <Link
               href={`/products/${product.slug}`}
-              className={linkButtonClassName({
-                variant: "outline",
-                size: "xs",
-                pill: true,
-              })}
+              className="shrink-0 text-[11px] font-medium uppercase tracking-[0.16em] text-stone-700 underline decoration-stone-300 underline-offset-[3px] transition-colors hover:text-stone-900 hover:decoration-stone-500"
               onClick={() => onNavigate?.()}
             >
               Choose

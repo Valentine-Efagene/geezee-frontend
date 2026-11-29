@@ -31,12 +31,22 @@ const disabledClass =
 
 export type ButtonVariant = keyof typeof buttonVariants;
 export type ButtonSize = keyof typeof buttonSizes;
+/** Storefront default is `none` (sharp). Admin dense UI may use `sm`. */
+export type ButtonRadius = "none" | "sm" | "pill";
+
+const buttonRadiusClass: Record<ButtonRadius, string> = {
+  none: "rounded-none",
+  sm: "rounded-sm",
+  pill: "rounded-full",
+};
 
 export function buttonClassName(options?: {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  /** @deprecated Prefer `radius="pill"`. */
   pill?: boolean;
+  radius?: ButtonRadius;
   className?: string;
 }): string {
   const {
@@ -44,17 +54,20 @@ export function buttonClassName(options?: {
     size = "default",
     fullWidth,
     pill,
+    radius,
     className,
   } = options ?? {};
 
+  const resolvedRadius: ButtonRadius = pill ? "pill" : (radius ?? "none");
+
   return cn(
-    "inline-flex items-center justify-center rounded-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out",
+    "inline-flex items-center justify-center font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out",
     "motion-safe:hover:enabled:-translate-y-px motion-safe:active:enabled:translate-y-0",
     focusRing,
     disabledClass,
     buttonVariants[variant],
     buttonSizes[size],
-    pill && "rounded-full",
+    buttonRadiusClass[resolvedRadius],
     fullWidth && "w-full",
     className,
   );
@@ -64,7 +77,9 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  /** @deprecated Prefer `radius="pill"`. */
   pill?: boolean;
+  radius?: ButtonRadius;
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -74,6 +89,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       size = "default",
       fullWidth,
       pill,
+      radius,
       className,
       type = "button",
       ...props
@@ -84,7 +100,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         type={type}
-        className={buttonClassName({ variant, size, fullWidth, pill, className })}
+        className={buttonClassName({
+          variant,
+          size,
+          fullWidth,
+          pill,
+          radius,
+          className,
+        })}
         {...props}
       />
     );

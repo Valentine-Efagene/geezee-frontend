@@ -108,7 +108,7 @@ export function ProductGallery({ items, productName, className }: Props) {
               aria-current={i === index}
               onClick={() => setIndex(i)}
               className={cn(
-                "relative h-14 w-11 shrink-0 overflow-hidden rounded-sm border-2 bg-stone-200",
+                "relative h-14 w-11 shrink-0 overflow-hidden border-2 bg-stone-200",
                 i === index ? "border-stone-900" : "border-transparent opacity-70",
               )}
             >
