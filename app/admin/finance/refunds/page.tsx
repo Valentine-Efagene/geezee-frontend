@@ -12,18 +12,23 @@ import {
   type RefundListRow,
 } from "@/lib/admin-finance";
 import { formatLagosDateTime } from "@/lib/lagos-time";
+import { FinanceOrdersTableSkeleton } from "@/components/ui/skeleton-layouts";
 
 export default function FinanceRefundsPage() {
   const rangeCtl = useFinanceRange("all");
   const [refunds, setRefunds] = useState<RefundListRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       setRefunds(await fetchRefundList(rangeCtl.range));
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load refunds");
+    } finally {
+      setLoading(false);
     }
   }, [rangeCtl.range]);
 
@@ -57,6 +62,10 @@ export default function FinanceRefundsPage() {
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 rounded-none border border-stone-200 bg-white">
+          {loading ? (
+            <FinanceOrdersTableSkeleton />
+          ) : (
+          <>
           <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
             <h2 className="text-sm font-medium text-stone-900">
               Recorded refunds
@@ -118,6 +127,8 @@ export default function FinanceRefundsPage() {
               </tbody>
             </table>
           </div>
+          </>
+          )}
         </div>
         <RecordRefundForm onRecorded={() => void load()} />
       </div>

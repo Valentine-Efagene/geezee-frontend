@@ -11,6 +11,7 @@ import {
   notifyProductWaitlist,
   type WaitlistEntry,
 } from "@/lib/admin-waitlist";
+import { WaitlistTableSkeleton } from "@/components/ui/skeleton-layouts";
 
 type Props = {
   productId: string;
@@ -101,7 +102,7 @@ export function ProductWaitlistPanel({
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-stone-500">Loading signups…</p>
+        <WaitlistTableSkeleton />
       ) : rows.length === 0 ? (
         <p className="text-sm text-stone-500">No signups yet.</p>
       ) : (

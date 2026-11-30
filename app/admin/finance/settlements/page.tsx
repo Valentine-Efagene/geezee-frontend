@@ -13,6 +13,7 @@ import {
 } from "@/lib/admin-finance";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 import { cn } from "@/lib/cn";
+import { FinanceSummarySkeleton } from "@/components/ui/skeleton-layouts";
 
 export default function FinanceSettlementsPage() {
   const [summary, setSummary] = useState<FinanceSummary | null>(null);
@@ -20,20 +21,27 @@ export default function FinanceSettlementsPage() {
   const [syncing, setSyncing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const [s, st] = await Promise.all([
-      fetchFinanceSummary({ all: true }),
-      fetchSettlements(),
-    ]);
-    setSummary(s);
-    setSettlements(st);
+    setLoading(true);
+    try {
+      const [s, st] = await Promise.all([
+        fetchFinanceSummary({ all: true }),
+        fetchSettlements(),
+      ]);
+      setSummary(s);
+      setSettlements(st);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    load().catch((e) =>
-      setError(e instanceof Error ? e.message : "Failed to load"),
-    );
+    void load();
   }, [load]);
 
   async function handleSync() {
@@ -76,6 +84,7 @@ export default function FinanceSettlementsPage() {
       />
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
       {message ? <p className="text-sm text-stone-600">{message}</p> : null}
+      {loading && summary == null ? <FinanceSummarySkeleton /> : null}
       {summary ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <BalanceCard

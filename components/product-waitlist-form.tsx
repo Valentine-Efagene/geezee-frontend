@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ApiHttpError } from "@/lib/api";
 import { joinProductWaitlist } from "@/lib/waitlist";
 
 type Props = {
@@ -18,21 +19,32 @@ export function ProductWaitlistForm({ productSlug, productName }: Props) {
   const [phone, setPhone] = useState("");
   const [preferredLength, setPreferredLength] = useState("");
   const [done, setDone] = useState(false);
+  const [alreadyJoined, setAlreadyJoined] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      await joinProductWaitlist(productSlug, {
+      const result = await joinProductWaitlist(productSlug, {
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim() || undefined,
         preferredLength: preferredLength.trim() || undefined,
       });
+      setAlreadyJoined(Boolean(result.alreadyJoined));
       setDone(true);
-      toast.success("We’ll let you know when it drops.");
+      if (result.alreadyJoined) {
+        toast.message("You’re already on the list.");
+      } else {
+        toast.success("We’ll let you know when it drops.");
+      }
     } catch (err) {
+      if (err instanceof ApiHttpError && err.status === 409) {
+        setAlreadyJoined(true);
+        setDone(true);
+        return;
+      }
       toast.error(err instanceof Error ? err.message : "Could not join waitlist");
     } finally {
       setBusy(false);
@@ -45,8 +57,17 @@ export function ProductWaitlistForm({ productSlug, productName }: Props) {
         className="rounded-none border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-700"
         role="status"
       >
-        We&apos;ll let you know when <strong className="font-medium">{productName}</strong>{" "}
-        drops.
+        {alreadyJoined ? (
+          <>
+            You&apos;re already on the list for{" "}
+            <strong className="font-medium">{productName}</strong>.
+          </>
+        ) : (
+          <>
+            We&apos;ll let you know when{" "}
+            <strong className="font-medium">{productName}</strong> drops.
+          </>
+        )}
       </p>
     );
   }

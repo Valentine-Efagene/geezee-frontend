@@ -23,6 +23,7 @@ import {
   type AdminProductDetail,
   type CreateProductInput,
 } from "@/lib/admin-catalog";
+import { listCollections } from "@/lib/catalog";
 import { dispatchCatalogChanged } from "@/lib/catalog-events";
 import { revalidateStorefrontCatalog } from "@/lib/revalidate-catalog-client";
 import { EditSectionNav } from "./edit-section-nav";
@@ -118,8 +119,16 @@ export function ProductEditView({
 
   useEffect(() => {
     listAdminCollections()
-      .then(setCollections)
-      .catch(() => undefined);
+      .then((rows) =>
+        setCollections(rows.map((c) => ({ slug: c.slug, name: c.name }))),
+      )
+      .catch(() =>
+        listCollections()
+          .then((rows) =>
+            setCollections(rows.map((c) => ({ slug: c.slug, name: c.name }))),
+          )
+          .catch(() => undefined),
+      );
   }, []);
 
   useEffect(() => {

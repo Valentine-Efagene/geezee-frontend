@@ -1,6 +1,15 @@
 import { unstable_cache } from "next/cache";
 import { publicApiUrl } from "@/lib/env";
 
+/** Trimmed non-empty string for display; null when blank or whitespace. */
+export function nonEmptyContactValue(
+  value: string | null | undefined,
+): string | null {
+  if (value === null || value === undefined) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 export type StoreContact = {
   contactEmail: string | null;
   contactPhone: string | null;
@@ -30,7 +39,7 @@ const EMPTY_STORE_CONTACT: StoreContact = {
 async function fetchStoreContact(): Promise<StoreContact> {
   try {
     const res = await fetch(`${publicApiUrl()}/settings/store`, {
-      next: { revalidate: 60, tags: ["store-settings"] },
+      cache: "no-store",
     });
     if (!res.ok) return EMPTY_STORE_CONTACT;
     return (await res.json()) as StoreContact;

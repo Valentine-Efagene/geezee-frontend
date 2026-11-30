@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SuggestedBadge } from "@/components/admin/suggested-badge";
-import { PageLoader } from "@/components/ui/page-loader";
+import { AdminDashboardSkeleton } from "@/components/ui/skeleton-layouts";
 import { PlainLink } from "@/components/ui/plain-link";
 import {
   fetchAdminDashboard,
@@ -58,7 +58,7 @@ export default function AdminOverviewPage() {
   }
 
   if (!data) {
-    return <PageLoader label="Loading today" className="py-16" />;
+    return <AdminDashboardSkeleton />;
   }
 
   const topMax = Math.max(

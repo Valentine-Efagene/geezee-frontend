@@ -1,6 +1,10 @@
 import { Logo } from "@/components/logo";
 import { PlainLink } from "@/components/ui/plain-link";
-import { getStoreContact, getWhatsappSupportUrl } from "@/lib/store-settings";
+import {
+  getStoreContact,
+  getWhatsappSupportUrl,
+  nonEmptyContactValue,
+} from "@/lib/store-settings";
 
 const shopLinks = [
   { href: "/shop", label: "Shop all" },
@@ -57,10 +61,10 @@ export async function SiteFooter() {
   ]);
 
   const socials = [
-    { label: "Instagram", href: store.instagramUrl },
-    { label: "TikTok", href: store.tiktokUrl },
-    { label: "Facebook", href: store.facebookUrl },
-    { label: "X", href: store.twitterUrl },
+    { label: "Instagram", href: nonEmptyContactValue(store.instagramUrl) },
+    { label: "TikTok", href: nonEmptyContactValue(store.tiktokUrl) },
+    { label: "Facebook", href: nonEmptyContactValue(store.facebookUrl) },
+    { label: "X", href: nonEmptyContactValue(store.twitterUrl) },
   ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
   return (

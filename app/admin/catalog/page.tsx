@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DeleteProductConfirmDialog } from "@/components/admin/delete-product-dialog";
 import { Button, linkButtonClassName } from "@/components/ui/button";
-import { PageLoader } from "@/components/ui/page-loader";
+import { AdminCatalogGridSkeleton } from "@/components/ui/skeleton-layouts";
 import {
   deleteAdminProduct,
   listAdminProducts,
@@ -99,7 +99,7 @@ export default function AdminCatalogPage() {
         </p>
       ) : null}
       {loading ? (
-        <PageLoader className="mt-4 py-10" label="Loading catalog" />
+        <AdminCatalogGridSkeleton />
       ) : (
         <ul className="mt-6 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((p) => (
@@ -121,7 +121,11 @@ export default function AdminCatalogPage() {
                 <p className="truncate font-medium text-stone-900">{p.name}</p>
                 <p className="truncate text-xs text-stone-500">
                   {p.slug}
-                  {p.priceKobo > 0 ? ` · ${formatNaira(p.priceKobo)}` : ""}
+                  {p.status === "coming_soon"
+                    ? " · Coming soon · No price"
+                    : p.priceKobo > 0
+                      ? ` · ${formatNaira(p.priceKobo)}`
+                      : " · No price"}
                   {p.status === "published" ? ` · stock ${p.stockTotal}` : ""}
                   {p.waitlistCount > 0 ? ` · ${p.waitlistCount} on waitlist` : ""}
                 </p>

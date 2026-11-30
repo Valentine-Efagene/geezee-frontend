@@ -6,7 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { fetchOrderByReference } from "@/lib/checkout";
 import { formatNgn } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { PageLoader } from "@/components/ui/page-loader";
+import { CheckoutCompleteSkeleton } from "@/components/ui/skeleton-layouts";
 import { PlainLink } from "@/components/ui/plain-link";
 
 function CheckoutCompleteContent() {
@@ -95,6 +95,10 @@ function CheckoutCompleteContent() {
         <p className="mt-6 text-sm text-red-700">{error}</p>
       ) : null}
 
+      {phone && !error && status !== "paid" ? (
+        <CheckoutCompleteSkeleton />
+      ) : null}
+
       {status === "paid" && orderNumber ? (
         <div className="mt-8 rounded-none border border-stone-200 bg-stone-50 p-6">
           <p className="text-sm text-stone-600">Order confirmed</p>
@@ -112,20 +116,14 @@ function CheckoutCompleteContent() {
             <Button type="button">Continue shopping</Button>
           </Link>
         </div>
-      ) : (
-        <p className="mt-8 text-sm text-stone-600">
-          {phone
-            ? "Waiting for payment confirmation from Paystack…"
-            : null}
-        </p>
-      )}
+      ) : null}
     </div>
   );
 }
 
 export default function CheckoutCompletePage() {
   return (
-    <Suspense fallback={<PageLoader className="py-16" label="Loading order" />}>
+    <Suspense fallback={<CheckoutCompleteSkeleton />}>
       <CheckoutCompleteContent />
     </Suspense>
   );

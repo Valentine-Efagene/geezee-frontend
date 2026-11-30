@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { PageLoader } from "@/components/ui/page-loader";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 
 export default function AdminLayout({
   children,
@@ -27,8 +27,17 @@ export default function AdminLayout({
 
   if (!authReady || !session || session.role !== "admin") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-100">
-        <PageLoader label="Checking access" />
+      <div
+        className="flex min-h-screen items-center justify-center bg-stone-100 px-6"
+        role="status"
+        aria-busy="true"
+        aria-label="Checking access"
+      >
+        <div className="w-full max-w-xs space-y-3">
+          <Skeleton className="mx-auto h-8 w-32" />
+          <SkeletonText width="w-full" />
+          <SkeletonText width="w-2/3" className="mx-auto" />
+        </div>
       </div>
     );
   }

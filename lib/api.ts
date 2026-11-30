@@ -29,6 +29,35 @@ function parseApiErrorMessage(text: string, status: number): string {
   return text;
 }
 
+/** Unauthenticated API calls (storefront); no session refresh or auth headers. */
+export async function publicApiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (!headers.has("Content-Type") && init.body) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const res = await fetchWithResumeRetry(`${apiBase}${path}`, {
+    ...init,
+    headers,
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new ApiHttpError(
+      res.status,
+      parseApiErrorMessage(text, res.status),
+    );
+  }
+  if (res.status === 204 || res.headers.get("content-length") === "0") {
+    return undefined as T;
+  }
+  const text = await res.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
+}
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},

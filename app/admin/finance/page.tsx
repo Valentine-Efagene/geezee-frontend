@@ -28,6 +28,7 @@ import {
   startOfLagosDay,
 } from "@/lib/lagos-time";
 import { cn } from "@/lib/cn";
+import { FinanceSummarySkeleton } from "@/components/ui/skeleton-layouts";
 
 function grossKobo(s: FinanceSummary) {
   return s.grossProductRevenueKobo + s.grossShippingRevenueKobo;
@@ -120,6 +121,7 @@ export default function FinanceOverviewPage() {
           {formatApiError(error, error)}
         </p>
       ) : null}
+      {loading && summary == null ? <FinanceSummarySkeleton /> : null}
       {summary ? (
         <section className="grid gap-3 sm:grid-cols-2">
           <MetricCard
@@ -182,6 +184,7 @@ export default function FinanceOverviewPage() {
         </section>
       ) : null}
 
+      {loading && summary == null ? null : (
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-none border border-stone-200 bg-white p-4">
           <h2 className="text-sm font-medium text-stone-900">
@@ -272,6 +275,7 @@ export default function FinanceOverviewPage() {
           </ul>
         </section>
       </div>
+      )}
 
       <section>
         <h2 className="text-sm font-medium text-stone-900">Go to</h2>

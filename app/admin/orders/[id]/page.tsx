@@ -7,7 +7,7 @@ import { formatKobo } from "@/lib/admin-finance";
 import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
 import { formatApiError } from "@/lib/api-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
-import { PageLoader } from "@/components/ui/page-loader";
+import { AdminOrderDetailSkeleton } from "@/components/ui/skeleton-layouts";
 import { PlainLink } from "@/components/ui/plain-link";
 
 export default function AdminOrderDetailPage() {
@@ -39,7 +39,7 @@ export default function AdminOrderDetailPage() {
   }
 
   if (!order) {
-    return <PageLoader label="Loading order" className="py-16" />;
+    return <AdminOrderDetailSkeleton />;
   }
 
   return (

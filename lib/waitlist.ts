@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api";
+import { publicApiFetch } from "@/lib/api";
 
 export type JoinWaitlistInput = {
   name: string;
@@ -7,8 +7,14 @@ export type JoinWaitlistInput = {
   preferredLength?: string;
 };
 
+export type JoinWaitlistResult = {
+  id: string;
+  email: string;
+  alreadyJoined?: boolean;
+};
+
 export function joinProductWaitlist(slug: string, body: JoinWaitlistInput) {
-  return apiFetch<{ id: string; email: string }>(`/products/${slug}/waitlist`, {
+  return publicApiFetch<JoinWaitlistResult>(`/products/${slug}/waitlist`, {
     method: "POST",
     body: JSON.stringify(body),
   });

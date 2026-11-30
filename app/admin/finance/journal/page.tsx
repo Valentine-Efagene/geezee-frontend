@@ -21,6 +21,7 @@ import {
   type JournalEntry,
   type LedgerAccountRow,
 } from "@/lib/admin-finance";
+import { FinanceJournalListSkeleton } from "@/components/ui/skeleton-layouts";
 
 const KINDS = [
   { value: "", label: "All types" },
@@ -38,6 +39,7 @@ export default function FinanceJournalPage() {
   const [accounts, setAccounts] = useState<LedgerAccountRow[]>([]);
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchLedgerAccounts().then(setAccounts).catch(() => undefined);
@@ -54,11 +56,14 @@ export default function FinanceJournalPage() {
   }, [rangeCtl.range, kind, accountCode]);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       setJournal(await fetchJournal(queryRange));
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Journal failed");
+    } finally {
+      setLoading(false);
     }
   }, [queryRange]);
 
@@ -136,7 +141,9 @@ export default function FinanceJournalPage() {
       </div>
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
       <div className="space-y-4">
-        {journal.length === 0 ? (
+        {loading ? (
+          <FinanceJournalListSkeleton />
+        ) : journal.length === 0 ? (
           <p className="text-sm text-stone-500">No journal entries match.</p>
         ) : (
           journal.map((entry) => (

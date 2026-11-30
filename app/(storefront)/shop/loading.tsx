@@ -1,5 +1,5 @@
-import { PageLoader } from "@/components/ui/page-loader";
+import { ShopPageSkeleton } from "@/components/ui/skeleton-layouts";
 
 export default function ShopLoading() {
-  return <PageLoader label="Loading shop" />;
+  return <ShopPageSkeleton />;
 }

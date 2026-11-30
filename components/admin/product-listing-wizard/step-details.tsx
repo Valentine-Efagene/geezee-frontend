@@ -57,9 +57,31 @@ export function StepDetails({
           Collections
         </legend>
         {collections.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-500">
-            No collections yet. Add them in catalog settings.
-          </p>
+          collectionSlugs.length > 0 ? (
+            <>
+              <ul
+                className="mt-3 flex flex-wrap gap-2"
+                aria-label="Selected collections"
+              >
+                {collectionSlugs.map((slug) => (
+                  <li
+                    key={slug}
+                    className="rounded-full border border-stone-900 bg-stone-900 px-3 py-1 text-xs text-white"
+                  >
+                    {slug}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-sm text-stone-500">
+                Collection labels could not be loaded; selections above are still
+                saved with the product.
+              </p>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-stone-500">
+              No collections yet. Add them in catalog settings.
+            </p>
+          )
         ) : (
           <ul className="mt-3 flex flex-wrap gap-2">
             {collections.map((c) => {

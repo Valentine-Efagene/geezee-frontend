@@ -9,6 +9,7 @@ import {
   type LedgerAccountRow,
 } from "@/lib/admin-finance";
 import { cn } from "@/lib/cn";
+import { FinanceOrdersTableSkeleton } from "@/components/ui/skeleton-layouts";
 
 const TYPE_LABEL: Record<string, string> = {
   asset: "Asset",
@@ -27,13 +28,16 @@ function formatAccountName(name: string): string {
 export default function FinanceAccountsPage() {
   const [accounts, setAccounts] = useState<LedgerAccountRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     fetchLedgerAccounts()
       .then(setAccounts)
       .catch((e) =>
         setError(e instanceof Error ? e.message : "Failed to load accounts"),
-      );
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -48,6 +52,9 @@ export default function FinanceAccountsPage() {
           {error}
         </p>
       ) : null}
+      {loading ? (
+        <FinanceOrdersTableSkeleton />
+      ) : (
       <div className="overflow-hidden rounded-none border border-stone-200 bg-white">
         <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
           <h2 className="text-sm font-medium text-stone-900">Ledger accounts</h2>
@@ -114,6 +121,7 @@ export default function FinanceAccountsPage() {
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -34,9 +34,12 @@ export async function POST(request: Request) {
   const profile = "max" as const;
   revalidateTag("catalog", profile);
   revalidateTag("store-settings", profile);
-  revalidatePath("/");
-  revalidatePath("/shop");
-  revalidatePath("/contact");
+  const layout = "layout" as const;
+  revalidatePath("/", layout);
+  revalidatePath("/shop", layout);
+  revalidatePath("/contact", layout);
+  revalidatePath("/about", layout);
+  revalidatePath("/products", layout);
 
   if (body.slug) {
     revalidateTag(`product-${body.slug}`, profile);

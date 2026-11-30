@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { AdminSettingsFormSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   getAdminShopSettings,
@@ -13,24 +15,39 @@ import {
 } from "@/lib/admin-settings";
 import { revalidateStorefrontSettings } from "@/lib/revalidate-catalog-client";
 
+type LoadState = "idle" | "loading" | "ready" | "error";
+
 export default function AdminSettingsPage() {
+  const { authReady, session } = useAuth();
   const [settings, setSettings] = useState<AdminShopSettings | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("idle");
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(() => {
+    if (!authReady || !session?.accessToken) return;
+    setLoadState("loading");
+    setLoadError(null);
     getAdminShopSettings()
-      .then(setSettings)
-      .catch((err) =>
-        toast.error(err instanceof Error ? err.message : "Could not load settings"),
-      );
-  }, []);
+      .then((data) => {
+        setSettings(data);
+        setLoadState("ready");
+      })
+      .catch((err) => {
+        setSettings(null);
+        setLoadState("error");
+        setLoadError(
+          err instanceof Error ? err.message : "Could not load settings",
+        );
+      });
+  }, [authReady, session?.accessToken]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function save() {
-    if (!settings) return;
+    if (!settings || loadState !== "ready") return;
     setSaving(true);
     try {
       const updated = await updateAdminShopSettings({
@@ -55,12 +72,26 @@ export default function AdminSettingsPage() {
     }
   }
 
-  if (!settings) {
-    return <p className="text-sm text-stone-600">Loading settings…</p>;
-  }
-
   function patch(partial: Partial<AdminShopSettings>) {
     setSettings((s) => (s ? { ...s, ...partial } : s));
+  }
+
+  if (loadState === "loading" || loadState === "idle") {
+    return <AdminSettingsFormSkeleton />;
+  }
+
+  if (loadState === "error" || !settings) {
+    return (
+      <div className="mx-auto max-w-xl space-y-4">
+        <h1 className="font-serif text-2xl text-stone-900">Store settings</h1>
+        <p className="text-sm text-red-600" role="alert">
+          {loadError ?? "Could not load settings"}
+        </p>
+        <Button type="button" variant="secondary" onClick={() => load()}>
+          Try again
+        </Button>
+      </div>
+    );
   }
 
   return (
@@ -124,7 +155,11 @@ export default function AdminSettingsPage() {
           />
         </label>
       </div>
-      <Button type="button" onClick={() => void save()} disabled={saving}>
+      <Button
+        type="button"
+        onClick={() => void save()}
+        disabled={saving || loadState !== "ready"}
+      >
         <SpinnerButtonContent pending={saving} label="Save settings">
           Save settings
         </SpinnerButtonContent>

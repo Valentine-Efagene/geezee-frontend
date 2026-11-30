@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ProductEditView } from "@/components/admin/product-listing-wizard/product-edit-view";
 import { linkButtonClassName } from "@/components/ui/button";
-import { PageLoader } from "@/components/ui/page-loader";
+import { AdminProductEditSkeleton } from "@/components/ui/skeleton-layouts";
 import {
   getAdminProduct,
   type AdminProductDetail,
@@ -63,7 +63,7 @@ export default function EditProductPage() {
     return <p className="text-sm text-red-600">{error}</p>;
   }
   if (!product) {
-    return <PageLoader className="py-8" label="Loading product" />;
+    return <AdminProductEditSkeleton />;
   }
 
   return (

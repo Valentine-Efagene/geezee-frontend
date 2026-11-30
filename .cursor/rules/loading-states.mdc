@@ -1,0 +1,16 @@
+---
+description: Client data loads use shared Skeleton layouts; no page spinners
+globs: app/**/*,components/**/*
+alwaysApply: false
+---
+
+# Loading states
+
+Any page or component that fetches data on the **client** must show a skeleton using the shared `Skeleton` component (`components/ui/skeleton.tsx`) and layout presets in `components/ui/skeleton-layouts.tsx`. Shape the skeleton like the final content (cards, table rows, form fields) so layout does not jump when data arrives.
+
+- **Forms editing saved data** stay non-interactive until load completes (`Save` disabled). On fetch failure, show an error state — never a blank editable form.
+- **Page and section loads**: skeletons only. Do **not** use `PageLoader` or full-page spinners for route or section loading.
+- **Actions**: spinners inside buttons only (e.g. `SpinnerButtonContent` on save/submit).
+- **Do not** add skeletons to server-rendered pages that already ship with data (PDP, `/contact`, policy pages, etc.) or to UI that is effectively instant (local cart/bag).
+
+Prefer App Router `loading.tsx` where navigation suspense applies; otherwise keep loading state in the component that owns the fetch.

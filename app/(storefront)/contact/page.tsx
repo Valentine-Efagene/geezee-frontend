@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlainLink } from "@/components/ui/plain-link";
-import { getStoreContact } from "@/lib/store-settings";
+import { getStoreContact, nonEmptyContactValue } from "@/lib/store-settings";
 import { STATIC_PAGES } from "@/lib/static-pages";
 
 export const metadata: Metadata = {
@@ -10,7 +10,18 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const store = await getStoreContact();
+  const raw = await getStoreContact();
+  const store = {
+    contactEmail: nonEmptyContactValue(raw.contactEmail),
+    contactPhone: nonEmptyContactValue(raw.contactPhone),
+    whatsappNumber: nonEmptyContactValue(raw.whatsappNumber),
+    whatsappUrl: nonEmptyContactValue(raw.whatsappUrl),
+    instagramUrl: nonEmptyContactValue(raw.instagramUrl),
+    tiktokUrl: nonEmptyContactValue(raw.tiktokUrl),
+    facebookUrl: nonEmptyContactValue(raw.facebookUrl),
+    twitterUrl: nonEmptyContactValue(raw.twitterUrl),
+    businessAddress: nonEmptyContactValue(raw.businessAddress),
+  };
   const page = STATIC_PAGES.contact!;
 
   const socials = [

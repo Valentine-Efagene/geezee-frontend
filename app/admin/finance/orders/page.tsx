@@ -6,17 +6,21 @@ import { FinancePageHeader } from "@/components/admin/finance/finance-page-heade
 import { fetchPaidOrders, formatKobo, type PaidOrderRow } from "@/lib/admin-finance";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 import { cn } from "@/lib/cn";
+import { FinanceOrdersTableSkeleton } from "@/components/ui/skeleton-layouts";
 
 export default function FinanceOrdersPage() {
   const [orders, setOrders] = useState<PaidOrderRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     fetchPaidOrders()
       .then(setOrders)
       .catch((e) =>
         setError(e instanceof Error ? e.message : "Failed to load orders"),
-      );
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -29,6 +33,9 @@ export default function FinanceOrdersPage() {
       {error ? (
         <p className="text-sm text-red-700">{error}</p>
       ) : null}
+      {loading ? (
+        <FinanceOrdersTableSkeleton />
+      ) : (
       <div className="overflow-hidden rounded-none border border-stone-200 bg-white">
         <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
           <h2 className="text-sm font-medium text-stone-900">Paid orders</h2>
@@ -102,9 +109,12 @@ export default function FinanceOrdersPage() {
           </table>
         </div>
       </div>
-      <p className="text-xs text-stone-500">
-        Order numbers open the order detail page.
-      </p>
+      )}
+      {!loading ? (
+        <p className="text-xs text-stone-500">
+          Order numbers open the order detail page.
+        </p>
+      ) : null}
     </div>
   );
 }
