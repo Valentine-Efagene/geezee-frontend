@@ -23,12 +23,17 @@ type Props = {
   initialOrderId?: string;
 };
 
+function koboToNairaInput(kobo: number): string {
+  return (kobo / 100).toFixed(2);
+}
+
 export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
   const [orders, setOrders] = useState<PaidOrderRow[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState(initialOrderId ?? "");
   const [refundCtx, setRefundCtx] = useState<RefundContext | null>(null);
   const [deductionPercent, setDeductionPercent] = useState("");
   const [productRefundNaira, setProductRefundNaira] = useState("");
+  const [refundFullProduct, setRefundFullProduct] = useState(false);
   const [includeShipping, setIncludeShipping] = useState(false);
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
@@ -54,14 +59,29 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
   useEffect(() => {
     if (!selectedOrderId) {
       setRefundCtx(null);
+      setRefundFullProduct(false);
       return;
     }
+    setRefundFullProduct(false);
+    setProductRefundNaira("");
+    setDeductionPercent("");
     fetchRefundContext(selectedOrderId)
       .then(setRefundCtx)
       .catch((e) =>
         setError(e instanceof Error ? e.message : "Refund context failed"),
       );
   }, [selectedOrderId]);
+
+  useEffect(() => {
+    if (!refundFullProduct || !refundCtx) return;
+    if (refundCtx.productRemainingKobo <= 0) {
+      setRefundFullProduct(false);
+      setProductRefundNaira("");
+      return;
+    }
+    setDeductionPercent("");
+    setProductRefundNaira(koboToNairaInput(refundCtx.productRemainingKobo));
+  }, [refundFullProduct, refundCtx]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,17 +99,21 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
           shippingRefundKobo,
           note: note || undefined,
         });
-      } else if (productRefundNaira.trim()) {
-        await createRefund({
-          orderId: refundCtx.orderId,
-          productRefundKobo: parseNairaToKobo(productRefundNaira),
-          shippingRefundKobo,
-          note: note || undefined,
-        });
       } else {
+        const productRefundKobo = refundFullProduct
+          ? refundCtx.productRemainingKobo
+          : productRefundNaira.trim()
+            ? parseNairaToKobo(productRefundNaira)
+            : 0;
+        if (productRefundKobo + shippingRefundKobo <= 0) {
+          setError(
+            "Choose a product amount, refund full remaining product, or include shipping.",
+          );
+          return;
+        }
         await createRefund({
           orderId: refundCtx.orderId,
-          productRefundKobo: refundCtx.productRemainingKobo,
+          productRefundKobo,
           shippingRefundKobo,
           note: note || undefined,
         });
@@ -97,6 +121,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
       setNote("");
       setDeductionPercent("");
       setProductRefundNaira("");
+      setRefundFullProduct(false);
       const ctx = await fetchRefundContext(refundCtx.orderId);
       setRefundCtx(ctx);
       onRecorded?.();
@@ -157,11 +182,26 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
             className="mt-1"
             placeholder="e.g. 10"
             value={deductionPercent}
+            disabled={refundFullProduct}
+            readOnly={refundFullProduct}
             onChange={(e) => setDeductionPercent(e.target.value)}
           />
         </label>
+        <CheckboxField
+          id="refund-full-product"
+          label="Refund full remaining product"
+          checked={refundFullProduct}
+          disabled={!refundCtx || refundCtx.productRemainingKobo <= 0}
+          onCheckedChange={(checked) => {
+            const next = checked === true;
+            setRefundFullProduct(next);
+            if (!next) {
+              setProductRefundNaira("");
+            }
+          }}
+        />
         <label className="block text-sm text-stone-700">
-          Product refund (₦ naira, optional if using %)
+          Product refund (₦)
           <Input
             type="number"
             min={0}
@@ -170,13 +210,19 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
             className="mt-1"
             placeholder="e.g. 1500.00"
             value={productRefundNaira}
-            onChange={(e) => setProductRefundNaira(e.target.value)}
+            disabled={refundFullProduct}
+            readOnly={refundFullProduct}
+            onChange={(e) => {
+              if (refundFullProduct) return;
+              setProductRefundNaira(e.target.value);
+            }}
           />
         </label>
         <CheckboxField
           id="refund-shipping"
           label="Refund remaining shipping"
           checked={includeShipping}
+          disabled={!refundCtx || refundCtx.shippingRemainingKobo <= 0}
           onCheckedChange={setIncludeShipping}
         />
         <label className="block text-sm text-stone-700">
@@ -189,9 +235,8 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
           />
         </label>
         <p className="text-xs leading-relaxed text-stone-500">
-          Leave the amount blank to refund the remaining product balance. A
-          restocking % withholds that share from the product refund. The entry
-          always hits 1200 and 4900, not Paystack clearing.
+          Restocking % withholds that share from the product refund. Entries hit
+          bank and refund accounts (manual transfer), not Paystack clearing.
         </p>
         <Button
           type="submit"
