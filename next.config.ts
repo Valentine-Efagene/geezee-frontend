@@ -4,8 +4,27 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.dirname(fileURLToPath(import.meta.url));
 
+/** Resolved during `next build` so Amplify SSR has a baked origin at request time. */
+function resolvePublicSiteUrl(): string | undefined {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/$/, "");
+
+  const branch = process.env.AWS_BRANCH?.trim();
+  const appId = process.env.AWS_APP_ID?.trim();
+  if (branch && appId) {
+    return `https://${branch}.${appId}.amplifyapp.com`;
+  }
+
+  return undefined;
+}
+
+const bakedSiteUrl = resolvePublicSiteUrl();
+
 const nextConfig: NextConfig = {
   outputFileTracingRoot: repoRoot,
+  ...(bakedSiteUrl
+    ? { env: { NEXT_PUBLIC_SITE_URL: bakedSiteUrl } }
+    : {}),
   images: {
     remotePatterns: [
       {
