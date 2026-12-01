@@ -1,26 +1,51 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect } from "react";
-import NProgress from "nprogress";
+import { Suspense, useEffect, useRef, useState } from "react";
 
-/**
- * Top-of-page progress during App Router navigations (same idea as QShelter GlobalLoader).
- * Starts on same-origin link clicks; completes when the route finishes rendering.
- */
+const TRICKLE_MS = 160;
+const COMPLETE_MS = 400;
+
+/** Top track + fill only while an App Router navigation is in flight. */
 function NavigationProgressInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [active, setActive] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const trickleRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const completeRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navigatingRef = useRef(false);
+
+  const clearTrickle = () => {
+    if (trickleRef.current) {
+      clearInterval(trickleRef.current);
+      trickleRef.current = null;
+    }
+  };
+
+  const clearComplete = () => {
+    if (completeRef.current) {
+      clearTimeout(completeRef.current);
+      completeRef.current = null;
+    }
+  };
+
+  const startNavigation = () => {
+    clearTrickle();
+    clearComplete();
+    navigatingRef.current = true;
+    setActive(true);
+    setProgress(0.12);
+    trickleRef.current = setInterval(() => {
+      setProgress((p) => {
+        if (p >= 0.99) return p;
+        const step = (1 - p) * (0.12 + Math.random() * 0.08);
+        return Math.min(0.99, p + step);
+      });
+    }, TRICKLE_MS);
+  };
 
   useEffect(() => {
-    NProgress.configure({
-      showSpinner: false,
-      trickleSpeed: 180,
-      minimum: 0.1,
-      easing: "ease",
-      speed: 280,
-    });
-
     const handleClick = (event: MouseEvent) => {
       if (event.defaultPrevented) return;
       const target = event.target as HTMLElement;
@@ -33,7 +58,7 @@ function NavigationProgressInner() {
       const next = `${url.pathname}${url.search}`;
       const current = `${window.location.pathname}${window.location.search}`;
       if (next !== current) {
-        NProgress.start();
+        startNavigation();
       }
     };
 
@@ -42,10 +67,48 @@ function NavigationProgressInner() {
   }, []);
 
   useEffect(() => {
-    NProgress.done();
+    if (!navigatingRef.current) return;
+    navigatingRef.current = false;
+    clearTrickle();
+    setProgress(1);
+    completeRef.current = setTimeout(() => {
+      setProgress(0);
+      setActive(false);
+    }, COMPLETE_MS);
+    return () => clearComplete();
   }, [pathname, searchParams]);
 
-  return null;
+  useEffect(
+    () => () => {
+      clearTrickle();
+      clearComplete();
+    },
+    [],
+  );
+
+  const fillWidth = `${progress * 100}%`;
+  const finishing = progress >= 1;
+  const visible = active || progress > 0;
+
+  if (!visible) return null;
+
+  return (
+    <div
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] bg-stone-300/90"
+      role="progressbar"
+      aria-hidden={progress <= 0}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress * 100)}
+    >
+      <div
+        className={`h-full max-w-full bg-stone-900 ease-out motion-reduce:transition-none ${
+          finishing ? "transition-[width] duration-300" : "transition-[width] duration-150"
+        }`}
+        style={{ width: fillWidth }}
+      />
+    </div>
+  );
 }
 
 export function NavigationProgress() {

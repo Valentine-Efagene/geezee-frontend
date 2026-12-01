@@ -4,6 +4,7 @@ storybook-static/
 .env
 .env.local
 .env.*.local
+.env.development.live
 .env.production
 *.log
 .DS_Store

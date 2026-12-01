@@ -21,27 +21,6 @@ body {
   overflow-x: clip;
 }
 
-/* NProgress — top bar during App Router navigations */
-#nprogress {
-  pointer-events: none;
-}
-
-#nprogress .bar {
-  background: #1c1917;
-  height: 2px;
-  position: fixed;
-  z-index: 60;
-  left: 0;
-  top: 0;
-  width: 100%;
-}
-
-#nprogress .peg {
-  box-shadow:
-    0 0 10px #1c1917,
-    0 0 5px #1c1917;
-}
-
 /* Chrome/Safari password autofill — keep stone/white fields, not yellow/blue tint */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
