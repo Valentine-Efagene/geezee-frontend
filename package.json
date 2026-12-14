@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:live": "bash scripts/dev-live.sh",
+    "dev:java": "bash scripts/dev-java.sh",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
