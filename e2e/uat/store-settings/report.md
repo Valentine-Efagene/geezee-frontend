@@ -9,8 +9,8 @@ _Written by [`store-settings.spec.ts`](./store-settings.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (4 of 4 steps) |
-| **Date** | 2026-12-16 |
-| **Duration** | 1.6 s |
+| **Date** | 2026-12-17 |
+| **Duration** | 1.7 s |
 | **Command** | `npm run uat -- store-settings` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |

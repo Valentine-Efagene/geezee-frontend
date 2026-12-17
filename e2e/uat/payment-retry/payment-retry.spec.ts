@@ -110,5 +110,25 @@ uatJourney(
         await expect(page.getByText("₦103,500")).toBeVisible();
       },
     },
+    {
+      actor: "Setup",
+      title: "Add a third wig",
+      run: () => seedProduct("late-news", "Late News", { variants: [{ length: "22", naira: 110_000, stock: 1 }] }),
+    },
+    {
+      actor: "Shopper",
+      title: "Has one card declined, pays with another, and sees the order confirmed before Paystack tells the shop",
+      run: async ({ page }) => {
+        await addToBag(page, "late-news");
+        await page.getByRole("dialog", { name: /Your bag/ }).getByRole("button", { name: /Checkout/ }).click();
+        await fillCheckout(page);
+        await payButton(page).click();
+        await page.getByRole("button", { name: "Pay with a declined card" }).click();
+        await expect(page.getByRole("alert")).toContainText("declined");
+        await page.getByRole("button", { name: "Pay, but tell the shop late" }).click();
+        await expect(page.getByText("Order confirmed")).toBeVisible();
+        await expect(page.getByText("₦113,500")).toBeVisible();
+      },
+    },
   ],
 );

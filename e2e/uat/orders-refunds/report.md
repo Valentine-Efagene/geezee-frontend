@@ -9,8 +9,8 @@ _Written by [`orders-refunds.spec.ts`](./orders-refunds.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (7 of 7 steps) |
-| **Date** | 2026-12-16 |
-| **Duration** | 5.3 s |
+| **Date** | 2026-12-17 |
+| **Duration** | 6.4 s |
 | **Command** | `npm run uat -- orders-refunds` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -42,9 +42,9 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
-| 2 | Shopper | Buys it | ✅ | 2.7 s |
-| 3 | Owner | Sees the order on the overview and opens it | ✅ | 0.6 s |
+| 2 | Shopper | Buys it | ✅ | 3.7 s |
+| 3 | Owner | Sees the order on the overview and opens it | ✅ | 0.7 s |
 | 4 | Owner | Refunds ₦20,000 of the product | ✅ | 0.5 s |
 | 5 | Owner | Is stopped from refunding more than is left | ✅ | 0.6 s |
-| 6 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 0.6 s |
+| 6 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 0.5 s |
 | 7 | Owner | Sees ₦23,500 in refunds on the finance summary | ✅ | 0.2 s |

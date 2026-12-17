@@ -158,6 +158,8 @@ export async function fillCheckout(page: Page, details: Partial<typeof ADDRESS> 
   await choose(page, "State", d.state);
   await choose(page, "LGA / area", d.area);
   await page.getByLabel("Street address").fill(d.street);
+  // Buttons lift 1px on hover, so one whose bottom edge is under the pointer never holds still to be clicked.
+  await page.mouse.move(0, 0);
 }
 
 export const payButton = (page: Page) => page.getByRole("button", { name: /^Pay / });

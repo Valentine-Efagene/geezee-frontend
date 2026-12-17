@@ -52,7 +52,7 @@ UAT_REUSE_STACK=1 npm run uat -- account
 - [`stack.ts`](support/stack.ts) starts a throwaway Postgres (port 55436), the real API (30012), a production build of
   this site in `.next/uat` (3105), and stand-ins for Paystack, email and photo storage (30098). It removes them
   afterwards. Your dev database and normal build are not touched.
-- The stand-in Paystack has a page with a good card and a declined card, signs its webhooks, and refuses a reused reference.
+- The stand-in Paystack has a page with a good card, a declined card and a payment whose webhook never arrives. It signs its webhooks and refuses a reused reference.
 - Steps run in order and share a browser. A failure does not stop later steps, so one early failure can cause several.
 - The API's real limits apply: 5 sign-ins per account in 15 minutes, and 10 sign-ups an hour. A normal run stays inside
   them. With a stack left open, or `--repeat-each`, you will hit them and see "Too many attempts": restart the stack.

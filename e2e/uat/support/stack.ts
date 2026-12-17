@@ -77,7 +77,8 @@ function startProviders(): Promise<Server> {
       "Paystack Checkout",
       `<h1>Pay ${naira(payment.amount)}</h1><p>${payment.email}</p>${notice ? `<p role="alert">${notice}</p>` : ""}` +
         `<form method="post"><button name="card" value="good">Pay with a good card</button> ` +
-        `<button name="card" value="bad">Pay with a declined card</button></form>`,
+        `<button name="card" value="bad">Pay with a declined card</button> ` +
+        `<button name="card" value="late">Pay, but tell the shop late</button></form>`,
     );
   }
 
@@ -113,13 +114,15 @@ function startProviders(): Promise<Server> {
         const payment = payments.get(pathname.split("/").pop() ?? "");
         if (!payment) return html(404, page("Paystack", "Unknown payment"));
         if (req.method === "GET") return html(200, payPage(payment));
-        if (new URLSearchParams(raw.toString()).get("card") === "bad") {
+        const card = new URLSearchParams(raw.toString()).get("card");
+        if (card === "bad") {
           payment.status = "failed";
           await webhook("charge.failed", "failed", payment);
           return html(200, payPage(payment, "Your card was declined. Try another card."));
         }
         payment.status = "success";
-        await webhook("charge.success", "success", payment);
+        // "late" never sends it, so the order can only be confirmed by asking Paystack.
+        if (card !== "late") await webhook("charge.success", "success", payment);
         return res
           .writeHead(303, {
             Location: `${payment.callback_url}?trxref=${payment.reference}&reference=${payment.reference}`,
