@@ -62,6 +62,7 @@ export type CreateProductInput = {
   status?: ProductStatus;
   collectionSlugs?: string[];
   variants: {
+    id?: string;
     sku: string;
     label: string;
     length?: string;

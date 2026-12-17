@@ -8,6 +8,8 @@ export type CartLine = {
   variantLabel: string;
   priceKobo: number;
   quantity: number;
+  /** Stock when it was added. The API has the final say at checkout. */
+  maxQuantity?: number;
   imageUrl: string | null;
 };
 
@@ -62,9 +64,15 @@ export function getServerCartSnapshot(): CartLine[] {
 }
 
 export function subscribeCart(listener: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    // A null key means all storage was cleared.
+    if (event.key === CART_KEY || event.key === null) listener();
+  };
   cartListeners.add(listener);
+  window.addEventListener("storage", onStorage);
   return () => {
     cartListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
@@ -91,13 +99,18 @@ export function getCartLines(): CartLine[] {
 }
 
 export function addToCart(line: Omit<CartLine, "quantity">, quantity = 1) {
-  const lines = [...readCart()];
-  const existing = lines.find((l) => l.variantId === line.variantId);
-  if (existing) {
-    existing.quantity += quantity;
-  } else {
-    lines.push({ ...line, quantity });
-  }
+  const current = readCart();
+  const existing = current.find((l) => l.variantId === line.variantId);
+  const added: CartLine = {
+    ...line,
+    quantity: Math.min(
+      (existing?.quantity ?? 0) + quantity,
+      line.maxQuantity ?? Infinity,
+    ),
+  };
+  const lines = existing
+    ? current.map((l) => (l === existing ? added : l))
+    : [...current, added];
   persistCart(lines);
   return lines;
 }
@@ -113,6 +126,16 @@ export function updateQuantity(variantId: string, quantity: number) {
   }
   persistCart(lines);
   return lines;
+}
+
+/** Takes a paid order's lines out of the bag, keeping anything added since. */
+export function removePurchased(purchased: CartLine[]) {
+  const bought = new Map(purchased.map((l) => [l.variantId, l.quantity]));
+  persistCart(
+    readCart()
+      .map((l) => ({ ...l, quantity: l.quantity - (bought.get(l.variantId) ?? 0) }))
+      .filter((l) => l.quantity > 0),
+  );
 }
 
 export function cartSubtotalKobo(lines: CartLine[]): number {

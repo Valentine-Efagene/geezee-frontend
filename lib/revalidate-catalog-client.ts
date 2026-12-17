@@ -1,9 +1,9 @@
-import { getSession } from "@/lib/auth";
+import { ensureFreshSession } from "@/lib/auth";
 
 async function postRevalidate(body: Record<string, unknown>) {
-  const session = getSession();
-  if (!session?.accessToken) return;
   try {
+    const session = await ensureFreshSession();
+    if (!session?.accessToken) return;
     await fetch("/api/revalidate-catalog", {
       method: "POST",
       headers: {

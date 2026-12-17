@@ -90,7 +90,7 @@ export function clearSession() {
 }
 
 export function forceLogout(
-  reason: "session_expired" | "signed_out" = "session_expired",
+  reason: "session_expired" | "signed_out" | "password_changed" = "session_expired",
 ) {
   clearSession();
   if (!isBrowser()) return;
@@ -103,9 +103,15 @@ export function forceLogout(
 }
 
 export function subscribeSession(listener: () => void) {
+  // Signing in or out in one tab applies to the others. A null key means all storage was cleared.
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === TOKEN_KEY || event.key === null) listener();
+  };
   sessionListeners.add(listener);
+  window.addEventListener("storage", onStorage);
   return () => {
     sessionListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
@@ -160,18 +166,29 @@ function sessionFromTokens(tokens: TokenResponse): AuthSession {
 async function authPost<T>(
   path: string,
   body: Record<string, string>,
+  options?: { safeToRepeat?: boolean },
 ): Promise<T> {
-  const res = await fetchWithResumeRetry(`${apiBase}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const res = await fetchWithResumeRetry(
+    `${apiBase}${path}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+    options,
+  );
   if (!res.ok) throw await parseApiError(res);
   return res.json() as Promise<T>;
 }
 
 function isTokenFresh(session: AuthSession) {
   return session.expiresAt - REFRESH_SKEW_MS > Date.now();
+}
+
+/** One tab renews at a time: a refresh token works once, and using it twice ends the session. */
+function withRefreshLock<T>(run: () => Promise<T>): Promise<T> {
+  if (!navigator.locks) return run();
+  return navigator.locks.request("geezee_auth_refresh", run) as Promise<T>;
 }
 
 let refreshInFlight: Promise<AuthSession | null> | null = null;
@@ -183,7 +200,9 @@ export async function refreshSession(options?: {
 
   if (refreshInFlight) return refreshInFlight;
 
-  refreshInFlight = (async () => {
+  const stale = getSession();
+
+  refreshInFlight = withRefreshLock(async () => {
     const fail = (): null => {
       if (redirectOnFailure) forceLogout("session_expired");
       else clearSession();
@@ -192,18 +211,28 @@ export async function refreshSession(options?: {
 
     const current = getSession();
     if (!current?.refreshToken) return fail();
-
-    try {
-      const tokens = await authPost<TokenResponse>("/auth/token/refresh", {
-        refreshToken: current.refreshToken,
-      });
-      const next = sessionFromTokens(tokens);
-      saveSession(next);
-      return next;
-    } catch {
-      return fail();
+    // Another tab renewed it while this one waited.
+    if (current.refreshToken !== stale?.refreshToken && isTokenFresh(current)) {
+      return current;
     }
-  })().finally(() => {
+
+    const res = await fetch(`${apiBase}/auth/token/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken: current.refreshToken }),
+    }).catch(() => null);
+    // Being offline, or a server fault, says nothing about the session, so keep it.
+    if (!res || res.status >= 500 || res.status === 429) {
+      throw new Error(
+        "Could not reach Geezee. Check your connection and try again.",
+      );
+    }
+    if (!res.ok) return fail();
+
+    const next = sessionFromTokens((await res.json()) as TokenResponse);
+    saveSession(next);
+    return next;
+  }).finally(() => {
     refreshInFlight = null;
   });
 
@@ -256,7 +285,9 @@ export async function confirmSignUp(email: string, code: string) {
     email,
     code,
   });
-  saveSession(sessionFromTokens(tokens));
+  const session = sessionFromTokens(tokens);
+  saveSession(session);
+  return session;
 }
 
 export async function resendConfirmationCode(email: string) {
@@ -265,10 +296,11 @@ export async function resendConfirmationCode(email: string) {
 
 export async function signIn(email: string, password: string) {
   try {
-    const tokens = await authPost<TokenResponse>("/auth/token", {
-      email,
-      password,
-    });
+    const tokens = await authPost<TokenResponse>(
+      "/auth/token",
+      { email, password },
+      { safeToRepeat: true },
+    );
     const session = sessionFromTokens(tokens);
     saveSession(session);
     return session;
@@ -333,4 +365,12 @@ export async function changePassword(
     }),
   });
   if (!res.ok) throw await parseApiError(res);
+
+  // Changing the password ends every session, this one included.
+  try {
+    await signIn(session.email, proposedPassword);
+  } catch {
+    // The change itself worked, so ask for the new password instead of reporting a failure.
+    forceLogout("password_changed");
+  }
 }

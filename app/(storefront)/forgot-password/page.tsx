@@ -15,6 +15,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { Input } from "@/components/ui/input";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { confirmForgotPassword, forgotPassword, signIn } from "@/lib/auth";
+import { focusFirstError } from "@/lib/focus-first-error";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 
 export default function ForgotPasswordPage() {
@@ -34,7 +35,10 @@ export default function ForgotPasswordPage() {
     const next: Record<string, string> = {};
     if (!email.trim()) next.email = "Enter your email";
     setFieldErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) {
+      focusFirstError(next);
+      return;
+    }
 
     setPending(true);
     try {
@@ -56,11 +60,14 @@ export default function ForgotPasswordPage() {
     if (!newPassword) next.newPassword = "Enter a new password";
     else if (newPassword.length < 12) next.newPassword = "Use at least 12 characters";
     setFieldErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) {
+      focusFirstError(next);
+      return;
+    }
 
     setPending(true);
     try {
-      await confirmForgotPassword(email, code, newPassword);
+      await confirmForgotPassword(email, code.trim(), newPassword);
       const session = await signIn(email, newPassword);
       router.push(postSignInPath(session));
     } catch (err) {
@@ -92,7 +99,11 @@ export default function ForgotPasswordPage() {
               id="email"
               edges="line"
               type="email"
-              autoComplete="email"
+              name="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -110,6 +121,15 @@ export default function ForgotPasswordPage() {
         </form>
       ) : (
         <form onSubmit={onConfirm} className="space-y-5" noValidate>
+          {/* Tells password managers which account the new password is for. */}
+          <input
+            type="email"
+            name="email"
+            autoComplete="username"
+            value={email}
+            readOnly
+            hidden
+          />
           {message ? (
             <p className={authNoticeClass} role="status">
               {message}
@@ -119,7 +139,10 @@ export default function ForgotPasswordPage() {
             <Input
               id="code"
               edges="line"
+              name="code"
               autoComplete="one-time-code"
+              inputMode="numeric"
+              required
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
@@ -131,7 +154,10 @@ export default function ForgotPasswordPage() {
           >
             <PasswordInput
               id="newPassword"
+              name="new-password"
               autoComplete="new-password"
+              minLength={12}
+              required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />

@@ -1,7 +1,7 @@
 /** Base URL for the Geezee API (no trailing slash). */
 export function publicApiUrl(): string {
   const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
-  return raw || "http://localhost:30001";
+  return raw?.replace(/\/+$/, "") || "http://localhost:30001";
 }
 
 /** True when the build points at a real host, not localhost defaults. */

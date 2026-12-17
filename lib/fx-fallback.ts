@@ -16,7 +16,7 @@ export function buildFxPerNgn(
   return perNgn;
 }
 
-export const FALLBACK_FX_PER_NGN: FxPerNgn = buildFxPerNgn(DEFAULT_NGN_PER_USD, {
+export const FALLBACK_USD_RATES = {
   USD: 1,
   GBP: 0.76,
   EUR: 0.91,
@@ -24,4 +24,9 @@ export const FALLBACK_FX_PER_NGN: FxPerNgn = buildFxPerNgn(DEFAULT_NGN_PER_USD, 
   AUD: 1.5,
   ZAR: 17.3,
   AED: 1 / 3.67,
-});
+};
+
+export const FALLBACK_FX_PER_NGN: FxPerNgn = buildFxPerNgn(
+  DEFAULT_NGN_PER_USD,
+  FALLBACK_USD_RATES,
+);

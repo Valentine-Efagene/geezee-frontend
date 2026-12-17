@@ -21,6 +21,7 @@ import {
   signIn,
   signUp,
 } from "@/lib/auth";
+import { focusFirstError } from "@/lib/focus-first-error";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 import { toast } from "sonner";
 
@@ -29,8 +30,11 @@ const RESEND_COOLDOWN_MS = 60_000;
 function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [step, setStep] = useState<"register" | "confirm">("register");
-  const [email, setEmail] = useState("");
+  const emailParam = searchParams.get("email") ?? "";
+  const [step, setStep] = useState<"register" | "confirm">(
+    emailParam && searchParams.get("confirm") === "1" ? "confirm" : "register",
+  );
+  const [email, setEmail] = useState(emailParam);
   const [password, setPassword] = useState("");
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
@@ -39,17 +43,22 @@ function SignupForm() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const [resendAvailableAt, setResendAvailableAt] = useState(0);
+  const [resendSecondsLeft, setResendSecondsLeft] = useState(0);
 
   useEffect(() => {
-    const emailParam = searchParams.get("email");
-    if (emailParam) setEmail(emailParam);
-    if (searchParams.get("confirm") === "1") setStep("confirm");
-  }, [searchParams]);
+    if (!resendAvailableAt) return;
+    const timer = window.setInterval(() => {
+      const left = Math.ceil((resendAvailableAt - Date.now()) / 1000);
+      setResendSecondsLeft(Math.max(0, left));
+      if (left <= 0) window.clearInterval(timer);
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [resendAvailableAt]);
 
-  const resendSecondsLeft = Math.max(
-    0,
-    Math.ceil((resendAvailableAt - Date.now()) / 1000),
-  );
+  function startResendCooldown() {
+    setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS);
+    setResendSecondsLeft(RESEND_COOLDOWN_MS / 1000);
+  }
 
   async function onRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -60,14 +69,17 @@ function SignupForm() {
     if (!password) next.password = "Choose a password";
     else if (password.length < 12) next.password = "Use at least 12 characters";
     setFieldErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) {
+      focusFirstError(next);
+      return;
+    }
 
     setPending(true);
     try {
       const result = await signUp({ email, password, givenName, familyName });
       if (result.needsConfirmation) {
         setStep("confirm");
-        setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS);
+        startResendCooldown();
         const msg = "Check your email for a confirmation code";
         setMessage(msg);
         toast.success(msg);
@@ -88,12 +100,14 @@ function SignupForm() {
     const next: Record<string, string> = {};
     if (!code.trim()) next.code = "Enter the code from your email";
     setFieldErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) {
+      focusFirstError(next);
+      return;
+    }
 
     setPending(true);
     try {
-      await confirmSignUp(email, code);
-      const session = await signIn(email, password);
+      const session = await confirmSignUp(email, code.trim());
       router.push(postSignInPath(session));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Confirmation failed");
@@ -105,7 +119,7 @@ function SignupForm() {
   async function onResend() {
     try {
       await resendConfirmationCode(email);
-      setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS);
+      startResendCooldown();
       const msg = "A new confirmation code was sent";
       setMessage(msg);
       toast.success(msg);
@@ -136,7 +150,9 @@ function SignupForm() {
               <Input
                 id="givenName"
                 edges="line"
+                name="given-name"
                 autoComplete="given-name"
+                required
                 value={givenName}
                 onChange={(e) => setGivenName(e.target.value)}
               />
@@ -145,7 +161,9 @@ function SignupForm() {
               <Input
                 id="familyName"
                 edges="line"
+                name="family-name"
                 autoComplete="family-name"
+                required
                 value={familyName}
                 onChange={(e) => setFamilyName(e.target.value)}
               />
@@ -156,7 +174,11 @@ function SignupForm() {
               id="email"
               edges="line"
               type="email"
-              autoComplete="email"
+              name="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -164,7 +186,10 @@ function SignupForm() {
           <AuthField id="password" label="Password" error={fieldErrors.password}>
             <PasswordInput
               id="password"
+              name="new-password"
               autoComplete="new-password"
+              minLength={12}
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -186,7 +211,10 @@ function SignupForm() {
             <Input
               id="code"
               edges="line"
+              name="code"
               autoComplete="one-time-code"
+              inputMode="numeric"
+              required
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />

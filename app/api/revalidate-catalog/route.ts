@@ -31,7 +31,8 @@ export async function POST(request: Request) {
     body = {};
   }
 
-  const profile = "max" as const;
+  // Expire now: with "max" the next visitor would still be served the old price or a deleted product.
+  const profile = { expire: 0 };
   revalidateTag("catalog", profile);
   revalidateTag("store-settings", profile);
   const layout = "layout" as const;

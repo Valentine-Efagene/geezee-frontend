@@ -50,6 +50,7 @@ export function sanitizeNairaInput(raw: string): string {
 export function variantsToRows(p: AdminProductDetail): VariantRow[] {
   return p.variants.filter((v) => !isLegacyPlaceholderVariant(v)).map((v) => ({
     key: v.id,
+    id: v.id,
     sku: v.sku,
     label: v.label,
     length: v.length ?? "",
@@ -91,6 +92,7 @@ export function rowsToVariants(
       throw new Error(`Price required for ${r.label || r.sku}`);
     }
     return {
+      id: r.id,
       sku: r.sku.trim(),
       label: r.label.trim() || r.sku.trim(),
       length: r.length || undefined,
@@ -102,16 +104,22 @@ export function rowsToVariants(
   });
 }
 
+/** Price and stock columns: needed to publish, and kept in view while any row still has a price. */
+export function showsPricing(rows: VariantRow[], status: ProductStatus) {
+  return (
+    status === "published" ||
+    rows.some((r) => Number.parseFloat(r.priceNaira) > 0)
+  );
+}
+
 export function validateVariantRows(
   rows: VariantRow[],
-  opts?: { requirePrice?: boolean; requireSku?: boolean },
+  status: ProductStatus,
 ): Record<string, string> {
-  const requirePrice = opts?.requirePrice ?? true;
-  const requireSku = opts?.requireSku ?? true;
   const errors: Record<string, string> = {};
   const seen = new Map<string, string>();
   for (const row of rows) {
-    if (requireSku && !row.sku.trim()) {
+    if (!row.sku.trim()) {
       errors[row.key] = "SKU is required";
       continue;
     }
@@ -125,7 +133,7 @@ export function validateVariantRows(
       }
     }
     const price = Number.parseFloat(row.priceNaira);
-    if (requirePrice) {
+    if (status === "published") {
       if (row.priceNaira.trim() === "") {
         errors[row.key] = "Price is required";
       } else if (!Number.isFinite(price) || price < 0) {
@@ -133,8 +141,8 @@ export function validateVariantRows(
       } else if (price === 0) {
         errors[row.key] = "Price must be greater than zero";
       }
-    } else if (row.priceNaira.trim() !== "" && Number.isFinite(price) && price > 0) {
-      errors[row.key] = "Remove sale prices for coming soon";
+    } else if (status === "coming_soon" && price > 0) {
+      errors[row.key] = "Remove the price for coming soon";
     }
   }
   return errors;

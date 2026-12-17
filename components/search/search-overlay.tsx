@@ -15,6 +15,7 @@ import {
   loadSearchCatalog,
 } from "@/lib/search-catalog";
 import { cn } from "@/lib/cn";
+import { plainLinkClassName } from "@/lib/plain-link";
 
 function CloseIcon() {
   return (
@@ -36,6 +37,7 @@ export function SearchOverlay() {
   const [products, setProducts] = useState<ProductListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +47,7 @@ export function SearchOverlay() {
   }, [open]);
 
   useEffect(() => {
-    if (!open || loaded) return;
+    if (!open || loaded || failed) return;
     let cancelled = false;
     setLoading(true);
     loadSearchCatalog()
@@ -55,25 +57,34 @@ export function SearchOverlay() {
           setLoaded(true);
         }
       })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [open, loaded]);
+  }, [open, loaded, failed]);
 
   const results = useMemo(
     () => filterSearchProducts(products, query),
     [products, query],
   );
 
+  function changeOpen(next: boolean) {
+    // A failed load is tried again the next time search opens.
+    if (!next) setFailed(false);
+    setOpen(next);
+  }
+
   function close() {
-    setOpen(false);
+    changeOpen(false);
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root open={open} onOpenChange={changeOpen}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[70] bg-[#faf8f5]/95 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <Dialog.Content
@@ -92,7 +103,7 @@ export function SearchOverlay() {
           <header className="border-b border-stone-200/80 bg-[#faf8f5]">
             <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3">
               <div />
-              <Logo height={32} className="h-8 w-auto" href="/" />
+              <Logo height={32} className="h-8 w-auto" href="/" onNavigate={close} />
               <div className="flex justify-end">
                 <Dialog.Close asChild>
                   <Button
@@ -131,6 +142,20 @@ export function SearchOverlay() {
               {loading ? (
                 <p className="py-6 text-center text-sm text-stone-500">
                   Loading…
+                </p>
+              ) : failed ? (
+                <p
+                  className="py-6 text-center text-sm text-stone-600"
+                  role="alert"
+                >
+                  Search did not load.{" "}
+                  <button
+                    type="button"
+                    className={plainLinkClassName({ tone: "emphasis" })}
+                    onClick={() => setFailed(false)}
+                  >
+                    Try again
+                  </button>
                 </p>
               ) : results.length === 0 ? (
                 <p className="py-6 text-center text-sm text-stone-600">

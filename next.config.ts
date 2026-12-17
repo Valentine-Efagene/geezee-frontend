@@ -21,6 +21,8 @@ function resolvePublicSiteUrl(): string | undefined {
 const bakedSiteUrl = resolvePublicSiteUrl();
 
 const nextConfig: NextConfig = {
+  // UAT builds go elsewhere so they never replace a normal build.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   outputFileTracingRoot: repoRoot,
   ...(bakedSiteUrl
     ? { env: { NEXT_PUBLIC_SITE_URL: bakedSiteUrl } }

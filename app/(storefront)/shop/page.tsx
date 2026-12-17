@@ -46,10 +46,11 @@ export default async function ShopPage({
   if (query.availability) filters.availability = query.availability;
 
   let products: Awaited<ReturnType<typeof listProducts>> = [];
+  let failed = false;
   try {
     products = await listProducts(filters);
   } catch {
-    products = [];
+    failed = true;
   }
 
   const { title, subtitle } = shopHeadingForCollection(collection);
@@ -70,10 +71,17 @@ export default async function ShopPage({
       </Suspense>
       {products.length > 0 ? (
         <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:mt-8 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {products.map((p, i) => (
+            <ProductCard key={p.id} product={p} priority={i < 2} />
           ))}
         </div>
+      ) : failed ? (
+        <EmptyState
+          title="The shop did not load"
+          description="Something went wrong on our side. Please try again."
+          action={{ label: "Try again", href: "/shop" }}
+          className="mt-4"
+        />
       ) : (
         <EmptyState
           title={collection ? "Nothing in this range yet" : "No pieces match"}

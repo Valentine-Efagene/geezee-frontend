@@ -4,6 +4,7 @@ import { ProductDetailView } from "@/components/product-detail";
 import { ProductJsonLd } from "@/components/product-json-ld";
 import { ProductRelated } from "@/components/product-related";
 import { getProduct } from "@/lib/catalog";
+import { CatalogHttpError } from "@/lib/catalog-fetch";
 import { loadRelatedProducts } from "@/lib/related-products";
 import { productPageMetadata } from "@/lib/seo-product";
 
@@ -27,8 +28,10 @@ export default async function ProductPage({ params }: PageProps) {
   let product;
   try {
     product = await getProduct(slug);
-  } catch {
-    notFound();
+  } catch (error) {
+    if (error instanceof CatalogHttpError && error.status === 404) notFound();
+    // Anything else is an outage, not a missing product: see error.tsx.
+    throw error;
   }
 
   const related = await loadRelatedProducts(product);

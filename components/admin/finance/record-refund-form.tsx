@@ -57,19 +57,26 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
   }, [initialOrderId]);
 
   useEffect(() => {
-    if (!selectedOrderId) {
-      setRefundCtx(null);
-      setRefundFullProduct(false);
-      return;
-    }
+    // Nothing typed for one order may carry over to the next.
+    setRefundCtx(null);
+    setError(null);
     setRefundFullProduct(false);
+    setIncludeShipping(false);
     setProductRefundNaira("");
     setDeductionPercent("");
+    if (!selectedOrderId) return;
+    let stale = false;
     fetchRefundContext(selectedOrderId)
-      .then(setRefundCtx)
-      .catch((e) =>
-        setError(e instanceof Error ? e.message : "Refund context failed"),
-      );
+      .then((ctx) => {
+        if (!stale) setRefundCtx(ctx);
+      })
+      .catch((e) => {
+        if (!stale)
+          setError(e instanceof Error ? e.message : "Refund context failed");
+      });
+    return () => {
+      stale = true;
+    };
   }, [selectedOrderId]);
 
   useEffect(() => {
@@ -122,6 +129,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
       setDeductionPercent("");
       setProductRefundNaira("");
       setRefundFullProduct(false);
+      setIncludeShipping(false);
       const ctx = await fetchRefundContext(refundCtx.orderId);
       setRefundCtx(ctx);
       onRecorded?.();
@@ -136,7 +144,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
     <Card className="p-5">
       <h2 className="text-sm font-medium text-stone-900">Record refund</h2>
       {error ? (
-        <p className="mt-2 text-sm text-red-700">{error}</p>
+        <p className="mt-2 text-sm text-red-700" role="alert">{error}</p>
       ) : null}
       <form onSubmit={submit} className="mt-4 space-y-4">
         <label className="block text-sm text-stone-700">

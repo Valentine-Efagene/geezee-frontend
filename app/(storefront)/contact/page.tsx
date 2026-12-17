@@ -40,12 +40,8 @@ export default async function ContactPage() {
 
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:py-16">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-800">
-        Placeholder copy
-      </p>
-      <h1 className="mt-2 font-serif text-3xl text-stone-900">{page.title}</h1>
+      <h1 className="font-serif text-3xl text-stone-900">{page.title}</h1>
       <p className="mt-3 text-sm text-stone-600">{page.lead}</p>
-      <p className="mt-6 text-sm text-stone-600">{page.sections[0]!.body}</p>
 
       {!hasAny ? (
         <p className="mt-10 rounded-none border border-stone-200 bg-stone-50 px-4 py-6 text-sm text-stone-600">

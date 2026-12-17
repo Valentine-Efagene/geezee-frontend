@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { fetchPublishedProductSlugs } from "@/lib/catalog";
+import { POLICIES } from "@/lib/policies";
 import { assertSiteUrlConfigured, siteUrl } from "@/lib/site";
 
 assertSiteUrlConfigured();
@@ -9,13 +10,9 @@ const STATIC_PATHS = [
   "/shop",
   "/about",
   "/contact",
-  "/shipping",
-  "/returns",
-  "/exchanges",
   "/cancellations",
-  "/privacy",
-  "/terms",
   "/policies",
+  ...POLICIES.map((policy) => `/policies/${policy.slug}`),
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

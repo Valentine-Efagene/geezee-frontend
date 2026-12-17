@@ -52,10 +52,24 @@ export default function ChangePasswordPage() {
         Use at least 12 characters for your new password.
       </p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        {/* Tells password managers which account the new password is for. */}
+        <input
+          type="email"
+          name="email"
+          autoComplete="username"
+          value={session.email}
+          readOnly
+          hidden
+        />
         <div>
-          <label className="text-sm font-medium">Current password</label>
+          <label htmlFor="current-password" className="text-sm font-medium">
+            Current password
+          </label>
           <Input
+            id="current-password"
+            name="current-password"
             type="password"
+            autoComplete="current-password"
             required
             className="mt-1"
             value={previousPassword}
@@ -63,9 +77,14 @@ export default function ChangePasswordPage() {
           />
         </div>
         <div>
-          <label className="text-sm font-medium">New password</label>
+          <label htmlFor="new-password" className="text-sm font-medium">
+            New password
+          </label>
           <Input
+            id="new-password"
+            name="new-password"
             type="password"
+            autoComplete="new-password"
             required
             minLength={12}
             className="mt-1"

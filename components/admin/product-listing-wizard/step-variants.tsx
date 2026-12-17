@@ -16,6 +16,8 @@ import { sanitizeNairaInput } from "./shared";
 
 export type VariantRow = {
   key: string;
+  /** Set once the variant is saved, so edits update it instead of replacing it. */
+  id?: string;
   sku: string;
   label: string;
   length: string;
@@ -42,7 +44,7 @@ type Props = {
   onRemoveRow: (key: string) => void;
   onAddRow: () => void;
   onSetDefault: (key: string) => void;
-  /** When false (coming soon / draft), length rows need no price or stock. */
+  /** False when rows need no price or stock: not published, and none priced yet. */
   showPricing?: boolean;
 };
 

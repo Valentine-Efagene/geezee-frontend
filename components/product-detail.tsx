@@ -22,7 +22,11 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
 
   const defaultVariant = useMemo(
     () =>
-      product.variants.find((v) => v.isDefault) ?? product.variants[0] ?? null,
+      product.variants.find((v) => v.isDefault && v.stock > 0) ??
+      product.variants.find((v) => v.stock > 0) ??
+      product.variants.find((v) => v.isDefault) ??
+      product.variants[0] ??
+      null,
     [product.variants],
   );
   const [variantId, setVariantId] = useState(defaultVariant?.id ?? "");
@@ -48,6 +52,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
         variantLabel: variant.label,
         priceKobo: variant.priceKobo,
         imageUrl: image,
+        maxQuantity: variant.stock,
       },
       quantity,
     );
@@ -114,7 +119,10 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                     size="sm"
                     variant={variantId === v.id ? "primary" : "secondary"}
                     disabled={v.stock <= 0}
-                    onClick={() => setVariantId(v.id)}
+                    onClick={() => {
+                      setVariantId(v.id);
+                      setQuantity((q) => Math.min(q, v.stock));
+                    }}
                     className={cn(
                       variantId === v.id && "shadow-sm",
                       variantId !== v.id && "border-stone-300",
@@ -188,7 +196,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               <Disclosure title="Delivery">
                 <p>
                   Nationwide shipping. Typical timelines and fees are in our{" "}
-                  <PlainLink href="/shipping" tone="default">
+                  <PlainLink href="/policies/shipping-delivery" tone="default">
                     shipping policy
                   </PlainLink>
                   .
@@ -198,7 +206,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
             <Disclosure title="Returns">
               <p>
                 See our{" "}
-                <PlainLink href="/returns" tone="default">
+                <PlainLink href="/policies/returns" tone="default">
                   returns policy
                 </PlainLink>{" "}
                 for eligibility, timelines, and how refunds work after your

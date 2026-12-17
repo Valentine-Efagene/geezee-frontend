@@ -9,6 +9,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "uat": "playwright test",
+    "uat:headed": "playwright test --headed",
+    "uat:stack": "node e2e/uat/support/open-stack.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -26,6 +29,7 @@
     "sonner": "^2.0.8"
   },
   "devDependencies": {
+    "@playwright/test": "1.58.0",
     "@storybook/addon-a11y": "^9.1.21",
     "@storybook/addon-docs": "^9.1.21",
     "@storybook/react-vite": "^9.1.21",

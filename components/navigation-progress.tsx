@@ -5,6 +5,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 
 const TRICKLE_MS = 160;
 const COMPLETE_MS = 400;
+/** Give up on a navigation that ended where it began, for example through a redirect. */
+const STUCK_MS = 15_000;
 
 /** Top track + fill only while an App Router navigation is in flight. */
 function NavigationProgressInner() {
@@ -43,6 +45,12 @@ function NavigationProgressInner() {
         return Math.min(0.99, p + step);
       });
     }, TRICKLE_MS);
+    completeRef.current = setTimeout(() => {
+      navigatingRef.current = false;
+      clearTrickle();
+      setProgress(0);
+      setActive(false);
+    }, STUCK_MS);
   };
 
   useEffect(() => {
@@ -50,7 +58,11 @@ function NavigationProgressInner() {
       if (event.defaultPrevented) return;
       const target = event.target as HTMLElement;
       const anchor = target.closest("a");
-      if (!anchor?.href || anchor.target || event.metaKey || event.ctrlKey) {
+      if (!anchor?.href || anchor.target || anchor.hasAttribute("download")) {
+        return;
+      }
+      // These open a new tab or window, or save the link.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
         return;
       }
       const url = new URL(anchor.href, window.location.href);
@@ -70,6 +82,7 @@ function NavigationProgressInner() {
     if (!navigatingRef.current) return;
     navigatingRef.current = false;
     clearTrickle();
+    clearComplete();
     setProgress(1);
     completeRef.current = setTimeout(() => {
       setProgress(0);

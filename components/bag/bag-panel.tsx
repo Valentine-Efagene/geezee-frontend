@@ -111,6 +111,7 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
                   size="sm"
                   value={line.quantity}
                   min={1}
+                  max={line.maxQuantity}
                   aria-label={`Quantity for ${line.name}`}
                   onValueChange={(qty) => setQuantity(line.variantId, qty)}
                 />

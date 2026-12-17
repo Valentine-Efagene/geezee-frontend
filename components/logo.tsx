@@ -14,6 +14,8 @@ type LogoProps = {
   /** When set, wraps the mark in a home link. Pass `null` for image only. */
   href?: string | null;
   priority?: boolean;
+  /** Fires when the home link is clicked (e.g. close search overlay). */
+  onNavigate?: () => void;
 };
 
 export function Logo({
@@ -22,6 +24,7 @@ export function Logo({
   inverted = false,
   href = "/",
   priority = false,
+  onNavigate,
 }: LogoProps) {
   const width = Math.round((LOGO_WIDTH / LOGO_HEIGHT) * height);
   const image = (
@@ -44,6 +47,7 @@ export function Logo({
       href={href}
       className="inline-flex shrink-0 items-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
       aria-label="Geezee Hairs home"
+      onClick={onNavigate}
     >
       {image}
     </Link>

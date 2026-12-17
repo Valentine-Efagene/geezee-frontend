@@ -214,7 +214,6 @@ function ColourSwatch({
 
 function FilterSheet({
   open,
-  pieceCount,
   draft,
   onDraftChange,
   onClose,
@@ -222,7 +221,6 @@ function FilterSheet({
   onClear,
 }: {
   open: boolean;
-  pieceCount: number;
   draft: FilterState;
   onDraftChange: (next: FilterState) => void;
   onClose: () => void;
@@ -361,7 +359,7 @@ function FilterSheet({
             className="min-w-[10rem] flex-1"
             onClick={onApply}
           >
-            Show {pieceCount} {pieceCount === 1 ? "piece" : "pieces"}
+            Show pieces
           </Button>
         </div>
       </div>
@@ -535,7 +533,6 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
 
       <FilterSheet
         open={sheetOpen}
-        pieceCount={pieceCount}
         draft={draft}
         onDraftChange={setDraft}
         onClose={() => setSheetOpen(false)}

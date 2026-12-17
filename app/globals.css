@@ -57,8 +57,14 @@ select:-webkit-autofill {
 }
 
 /* Plain text links — underline grows from the left on hover */
+/* In a layer, so `absolute` on the link itself still wins. */
+@layer components {
+  .plain-link {
+    position: relative;
+  }
+}
+
 .plain-link {
-  position: relative;
   text-decoration: none;
   transition: color 0.2s ease;
 }

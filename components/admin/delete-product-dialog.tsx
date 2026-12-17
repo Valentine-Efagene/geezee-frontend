@@ -24,7 +24,6 @@ export function DeleteProductConfirmDialog({
       toast.success("Product deleted");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Delete failed");
-      throw err;
     }
   }
 

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {
   buildFxPerNgn,
   DEFAULT_NGN_PER_USD,
-  FALLBACK_FX_PER_NGN,
+  FALLBACK_USD_RATES,
 } from "@/lib/fx-fallback";
 
 const FRANKFURTER =
@@ -38,7 +38,7 @@ export async function GET() {
     });
   } catch {
     return NextResponse.json({
-      perNgn: FALLBACK_FX_PER_NGN,
+      perNgn: buildFxPerNgn(ngnPerUsd, FALLBACK_USD_RATES),
       ngnPerUsd,
       asOf: null,
       source: "fallback",

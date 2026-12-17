@@ -39,6 +39,7 @@ import { StepVariants } from "./step-variants";
 import {
   productToBasics,
   randomKey,
+  showsPricing,
   validateVariantRows,
   variantsForSave,
   variantsToRows,
@@ -163,9 +164,10 @@ export function ProductEditView({
     return {
       slug: effectiveSlug,
       name: basics.name.trim(),
-      description: basics.description.trim() || undefined,
-      careGuide: basics.careGuide.trim() || undefined,
-      deliveryInfo: basics.deliveryInfo.trim() || undefined,
+      // Sent even when empty, so clearing a field is saved.
+      description: basics.description.trim(),
+      careGuide: basics.careGuide.trim(),
+      deliveryInfo: basics.deliveryInfo.trim(),
       texture: basics.texture,
       colour: basics.colour.trim(),
       laceType: basics.laceType,
@@ -199,9 +201,7 @@ export function ProductEditView({
       }
     }
     if (variantRows.length) {
-      const errors = validateVariantRows(variantRows, {
-        requirePrice: status === "published",
-      });
+      const errors = validateVariantRows(variantRows, status);
       setSkuErrors(errors);
       if (Object.keys(errors).length) {
         toast.error("Fix variant errors before saving");
@@ -422,7 +422,7 @@ export function ProductEditView({
                   markDirty();
                 }}
                 colourError={colourMissing}
-                slugPath={`/shop/${effectiveSlug || "…"}`}
+                slugPath={`/products/${effectiveSlug || "…"}`}
                 includeOptionalDetails={false}
               />
             </div>
@@ -456,7 +456,7 @@ export function ProductEditView({
               className="scroll-mt-24 py-10"
             >
               <StepVariants
-                showPricing={status === "published"}
+                showPricing={showsPricing(variantRows, status)}
                 rows={variantRows}
                 selectedLengths={selectedLengths}
                 density={density}
@@ -483,7 +483,7 @@ export function ProductEditView({
                     const next = rows.map((r) =>
                       r.key === key ? { ...r, ...patch } : r,
                     );
-                    setSkuErrors(validateVariantRows(next));
+                    setSkuErrors(validateVariantRows(next, status));
                     return next;
                   });
                   markDirty();

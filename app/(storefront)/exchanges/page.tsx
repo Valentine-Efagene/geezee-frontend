@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
-import { StorefrontStaticPage } from "@/components/storefront-static-page";
-import { STATIC_PAGES } from "@/lib/static-pages";
+import { redirect } from "next/navigation";
 
-const page = STATIC_PAGES.exchanges!;
-
-export const metadata: Metadata = {
-  title: page.title,
-  description: page.lead,
-};
-
+/** Old address. The policy itself is in `lib/policies.ts`. */
 export default function ExchangesPage() {
-  return <StorefrontStaticPage page={page} />;
+  redirect("/policies/returns");
 }

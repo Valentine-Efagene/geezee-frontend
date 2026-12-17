@@ -92,6 +92,7 @@ export function ProductWaitlistForm({ productSlug, productName }: Props) {
           id={`${baseId}-name`}
           className="mt-1"
           required
+          name="name"
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -106,6 +107,8 @@ export function ProductWaitlistForm({ productSlug, productName }: Props) {
           className="mt-1"
           type="email"
           required
+          name="email"
+          spellCheck={false}
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -120,6 +123,7 @@ export function ProductWaitlistForm({ productSlug, productName }: Props) {
           className="mt-1"
           type="tel"
           inputMode="tel"
+          name="phone"
           autoComplete="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}

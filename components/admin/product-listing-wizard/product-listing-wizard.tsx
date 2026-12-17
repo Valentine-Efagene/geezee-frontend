@@ -31,6 +31,7 @@ import {
 import {
   productToBasics,
   randomKey,
+  showsPricing,
   validateVariantRows,
   variantsForSave,
   variantsToRows,
@@ -166,27 +167,29 @@ export function ProductListingWizard({
   }
 
   const buildProductPayload = useCallback(
-    (variants: CreateProductInput["variants"]): CreateProductInput => ({
+    (saveAs: ProductStatus): CreateProductInput => ({
       slug: effectiveSlug,
       name: basics.name.trim(),
-      description: basics.description.trim() || undefined,
-      careGuide: basics.careGuide.trim() || undefined,
-      deliveryInfo: basics.deliveryInfo.trim() || undefined,
+      // Sent even when empty: going back to clear a field must be saved too.
+      description: basics.description.trim(),
+      careGuide: basics.careGuide.trim(),
+      deliveryInfo: basics.deliveryInfo.trim(),
       texture: basics.texture,
       colour: basics.colour.trim(),
       laceType: basics.laceType,
       isNewSeason: basics.isNewSeason,
-      status,
+      status: saveAs,
       collectionSlugs: collectionSlug ? [collectionSlug] : [],
-      variants,
+      variants: variantsForSave(variantRows, effectiveSlug, saveAs),
     }),
-    [basics, collectionSlug, effectiveSlug, status],
+    [basics, collectionSlug, effectiveSlug, variantRows],
   );
 
-  async function persistDraft(
-    variants: CreateProductInput["variants"] = [],
+  /** Stays a draft until the last step: the API only publishes products that have priced variants. */
+  async function persist(
+    saveAs: ProductStatus = "draft",
   ): Promise<AdminProductDetail> {
-    const body = buildProductPayload(variants);
+    const body = buildProductPayload(saveAs);
     if (productId) {
       const updated = await updateAdminProduct(productId, body);
       setProduct(updated);
@@ -203,7 +206,7 @@ export function ProductListingWizard({
   async function saveDraftQuiet() {
     setBusy(true);
     try {
-      await persistDraft(variantsForSave(variantRows, effectiveSlug, status));
+      await persist();
       setSaveNote("Draft saved just now");
       toast.success("Draft saved");
     } catch (err) {
@@ -216,9 +219,7 @@ export function ProductListingWizard({
   function validateVariants(forStatus: ProductStatus): boolean {
     if (forStatus === "published" && variantRows.length === 0) return false;
     if (variantRows.length === 0) return true;
-    const errors = validateVariantRows(variantRows, {
-      requirePrice: forStatus === "published",
-    });
+    const errors = validateVariantRows(variantRows, forStatus);
     setSkuErrors(errors);
     return Object.keys(errors).length === 0;
   }
@@ -244,7 +245,7 @@ export function ProductListingWizard({
       if (!validateStep1()) return;
       setBusy(true);
       try {
-        await persistDraft(variantsForSave(variantRows, effectiveSlug, status));
+        await persist();
         setStep(2);
         setMaxReachable((m) => Math.max(m, 2));
         setSaveNote("Draft saved just now");
@@ -277,7 +278,7 @@ export function ProductListingWizard({
       }
       setBusy(true);
       try {
-        await persistDraft(variantsForSave(variantRows, effectiveSlug, status));
+        await persist();
         setStep(4);
         setMaxReachable(4);
         setSaveNote("Draft saved just now");
@@ -300,14 +301,13 @@ export function ProductListingWizard({
         return;
       }
       if (!validateVariants(status)) {
-        if (needsPricing) setStep(3);
+        toast.error("Fix the variants before saving");
+        setStep(3);
         return;
       }
       setBusy(true);
       try {
-        const saved = await persistDraft(
-          variantsForSave(variantRows, effectiveSlug, status),
-        );
+        const saved = await persist(status);
         await revalidateStorefrontCatalog({ slug: saved.slug });
         toast.success(
           status === "draft"
@@ -501,7 +501,7 @@ export function ProductListingWizard({
                 collectionError={fieldErrors.collection}
                 nameError={fieldErrors.name}
                 slugError={fieldErrors.slug}
-                slugPath={`/shop/${effectiveSlug || "…"}`}
+                slugPath={`/products/${effectiveSlug || "…"}`}
                 collectionSlug={collectionSlug}
                 onCollectionSlug={(slug) => {
                   setCollectionSlug(slug);
@@ -556,7 +556,7 @@ export function ProductListingWizard({
                   const next = rows.map((r) =>
                     r.key === key ? { ...r, ...patch } : r,
                   );
-                  setSkuErrors(validateVariantRows(next));
+                  setSkuErrors(validateVariantRows(next, status));
                   return next;
                 })
               }
@@ -583,7 +583,7 @@ export function ProductListingWizard({
                   rows.map((r) => ({ ...r, isDefault: r.key === key })),
                 )
               }
-              showPricing={needsPricing}
+              showPricing={showsPricing(variantRows, status)}
             />
           ) : null}
           {step === 4 ? (

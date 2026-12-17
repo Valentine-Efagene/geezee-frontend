@@ -27,6 +27,8 @@ export function PasswordInput({
           edges === "line" ? "pr-12" : "pr-14",
           className,
         )}
+        autoCapitalize="none"
+        spellCheck={false}
         {...props}
       />
       <button
@@ -40,7 +42,7 @@ export function PasswordInput({
             edges === "line" ? "px-0" : "px-3",
           ),
         })}
-        aria-pressed={visible}
+        aria-label={visible ? "Hide password" : "Show password"}
       >
         {visible ? "Hide" : "Show"}
       </button>

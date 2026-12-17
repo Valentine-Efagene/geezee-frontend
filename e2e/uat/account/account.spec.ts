@@ -1,0 +1,165 @@
+import { expect } from "@playwright/test";
+import { uatJourney } from "../support/journey";
+import { addToBag, fillCheckout, payButton, PASSWORD, readCode, seedProduct, signIn } from "../support/world";
+
+const EMAIL = "ada@example.test";
+const CHANGED = "another-long-password";
+const RESET = "third-long-password!";
+
+uatJourney(
+  {
+    folder: __dirname,
+    title: "Customer account",
+    purpose: "A shopper creates an account, sees their orders in it, and stays in control of the password and session.",
+  },
+  [
+    {
+      actor: "Setup",
+      title: "Put one wig in the shop",
+      run: () => seedProduct("amber-wave", "Amber Wave", { variants: [{ length: "18", naira: 90_000, stock: 5 }] }),
+    },
+    {
+      actor: "Shopper",
+      title: "Signs up and is asked for the emailed code",
+      run: async ({ page }) => {
+        await page.goto("/signup");
+        await page.getByLabel("First name").fill("Ada");
+        await page.getByLabel("Last name").fill("Obi");
+        await page.getByLabel("Email").fill(EMAIL);
+        await page.getByLabel("Password", { exact: true }).fill("short");
+        await page.getByRole("button", { name: "Create account" }).click();
+        await expect(page.getByText("Use at least 12 characters")).toBeVisible();
+        await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+        await page.getByRole("button", { name: "Create account" }).click();
+        await expect(page.getByRole("heading", { name: "Confirm email" })).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Sees the resend button count down",
+      run: async ({ page }) => {
+        const resend = page.getByRole("button", { name: /Resend/ });
+        await expect(resend).toBeDisabled();
+        const before = await resend.innerText();
+        await expect(resend).not.toHaveText(before, { timeout: 4_000 });
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Closes the tab, signs in later, and confirms with the code",
+      run: async ({ page, context }) => {
+        await signIn(page, EMAIL);
+        await expect(page.getByRole("heading", { name: "Confirm email" })).toBeVisible();
+        // Reload so the page only has what the address bar gives it.
+        await page.reload();
+        await page.getByLabel("Confirmation code").fill(await readCode(context, EMAIL, /confirm|verify|code/i));
+        await page.getByRole("button", { name: "Confirm and continue" }).click();
+        await expect(page).toHaveURL(/\/dashboard$/);
+        await expect(page.getByRole("heading", { level: 1 })).toContainText("Ada");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Buys a wig while signed in and finds it in the account",
+      run: async ({ page }) => {
+        await addToBag(page, "amber-wave");
+        await page.getByRole("dialog", { name: /Your bag/ }).getByRole("button", { name: /Checkout/ }).click();
+        await expect(page.getByLabel("Full name")).toHaveValue("Ada Obi");
+        await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
+        await fillCheckout(page);
+        await payButton(page).click();
+        await page.getByRole("button", { name: "Pay with a good card" }).click();
+        await expect(page.getByText("Order confirmed")).toBeVisible();
+        await page.goto("/dashboard");
+        await expect(page.getByText(/Amber Wave/).first()).toBeVisible();
+        await expect(page.getByText(/Paid · ₦93,500/)).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Changes the password",
+      run: async ({ page }) => {
+        await page.goto("/settings/password");
+        await page.getByLabel("Current password").fill(PASSWORD);
+        await page.getByLabel("New password").fill(CHANGED);
+        await page.getByRole("button", { name: "Update password" }).click();
+        await expect(page.getByText("Password updated")).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Is still signed in when the session renews after that change",
+      run: async ({ page }) => {
+        // Make the saved session look due for renewal, as it would be 15 minutes later.
+        await page.evaluate(() => {
+          const session = JSON.parse(localStorage.getItem("geezee_auth")!);
+          localStorage.setItem("geezee_auth", JSON.stringify({ ...session, expiresAt: 0 }));
+        });
+        await page.goto("/dashboard");
+        await expect(page.getByText(/Paid · ₦93,500/)).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Stays signed in when the connection drops while the session renews",
+      run: async ({ page }) => {
+        await page.evaluate(() => {
+          const session = JSON.parse(localStorage.getItem("geezee_auth")!);
+          localStorage.setItem("geezee_auth", JSON.stringify({ ...session, expiresAt: 0 }));
+        });
+        await page.route("**/auth/token/refresh", (route) => route.abort());
+        await page.goto("/dashboard");
+        await expect(page.getByText(/Could not reach Geezee/).first()).toBeVisible();
+        await page.unroute("**/auth/token/refresh");
+        await page.reload();
+        await expect(page.getByText(/Paid · ₦93,500/)).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Signs out in one tab and the other tab follows",
+      run: async ({ page, context }) => {
+        const second = await context.newPage();
+        await second.goto("/dashboard");
+        await expect(second.getByRole("heading", { level: 1 })).toContainText("Ada");
+        await page.goto("/dashboard");
+        await page.getByRole("button", { name: "Sign out" }).first().click();
+        await expect(second).toHaveURL(/\/login/);
+        await second.close();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Cannot sign in with the old password",
+      run: async ({ page }) => {
+        await signIn(page, EMAIL, PASSWORD);
+        await expect(page.getByText("Invalid email or password")).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Resets a forgotten password with an emailed code",
+      run: async ({ page, context }) => {
+        await page.goto("/login");
+        await page.getByRole("link", { name: "Forgot password?" }).click();
+        // The sign-in page has an Email field too, so wait for the right one.
+        await expect(page.getByRole("heading", { name: "Forgot password" })).toBeVisible();
+        await page.getByLabel("Email").fill(EMAIL);
+        await page.getByRole("button", { name: "Send reset code" }).click();
+        await expect(page.getByRole("heading", { name: "Reset password" })).toBeVisible();
+        await page.getByLabel("Verification code").fill(await readCode(context, EMAIL, /reset|password/i));
+        await page.getByLabel("New password").fill(RESET);
+        await page.getByRole("button", { name: "Update password" }).click();
+        await expect(page).toHaveURL(/\/dashboard$/);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Cannot open the owner's dashboard",
+      run: async ({ page }) => {
+        await page.goto("/admin");
+        await expect(page).not.toHaveURL((url) => url.pathname.startsWith("/admin"));
+      },
+    },
+  ],
+);

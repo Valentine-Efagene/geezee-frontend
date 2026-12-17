@@ -12,14 +12,10 @@ function normalizeListItem(p: ProductListItem): ProductListItem {
 }
 
 export async function loadSearchCatalog(): Promise<ProductListItem[]> {
-  try {
-    const items = await fetchCatalogJson<ProductListItem[]>(
-      `${publicApiUrl()}/products`,
-    );
-    return items.map(normalizeListItem);
-  } catch {
-    return [];
-  }
+  const items = await fetchCatalogJson<ProductListItem[]>(
+    `${publicApiUrl()}/products`,
+  );
+  return items.map(normalizeListItem);
 }
 
 export function filterSearchProducts(

@@ -1,3 +1,5 @@
+import { COLOUR_OPTIONS } from "@/lib/shop-filter-options";
+
 export const WIZARD_STEPS = [
   { id: 1, title: "Basics", subtitle: "Name, look and slug" },
   { id: 2, title: "Photos", subtitle: "Cover and gallery" },
@@ -8,13 +10,8 @@ export const WIZARD_STEPS = [
 export const TEXTURES = ["straight", "wavy", "curly"] as const;
 export const LACE_TYPES = ["13x4", "13x6", "4x4", "5x5", "none"] as const;
 
-export const COLOUR_CHIPS = [
-  "Natural black",
-  "1B",
-  "Honey brown",
-  "Blonde",
-  "Burgundy",
-] as const;
+/** The colours shoppers can filter by. */
+export const COLOUR_CHIPS = COLOUR_OPTIONS.map((c) => c.value).filter(Boolean);
 
 export const LENGTH_CHIPS = [
   '10"',
@@ -42,6 +39,6 @@ export const EXAMPLE_WIZARD_BASICS = {
   description:
     "Soft body wave with a salon-fresh finish. Lightweight lace front, pre-plucked hairline, and easy to blend for daily wear.",
   texture: "wavy" as const,
-  colour: "Honey brown",
+  colour: "Mocha brown",
   laceType: "13x6" as const,
 };

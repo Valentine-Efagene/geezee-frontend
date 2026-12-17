@@ -23,12 +23,11 @@ const helpLinks: FooterItem[] = [
 ];
 
 const policyLinks: FooterItem[] = [
-  { href: "/shipping", label: "Shipping" },
-  { href: "/returns", label: "Returns" },
-  { href: "/exchanges", label: "Exchanges" },
+  { href: "/policies/shipping-delivery", label: "Shipping" },
+  { href: "/policies/returns", label: "Returns & exchanges" },
   { href: "/cancellations", label: "Cancellations" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
+  { href: "/policies/privacy", label: "Privacy" },
+  { href: "/policies/terms", label: "Terms" },
   { href: "/policies", label: "All policies" },
 ];
 

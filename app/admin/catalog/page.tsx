@@ -17,6 +17,7 @@ import {
   type CatalogChangedDetail,
 } from "@/lib/catalog-events";
 import { ProductStatusBadge } from "@/components/admin/product-status-badge";
+import { revalidateStorefrontCatalog } from "@/lib/revalidate-catalog-client";
 import { defaultProductImage } from "@/lib/placeholder-media";
 import type { ProductStatus } from "@/lib/product-status";
 
@@ -33,6 +34,7 @@ export default function AdminCatalogPage() {
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string;
+    slug: string;
     name: string;
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -69,10 +71,11 @@ export default function AdminCatalogPage() {
 
   async function confirmDelete() {
     if (!deleteTarget) return;
-    const deletedId = deleteTarget.id;
+    const { id: deletedId, slug } = deleteTarget;
     setDeleting(true);
     try {
       await deleteAdminProduct(deletedId);
+      await revalidateStorefrontCatalog({ slug });
       setDeleteTarget(null);
       setItems((prev) => prev.filter((p) => p.id !== deletedId));
       dispatchCatalogChanged({ deletedProductId: deletedId });
@@ -147,7 +150,7 @@ export default function AdminCatalogPage() {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => setDeleteTarget({ id: p.id, name: p.name })}
+                  onClick={() => setDeleteTarget({ id: p.id, slug: p.slug, name: p.name })}
                 >
                   Delete
                 </Button>

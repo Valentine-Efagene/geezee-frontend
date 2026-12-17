@@ -11,6 +11,8 @@ import { defaultProductImage } from "@/lib/placeholder-media";
 type Props = {
   product: ProductListItem;
   showQuickAdd?: boolean;
+  /** Set on the first cards of a page, which are its largest visible images. */
+  priority?: boolean;
   /** Fires when a card link is clicked (e.g. close search overlay). */
   onNavigate?: () => void;
 };
@@ -18,6 +20,7 @@ type Props = {
 export function ProductCard({
   product,
   showQuickAdd = true,
+  priority = false,
   onNavigate,
 }: Props) {
   const image = product.imageUrl ?? defaultProductImage;
@@ -39,6 +42,8 @@ export function ProductCard({
             fill
             className="object-cover transition duration-500 group-hover:scale-[1.03]"
             sizes="(max-width: 640px) 50vw, 25vw"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
           />
           {product.comingSoon ? (
             <span className="absolute left-2 top-2 bg-stone-900/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">

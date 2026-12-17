@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthScaffold } from "@/components/auth/auth-scaffold";
 import {
@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { PageLoader } from "@/components/ui/page-loader";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { UserNotConfirmedError } from "@/lib/auth";
+import { focusFirstError } from "@/lib/focus-first-error";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 
 function LoginForm() {
@@ -25,7 +26,14 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
+  const reason = searchParams.get("reason");
+  const [notice, setNotice] = useState(
+    reason === "session_expired"
+      ? "Your session expired. Please sign in again."
+      : reason === "password_changed"
+        ? "Password updated. Sign in with your new password."
+        : null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     email?: string;
@@ -33,21 +41,18 @@ function LoginForm() {
   }>({});
   const [pending, setPending] = useState(false);
 
-  useEffect(() => {
-    if (searchParams.get("reason") === "session_expired") {
-      setNotice("Your session expired. Please sign in again.");
-    }
-  }, [searchParams]);
-
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setNotice(null);
-    const next: { email?: string; password?: string } = {};
+    const next: Record<string, string> = {};
     if (!email.trim()) next.email = "Enter your email";
     if (!password) next.password = "Enter your password";
     setFieldErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (Object.keys(next).length > 0) {
+      focusFirstError(next);
+      return;
+    }
 
     setPending(true);
     try {
@@ -97,7 +102,11 @@ function LoginForm() {
             id="email"
             edges="line"
             type="email"
-            autoComplete="email"
+            name="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -115,7 +124,9 @@ function LoginForm() {
         >
           <PasswordInput
             id="password"
+            name="password"
             autoComplete="current-password"
+            required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
