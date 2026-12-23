@@ -5,6 +5,27 @@ import { assertSiteUrlConfigured, siteUrl } from "@/lib/site";
 
 assertSiteUrlConfigured();
 
+// A build made while the API is down leaves products out, so look again every hour.
+export const revalidate = 3600;
+
+/** Next.js fails the whole build when one page takes over 60 seconds. */
+const PRODUCTS_TIMEOUT_MS = 15_000;
+
+async function productSlugs(): Promise<string[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error("Products took too long")),
+      PRODUCTS_TIMEOUT_MS,
+    );
+  });
+  try {
+    return await Promise.race([fetchPublishedProductSlugs(), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const STATIC_PATHS = [
   "",
   "/shop",
@@ -28,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let productEntries: MetadataRoute.Sitemap = [];
   try {
-    const slugs = await fetchPublishedProductSlugs();
+    const slugs = await productSlugs();
     productEntries = slugs.map((slug) => ({
       url: `${base}/products/${slug}`,
       lastModified: now,
