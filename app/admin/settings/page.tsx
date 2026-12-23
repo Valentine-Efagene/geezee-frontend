@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { sanitizeNairaInput } from "@/components/admin/product-listing-wizard/shared";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,8 @@ type LoadState = "idle" | "loading" | "ready" | "error";
 export default function AdminSettingsPage() {
   const { authReady, session } = useAuth();
   const [settings, setSettings] = useState<AdminShopSettings | null>(null);
+  // Kept as typed, so a half-finished amount is not rewritten.
+  const [feeNaira, setFeeNaira] = useState("");
   const [loadState, setLoadState] = useState<LoadState>("idle");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -31,6 +34,7 @@ export default function AdminSettingsPage() {
     getAdminShopSettings()
       .then((data) => {
         setSettings(data);
+        setFeeNaira(String(data.defaultDeliveryFeeKobo / 100));
         setLoadState("ready");
       })
       .catch((err) => {
@@ -48,6 +52,11 @@ export default function AdminSettingsPage() {
 
   async function save() {
     if (!settings || loadState !== "ready") return;
+    const feeKobo = Math.round(Number.parseFloat(feeNaira) * 100);
+    if (!Number.isFinite(feeKobo)) {
+      toast.error("Enter a delivery fee, or 0 for free delivery");
+      return;
+    }
     setSaving(true);
     try {
       const updated = await updateAdminShopSettings({
@@ -60,10 +69,11 @@ export default function AdminSettingsPage() {
         twitterUrl: settings.twitterUrl,
         businessAddress: settings.businessAddress,
         pickupAddress: settings.pickupAddress,
-        defaultDeliveryFeeKobo: settings.defaultDeliveryFeeKobo,
+        defaultDeliveryFeeKobo: feeKobo,
         geonamesUsername: settings.geonamesUsername,
       });
       setSettings(updated);
+      setFeeNaira(String(updated.defaultDeliveryFeeKobo / 100));
       await revalidateStorefrontSettings();
       toast.success("Settings saved");
     } catch (err) {
@@ -100,8 +110,7 @@ export default function AdminSettingsPage() {
       <header>
         <h1 className="font-serif text-2xl text-stone-900">Store settings</h1>
         <p className="mt-2 text-sm text-stone-600">
-          Contact details and social links on the storefront footer and contact
-          page.
+          Contact details, social links, delivery fee and pickup.
         </p>
       </header>
       <div className="space-y-4">
@@ -139,6 +148,21 @@ export default function AdminSettingsPage() {
             onChange={(e) => patch({ businessAddress: e.target.value })}
           />
         </label>
+        <div className="text-sm">
+          <label className="block">
+            <span className="text-stone-600">Delivery fee (₦)</span>
+            <Input
+              className="mt-1"
+              inputMode="decimal"
+              aria-describedby="delivery-fee-hint"
+              value={feeNaira}
+              onChange={(e) => setFeeNaira(sanitizeNairaInput(e.target.value))}
+            />
+          </label>
+          <p id="delivery-fee-hint" className="mt-1 text-xs text-stone-500">
+            Added to every delivery order. Use 0 for free delivery.
+          </p>
+        </div>
         <div className="text-sm">
           <label className="block">
             <span className="text-stone-600">Pickup address</span>

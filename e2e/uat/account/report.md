@@ -10,7 +10,7 @@ _Written by [`account.spec.ts`](./account.spec.ts) on every run. Do not edit by 
 | ----- | ----- |
 | **Result** | ✅ **PASS** (12 of 12 steps) |
 | **Date** | 2026-12-23 |
-| **Duration** | 8.7 s |
+| **Duration** | 13.8 s |
 | **Command** | `npm run uat -- account` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -46,15 +46,15 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
-| 2 | Shopper | Signs up and is asked for the emailed code | ✅ | 0.5 s |
-| 3 | Shopper | Sees the resend button count down | ✅ | 1.9 s |
-| 4 | Shopper | Closes the tab, signs in later, and confirms with the code | ✅ | 0.5 s |
-| 5 | Shopper | Buys a wig while signed in and finds it in the account | ✅ | 3.2 s |
-| 6 | Shopper | Changes the password | ✅ | 0.5 s |
-| 7 | Shopper | Is still signed in when the session renews after that change | ✅ | 0.2 s |
-| 8 | Shopper | Stays signed in when the connection drops while the session renews | ✅ | 0.2 s |
-| 9 | Shopper | Signs out in one tab and the other tab follows | ✅ | 0.4 s |
-| 10 | Shopper | Cannot sign in with the old password | ✅ | 0.2 s |
-| 11 | Shopper | Resets a forgotten password with an emailed code | ✅ | 0.8 s |
-| 12 | Shopper | Cannot open the owner's dashboard | ✅ | 0.1 s |
+| 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
+| 2 | Shopper | Signs up and is asked for the emailed code | ✅ | 1.3 s |
+| 3 | Shopper | Sees the resend button count down | ✅ | 0.9 s |
+| 4 | Shopper | Closes the tab, signs in later, and confirms with the code | ✅ | 1.3 s |
+| 5 | Shopper | Buys a wig while signed in and finds it in the account | ✅ | 4.4 s |
+| 6 | Shopper | Changes the password | ✅ | 1.1 s |
+| 7 | Shopper | Is still signed in when the session renews after that change | ✅ | 0.5 s |
+| 8 | Shopper | Stays signed in when the connection drops while the session renews | ✅ | 0.3 s |
+| 9 | Shopper | Signs out in one tab and the other tab follows | ✅ | 0.9 s |
+| 10 | Shopper | Cannot sign in with the old password | ✅ | 0.7 s |
+| 11 | Shopper | Resets a forgotten password with an emailed code | ✅ | 1.0 s |
+| 12 | Shopper | Cannot open the owner's dashboard | ✅ | 0.5 s |
