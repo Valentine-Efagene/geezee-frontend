@@ -1,5 +1,6 @@
 import { apiFetch } from "./api";
 import type { JournalEntry } from "./admin-finance";
+import type { Tracking } from "./delivery";
 
 export type AdminOrderDetail = {
   id: string;
@@ -43,6 +44,9 @@ export type AdminOrderDetail = {
     shippingRemainingKobo: number;
   } | null;
   journal: JournalEntry[];
+  /** Chosen at checkout: there is no address to deliver to. */
+  pickup: boolean;
+  tracking: Tracking | null;
 };
 
 export function fetchAdminOrder(orderId: string) {

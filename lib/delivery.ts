@@ -1,0 +1,98 @@
+import { apiFetch, publicApiFetch } from "./api";
+import type { CustomerOrder, OrderItem } from "./orders";
+
+/** In the order they normally happen. */
+export const DELIVERY_STATUSES = [
+  { value: "preparing", label: "Preparing" },
+  { value: "shipped", label: "Shipped" },
+  { value: "out_for_delivery", label: "Out for delivery" },
+  { value: "failed", label: "Delivery attempt failed" },
+  { value: "delivered", label: "Delivered" },
+  { value: "ready_for_pickup", label: "Ready for pickup" },
+  { value: "picked_up", label: "Picked up" },
+] as const;
+
+export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number]["value"];
+
+export function isPickupStatus(status: DeliveryStatus | null | undefined) {
+  return status === "ready_for_pickup" || status === "picked_up";
+}
+
+/** The customer has it. */
+export function isFulfilled(tracking: Tracking | null) {
+  return tracking?.status === "delivered" || tracking?.status === "picked_up";
+}
+
+export type Courier = {
+  riderName: string | null;
+  riderPhone: string | null;
+  company: string | null;
+  trackingNumber: string | null;
+};
+
+export type Tracking = {
+  status: DeliveryStatus;
+  /** Customers only get this while the parcel is on its way. */
+  courier: Courier | null;
+  /** Newest first. */
+  events: { status: DeliveryStatus; note: string | null; createdAt: string }[];
+};
+
+export type TrackedOrder = {
+  orderNumber: string;
+  status: CustomerOrder["status"];
+  createdAt: string;
+  items: OrderItem[];
+  pickup: boolean;
+  pickupAddress: string | null;
+  tracking: Tracking | null;
+};
+
+export type DeliveryRow = {
+  orderId: string;
+  orderNumber: string;
+  customerName: string;
+  customerPhone: string;
+  pickup: boolean;
+  addressLine: string;
+  itemsSummary: string;
+  paidAt: string;
+  status: DeliveryStatus | null;
+  riderName: string | null;
+  riderPhone: string | null;
+  company: string | null;
+};
+
+export type DeliveryUpdate = {
+  status: DeliveryStatus;
+  riderName: string;
+  riderPhone: string;
+  company: string;
+  trackingNumber: string;
+  note: string;
+};
+
+export function deliveryLabel(status: DeliveryStatus | null) {
+  return (
+    DELIVERY_STATUSES.find((s) => s.value === status)?.label ?? "Not started"
+  );
+}
+
+export function trackOrder(orderNumber: string, phone: string) {
+  return publicApiFetch<TrackedOrder>("/orders/track", {
+    method: "POST",
+    body: JSON.stringify({ orderNumber, phone }),
+  });
+}
+
+export function fetchDeliveries(done: boolean) {
+  return apiFetch<DeliveryRow[]>(`/admin/deliveries?done=${done}`);
+}
+
+/** `emailed` is null when nothing the customer is told about changed. */
+export function saveDelivery(orderId: string, update: DeliveryUpdate) {
+  return apiFetch<{ delivery: Tracking; emailed: boolean | null }>(
+    `/admin/orders/${encodeURIComponent(orderId)}/delivery`,
+    { method: "PUT", body: JSON.stringify(update) },
+  );
+}

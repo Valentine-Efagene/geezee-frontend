@@ -1,9 +1,11 @@
 import { apiFetch } from "./api";
+import type { DeliveryStatus } from "./delivery";
 
 export type AdminDashboard = {
   generatedAt: string;
   today: { netRevenueKobo: number; paidOrderCount: number };
   awaitingPayment: { count: number; totalKobo: number };
+  toFulfil: number;
   lowStock: {
     variantId: string;
     sku: string;
@@ -20,6 +22,7 @@ export type AdminDashboard = {
     itemsSummary: string;
     totalKobo: number;
     createdAt: string;
+    deliveryStatus: DeliveryStatus | null;
   }[];
   topProductsMonth: {
     productName: string;

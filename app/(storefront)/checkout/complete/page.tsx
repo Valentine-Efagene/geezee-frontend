@@ -166,9 +166,16 @@ function CheckoutCompleteContent() {
           </p>
           <p className="mt-2 text-sm">Total: {formatNgn(order.totalKobo)}</p>
           <p className="mt-4 text-sm text-stone-600">
-            We sent a confirmation email. Fulfillment updates will follow by
-            email.
+            We sent a confirmation email. Delivery updates will follow by email.
           </p>
+          <PlainLink
+            href={`/track?order=${order.orderNumber}`}
+            tone="default"
+            className="mt-2 inline-block"
+          >
+            Track order
+          </PlainLink>
+          <br />
           <Link
             href="/shop"
             className={linkButtonClassName({

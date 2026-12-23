@@ -16,7 +16,9 @@ export type CheckoutBody = {
   customerName: string;
   customerPhone: string;
   customerEmail: string;
-  delivery: CheckoutDelivery;
+  pickup: boolean;
+  /** Left out for pickup. */
+  delivery?: CheckoutDelivery;
   lines: CheckoutLine[];
   idempotencyKey?: string;
 };
@@ -37,7 +39,11 @@ export type GeoState = { code: string; name: string };
 export type GeoCity = { name: string };
 
 export async function fetchCheckoutSettings() {
-  return apiFetch<{ defaultDeliveryFeeKobo: number }>("/settings/checkout");
+  return apiFetch<{
+    defaultDeliveryFeeKobo: number;
+    /** Null when the shop does not offer pickup. */
+    pickupAddress: string | null;
+  }>("/settings/checkout");
 }
 
 export async function fetchNgStates() {

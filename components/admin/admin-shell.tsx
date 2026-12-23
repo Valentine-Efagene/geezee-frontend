@@ -23,6 +23,11 @@ const topNavItems = [
     match: (p: string) => p === "/admin",
   },
   {
+    href: "/admin/deliveries",
+    label: "Deliveries",
+    match: (p: string) => p.startsWith("/admin/deliveries"),
+  },
+  {
     href: "/admin/catalog",
     label: "Catalog",
     match: (p: string) => p.startsWith("/admin/catalog"),

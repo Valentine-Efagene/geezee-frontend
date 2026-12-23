@@ -11,6 +11,7 @@ import {
   defaultDashboardOrderFilters,
   type DashboardOrderFilterState,
 } from "@/components/account/dashboard-order-filters";
+import { OrderTracking } from "@/components/account/order-tracking";
 import { OrderProgress } from "@/components/account/order-progress";
 import { EmptyState } from "@/components/empty-state";
 import { SuggestedBadge } from "@/components/admin/suggested-badge";
@@ -19,6 +20,7 @@ import { linkButtonClassName } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/page-loader";
 import { apiFetch } from "@/lib/api";
 import { formatNgn } from "@/lib/format";
+import { deliveryLabel, isFulfilled } from "@/lib/delivery";
 import { fetchMyOrders, type CustomerOrder } from "@/lib/orders";
 import { formatRelativeTime, timeGreeting } from "@/lib/relative-time";
 
@@ -36,13 +38,19 @@ function displayName(me: MeResponse | null, sessionName?: string, email?: string
   return "there";
 }
 
-function orderHeadline(orders: CustomerOrder[]): string {
-  const active = orders.find(
-    (o) => o.status === "paid" || o.status === "placed",
+/** Waiting for payment, or paid and not with the customer yet. */
+function isActive(order: CustomerOrder) {
+  return (
+    order.status === "placed" ||
+    (order.status === "paid" && !isFulfilled(order.tracking))
   );
+}
+
+function orderHeadline(orders: CustomerOrder[]): string {
+  const active = orders.find(isActive);
   if (!active) return "Here is your order history.";
   if (active.status === "paid") {
-    return "One order is paid. Fulfillment tracking is coming soon.";
+    return "You have an order in progress.";
   }
   return "You have an order waiting for payment.";
 }
@@ -78,8 +86,7 @@ export default function AccountOverviewPage() {
 
   const firstName = displayName(me, session?.name, session?.email);
   const currentOrder = useMemo(
-    () =>
-      orders.find((o) => o.status === "paid" || o.status === "placed") ?? null,
+    () => orders.find(isActive) ?? null,
     [orders],
   );
   const pastOrders = useMemo(
@@ -132,15 +139,22 @@ export default function AccountOverviewPage() {
             </div>
           </div>
           <div className="mt-6 border-t border-stone-100 pt-6">
-            <OrderProgress status={currentOrder.status} />
+            <OrderProgress
+              status={currentOrder.status}
+              pickup={currentOrder.pickup}
+              tracking={currentOrder.tracking}
+            />
+            <OrderTracking tracking={currentOrder.tracking} />
           </div>
           <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-xs uppercase tracking-wide text-stone-500">
-                Deliver to
+                {currentOrder.pickup ? "Pick up from" : "Deliver to"}
               </dt>
               <dd className="mt-1 text-stone-800">
-                {currentOrder.delivery?.line ?? "—"}
+                {(currentOrder.pickup
+                  ? currentOrder.pickupAddress
+                  : currentOrder.delivery?.line) ?? "—"}
               </dd>
             </div>
             <div>
@@ -206,7 +220,9 @@ export default function AccountOverviewPage() {
                     </p>
                     <p className="text-xs text-stone-500">
                       {o.orderNumber} · {formatRelativeTime(o.createdAt)} ·{" "}
-                      <span className="capitalize">{o.status}</span>
+                      <span className="capitalize">
+                        {o.tracking ? deliveryLabel(o.tracking.status) : o.status}
+                      </span>
                     </p>
                   </div>
                   <p className="shrink-0 text-sm font-medium text-stone-900">

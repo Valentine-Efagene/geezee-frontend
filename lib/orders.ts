@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import type { Tracking } from "./delivery";
 
 export type OrderItem = {
   productName: string;
@@ -24,6 +25,9 @@ export type CustomerOrder = {
     line: string;
   } | null;
   items: OrderItem[];
+  pickup: boolean;
+  pickupAddress: string | null;
+  tracking: Tracking | null;
 };
 
 export function fetchMyOrders() {

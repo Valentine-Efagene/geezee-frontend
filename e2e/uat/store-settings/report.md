@@ -9,8 +9,8 @@ _Written by [`store-settings.spec.ts`](./store-settings.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (4 of 4 steps) |
-| **Date** | 2026-12-17 |
-| **Duration** | 1.7 s |
+| **Date** | 2026-12-23 |
+| **Duration** | 1.4 s |
 | **Command** | `npm run uat -- store-settings` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -38,7 +38,7 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Owner | Enters a WhatsApp number, email and Instagram link | ✅ | 0.6 s |
-| 2 | Shopper | Finds the new details on the contact page and the WhatsApp button | ✅ | 0.2 s |
-| 3 | Owner | Is stopped from saving a bad link, and told which field | ✅ | 0.3 s |
-| 4 | Owner | Removes the WhatsApp number and the button goes away | ✅ | 0.4 s |
+| 1 | Owner | Enters a WhatsApp number, email and Instagram link | ✅ | 0.5 s |
+| 2 | Shopper | Finds the new details on the contact page and the WhatsApp button | ✅ | 0.1 s |
+| 3 | Owner | Is stopped from saving a bad link, and told which field | ✅ | 0.2 s |
+| 4 | Owner | Removes the WhatsApp number and the button goes away | ✅ | 0.3 s |

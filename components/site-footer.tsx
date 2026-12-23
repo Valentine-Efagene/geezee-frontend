@@ -18,6 +18,7 @@ type FooterItem = { href: string; label: string; external?: boolean };
 const helpLinks: FooterItem[] = [
   { href: "/login", label: "Sign in" },
   { href: "/dashboard", label: "Your orders" },
+  { href: "/track", label: "Track order" },
   { href: "/contact", label: "Contact" },
   { href: "/about", label: "About" },
 ];

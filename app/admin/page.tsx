@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { SuggestedBadge } from "@/components/admin/suggested-badge";
 import { AdminDashboardSkeleton } from "@/components/ui/skeleton-layouts";
 import { PlainLink } from "@/components/ui/plain-link";
 import {
   fetchAdminDashboard,
   type AdminDashboard,
 } from "@/lib/admin-dashboard";
+import { deliveryLabel } from "@/lib/delivery";
 import { formatApiError } from "@/lib/api-error";
 import { formatLongDate, formatRelativeTime } from "@/lib/relative-time";
 import { formatNgn } from "@/lib/format";
@@ -79,9 +79,7 @@ export default function AdminOverviewPage() {
           </h1>
         </div>
         <p className="max-w-md text-right text-xs leading-relaxed text-stone-500">
-          Built from live orders, variant stock, and catalog data. Dashed{" "}
-          <span className="font-medium">Suggested</span> marks features not wired
-          yet.
+          Built from live orders, variant stock, and catalog data.
         </p>
       </header>
 
@@ -93,9 +91,8 @@ export default function AdminOverviewPage() {
         />
         <MetricCard
           label="To fulfil"
-          value="—"
-          hint="needs packed/shipped status"
-          suggested
+          value={String(data.toFulfil)}
+          hint="paid, not delivered or picked up"
         />
         <MetricCard
           label="Low stock"
@@ -130,10 +127,7 @@ export default function AdminOverviewPage() {
                     <th className="px-4 py-2 font-medium">Items</th>
                     <th className="px-4 py-2 font-medium">Total</th>
                     <th className="px-4 py-2 font-medium">Payment</th>
-                    <th className="px-4 py-2 font-medium">
-                      Packing
-                      <SuggestedBadge className="ml-1" />
-                    </th>
+                    <th className="px-4 py-2 font-medium">Delivery</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
@@ -172,7 +166,11 @@ export default function AdminOverviewPage() {
                           {formatNgn(o.totalKobo)}
                         </td>
                         <td className="px-4 py-3">{statusPill(o.status)}</td>
-                        <td className="px-4 py-3 text-xs text-stone-400">—</td>
+                        <td className="px-4 py-3 text-xs text-stone-600">
+                          {o.status === "paid"
+                            ? deliveryLabel(o.deliveryStatus)
+                            : "—"}
+                        </td>
                       </tr>
                     ))
                   )}
@@ -286,10 +284,7 @@ export default function AdminOverviewPage() {
               <QuickLink href="/admin/email-templates">
                 Edit order emails
               </QuickLink>
-              <li className="text-stone-400">
-                Mark order as shipped
-                <SuggestedBadge />
-              </li>
+              <QuickLink href="/admin/deliveries">Update deliveries</QuickLink>
               <li>
                 <Link
                   href="/admin/finance"
@@ -317,18 +312,15 @@ function MetricCard({
   label,
   value,
   hint,
-  suggested,
 }: {
   label: string;
   value: string;
   hint: string;
-  suggested?: boolean;
 }) {
   return (
     <div className="rounded-none border border-stone-200 bg-white p-4 shadow-sm shadow-stone-900/5">
       <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
         {label}
-        {suggested ? <SuggestedBadge className="ml-1" /> : null}
       </p>
       <p className="mt-2 font-serif text-2xl text-stone-900">{value}</p>
       <p className="mt-1 text-xs text-stone-600">{hint}</p>

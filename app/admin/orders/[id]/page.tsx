@@ -7,6 +7,7 @@ import { formatKobo } from "@/lib/admin-finance";
 import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
 import { formatApiError } from "@/lib/api-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
+import { DeliveryPanel } from "@/components/admin/delivery-panel";
 import { AdminOrderDetailSkeleton } from "@/components/ui/skeleton-layouts";
 import { PlainLink } from "@/components/ui/plain-link";
 
@@ -80,6 +81,9 @@ export default function AdminOrderDetailPage() {
         <p className="mt-2 text-stone-800">{order.customerName}</p>
         <p className="text-stone-600">{order.customerEmail}</p>
         <p className="text-stone-600">{order.customerPhone}</p>
+        {order.pickup ? (
+          <p className="mt-3 text-stone-700">Picking up from the shop</p>
+        ) : null}
         {order.delivery ? (
           <p className="mt-3 text-stone-700">
             {order.delivery.state}
@@ -93,6 +97,15 @@ export default function AdminOrderDetailPage() {
           </p>
         ) : null}
       </section>
+
+      {order.status === "paid" ? (
+        <DeliveryPanel
+          orderId={order.id}
+          pickup={order.pickup}
+          deliveryFeeKobo={order.deliveryFeeKobo}
+          initial={order.tracking}
+        />
+      ) : null}
 
       <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
         <h2 className="font-medium text-stone-900">Line items</h2>

@@ -9,8 +9,8 @@ _Written by [`guest-checkout.spec.ts`](./guest-checkout.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (12 of 12 steps) |
-| **Date** | 2026-12-17 |
-| **Duration** | 11.6 s |
+| **Date** | 2026-12-23 |
+| **Duration** | 10.8 s |
 | **Command** | `npm run uat -- guest-checkout` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -47,14 +47,14 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop with five in stock | ✅ | 0.0 s |
-| 2 | Shopper | Adds two to the bag and sees the subtotal | ✅ | 1.2 s |
-| 3 | Shopper | Tries to pay with an empty form and is taken to the first missing field | ✅ | 0.2 s |
-| 4 | Shopper | Sees delivery and the full amount on the pay button | ✅ | 1.6 s |
+| 2 | Shopper | Adds two to the bag and sees the subtotal | ✅ | 1.1 s |
+| 3 | Shopper | Tries to pay with an empty form and is taken to the first missing field | ✅ | 0.1 s |
+| 4 | Shopper | Sees delivery and the full amount on the pay button | ✅ | 1.7 s |
 | 5 | Shopper | Pays on Paystack and sees the order confirmed | ✅ | 0.3 s |
-| 6 | Shopper | Finds the bag empty after paying | ✅ | 0.1 s |
+| 6 | Shopper | Finds the bag empty after paying | ✅ | 0.0 s |
 | 7 | Shopper | Gets an email listing what they bought and where it is going | ✅ | 0.1 s |
 | 8 | Shopper | Opens the order on another device and is asked for the phone number | ✅ | 0.4 s |
-| 9 | Shopper | Buys the same thing again as a new order | ✅ | 3.6 s |
+| 9 | Shopper | Buys the same thing again as a new order | ✅ | 3.3 s |
 | 10 | Shopper | Cannot put more in the bag than the shop has | ✅ | 1.1 s |
 | 11 | Setup | Someone else buys one while both are in the bag | ✅ | 0.1 s |
-| 12 | Shopper | Is told why the order cannot go through | ✅ | 2.5 s |
+| 12 | Shopper | Is told why the order cannot go through | ✅ | 2.3 s |

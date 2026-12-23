@@ -59,6 +59,7 @@ export default function AdminSettingsPage() {
         facebookUrl: settings.facebookUrl,
         twitterUrl: settings.twitterUrl,
         businessAddress: settings.businessAddress,
+        pickupAddress: settings.pickupAddress,
         defaultDeliveryFeeKobo: settings.defaultDeliveryFeeKobo,
         geonamesUsername: settings.geonamesUsername,
       });
@@ -138,6 +139,21 @@ export default function AdminSettingsPage() {
             onChange={(e) => patch({ businessAddress: e.target.value })}
           />
         </label>
+        <div className="text-sm">
+          <label className="block">
+            <span className="text-stone-600">Pickup address</span>
+            <Textarea
+              className="mt-1"
+              rows={3}
+              aria-describedby="pickup-hint"
+              value={settings.pickupAddress ?? ""}
+              onChange={(e) => patch({ pickupAddress: e.target.value })}
+            />
+          </label>
+          <p id="pickup-hint" className="mt-1 text-xs text-stone-500">
+            Customers can choose free pickup at checkout while this is filled in.
+          </p>
+        </div>
         <label className="block text-sm">
           <span className="text-stone-600">Instagram URL</span>
           <Input

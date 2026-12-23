@@ -140,6 +140,22 @@ export function FinanceOrdersTableSkeleton() {
   );
 }
 
+export function DeliveriesSkeleton() {
+  return (
+    <LoadingSection label="Loading deliveries">
+      <div className="space-y-3">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="space-y-3 border border-stone-200 bg-white p-4">
+            <Skeleton className="h-4 w-40" />
+            <SkeletonText width="w-2/3" />
+            <SkeletonText width="w-1/2" />
+          </div>
+        ))}
+      </div>
+    </LoadingSection>
+  );
+}
+
 export function AdminOrderDetailSkeleton() {
   return (
     <LoadingSection label="Loading order">

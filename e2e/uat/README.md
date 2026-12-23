@@ -10,6 +10,7 @@ Each folder is one journey: the test, and the `report.md` it rewrites on every r
 | [Customer account](account/account.spec.ts) | [report](account/report.md) |
 | [Managing products](product-admin/product-admin.spec.ts) | [report](product-admin/report.md) |
 | [Orders and refunds](orders-refunds/orders-refunds.spec.ts) | [report](orders-refunds/report.md) |
+| [Delivery, pickup and tracking](delivery/delivery.spec.ts) | [report](delivery/report.md) |
 | [Waitlist](waitlist/waitlist.spec.ts) | [report](waitlist/report.md) |
 | [Store settings](store-settings/store-settings.spec.ts) | [report](store-settings/report.md) |
 

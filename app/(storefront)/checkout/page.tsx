@@ -37,6 +37,7 @@ import { focusFirstError } from "@/lib/focus-first-error";
 
 type Area = { stateCode: string; items: { name: string }[]; error?: string };
 type Totals = {
+  /** The bag, and whether it is delivered, that these are for. */
   bag: string;
   subtotalKobo: number;
   deliveryFeeKobo: number;
@@ -52,9 +53,10 @@ const STALE_ORDER = [
 export default function CheckoutPage() {
   const { lines } = useCart();
   const { session } = useAuth();
-  const bag = cartFingerprint(lines);
 
   const [deliveryFeeKobo, setDeliveryFeeKobo] = useState<number | null>(null);
+  const [pickupAddress, setPickupAddress] = useState<string | null>(null);
+  const [wantsPickup, setWantsPickup] = useState(false);
   const [states, setStates] = useState<GeoState[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -72,6 +74,8 @@ export default function CheckoutPage() {
   // The API's totals, once it has priced this bag.
   const [priced, setPriced] = useState<Totals | null>(null);
 
+  const pickup = wantsPickup && pickupAddress !== null;
+  const bag = `${pickup ? "pickup" : "delivery"}|${cartFingerprint(lines)}`;
   const name = typedName ?? session?.name ?? "";
   const email = typedEmail ?? session?.email ?? "";
   const cities = area?.stateCode === stateCode ? area.items : [];
@@ -83,6 +87,7 @@ export default function CheckoutPage() {
       .then(([settings, ng]) => {
         if (stale) return;
         setDeliveryFeeKobo(settings.defaultDeliveryFeeKobo);
+        setPickupAddress(settings.pickupAddress);
         setStates(ng.items);
       })
       .catch(() => {
@@ -134,15 +139,16 @@ export default function CheckoutPage() {
   }, []);
 
   const subtotal = cartSubtotalKobo(lines);
+  const feeKobo = pickup ? 0 : deliveryFeeKobo;
   const totals: Omit<Totals, "bag"> | null =
     priced?.bag === bag
       ? priced
-      : deliveryFeeKobo === null
+      : feeKobo === null
         ? null
         : {
             subtotalKobo: subtotal,
-            deliveryFeeKobo,
-            totalKobo: subtotal + deliveryFeeKobo,
+            deliveryFeeKobo: feeKobo,
+            totalKobo: subtotal + feeKobo,
           };
   const stateName =
     states.find((s) => s.code === stateCode)?.name ?? stateCode;
@@ -160,12 +166,15 @@ export default function CheckoutPage() {
       customerName: name.trim(),
       customerPhone: phone.trim(),
       customerEmail: email.trim(),
-      delivery: {
-        country: "Nigeria",
-        state: stateName,
-        city,
-        address: address.trim().replace(/\s*\n\s*/g, ", "),
-      },
+      pickup,
+      delivery: pickup
+        ? undefined
+        : {
+            country: "Nigeria",
+            state: stateName,
+            city,
+            address: address.trim().replace(/\s*\n\s*/g, ", "),
+          },
       lines: lines.map((l) => ({
         variantId: l.variantId,
         quantity: l.quantity,
@@ -203,9 +212,11 @@ export default function CheckoutPage() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "Enter a valid email";
     if (phone.replace(/\D/g, "").length < 10)
       next.phone = "Enter a valid phone number";
-    if (!stateCode) next.state = "Choose a state";
-    if (!city) next.city = "Choose an area";
-    if (!address.trim()) next.address = "Enter your street address";
+    if (!pickup) {
+      if (!stateCode) next.state = "Choose a state";
+      if (!city) next.city = "Choose an area";
+      if (!address.trim()) next.address = "Enter your street address";
+    }
     setFieldErrors(next);
     if (Object.keys(next).length > 0) {
       focusFirstError(next, "checkout-");
@@ -322,86 +333,130 @@ export default function CheckoutPage() {
               required
             />
           </Field>
-          <Field id="checkout-state" label="State" error={fieldErrors.state}>
-            <Select
-              name="state"
-              autoComplete="address-level1"
-              value={stateCode}
-              onValueChange={(v) => {
-                // The hidden native select reports "" while its options load.
-                if (!v) return;
-                setStateCode(v);
-                setCity("");
-                clearError("state");
-              }}
-              required
-            >
-              <SelectTrigger
-                id="checkout-state"
-                aria-required
-                {...invalidProps("checkout-state", fieldErrors.state)}
-              >
-                <SelectValue placeholder="Select state" />
-              </SelectTrigger>
-              <SelectContent>
-                {states.map((s) => (
-                  <SelectItem key={s.code} value={s.code}>
-                    {s.name}
-                  </SelectItem>
+          {pickupAddress ? (
+            <fieldset disabled={busy} className="text-sm">
+              <legend className="font-medium text-stone-800">
+                How would you like to get it?
+              </legend>
+              <div className="mt-1.5 grid grid-cols-2 gap-3">
+                {[
+                  { value: false, label: "Delivery" },
+                  { value: true, label: "Pickup" },
+                ].map((option) => (
+                  <label
+                    key={option.label}
+                    className="flex cursor-pointer items-center gap-2 border border-stone-200 bg-white px-3 py-2.5 has-checked:border-stone-900"
+                  >
+                    <input
+                      type="radio"
+                      name="fulfilment"
+                      className="accent-stone-900"
+                      checked={wantsPickup === option.value}
+                      onChange={() => {
+                        setWantsPickup(option.value);
+                        setError(null);
+                      }}
+                    />
+                    {option.label}
+                  </label>
                 ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field id="checkout-city" label="LGA / area" error={fieldErrors.city}>
-            <Select
-              name="city"
-              autoComplete="address-level2"
-              value={city}
-              onValueChange={(v) => {
-                if (!v) return;
-                setCity(v);
-                clearError("city");
-              }}
-              disabled={!stateCode || Boolean(citiesError)}
-              required
-            >
-              <SelectTrigger
-                id="checkout-city"
-                aria-required
-                {...invalidProps("checkout-city", fieldErrors.city)}
-              >
-                <SelectValue placeholder="Select area" />
-              </SelectTrigger>
-              <SelectContent>
-                {cities.map((c) => (
-                  <SelectItem key={c.name} value={c.name}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {citiesError ? (
-              <p className="mt-1.5 text-xs text-red-700" role="alert">
-                {citiesError}
+              </div>
+            </fieldset>
+          ) : null}
+          {pickup ? (
+            <div className="text-sm">
+              <p className="font-medium text-stone-800">Pick up from</p>
+              <p className="mt-1 whitespace-pre-line text-stone-700">
+                {pickupAddress}
               </p>
-            ) : null}
-          </Field>
-          <Field id="checkout-address" label="Street address" error={fieldErrors.address}>
-            <Textarea
-              id="checkout-address"
-              className="min-h-[4.5rem]"
-              rows={2}
-              name="address"
-              {...invalidProps("checkout-address", fieldErrors.address)}
-              value={address}
-              onChange={(e) => {
-                setAddress(e.target.value);
-                clearError("address");
-              }}
-              autoComplete="street-address"
-              required
-            />
-          </Field>
+              <p className="mt-1 text-xs text-stone-500">
+                We will email you when it is ready.
+              </p>
+            </div>
+          ) : (
+            <>
+              <Field id="checkout-state" label="State" error={fieldErrors.state}>
+                <Select
+                  name="state"
+                  autoComplete="address-level1"
+                  value={stateCode}
+                  onValueChange={(v) => {
+                    // The hidden native select reports "" while its options load.
+                    if (!v) return;
+                    setStateCode(v);
+                    setCity("");
+                    clearError("state");
+                  }}
+                  required
+                >
+                  <SelectTrigger
+                    id="checkout-state"
+                    aria-required
+                    {...invalidProps("checkout-state", fieldErrors.state)}
+                  >
+                    <SelectValue placeholder="Select state" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {states.map((s) => (
+                      <SelectItem key={s.code} value={s.code}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field id="checkout-city" label="LGA / area" error={fieldErrors.city}>
+                <Select
+                  name="city"
+                  autoComplete="address-level2"
+                  value={city}
+                  onValueChange={(v) => {
+                    if (!v) return;
+                    setCity(v);
+                    clearError("city");
+                  }}
+                  disabled={!stateCode || Boolean(citiesError)}
+                  required
+                >
+                  <SelectTrigger
+                    id="checkout-city"
+                    aria-required
+                    {...invalidProps("checkout-city", fieldErrors.city)}
+                  >
+                    <SelectValue placeholder="Select area" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cities.map((c) => (
+                      <SelectItem key={c.name} value={c.name}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {citiesError ? (
+                  <p className="mt-1.5 text-xs text-red-700" role="alert">
+                    {citiesError}
+                  </p>
+                ) : null}
+              </Field>
+              <Field id="checkout-address" label="Street address" error={fieldErrors.address}>
+                <Textarea
+                  id="checkout-address"
+                  className="min-h-[4.5rem]"
+                  rows={2}
+                  name="address"
+                  {...invalidProps("checkout-address", fieldErrors.address)}
+                  value={address}
+                  onChange={(e) => {
+                    setAddress(e.target.value);
+                    clearError("address");
+                  }}
+                  autoComplete="street-address"
+                  required
+                />
+              </Field>
+            </>
+          )}
         </div>
 
         <div className="mt-8 space-y-2 border-t border-stone-200 pt-6 text-sm">

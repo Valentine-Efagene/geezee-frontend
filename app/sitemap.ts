@@ -10,6 +10,7 @@ const STATIC_PATHS = [
   "/shop",
   "/about",
   "/contact",
+  "/track",
   "/cancellations",
   "/policies",
   ...POLICIES.map((policy) => `/policies/${policy.slug}`),

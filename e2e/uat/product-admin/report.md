@@ -9,8 +9,8 @@ _Written by [`product-admin.spec.ts`](./product-admin.spec.ts) on every run. Do 
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (12 of 12 steps) |
-| **Date** | 2026-12-17 |
-| **Duration** | 9.7 s |
+| **Date** | 2026-12-23 |
+| **Duration** | 7.3 s |
 | **Command** | `npm run uat -- product-admin` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -48,13 +48,13 @@ flowchart TD
 | --- | --- | ---- | ------ | ---- |
 | 1 | Owner | Signs in and starts a new product | ✅ | 0.5 s |
 | 2 | Owner | Fills in the basics and sees the address shoppers will use | ✅ | 0.5 s |
-| 3 | Owner | Uploads a photo | ✅ | 0.5 s |
+| 3 | Owner | Uploads a photo | ✅ | 0.2 s |
 | 4 | Owner | Sets lengths, price and stock, then publishes | ✅ | 0.3 s |
-| 5 | Shopper | Finds it by its colour and puts it in the bag | ✅ | 0.4 s |
+| 5 | Shopper | Finds it by its colour and puts it in the bag | ✅ | 0.3 s |
 | 6 | Owner | Raises the price while the shopper still has it in the bag | ✅ | 0.4 s |
-| 7 | Shopper | Is told about the new price before paying it | ✅ | 2.1 s |
-| 8 | Owner | Edits it after the sale and clears the description | ✅ | 0.6 s |
-| 9 | Owner | Takes it off sale without losing the prices | ✅ | 3.2 s |
+| 7 | Shopper | Is told about the new price before paying it | ✅ | 2.2 s |
+| 8 | Owner | Edits it after the sale and clears the description | ✅ | 0.4 s |
+| 9 | Owner | Takes it off sale without losing the prices | ✅ | 1.6 s |
 | 10 | Owner | Is told why a product that has sold cannot be deleted | ✅ | 0.2 s |
 | 11 | Setup | Add a product listed by mistake | ✅ | 0.0 s |
-| 12 | Owner | Deletes the mistake and it leaves the shop at once | ✅ | 0.5 s |
+| 12 | Owner | Deletes the mistake and it leaves the shop at once | ✅ | 0.4 s |

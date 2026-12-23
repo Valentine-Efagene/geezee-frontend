@@ -3,6 +3,7 @@ import { apiFetch, publicApiFetch } from "@/lib/api";
 export type AdminShopSettings = {
   defaultDeliveryFeeKobo: number;
   geonamesUsername: string | null;
+  pickupAddress: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
   whatsappNumber: string | null;
@@ -71,6 +72,7 @@ export function normalizeAdminShopSettings(raw: unknown): AdminShopSettings {
   return {
     defaultDeliveryFeeKobo,
     geonamesUsername: readNullableString(o, "geonamesUsername", "geonames_username"),
+    pickupAddress: readNullableString(o, "pickupAddress", "pickup_address"),
     contactEmail: readNullableString(o, "contactEmail", "contact_email"),
     contactPhone: readNullableString(o, "contactPhone", "contact_phone"),
     whatsappNumber,

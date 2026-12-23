@@ -1,51 +1,71 @@
-import { SuggestedBadge } from "@/components/admin/suggested-badge";
 import { cn } from "@/lib/cn";
+import type { DeliveryStatus, Tracking } from "@/lib/delivery";
 
-const STEPS = [
-  { key: "placed", label: "Placed" },
-  { key: "paid", label: "Paid" },
-  { key: "preparing", label: "Preparing", suggested: true },
-  { key: "shipped", label: "Shipped", suggested: true },
-  { key: "delivered", label: "Delivered", suggested: true },
-] as const;
+const DELIVERY_STEPS = [
+  "Placed",
+  "Paid",
+  "Preparing",
+  "Shipped",
+  "Out for delivery",
+  "Delivered",
+];
+const PICKUP_STEPS = [
+  "Placed",
+  "Paid",
+  "Preparing",
+  "Ready for pickup",
+  "Picked up",
+];
+
+/** How far along its own list each status is. */
+const STEP: Record<DeliveryStatus, number> = {
+  preparing: 2,
+  shipped: 3,
+  // The rider still has it, so it goes back to waiting for another try.
+  failed: 3,
+  out_for_delivery: 4,
+  delivered: 5,
+  ready_for_pickup: 3,
+  picked_up: 4,
+};
 
 export function OrderProgress({
   status,
+  pickup,
+  tracking,
 }: {
   status: "placed" | "paid" | "cancelled";
+  pickup: boolean;
+  tracking: Tracking | null;
 }) {
-  let activeThrough = 0;
-  if (status === "placed") activeThrough = 0;
-  else if (status === "paid") activeThrough = 1;
-  else activeThrough = 0;
+  const steps = pickup ? PICKUP_STEPS : DELIVERY_STEPS;
+  const doneThrough =
+    status !== "paid" ? 0 : tracking ? STEP[tracking.status] : 1;
 
   return (
     <ol className="flex flex-wrap gap-x-2 gap-y-3 sm:gap-x-0">
-      {STEPS.map((step, i) => {
-        const done = activeThrough >= 0 && i <= activeThrough;
-        const current = activeThrough >= 0 && i === activeThrough + 1;
+      {steps.map((label, i) => {
+        const done = i <= doneThrough;
         return (
           <li
-            key={step.key}
+            key={label}
             className={cn(
               "flex min-w-[4.5rem] flex-1 flex-col items-start sm:items-center",
-              i < STEPS.length - 1 && "sm:border-r sm:border-stone-200",
+              i < steps.length - 1 && "sm:border-r sm:border-stone-200",
             )}
+            aria-current={i === doneThrough ? "step" : undefined}
           >
             <span
               className={cn(
-                "text-[10px] font-medium uppercase tracking-wide",
+                "text-[10px] font-medium uppercase tracking-wide sm:text-center",
                 done
                   ? "text-stone-900"
-                  : current
+                  : i === doneThrough + 1
                     ? "text-stone-700"
                     : "text-stone-400",
               )}
             >
-              {step.label}
-              {"suggested" in step && step.suggested ? (
-                <SuggestedBadge className="ml-0 mt-1 hidden sm:inline-flex" />
-              ) : null}
+              {label}
             </span>
             <span
               className={cn(
@@ -54,7 +74,7 @@ export function OrderProgress({
               )}
             />
             <span className="mt-1 text-[10px] text-stone-500">
-              {done ? "Done" : "suggested" in step && step.suggested ? "Soon" : "Pending"}
+              {done ? "Done" : "Pending"}
             </span>
           </li>
         );

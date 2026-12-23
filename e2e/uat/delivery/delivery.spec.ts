@@ -1,0 +1,212 @@
+import { expect, type Page } from "@playwright/test";
+import { uatJourney } from "../support/journey";
+import {
+  addToBag, ADDRESS, choose, fillCheckout, openInbox, payButton, seedProduct, signInAsOwner,
+} from "../support/world";
+
+let shopper: Page;
+const COLLECTOR = { name: "Bola Ade", email: "bola@example.test", phone: "08035556666" };
+
+const track = async (page: Page, phone: string) => {
+  await page.getByLabel("Phone used at checkout").fill(phone);
+  await page.getByRole("button", { name: "Track order" }).click();
+};
+const order = (page: Page) => page.getByRole("region", { name: /^Order / });
+
+uatJourney(
+  {
+    folder: __dirname,
+    title: "Delivery, pickup and tracking",
+    purpose: "The owner records who is delivering an order and how far it has got, and the shopper can follow it or collect it instead.",
+  },
+  [
+    {
+      actor: "Setup",
+      title: "Put one wig in the shop",
+      run: () => seedProduct("amber-wave", "Amber Wave", { variants: [{ length: "18", naira: 90_000, stock: 5 }] }),
+    },
+    {
+      actor: "Shopper",
+      title: "Buys it and opens tracking from the confirmation",
+      run: async ({ newVisitor }) => {
+        shopper = await newVisitor();
+        await addToBag(shopper, "amber-wave");
+        await shopper.getByRole("dialog", { name: /Your bag/ }).getByRole("button", { name: /Checkout/ }).click();
+        await fillCheckout(shopper);
+        await payButton(shopper).click();
+        await shopper.getByRole("button", { name: "Pay with a good card" }).click();
+        await expect(shopper.getByText("Order confirmed")).toBeVisible();
+        await shopper.getByRole("main").getByRole("link", { name: "Track order" }).click();
+        await expect(shopper.getByLabel("Order number")).toHaveValue(/^[0-9A-F]{8}$/);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Is refused with the wrong phone, then sees the order is paid",
+      run: async () => {
+        await track(shopper, "08039999999");
+        await expect(shopper.getByText(/could not find this order/)).toBeVisible();
+        await track(shopper, ADDRESS.phone);
+        await expect(order(shopper).getByText(/Amber Wave/)).toBeVisible();
+        await expect(order(shopper).locator("[aria-current=step]")).toContainText("Paid");
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Finds the order under Deliveries",
+      run: async ({ page }) => {
+        await signInAsOwner(page);
+        await page.getByRole("link", { name: "Deliveries", exact: true }).click();
+        const row = page.getByRole("listitem").filter({ hasText: ADDRESS.name });
+        await expect(row).toContainText("Not started");
+        await expect(row).toContainText(ADDRESS.street);
+        await row.getByRole("link", { name: "Update delivery" }).click();
+        await expect(page.getByRole("heading", { name: "Delivery" })).toBeVisible();
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Cannot send it out without a rider",
+      run: async ({ page }) => {
+        await choose(page, "Status", "Out for delivery");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByText("Add the rider's name and phone number first")).toBeVisible();
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Enters the rider and sends it out",
+      run: async ({ page }) => {
+        await page.getByLabel("Rider name").fill("Musa Bello");
+        await page.getByLabel("Rider phone").fill("08029998888");
+        await page.getByLabel("Note to customer (optional)").fill("Arriving by 4pm");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByText("Saved and customer emailed")).toBeVisible();
+        await page.reload();
+        await expect(page.getByLabel("Rider name")).toHaveValue("Musa Bello");
+        await expect(page.getByLabel("Status", { exact: true })).toContainText("Out for delivery");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Gets the rider's number by email and on the tracking page",
+      run: async () => {
+        const mail = await openInbox(shopper.context(), ADDRESS.email, /out for delivery/);
+        await expect(mail.getByText(/Musa Bello, \+2348029998888/)).toBeVisible();
+        await mail.getByRole("link", { name: "Track your order" }).click();
+        await track(mail, ADDRESS.phone);
+        await expect(order(mail).locator("[aria-current=step]")).toContainText("Out for delivery");
+        await expect(order(mail).getByRole("link", { name: "+2348029998888" })).toBeVisible();
+        await expect(order(mail).getByText("Arriving by 4pm")).toBeVisible();
+        await mail.close();
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Marks it delivered, and it moves to the Done list",
+      run: async ({ page }) => {
+        await choose(page, "Status", "Delivered");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByText("Saved and customer emailed")).toBeVisible();
+        await page.getByRole("link", { name: "Deliveries", exact: true }).click();
+        await expect(page.getByText("Nothing to do.")).toBeVisible();
+        await page.getByRole("button", { name: "Done", exact: true }).click();
+        await expect(page.getByRole("listitem").filter({ hasText: ADDRESS.name })).toContainText("Musa Bello");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Sees it was delivered, without the rider's number",
+      run: async () => {
+        await track(shopper, ADDRESS.phone);
+        await expect(order(shopper).locator("[aria-current=step]")).toContainText("Delivered");
+        await expect(order(shopper).getByText("+2348029998888")).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Is not offered pickup while the shop has no pickup address",
+      run: async ({ newVisitor }) => {
+        shopper = await newVisitor();
+        await addToBag(shopper, "amber-wave");
+        await shopper.getByRole("dialog", { name: /Your bag/ }).getByRole("button", { name: /Checkout/ }).click();
+        await expect(shopper.getByRole("button", { name: /^Pay ₦93,500/ })).toBeVisible();
+        await expect(shopper.getByLabel("Pickup")).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Adds a pickup address in settings",
+      run: async ({ page }) => {
+        await page.goto("/admin/settings");
+        await page.getByLabel("Pickup address").fill("5 Allen Avenue, Ikeja");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Settings saved")).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Goes to pay for delivery, comes back, and switches to free pickup",
+      run: async () => {
+        await shopper.reload();
+        await fillCheckout(shopper, COLLECTOR);
+        await payButton(shopper).click();
+        await expect(shopper.getByRole("heading", { name: "Pay ₦93,500" })).toBeVisible();
+        await shopper.goto("/checkout");
+        await shopper.getByLabel("Pickup").check();
+        await expect(shopper.getByText("5 Allen Avenue, Ikeja")).toBeVisible();
+        await expect(shopper.getByLabel("Street address")).toHaveCount(0);
+        await shopper.getByLabel("Full name").fill(COLLECTOR.name);
+        await shopper.getByLabel("Email").fill(COLLECTOR.email);
+        await shopper.getByLabel("Phone (WhatsApp)").fill(COLLECTOR.phone);
+        await shopper.mouse.move(0, 0);
+        await shopper.getByRole("button", { name: /^Pay ₦90,000/ }).click();
+        await expect(shopper.getByRole("heading", { name: "Pay ₦90,000" })).toBeVisible();
+        await shopper.getByRole("button", { name: "Pay with a good card" }).click();
+        await expect(shopper.getByText("Order confirmed")).toBeVisible();
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Sees it is a pickup and marks it ready, with no rider to fill in",
+      run: async ({ page }) => {
+        await page.goto("/admin/deliveries");
+        const row = page.getByRole("listitem").filter({ hasText: COLLECTOR.name });
+        await expect(row).toContainText("Pickup");
+        await row.getByRole("link", { name: "Update pickup" }).click();
+        await expect(page.getByRole("heading", { name: "Pickup" })).toBeVisible();
+        await expect(page.getByLabel("Rider name")).toHaveCount(0);
+        await page.getByLabel("Status", { exact: true }).click();
+        await expect(page.getByRole("option")).toHaveText(["Preparing", "Ready for pickup", "Picked up"]);
+        await page.getByRole("option", { name: "Ready for pickup" }).click();
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByText("Saved and customer emailed")).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Is told by email and on the tracking page where to collect it",
+      run: async () => {
+        const mail = await openInbox(shopper.context(), COLLECTOR.email, /ready for pickup/);
+        await expect(mail.getByText("Pick up from: 5 Allen Avenue, Ikeja")).toBeVisible();
+        await mail.getByRole("link", { name: "Track your order" }).click();
+        await track(mail, COLLECTOR.phone);
+        await expect(order(mail).locator("[aria-current=step]")).toContainText("Ready for pickup");
+        await expect(order(mail).getByText("5 Allen Avenue, Ikeja")).toBeVisible();
+        await mail.close();
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Marks it picked up, and nothing is left to do",
+      run: async ({ page }) => {
+        await choose(page, "Status", "Picked up");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByLabel("Status", { exact: true })).toContainText("Picked up");
+        await expect(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
+        await page.getByRole("link", { name: "Deliveries", exact: true }).click();
+        await expect(page.getByText("Nothing to do.")).toBeVisible();
+      },
+    },
+  ],
+);
