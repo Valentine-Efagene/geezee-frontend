@@ -20,12 +20,12 @@ export const POLICIES: PolicyDoc[] = [
     title: "Shipping & delivery",
     summary:
       "How we deliver across Nigeria, typical timelines, and what happens after you pay.",
-    updated: UPDATED,
+    updated: "2026-12-25",
     sections: [
       {
         title: "Where we deliver",
         paragraphs: [
-          "We deliver to addresses across Nigeria. Delivery fees depend on your state and local government area (LGA) and are shown at checkout before you pay.",
+          "We deliver to addresses across Nigeria. The delivery fee for your state is shown at checkout before you pay.",
         ],
       },
       {
@@ -48,7 +48,7 @@ export const POLICIES: PolicyDoc[] = [
       {
         title: "Pickup in Lagos",
         paragraphs: [
-          "Local pickup may be available for some orders. If pickup is offered at checkout or confirmed by our team, we will share the location and collection windows by phone or email.",
+          "When pickup is available, you can choose it at checkout for free. The pickup address is shown there before you pay, and we will email you when your order is ready to collect.",
         ],
       },
       {
@@ -175,7 +175,7 @@ export const POLICIES: PolicyDoc[] = [
     slug: "terms",
     title: "Terms of service",
     summary:
-      "Rules for using geezee.ng, placing orders, and what to expect from us.",
+      "Rules for using this website, placing orders, and what to expect from us.",
     updated: UPDATED,
     sections: [
       {
