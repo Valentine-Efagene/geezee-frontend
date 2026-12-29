@@ -27,6 +27,24 @@ const nextConfig: NextConfig = {
   ...(bakedSiteUrl
     ? { env: { NEXT_PUBLIC_SITE_URL: bakedSiteUrl } }
     : {}),
+  // Only for UAT, to report which source lines ran.
+  productionBrowserSourceMaps: process.env.UAT_SOURCE_MAPS === "1",
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Other sites cannot show the shop or dashboard in a frame.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          // Browsers ignore this over plain HTTP, so local development is unaffected.
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useReturnFocus } from "@/lib/use-return-focus";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -149,7 +151,7 @@ function FilterMenu({
         onClick={() => setOpen((v) => !v)}
       >
         {label}
-        <ChevronDown className="text-stone-400" />
+        <ChevronDown className="text-stone-500" />
       </button>
       {open ? (
         <div
@@ -227,30 +229,23 @@ function FilterSheet({
   onApply: () => void;
   onClear: () => void;
 }) {
-  if (!open) return null;
-
+  const returnFocus = useReturnFocus();
   const set = (patch: Partial<FilterState>) =>
     onDraftChange({ ...draft, ...patch });
 
   return (
-    <div
-      id="shop-filter-sheet"
-      className="fixed inset-0 z-50 lg:hidden"
-      role="dialog"
-      aria-modal
-      aria-labelledby="shop-filter-sheet-title"
-    >
-      <button
-        type="button"
-        className="absolute inset-0 bg-stone-900/20"
-        aria-label="Close filters"
-        onClick={onClose}
-      />
-      <div className="relative flex h-full max-h-[100dvh] flex-col bg-background px-4 pb-6 pt-4">
+    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Content
+          id="shop-filter-sheet"
+          aria-describedby={undefined}
+          {...returnFocus}
+          className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-background px-4 pb-6 pt-4 focus:outline-none lg:hidden"
+        >
         <div className="flex items-center justify-between">
-          <h2 id="shop-filter-sheet-title" className="font-serif text-2xl text-stone-900">
+          <Dialog.Title className="font-serif text-2xl text-stone-900">
             Filter
-          </h2>
+          </Dialog.Title>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Close
           </Button>
@@ -362,8 +357,9 @@ function FilterSheet({
             Show pieces
           </Button>
         </div>
-      </div>
-    </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 

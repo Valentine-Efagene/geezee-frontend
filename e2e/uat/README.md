@@ -13,6 +13,23 @@ Each folder is one journey: the test, and the `report.md` it rewrites on every r
 | [Delivery, pickup and tracking](delivery/delivery.spec.ts) | [report](delivery/report.md) |
 | [Waitlist](waitlist/waitlist.spec.ts) | [report](waitlist/report.md) |
 | [Store settings](store-settings/store-settings.spec.ts) | [report](store-settings/report.md) |
+| [Home page, bag and menus](bag-and-menus/bag-and-menus.spec.ts) | [report](bag-and-menus/report.md) |
+| [Help while signing up](sign-up-help/sign-up-help.spec.ts) | [report](sign-up-help/report.md) |
+| [Product photos](product-photos/product-photos.spec.ts) | [report](product-photos/report.md) |
+| [When the owner makes a mistake](owner-mistakes/owner-mistakes.spec.ts) | [report](owner-mistakes/report.md) |
+| [Finance](finance/finance.spec.ts) | [report](finance/report.md) |
+| [Email and document wording](templates/templates.spec.ts) | [report](templates/report.md) |
+| [When the shop's server is down](outage/outage.spec.ts) | [report](outage/report.md) |
+| [Search engines, sharing and browser safety](launch-checks/launch-checks.spec.ts) | [report](launch-checks/report.md) |
+| [Usability: every shop screen](usability-shop-screens/usability-shop-screens.spec.ts) | [report](usability-shop-screens/report.md) |
+| [Usability: every dashboard screen](usability-owner-screens/usability-owner-screens.spec.ts) | [report](usability-owner-screens/report.md) |
+| [Usability: keyboard only](usability-keyboard/usability-keyboard.spec.ts) | [report](usability-keyboard/report.md) |
+| [Usability: on a phone](usability-phone/usability-phone.spec.ts) | [report](usability-phone/report.md) |
+| [Usability: speed and comfort](usability-speed/usability-speed.spec.ts) | [report](usability-speed/report.md) |
+
+- [Coverage](coverage.md): screens, actions and code that the last full run reached
+- [Feature check](features.md): what an online shop needs, what this one has and what is missing
+- [Usability sessions](usability-sessions.md): a script for trying the shop with real people
 
 ## Run
 
@@ -52,8 +69,12 @@ UAT_REUSE_STACK=1 npm run uat -- account
 
 - [`stack.ts`](support/stack.ts) starts a throwaway Postgres (port 55436), the real API (30012), a production build of
   this site in `.next/uat` (3105), and stand-ins for Paystack, email and photo storage (30098). It removes them
-  afterwards. Your dev database and normal build are not touched.
+  afterwards. Three of these run side by side, each on its own ports; set `UAT_WORKERS=1` for one at a time. Your dev database and normal build are not touched.
 - The stand-in Paystack has a page with a good card, a declined card and a payment whose webhook never arrives. It signs its webhooks and refuses a reused reference.
+- [`usability.ts`](support/usability.ts) holds the usability checks: WCAG 2.2 AA through axe, no sideways scrolling down to
+  320px, 16px fields on phones, one heading, plain words and no browser errors.
+- [`coverage.ts`](support/coverage.ts) notes each screen opened and each API request the site makes. A full run fails if
+  any screen or action is missed. A new endpoint that needs no screen is listed there with the reason.
 - Steps run in order and share a browser. A failure does not stop later steps, so one early failure can cause several.
 - The API's real limits apply: 5 sign-ins per account in 15 minutes, and 10 sign-ups an hour. A normal run stays inside
   them. With a stack left open, or `--repeat-each`, you will hit them and see "Too many attempts": restart the stack.

@@ -14,11 +14,11 @@ export function orderNumberFromUuid(id: string): string {
 export function journalKindLabel(kind: string): string {
   switch (kind) {
     case "order_payment":
-      return "order_payment";
+      return "Payment";
     case "order_refund":
-      return "order_refund";
+      return "Refund";
     case "paystack_settlement":
-      return "paystack_settlement";
+      return "Paystack payout";
     default:
       return kind;
   }
@@ -41,9 +41,9 @@ export function journalActivityTitle(entry: JournalEntry): string {
       : "Manual refund";
   }
   if (entry.kind === "paystack_settlement") {
-    return "Paystack settlement synced";
+    return "Paystack payout to bank";
   }
-  return `${entry.kind} — ${entry.reference}`;
+  return `${journalKindLabel(entry.kind)} — ${entry.reference}`;
 }
 
 export function journalActivityAmountKobo(entry: JournalEntry): number {

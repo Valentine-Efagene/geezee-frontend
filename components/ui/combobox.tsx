@@ -68,14 +68,14 @@ export function Combobox({
           aria-controls={listId}
           className={cn(
             authControlClassName,
-            "flex h-[42px] w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm",
-            !selected && "text-stone-400",
+            "flex h-[42px] w-full items-center justify-between gap-2 px-3 py-2 text-left",
+            !selected && "text-stone-500",
             className,
           )}
           onClick={() => !disabled && setOpen((o) => !o)}
         >
           <span className="truncate">{selected?.label ?? placeholder}</span>
-          <Chevron className="size-4 shrink-0 text-stone-400" />
+          <Chevron className="size-4 shrink-0 text-stone-500" />
         </button>
       </PopoverAnchor>
       <PopoverContent

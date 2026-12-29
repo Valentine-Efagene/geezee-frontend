@@ -71,7 +71,7 @@ export function ProductCard({
         <p className="mt-1 text-sm text-stone-500">
           {product.texture} · {product.colour}
         </p>
-        <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           {product.comingSoon ? (
             <p className="text-sm text-stone-600">Coming soon</p>
           ) : product.priceKobo > 0 ? (

@@ -1,7 +1,15 @@
 import { apiFetch, publicApiFetch } from "@/lib/api";
 
+/** `feeKobo` is null when the state uses the default fee. */
+export type StateDeliveryFee = {
+  code: string;
+  name: string;
+  feeKobo: number | null;
+};
+
 export type AdminShopSettings = {
   defaultDeliveryFeeKobo: number;
+  stateDeliveryFees: StateDeliveryFee[];
   geonamesUsername: string | null;
   pickupAddress: string | null;
   contactEmail: string | null;
@@ -71,6 +79,9 @@ export function normalizeAdminShopSettings(raw: unknown): AdminShopSettings {
 
   return {
     defaultDeliveryFeeKobo,
+    stateDeliveryFees: Array.isArray(o.stateDeliveryFees)
+      ? (o.stateDeliveryFees as StateDeliveryFee[])
+      : [],
     geonamesUsername: readNullableString(o, "geonamesUsername", "geonames_username"),
     pickupAddress: readNullableString(o, "pickupAddress", "pickup_address"),
     contactEmail: readNullableString(o, "contactEmail", "contact_email"),
@@ -171,7 +182,12 @@ export async function getAdminShopSettings(): Promise<AdminShopSettings> {
 }
 
 export function updateAdminShopSettings(
-  body: Partial<Omit<AdminShopSettings, "whatsappUrl" | "updatedAt">>,
+  body: Partial<
+    Omit<
+      AdminShopSettings,
+      "whatsappUrl" | "updatedAt" | "stateDeliveryFees"
+    > & { stateDeliveryFees: Omit<StateDeliveryFee, "name">[] }
+  >,
 ) {
   return apiFetch<unknown>("/admin/settings", {
     method: "PATCH",

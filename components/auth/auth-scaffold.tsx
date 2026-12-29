@@ -19,7 +19,7 @@ export function AuthScaffold({
   return (
     <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
       {kicker ? (
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-400">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-500">
           {kicker}
         </p>
       ) : null}

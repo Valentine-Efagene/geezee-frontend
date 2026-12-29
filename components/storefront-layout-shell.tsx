@@ -8,6 +8,7 @@ import { BagDrawer } from "@/components/bag/bag-drawer";
 import { SearchProvider } from "@/components/search/search-provider";
 import { SiteHeader } from "@/components/site-header";
 import { StorefrontChromeProvider } from "@/components/storefront-chrome-context";
+import { SkipLink } from "@/components/skip-link";
 import { StorefrontMain } from "@/components/storefront-main";
 import { StickyStorefrontChrome } from "@/components/sticky-storefront-chrome";
 import { isAuthPath } from "@/lib/auth-routes";
@@ -31,6 +32,7 @@ export function StorefrontLayoutShell({
           </StorefrontMain>
         ) : (
           <>
+            <SkipLink />
             <StickyStorefrontChrome>
               <AnnouncementBar />
               <SiteHeader />

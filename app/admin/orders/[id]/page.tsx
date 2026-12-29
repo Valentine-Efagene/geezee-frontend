@@ -1,5 +1,6 @@
 "use client";
 
+import { JournalEntryBlock } from "@/components/admin/finance/journal-entry-block";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -197,24 +198,8 @@ export default function AdminOrderDetailPage() {
             <li className="text-sm text-stone-500">No journal entries yet.</li>
           ) : (
             order.journal.map((entry) => (
-              <li
-                key={entry.id}
-                className="rounded-none border border-stone-200 bg-white p-4 text-sm"
-              >
-                <p className="font-medium text-stone-900">
-                  {entry.kind} — {entry.reference}
-                </p>
-                <p className="text-stone-500">
-                  {formatLagosDateTime(entry.postedAt)}
-                </p>
-                <ul className="mt-2 space-y-1 overflow-x-auto font-mono text-xs break-all text-stone-700">
-                  {entry.lines.map((line, i) => (
-                    <li key={i}>
-                      {line.accountCode} Dr {line.debitKobo} / Cr{" "}
-                      {line.creditKobo}
-                    </li>
-                  ))}
-                </ul>
+              <li key={entry.id}>
+                <JournalEntryBlock entry={entry} />
               </li>
             ))
           )}

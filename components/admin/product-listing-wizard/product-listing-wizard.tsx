@@ -228,7 +228,7 @@ export function ProductListingWizard({
     const next: Record<string, string> = {};
     if (!nameValid) next.name = "Name must be at least 2 characters";
     if (colourMissing) next.colour = "Choose a colour";
-    if (!slugValid) next.slug = "Slug must be lowercase letters, numbers, and hyphens";
+    if (!slugValid) next.slug = "Use only small letters, numbers and hyphens";
     if (!collectionSlug) next.collection = "Choose a collection";
     if (descriptionMissing) {
       next.description = "Description is required for coming soon";
@@ -517,7 +517,7 @@ export function ProductListingWizard({
           {step === 2 ? (
             <div className="space-y-4">
               {fieldErrors.photos ? (
-                <p className="text-sm text-red-600" role="alert">
+                <p className="text-sm text-red-700" role="alert">
                   {fieldErrors.photos}
                 </p>
               ) : null}
@@ -631,7 +631,7 @@ export function ProductListingWizard({
               </button>
             ) : null}
             {footerIssue ? (
-              <span className="text-red-600" role="status">
+              <span className="text-red-700" role="status">
                 {footerIssue}
               </span>
             ) : step === 4 ? (

@@ -25,9 +25,9 @@ import { FinanceJournalListSkeleton } from "@/components/ui/skeleton-layouts";
 
 const KINDS = [
   { value: "", label: "All types" },
-  { value: "order_payment", label: "order_payment" },
-  { value: "order_refund", label: "order_refund" },
-  { value: "paystack_settlement", label: "paystack_settlement" },
+  { value: "order_payment", label: "Payments" },
+  { value: "order_refund", label: "Refunds" },
+  { value: "paystack_settlement", label: "Paystack payouts" },
 ] as const;
 
 export default function FinanceJournalPage() {

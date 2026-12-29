@@ -17,12 +17,6 @@ export type ProductListItem = {
   inStock: boolean;
 };
 
-export type CollectionListItem = {
-  slug: string;
-  name: string;
-  description: string | null;
-};
-
 export type ProductDetail = {
   id: string;
   slug: string;
@@ -97,10 +91,6 @@ export function getProduct(slug: string) {
     "catalog",
     `product-${slug}`,
   ]);
-}
-
-export function listCollections() {
-  return catalogGet<CollectionListItem[]>("/collections");
 }
 
 export async function fetchPublishedProductSlugs(): Promise<string[]> {

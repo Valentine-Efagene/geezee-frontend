@@ -69,6 +69,7 @@ export type CreateProductInput = {
     density?: string;
     priceKobo: number;
     stock?: number;
+    expectedStock?: number;
     isDefault?: boolean;
   }[];
 };

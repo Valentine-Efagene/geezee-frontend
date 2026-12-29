@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { NumberField } from "@/components/ui/number-field";
 import { EmptyState } from "@/components/empty-state";
 import { cartSubtotalKobo } from "@/lib/cart";
+import { cn } from "@/lib/cn";
 type Props = {
   /** Compact layout for the sidesheet header area */
   variant?: "drawer" | "page";
@@ -26,7 +27,10 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
     return (
       <EmptyState
         compact={false}
-        className="flex-1 px-6"
+        framed={variant === "page"}
+        className={cn(
+          variant === "page" ? "mt-8" : "flex-1 px-6",
+        )}
         title="Your bag is empty"
         description="Find something you love in the collection."
         action={{
@@ -105,7 +109,7 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
               >
                 {line.variantLabel}
               </p>
-              <div className="mt-3 flex items-center justify-between">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <NumberField
                   variant="plain"
                   size="sm"

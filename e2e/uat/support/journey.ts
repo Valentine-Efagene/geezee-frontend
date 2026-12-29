@@ -1,7 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test, type BrowserContext, type Page } from "@playwright/test";
-import { prepareContext, resetShop } from "./world";
+import { watchContext } from "./coverage";
+import { prepareContext, resetShop, urls } from "./world";
 
 /** Who acts. "Setup" steps prepare data and may use the API; shoppers and owners only use what is on screen. */
 export type Actor = "Shopper" | "Owner" | "Setup";
@@ -17,9 +18,11 @@ export function uatJourney(meta: { folder: string; title: string; purpose: strin
   test(meta.title, async ({ browser }, testInfo) => {
     const outcomes: Outcome[] = [];
     const contexts: BrowserContext[] = [];
+    const watched: { finish: () => Promise<void> }[] = [];
     const newContext = async () => {
-      const context = await browser.newContext(testInfo.project.use);
+      const context = await browser.newContext({ ...testInfo.project.use, baseURL: urls.web });
       await prepareContext(context);
+      watched.push(watchContext(context));
       contexts.push(context);
       return context;
     };
@@ -41,6 +44,7 @@ export function uatJourney(meta: { folder: string; title: string; purpose: strin
       }
     } finally {
       writeFileSync(join(meta.folder, "report.md"), report(meta, steps, outcomes, Date.now() - started));
+      for (const context of watched) await context.finish();
       for (const context of contexts) await context.close();
     }
     const failed = outcomes.flatMap((o, i) => (o.ok ? [] : [`${i + 1}. ${steps[i].title}\n   ${o.error}`]));
@@ -50,7 +54,7 @@ export function uatJourney(meta: { folder: string; title: string; purpose: strin
 
 function firstLines(error: unknown) {
   const text = (error instanceof Error ? error.message : String(error)).replace(/\u001b\[[0-9;]*m/g, "");
-  return text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 5).join(" ").slice(0, 320);
+  return text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 60).join(" ").slice(0, Number(process.env.UAT_ERROR_LENGTH ?? 600));
 }
 
 const seconds = (millis: number) => `${(millis / 1000).toFixed(1)} s`;

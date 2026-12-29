@@ -118,7 +118,7 @@ export default function AdminDocumentTemplatesPage() {
         Receipts and printable HTML. CSS is scoped to the preview document.
       </p>
       {error ? (
-        <p className="mt-4 text-sm text-red-600" role="alert">
+        <p className="mt-4 text-sm text-red-700" role="alert">
           {error}
         </p>
       ) : null}
@@ -157,7 +157,7 @@ export default function AdminDocumentTemplatesPage() {
             <label className="block text-sm">
               <span className="text-stone-600">HTML template</span>
               <Textarea
-                className="mt-1 font-mono text-xs"
+                className="mt-1 font-mono md:text-xs"
                 value={detail.htmlTemplate}
                 onChange={(e) => {
                   setDetail({ ...detail, htmlTemplate: e.target.value });
@@ -169,7 +169,7 @@ export default function AdminDocumentTemplatesPage() {
             <label className="block text-sm">
               <span className="text-stone-600">CSS</span>
               <Textarea
-                className="mt-1 font-mono text-xs"
+                className="mt-1 font-mono md:text-xs"
                 value={detail.cssStyles ?? ""}
                 onChange={(e) => {
                   setDetail({ ...detail, cssStyles: e.target.value });

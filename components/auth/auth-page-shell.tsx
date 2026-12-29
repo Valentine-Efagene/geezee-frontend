@@ -38,7 +38,7 @@ export function AuthPageShell({ children }: Props) {
         />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_30%_100%,transparent_0%,rgba(28,25,23,0.35)_100%)]" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-400">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-200">
             Your Geezee account
           </p>
           <p className="mt-2 max-w-sm font-serif text-2xl leading-snug text-white sm:text-[1.65rem] lg:text-3xl">
@@ -49,7 +49,7 @@ export function AuthPageShell({ children }: Props) {
 
       <div className="flex flex-1 flex-col bg-white lg:border-l lg:border-stone-200">
         <div className="flex flex-1 flex-col">{children}</div>
-        <p className="shrink-0 border-t border-stone-100 px-4 py-4 text-center text-[11px] uppercase tracking-[0.14em] text-stone-400">
+        <p className="shrink-0 border-t border-stone-100 px-4 py-4 text-center text-[11px] uppercase tracking-[0.14em] text-stone-500">
           Delivery across Nigeria
         </p>
       </div>

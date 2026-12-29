@@ -23,7 +23,7 @@ const SelectTrigger = forwardRef<
       className={cn(
         authControlClassName,
         "flex h-[42px] w-full items-center justify-between gap-2 px-3 py-2 text-left",
-        "data-[placeholder]:text-stone-400",
+        "data-[placeholder]:text-stone-500",
         "[&>span]:line-clamp-1",
         className,
       )}
@@ -31,7 +31,7 @@ const SelectTrigger = forwardRef<
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="size-4 shrink-0 text-stone-400" aria-hidden />
+        <ChevronDown className="size-4 shrink-0 text-stone-500" aria-hidden />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );

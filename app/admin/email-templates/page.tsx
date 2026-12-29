@@ -122,7 +122,7 @@ export default function AdminEmailTemplatesPage() {
         Edit copy and layout. Use {"{{placeholders}}"} for dynamic values.
       </p>
       {error ? (
-        <p className="mt-4 text-sm text-red-600" role="alert">
+        <p className="mt-4 text-sm text-red-700" role="alert">
           {error}
         </p>
       ) : null}
@@ -176,7 +176,7 @@ export default function AdminEmailTemplatesPage() {
             <label className="block text-sm">
               <span className="text-stone-600">Plain text body</span>
               <Textarea
-                className="mt-1 font-mono text-xs"
+                className="mt-1 font-mono md:text-xs"
                 value={detail.textBody}
                 onChange={(e) => {
                   setDetail({ ...detail, textBody: e.target.value });
@@ -188,7 +188,7 @@ export default function AdminEmailTemplatesPage() {
             <label className="block text-sm">
               <span className="text-stone-600">HTML body</span>
               <Textarea
-                className="mt-1 font-mono text-xs"
+                className="mt-1 font-mono md:text-xs"
                 value={detail.htmlBody}
                 onChange={(e) => {
                   setDetail({ ...detail, htmlBody: e.target.value });

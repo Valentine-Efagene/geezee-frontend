@@ -2,29 +2,62 @@
 // Playwright starts it for each run. `npm run uat:stack` keeps one open, and `UAT_REUSE_STACK=1 npm run uat` then uses it.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createHmac, randomInt } from "node:crypto";
-import { createServer, type Server } from "node:http";
-import { join } from "node:path";
-import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer, request, type Server } from "node:http";
+import { dirname, join } from "node:path";
+import { appendFileSync, cpSync, createWriteStream, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 // npm scripts always run from the web folder.
 const webRoot = process.cwd();
 const apiRoot = process.env.UAT_API_DIR ?? join(webRoot, "../api");
 const logs = join(webRoot, "test-results/stack");
 
-export const ports = { postgres: 55436, api: 30012, providers: 30098, web: 3105 };
-export const urls = {
-  api: `http://127.0.0.1:${ports.api}`,
-  providers: `http://127.0.0.1:${ports.providers}`,
-  web: `http://127.0.0.1:${ports.web}`,
-  media: "https://uat.cloudfront.net",
-};
-export const database = { container: "geezee-web-uat", name: "geezee_uat" };
-const paystackSecret = "sk_test_fake_uat_only";
+/** How many journeys run side by side. Each has its own database, API and site, so they cannot disturb each other. */
+export const SLOTS = Number(process.env.UAT_WORKERS ?? 3);
 
-export function sql(statement: string) {
+/** Addresses of one slot. Slot 0 is the one `npm run uat:stack` opens. */
+export function stackOf(slot: number) {
+  // Always the same number of digits: the build has them baked in, and copies of it are made by replacing them.
+  const ports = { postgres: 55436 + slot, api: 30012 + slot * 100, apiProcess: 30013 + slot * 100, providers: 30098 + slot * 100, web: 3105 + slot * 100 };
+  const local = (port: number) => `http://127.0.0.1:${port}`;
+  return {
+    slot,
+    ports,
+    container: `geezee-web-uat${slot ? `-${slot}` : ""}`,
+    distDir: `.next/uat${slot ? `-${slot}` : ""}`,
+    urls: {
+      /** What the site calls. It passes everything on to the API, and notes each request for the coverage report. */
+      api: local(ports.api),
+      /** The API itself, for setup and Paystack, so what they do is not counted as done through the site. */
+      apiDirect: local(ports.apiProcess),
+      providers: local(ports.providers),
+      web: local(ports.web),
+      media: "https://uat.cloudfront.net",
+    },
+  };
+}
+type Stack = ReturnType<typeof stackOf>;
+/** This worker's stack. Playwright numbers its workers. */
+export const stack = stackOf(Number(process.env.TEST_PARALLEL_INDEX ?? 0));
+export const urls = stack.urls;
+const databaseName = "geezee_uat";
+
+/** Each request the site makes to the API, one JSON object a line. */
+export const actionsLog = join(webRoot, "coverage/uat/actions.jsonl");
+const paystackApiSecret = "rk_test_fake_uat_only";
+const paystackWebhookSecret = "whsec_fake_uat_only";
+
+function paystackSignatureHeader(body: string): string {
+  const timestamp = Math.floor(Date.now() / 1000);
+  const digest = createHmac("sha512", paystackWebhookSecret)
+    .update(`${timestamp}.${body}`)
+    .digest("hex");
+  return `t=${timestamp},v1=whk_uat:${digest}`;
+}
+
+export function sql(statement: string, { container } = stack) {
   return execFileSync(
     "docker",
-    ["exec", "-i", database.container, "psql", "-U", "geezee", "-d", database.name, "-qAt", "-v", "ON_ERROR_STOP=1"],
+    ["exec", "-i", container, "psql", "-U", "geezee", "-d", databaseName, "-qAt", "-v", "ON_ERROR_STOP=1"],
     { input: statement, encoding: "utf8" },
   ).trim();
 }
@@ -45,9 +78,10 @@ type Payment = {
 };
 
 /** Paystack, Amazon SES and S3, as far as the API and the browser can tell. */
-function startProviders(): Promise<Server> {
+function startProviders({ ports, urls }: Stack): Promise<Server> {
   const payments = new Map<string, Payment>();
   const mails: { to: string; subject: string; html: string }[] = [];
+  const payouts: object[] = [];
   const files = new Map<string, { type?: string; body: Buffer }>();
 
   async function webhook(event: string, status: string, payment: Payment) {
@@ -61,11 +95,11 @@ function startProviders(): Promise<Server> {
         metadata: payment.metadata,
       },
     });
-    const response = await fetch(`${urls.api}/webhooks/paystack`, {
+    const response = await fetch(`${urls.apiDirect}/webhooks/paystack`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-paystack-signature": createHmac("sha512", paystackSecret).update(body).digest("hex"),
+        "Paystack-Signature": paystackSignatureHeader(body),
       },
       body,
     });
@@ -108,7 +142,20 @@ function startProviders(): Promise<Server> {
         if (!payment) return json(404, { status: false, message: "Transaction reference not found." });
         return json(200, { status: true, data: { id: payment.id, status: payment.status, amount: payment.amount } });
       }
-      if (pathname === "/settlement") return json(200, { status: true, data: [], meta: { pageCount: 1 } });
+      if (pathname === "/settlement") return json(200, { status: true, data: payouts, meta: { pageCount: 1 } });
+      if (pathname === "/payout") {
+        // Paystack pays out everything paid so far, less its fee.
+        const total = [...payments.values()].filter((p) => p.status === "success").reduce((sum, p) => sum + p.amount, 0);
+        const fees = Math.round(total * 0.015);
+        payouts.push({ id: randomInt(1e9), status: "success", total_processed: total, total_fees: fees, effective_amount: total - fees });
+        return json(200, { total, fees });
+      }
+      if (pathname === "/reset") {
+        payments.clear();
+        payouts.length = 0;
+        mails.length = 0;
+        return json(200, { ok: true });
+      }
 
       if (pathname.startsWith("/pay/")) {
         const payment = payments.get(pathname.split("/").pop() ?? "");
@@ -170,6 +217,39 @@ function startProviders(): Promise<Server> {
   });
 }
 
+function recordAction(method: string, url: string, status: number) {
+  if (method === "OPTIONS") return;
+  mkdirSync(dirname(actionsLog), { recursive: true });
+  appendFileSync(actionsLog, `${JSON.stringify({ method, path: url.split("?")[0], status })}\n`);
+}
+
+/** Stands in front of the API, as API Gateway does when live. */
+function startApiFront({ ports }: Stack): Promise<Server> {
+  let down = false;
+  const server = createServer((req, res) => {
+    // For journeys about an outage.
+    if (req.url?.startsWith("/__uat/")) {
+      down = req.url === "/__uat/down";
+      return res.writeHead(204).end();
+    }
+    if (down) return res.destroy();
+    const upstream = request(
+      { host: "127.0.0.1", port: ports.apiProcess, path: req.url, method: req.method, headers: req.headers },
+      (answer) => {
+        recordAction(req.method ?? "", req.url ?? "", answer.statusCode ?? 0);
+        res.writeHead(answer.statusCode ?? 502, answer.headers);
+        answer.pipe(res);
+      },
+    );
+    upstream.on("error", () => res.headersSent ? res.destroy() : res.writeHead(502).end());
+    req.pipe(upstream);
+  });
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(ports.api, "127.0.0.1", () => resolve(server));
+  });
+}
+
 async function waitFor(url: string, what: string, child: ChildProcess) {
   for (let i = 0; i < 240; i++) {
     if (child.exitCode != null) break;
@@ -192,9 +272,97 @@ function run(name: string, command: string, args: string[], cwd: string, env: Re
   return child;
 }
 
-export async function startStack() {
+function startDatabase({ ports, container }: Stack) {
+  execFileSync("docker", [
+    "run", "-d", "--name", container, "--tmpfs", "/var/lib/postgresql/data",
+    "-p", `127.0.0.1:${ports.postgres}:5432`,
+    "-e", "POSTGRES_USER=geezee", "-e", "POSTGRES_PASSWORD=geezee", "-e", `POSTGRES_DB=${databaseName}`,
+    "postgres:16-alpine",
+  ], { stdio: "ignore" });
+}
+
+async function databaseReady({ container }: Stack) {
+  for (let i = 0; i < 60; i++) {
+    try {
+      // Over TCP: the image's first-boot server only listens on the socket.
+      execFileSync("docker", ["exec", container, "pg_isready", "-q", "-h", "127.0.0.1", "-U", "geezee"], { stdio: "ignore" });
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+}
+
+function startApi({ slot, ports, urls }: Stack) {
+  return run(`api-${slot}`, "mvn", ["-q", "spring-boot:run"], apiRoot, {
+    DATABASE_URL: `postgresql://geezee:geezee@127.0.0.1:${ports.postgres}/${databaseName}`,
+    SPRING_FLYWAY_ENABLED: "true",
+    SPRING_PROFILES_ACTIVE: "",
+    STAGE: "uat",
+    PORT: String(ports.apiProcess),
+    JWT_SECRET: "uat-only-signing-secret-32-bytes-long",
+    JWT_ACCESS_TTL: "12h",
+    AUTH_SCRYPT_LOG_N: "14",
+    AUTH_REQUIRE_EMAIL_VERIFICATION: "true",
+    ADMIN_EMAILS: "owner@geezee.test",
+    CORS_ORIGINS: urls.web,
+    PAYSTACK_SECRET_KEY: paystackApiSecret,
+    PAYSTACK_WEBHOOK_SIGNING_SECRET: paystackWebhookSecret,
+    PAYSTACK_API_URL: urls.providers,
+    CHECKOUT_CALLBACK_BASE_URL: urls.web,
+    STORE_FRONT_URL: urls.web,
+    EMAIL_ENABLED: "true",
+    EMAIL_REPLY_TO: "",
+    MEDIA_BUCKET: "geezee-uat",
+    MEDIA_CDN_BASE_URL: urls.media,
+    AWS_ACCESS_KEY_ID: "fake",
+    AWS_SECRET_ACCESS_KEY: "fake",
+    AWS_SESSION_TOKEN: "",
+    AWS_ENDPOINT_URL_SESV2: urls.providers,
+    AWS_ENDPOINT_URL_S3: urls.providers,
+  });
+}
+
+const webEnv = ({ distDir, urls }: Stack) => ({
+  NODE_ENV: "production",
+  NEXT_DIST_DIR: distDir,
+  NEXT_PUBLIC_API_URL: urls.api,
+  NEXT_PUBLIC_SITE_URL: urls.web,
+  UAT_SOURCE_MAPS: "1",
+});
+
+async function buildWeb(first: Stack) {
+  // Next points these at whichever folder it built last. Put them back, so a test run leaves no changes.
+  const rewritten = ["tsconfig.json", "next-env.d.ts"].map((name) => join(webRoot, name));
+  const originals = rewritten.map((path) => readFileSync(path));
+  const build = run("web-build", "npx", ["next", "build"], webRoot, webEnv(first));
+  const code = await new Promise((resolve) => build.once("exit", resolve));
+  rewritten.forEach((path, i) => writeFileSync(path, originals[i]));
+  if (code !== 0) throw new Error(`next build failed. See ${logs}/web-build.log`);
+}
+
+/** The build has its addresses baked in. Copying it with new ones takes a second; building again takes a minute. */
+function copyBuild(from: Stack, to: Stack) {
+  const target = join(webRoot, to.distDir);
+  rmSync(target, { recursive: true, force: true });
+  cpSync(join(webRoot, from.distDir), target, { recursive: true, filter: (path) => !path.endsWith(`${from.distDir}/cache`) });
+  const swaps = [
+    [`127.0.0.1:${from.ports.api}`, `127.0.0.1:${to.ports.api}`],
+    [`127.0.0.1:${from.ports.web}`, `127.0.0.1:${to.ports.web}`],
+  ];
+  for (const entry of readdirSync(target, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !/\.(js|json|html|rsc|body|meta|map|txt)$/.test(entry.name)) continue;
+    const path = join(entry.parentPath, entry.name);
+    const text = readFileSync(path, "utf8");
+    const swapped = swaps.reduce((t, [a, b]) => t.replaceAll(a, b), text);
+    if (swapped !== text) writeFileSync(path, swapped);
+  }
+}
+
+export async function startStack(slots = 1) {
+  const stacks = Array.from({ length: slots }, (_, slot) => stackOf(slot));
   const children: ChildProcess[] = [];
-  let providers: Server | undefined;
+  const servers: Server[] = [];
   const stop = async () => {
     for (const child of children) {
       try {
@@ -203,80 +371,39 @@ export async function startStack() {
         // Already gone.
       }
     }
-    providers?.closeAllConnections();
-    providers?.close();
-    try {
-      execFileSync("docker", ["rm", "-f", database.container], { stdio: "ignore" });
-    } catch {
-      // Already gone.
+    for (const server of servers) {
+      server.closeAllConnections();
+      server.close();
     }
+    for (const { container } of stacks) {
+      try {
+        execFileSync("docker", ["rm", "-f", container], { stdio: "ignore" });
+      } catch {
+        // Already gone.
+      }
+    }
+  };
+  const start = (child: ChildProcess) => {
+    children.push(child);
+    return child;
   };
 
   try {
-    providers = await startProviders();
-    execFileSync("docker", [
-      "run", "-d", "--name", database.container, "--tmpfs", "/var/lib/postgresql/data",
-      "-p", `127.0.0.1:${ports.postgres}:5432`,
-      "-e", "POSTGRES_USER=geezee", "-e", "POSTGRES_PASSWORD=geezee", "-e", `POSTGRES_DB=${database.name}`,
-      "postgres:16-alpine",
-    ], { stdio: "ignore" });
-    for (let i = 0; i < 60; i++) {
-      try {
-        // Over TCP: the image's first-boot server only listens on the socket.
-        execFileSync("docker", ["exec", database.container, "pg_isready", "-q", "-h", "127.0.0.1", "-U", "geezee"], { stdio: "ignore" });
-        break;
-      } catch {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-      }
-    }
+    for (const s of stacks) servers.push(await startProviders(s), await startApiFront(s));
+    for (const s of stacks) startDatabase(s);
+    await Promise.all(stacks.map(databaseReady));
 
-    const api = run("api", "mvn", ["-q", "spring-boot:run"], apiRoot, {
-      DATABASE_URL: `postgresql://geezee:geezee@127.0.0.1:${ports.postgres}/${database.name}`,
-      SPRING_FLYWAY_ENABLED: "true",
-      SPRING_PROFILES_ACTIVE: "",
-      STAGE: "uat",
-      PORT: String(ports.api),
-      JWT_SECRET: "uat-only-signing-secret-32-bytes-long",
-      JWT_ACCESS_TTL: "12h",
-      AUTH_SCRYPT_LOG_N: "14",
-      AUTH_REQUIRE_EMAIL_VERIFICATION: "true",
-      ADMIN_EMAILS: "owner@geezee.test",
-      CORS_ORIGINS: urls.web,
-      PAYSTACK_SECRET_KEY: paystackSecret,
-      PAYSTACK_API_URL: urls.providers,
-      CHECKOUT_CALLBACK_BASE_URL: urls.web,
-      STORE_FRONT_URL: urls.web,
-      EMAIL_ENABLED: "true",
-      EMAIL_REPLY_TO: "",
-      MEDIA_BUCKET: "geezee-uat",
-      MEDIA_CDN_BASE_URL: urls.media,
-      AWS_ACCESS_KEY_ID: "fake",
-      AWS_SECRET_ACCESS_KEY: "fake",
-      AWS_SESSION_TOKEN: "",
-      AWS_ENDPOINT_URL_SESV2: urls.providers,
-      AWS_ENDPOINT_URL_S3: urls.providers,
-    });
-    children.push(api);
-    await waitFor(`${urls.api}/health/ready`, "The API", api);
-
-    const env = {
-      NODE_ENV: "production",
-      NEXT_DIST_DIR: ".next/uat",
-      NEXT_PUBLIC_API_URL: urls.api,
-      NEXT_PUBLIC_SITE_URL: urls.web,
-    };
-    if (process.env.UAT_SKIP_BUILD !== "1") {
-      // Next points these at whichever folder it built last. Put them back, so a test run leaves no changes.
-      const rewritten = ["tsconfig.json", "next-env.d.ts"].map((name) => join(webRoot, name));
-      const originals = rewritten.map((path) => readFileSync(path));
-      const build = run("web-build", "npx", ["next", "build"], webRoot, env);
-      const code = await new Promise((resolve) => build.once("exit", resolve));
-      rewritten.forEach((path, i) => writeFileSync(path, originals[i]));
-      if (code !== 0) throw new Error(`next build failed. See ${logs}/web-build.log`);
-    }
-    const web = run("web", "npx", ["next", "start", "-H", "127.0.0.1", "-p", String(ports.web)], webRoot, env);
-    children.push(web);
-    await waitFor(urls.web, "The web app", web);
+    // The first API compiles the code, and the build reads products from it. The others can start once both are done.
+    const [first, ...others] = stacks;
+    await waitFor(`${first.urls.apiDirect}/health/ready`, "The API", start(startApi(first)));
+    const otherApis = Promise.all(others.map((s) => waitFor(`${s.urls.apiDirect}/health/ready`, "The API", start(startApi(s)))));
+    if (process.env.UAT_SKIP_BUILD !== "1") await buildWeb(first);
+    await otherApis;
+    await Promise.all(stacks.map((s) => {
+      if (s.slot) copyBuild(first, s);
+      const web = run(`web-${s.slot}`, "npx", ["next", "start", "-H", "127.0.0.1", "-p", String(s.ports.web)], webRoot, webEnv(s));
+      return waitFor(s.urls.web, "The web app", start(web));
+    }));
     return stop;
   } catch (error) {
     await stop();

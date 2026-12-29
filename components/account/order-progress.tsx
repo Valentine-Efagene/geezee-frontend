@@ -62,7 +62,7 @@ export function OrderProgress({
                   ? "text-stone-900"
                   : i === doneThrough + 1
                     ? "text-stone-700"
-                    : "text-stone-400",
+                    : "text-stone-500",
               )}
             >
               {label}

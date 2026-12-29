@@ -60,7 +60,7 @@ export default function EditProductPage() {
   }
 
   if (error) {
-    return <p className="text-sm text-red-600">{error}</p>;
+    return <p className="text-sm text-red-700">{error}</p>;
   }
   if (!product) {
     return <AdminProductEditSkeleton />;

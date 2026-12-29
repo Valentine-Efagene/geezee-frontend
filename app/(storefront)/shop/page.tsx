@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CatalogOfflineBanner } from "@/components/catalog-offline-banner";
 import { EmptyState } from "@/components/empty-state";
 import { ProductCard } from "@/components/product-card";
 import { ShopFilters } from "@/components/shop-filters";
@@ -62,8 +63,29 @@ export default async function ShopPage({
     Boolean(query.availability) ||
     query.sort !== "newest";
 
+  const emptyTitle = collection
+    ? "Nothing in this range yet"
+    : hasFilters
+      ? "No pieces match"
+      : "Pieces coming soon";
+
+  const emptyDescription = failed
+    ? "Something went wrong on our side. Please try again."
+    : collection
+      ? "We are still adding units to this range."
+      : hasFilters
+        ? "Try another texture, colour, or cap size — or clear your filters."
+        : "We are updating the catalogue. New lace units land here first.";
+
+  const emptyAction = hasFilters
+    ? ({ label: "Clear filters", href: "/shop" } as const)
+    : collection
+      ? ({ label: "Shop all", href: "/shop" } as const)
+      : ({ label: "Contact us", href: "/contact" } as const);
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
+      <CatalogOfflineBanner live={!failed} />
       <h1 className="font-serif text-3xl text-stone-900">{title}</h1>
       <p className="mt-2 text-sm text-stone-600">{subtitle}</p>
       <Suspense fallback={<div className="mt-8 h-20" />}>
@@ -75,23 +97,17 @@ export default async function ShopPage({
             <ProductCard key={p.id} product={p} priority={i < 2} />
           ))}
         </div>
-      ) : failed ? (
-        <EmptyState
-          title="The shop did not load"
-          description="Something went wrong on our side. Please try again."
-          action={{ label: "Try again", href: "/shop" }}
-          className="mt-4"
-        />
       ) : (
         <EmptyState
-          title={collection ? "Nothing in this range yet" : "No pieces match"}
-          description={
-            hasFilters
-              ? "Try another range or clear your filters."
-              : "New drops land here soon."
+          framed
+          className="mt-8 min-h-[min(40vh,320px)]"
+          title={failed ? "The shop did not load" : emptyTitle}
+          description={emptyDescription}
+          action={
+            failed
+              ? { label: "Try again", href: "/shop" }
+              : emptyAction
           }
-          action={{ label: "Shop all", href: "/shop" }}
-          className="mt-4"
         />
       )}
     </div>

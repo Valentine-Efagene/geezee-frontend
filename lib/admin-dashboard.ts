@@ -8,6 +8,7 @@ export type AdminDashboard = {
   toFulfil: number;
   lowStock: {
     variantId: string;
+    productId: string;
     sku: string;
     label: string;
     stock: number;

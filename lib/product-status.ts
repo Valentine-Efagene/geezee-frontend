@@ -8,7 +8,7 @@ export const PRODUCT_STATUS_OPTIONS: {
   {
     value: "draft",
     label: "Draft",
-    description: "Internal only — hidden from the shop.",
+    description: "Only you can see it.",
   },
   {
     value: "coming_soon",

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { sanitizeNairaInput } from "@/components/admin/product-listing-wizard/shared";
+import { StateDeliveryFees } from "@/components/admin/state-delivery-fees";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,22 @@ import {
 } from "@/lib/admin-settings";
 import { revalidateStorefrontSettings } from "@/lib/revalidate-catalog-client";
 
+/** Null when the text is not an amount. */
+function nairaToKobo(naira: string): number | null {
+  const kobo = Math.round(Number.parseFloat(naira) * 100);
+  return Number.isFinite(kobo) ? kobo : null;
+}
+
+/** Keyed by state code. Blank means the state uses the default fee. */
+function typedStateFees(settings: AdminShopSettings): Record<string, string> {
+  return Object.fromEntries(
+    settings.stateDeliveryFees.map((s) => [
+      s.code,
+      s.feeKobo === null ? "" : String(s.feeKobo / 100),
+    ]),
+  );
+}
+
 type LoadState = "idle" | "loading" | "ready" | "error";
 
 export default function AdminSettingsPage() {
@@ -23,6 +40,7 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<AdminShopSettings | null>(null);
   // Kept as typed, so a half-finished amount is not rewritten.
   const [feeNaira, setFeeNaira] = useState("");
+  const [stateFees, setStateFees] = useState<Record<string, string>>({});
   const [loadState, setLoadState] = useState<LoadState>("idle");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -35,6 +53,7 @@ export default function AdminSettingsPage() {
       .then((data) => {
         setSettings(data);
         setFeeNaira(String(data.defaultDeliveryFeeKobo / 100));
+        setStateFees(typedStateFees(data));
         setLoadState("ready");
       })
       .catch((err) => {
@@ -52,9 +71,18 @@ export default function AdminSettingsPage() {
 
   async function save() {
     if (!settings || loadState !== "ready") return;
-    const feeKobo = Math.round(Number.parseFloat(feeNaira) * 100);
-    if (!Number.isFinite(feeKobo)) {
+    const feeKobo = nairaToKobo(feeNaira);
+    if (feeKobo === null) {
       toast.error("Enter a delivery fee, or 0 for free delivery");
+      return;
+    }
+    const stateDeliveryFees = settings.stateDeliveryFees.map((s) => {
+      const typed = stateFees[s.code]?.trim();
+      return { ...s, typed, feeKobo: typed ? nairaToKobo(typed) : null };
+    });
+    const invalid = stateDeliveryFees.find((s) => s.typed && s.feeKobo === null);
+    if (invalid) {
+      toast.error(`Check the delivery fee for ${invalid.name}`);
       return;
     }
     setSaving(true);
@@ -70,10 +98,15 @@ export default function AdminSettingsPage() {
         businessAddress: settings.businessAddress,
         pickupAddress: settings.pickupAddress,
         defaultDeliveryFeeKobo: feeKobo,
+        stateDeliveryFees: stateDeliveryFees.map(({ code, feeKobo }) => ({
+          code,
+          feeKobo,
+        })),
         geonamesUsername: settings.geonamesUsername,
       });
       setSettings(updated);
       setFeeNaira(String(updated.defaultDeliveryFeeKobo / 100));
+      setStateFees(typedStateFees(updated));
       await revalidateStorefrontSettings();
       toast.success("Settings saved");
     } catch (err) {
@@ -95,7 +128,7 @@ export default function AdminSettingsPage() {
     return (
       <div className="mx-auto max-w-xl space-y-4">
         <h1 className="font-serif text-2xl text-stone-900">Store settings</h1>
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-red-700" role="alert">
           {loadError ?? "Could not load settings"}
         </p>
         <Button type="button" variant="secondary" onClick={() => load()}>
@@ -115,7 +148,7 @@ export default function AdminSettingsPage() {
       </header>
       <div className="space-y-4">
         <label className="block text-sm">
-          <span className="text-stone-600">WhatsApp number (E.164)</span>
+          <span className="text-stone-600">WhatsApp number, with country code</span>
           <Input
             className="mt-1"
             value={settings.whatsappNumber ?? ""}
@@ -160,9 +193,19 @@ export default function AdminSettingsPage() {
             />
           </label>
           <p id="delivery-fee-hint" className="mt-1 text-xs text-stone-500">
-            Added to every delivery order. Use 0 for free delivery.
+            For every state without its own fee below. Use 0 for free delivery.
           </p>
         </div>
+        {settings.stateDeliveryFees.length > 0 ? (
+          <StateDeliveryFees
+            states={settings.stateDeliveryFees}
+            fees={stateFees}
+            defaultFee={feeNaira}
+            onChange={(code, fee) =>
+              setStateFees((fees) => ({ ...fees, [code]: fee }))
+            }
+          />
+        ) : null}
         <div className="text-sm">
           <label className="block">
             <span className="text-stone-600">Pickup address</span>

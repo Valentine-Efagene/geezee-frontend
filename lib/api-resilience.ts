@@ -19,7 +19,11 @@ export async function fetchWithResumeRetry(
     options?.safeToRepeat ?? (method === "GET" || method === "HEAD");
 
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(url, init);
+    const res = await fetch(url, init).catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") throw error;
+      // The browser's own words are "Failed to fetch".
+      throw new Error("Could not reach Geezee. Check your connection and try again.");
+    });
     if (res.status < 500 || !repeatable || attempt === DEFAULT_ATTEMPTS) {
       return res;
     }

@@ -23,7 +23,6 @@ import {
   type AdminProductDetail,
   type CreateProductInput,
 } from "@/lib/admin-catalog";
-import { listCollections } from "@/lib/catalog";
 import { dispatchCatalogChanged } from "@/lib/catalog-events";
 import { revalidateStorefrontCatalog } from "@/lib/revalidate-catalog-client";
 import { EditSectionNav } from "./edit-section-nav";
@@ -123,13 +122,7 @@ export function ProductEditView({
       .then((rows) =>
         setCollections(rows.map((c) => ({ slug: c.slug, name: c.name }))),
       )
-      .catch(() =>
-        listCollections()
-          .then((rows) =>
-            setCollections(rows.map((c) => ({ slug: c.slug, name: c.name }))),
-          )
-          .catch(() => undefined),
-      );
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -389,15 +382,6 @@ export function ProductEditView({
               </Link>
             </li>
           ) : null}
-          <li>
-            <button
-              type="button"
-              className="cursor-not-allowed text-stone-400"
-              title="Coming soon"
-            >
-              Duplicate product
-            </button>
-          </li>
         </ul>
       </header>
 

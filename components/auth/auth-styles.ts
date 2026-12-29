@@ -23,5 +23,5 @@ export const authSecondaryButtonClass = buttonClassName({
   size: "default",
   fullWidth: true,
   className:
-    "disabled:pointer-events-none disabled:text-stone-400 disabled:hover:text-stone-400",
+    "disabled:pointer-events-none disabled:text-stone-500 disabled:hover:text-stone-500",
 });

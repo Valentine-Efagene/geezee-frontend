@@ -15,6 +15,7 @@ Use `EmptyState` from `@/components/empty-state`:
 - **Title** — what’s empty (e.g. “Your bag is empty”).
 - **Description** — one short line, optional (`text-sm text-stone-600`).
 - **Primary action** — single CTA (`Shop now`, `Clear filters`, `Continue shopping`).
+- **`framed`** — bordered cream panel on full-width list surfaces (shop grid, home rails, `/cart`). Omit in the bag drawer.
 
 Match bag drawer tone: factual + one next step. See `ui-copy.mdc` (no overexplaining).
 

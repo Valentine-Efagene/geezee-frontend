@@ -41,12 +41,13 @@ export default async function HomePage() {
         {home.newThisSeason.length === 0 ? (
           <EmptyState
             compact
-            className="mt-8 rounded-none border border-stone-100 bg-[#faf8f5]"
+            framed
+            className="mt-8"
             title="Nothing new yet"
             description={
               catalogLive
                 ? "Check back soon for fresh drops."
-                : "Catalog unavailable — try again after the API is back."
+                : "Our products did not load. Please refresh in a moment."
             }
             action={{ label: "Shop all", href: "/shop" }}
           />
@@ -82,12 +83,13 @@ export default async function HomePage() {
           {home.featured.length === 0 ? (
             <EmptyState
               compact
-              className="mt-8 rounded-none border border-stone-100 bg-[#faf8f5]"
+              framed
+              className="mt-8"
               title="No featured edits yet"
               description={
                 catalogLive
-                  ? "Curated picks will appear here."
-                  : "Catalog unavailable — try again after the API is back."
+                  ? "When we spotlight a unit, it will sit here."
+                  : "Our products did not load. Please refresh in a moment."
               }
               action={{ label: "Shop all", href: "/shop" }}
             />

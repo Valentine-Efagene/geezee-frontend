@@ -35,7 +35,12 @@ export type PaymentStartResult = {
   checkoutUrl: string;
 };
 
-export type GeoState = { code: string; name: string };
+export type GeoState = {
+  code: string;
+  name: string;
+  /** Null when the state uses the default fee. */
+  deliveryFeeKobo: number | null;
+};
 export type GeoCity = { name: string };
 
 export async function fetchCheckoutSettings() {

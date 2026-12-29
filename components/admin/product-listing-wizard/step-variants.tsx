@@ -24,6 +24,8 @@ export type VariantRow = {
   density: string;
   priceNaira: string;
   stock: string;
+  /** Stock when the row was loaded, so a save never undoes sales made since. */
+  loadedStock?: number;
   isDefault: boolean;
 };
 
@@ -92,7 +94,7 @@ export function StepVariants({
         </h2>
         <p className="mt-2 text-sm text-stone-600">
           {showPricing
-            ? "Prices are saved in kobo. You type naira."
+            ? "Prices are in naira."
             : "Add length rows if you want — no prices until you publish."}
         </p>
       </header>
@@ -182,7 +184,7 @@ export function StepVariants({
       ) : null}
 
       {rows.length > 0 ? (
-      <div className="max-w-full overflow-x-auto rounded-none border border-stone-200">
+      <div className="relative max-w-full overflow-x-auto rounded-none border border-stone-200" role="region" aria-label="Variants" tabIndex={0}>
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500">
             <tr>
@@ -208,24 +210,26 @@ export function StepVariants({
                   <td className="px-3 py-2 align-top">
                     <Input
                       className={cn(
-                        "font-mono text-xs",
+                        "font-mono md:text-xs",
                         skuErrors[row.key] && "border-red-500",
                       )}
                       value={row.sku}
+                      aria-label={`SKU for ${row.label || "new variant"}`}
                       onChange={(e) =>
                         onRowChange(row.key, { sku: e.target.value })
                       }
                     />
                     {skuErrors[row.key] ? (
-                      <p className="mt-1 max-w-[140px] text-xs text-red-600">
+                      <p className="mt-1 max-w-[140px] text-xs text-red-700">
                         {skuErrors[row.key]}
                       </p>
                     ) : null}
                   </td>
                   <td className="px-3 py-2 align-top">
                     <Input
-                      className="text-xs"
+                      className="md:text-xs"
                       value={row.label}
+                      aria-label="Label shoppers see"
                       onChange={(e) =>
                         onRowChange(row.key, { label: e.target.value })
                       }
@@ -241,10 +245,11 @@ export function StepVariants({
                     <>
                       <td className="px-3 py-2 align-top">
                         <Input
-                          className="w-24 text-xs"
+                          className="w-24 md:text-xs"
                           inputMode="decimal"
                           min={0}
                           value={row.priceNaira}
+                          aria-label={`Price for ${row.label || "new variant"}`}
                           onChange={(e) =>
                             onRowChange(row.key, {
                               priceNaira: sanitizeNairaInput(e.target.value),
@@ -255,11 +260,12 @@ export function StepVariants({
                       <td className="px-3 py-2 align-top">
                         <Input
                           className={cn(
-                            "w-16 text-xs",
+                            "w-16 md:text-xs",
                             stock === 0 && "border-amber-400",
                           )}
                           inputMode="numeric"
                           value={row.stock}
+                          aria-label={`Stock for ${row.label || "new variant"}`}
                           onChange={(e) =>
                             onRowChange(row.key, { stock: e.target.value })
                           }
@@ -274,6 +280,7 @@ export function StepVariants({
                     <input
                       type="radio"
                       name="defaultVariant"
+                      aria-label={`Show ${row.label || "new variant"} first`}
                       checked={row.isDefault}
                       onChange={() => onSetDefault(row.key)}
                     />
@@ -281,8 +288,8 @@ export function StepVariants({
                   <td className="px-3 py-2 align-top">
                     <button
                       type="button"
-                      className="text-stone-400 hover:text-stone-800"
-                      aria-label="Remove row"
+                      className="size-8 text-stone-500 hover:text-stone-800"
+                      aria-label={`Remove ${row.label || "new variant"}`}
                       onClick={() => onRemoveRow(row.key)}
                     >
                       ×

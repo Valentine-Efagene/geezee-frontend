@@ -41,7 +41,7 @@ export default function FinanceOrdersPage() {
           <h2 className="text-sm font-medium text-stone-900">Paid orders</h2>
           <span className="text-xs text-stone-500">{orders.length} orders</span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto" role="region" aria-label="Paid orders" tabIndex={0}>
           <table className="w-full min-w-[800px] text-left text-sm">
             <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
               <tr>

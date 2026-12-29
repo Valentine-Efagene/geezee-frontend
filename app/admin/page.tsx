@@ -118,7 +118,7 @@ export default function AdminOverviewPage() {
               </h2>
               <span className="text-xs text-stone-500">Latest 15</span>
             </div>
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto" role="region" aria-label="Recent orders" tabIndex={0}>
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
                   <tr>
@@ -237,7 +237,7 @@ export default function AdminOverviewPage() {
                       {v.stock} left
                     </p>
                     <PlainLink
-                      href="/admin/catalog"
+                      href={`/admin/catalog/${v.productId}/edit`}
                       tone="muted"
                       size="xs"
                       className="mt-1 inline-block"

@@ -16,6 +16,8 @@ export default function StorefrontError({
 
   return (
     <EmptyState
+      framed
+      className="mx-auto mt-16 max-w-lg min-h-[min(40vh,320px)]"
       title="This page did not load"
       description="Something went wrong on our side. Please try again."
       action={{ label: "Try again", onClick: () => unstable_retry() }}

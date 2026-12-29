@@ -13,6 +13,8 @@ type Props = {
   className?: string;
   /** Tighter vertical padding inside drawers */
   compact?: boolean;
+  /** Bordered panel — use on full-page list surfaces (shop, home rails) */
+  framed?: boolean;
 };
 
 export function EmptyState({
@@ -21,12 +23,15 @@ export function EmptyState({
   action,
   className,
   compact,
+  framed,
 }: Props) {
   return (
     <div
       className={cn(
         "flex flex-col items-center justify-center text-center",
         compact ? "px-4 py-10" : "px-4 py-16",
+        framed &&
+          "rounded-none border border-stone-200 bg-[#faf8f5] shadow-none",
         className,
       )}
     >

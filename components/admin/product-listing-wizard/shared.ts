@@ -57,6 +57,7 @@ export function variantsToRows(p: AdminProductDetail): VariantRow[] {
     density: v.density ?? "",
     priceNaira: v.priceKobo > 0 ? String(v.priceKobo / 100) : "",
     stock: String(v.stock),
+    loadedStock: v.stock,
     isDefault: v.isDefault,
   }));
 }
@@ -99,6 +100,7 @@ export function rowsToVariants(
       density: r.density || undefined,
       priceKobo,
       stock: Number.parseInt(r.stock, 10) || 0,
+      expectedStock: r.loadedStock,
       isDefault: r.isDefault,
     };
   });

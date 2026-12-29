@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { uatJourney } from "../support/journey";
-import { addToBag, payButton, seedProduct, signInAsOwner } from "../support/world";
+import { expectAccessible, expectFitsWidth } from "../support/usability";
+import { addToBag, choose, fillCheckout, payButton, seedProduct, signInAsOwner, sql } from "../support/world";
 
 uatJourney(
   {
@@ -86,6 +87,87 @@ uatJourney(
         await addToBag(shopper, "amber-wave");
         await shopper.goto("/checkout");
         await expect(shopper.getByText("₦5,000", { exact: true })).toBeVisible();
+        await expect(payButton(shopper)).toContainText("₦95,000");
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Sets ₦2,000 for Lagos and leaves Oyo on the default",
+      run: async ({ page }) => {
+        await page.goto("/admin/settings");
+        await page.getByRole("button", { name: "Delivery fees by state" }).click();
+        const lagos = page.getByLabel("Lagos (₦)");
+        await expect(lagos).toHaveValue("");
+        await expect(lagos).toHaveAttribute("placeholder", "5000");
+        await lagos.fill(".");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Check the delivery fee for Lagos")).toBeVisible();
+        await lagos.fill("2,000");
+        await expectAccessible(page);
+        await expectFitsWidth(page);
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Settings saved")).toBeVisible();
+        await page.reload();
+        await page.getByRole("button", { name: "Delivery fees by state (1 set)" }).click();
+        await expect(lagos).toHaveValue("2000");
+        await expect(page.getByLabel("Oyo (₦)")).toHaveValue("");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Is asked for a state before seeing a total, and each state shows its own fee",
+      run: async ({ newVisitor }) => {
+        const shopper = await newVisitor();
+        await addToBag(shopper, "amber-wave");
+        await shopper.goto("/checkout");
+        await expect(shopper.getByText("Choose a state", { exact: true })).toBeVisible();
+        await expect(payButton(shopper)).toHaveText("Pay with Paystack");
+        await choose(shopper, "State", "Oyo");
+        await expect(payButton(shopper)).toContainText("₦95,000");
+        await choose(shopper, "State", "Lagos");
+        await expect(shopper.getByText("₦2,000", { exact: true })).toBeVisible();
+        await expect(payButton(shopper)).toContainText("₦92,000");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Goes to pay for Lagos, comes back, switches to Oyo and pays the Oyo total",
+      run: async ({ newVisitor }) => {
+        const shopper = await newVisitor();
+        await addToBag(shopper, "amber-wave");
+        await shopper.goto("/checkout");
+        await fillCheckout(shopper);
+        await payButton(shopper).click();
+        await expect(shopper.getByRole("button", { name: "Pay with a good card" })).toBeVisible();
+        await shopper.goto("/checkout");
+        await fillCheckout(shopper, { state: "Oyo", area: "Ibadan" });
+        await expect(payButton(shopper)).toContainText("₦95,000");
+        await payButton(shopper).click();
+        await shopper.getByRole("button", { name: "Pay with a good card" }).click();
+        await expect(shopper.getByText("Order confirmed")).toBeVisible();
+        expect(sql("select total_kobo from orders where status='paid'")).toBe("9500000");
+        expect(sql("select stock from product_variants where sku='amber-wave-18'")).toBe("1");
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Makes Lagos free, then puts it back on the default",
+      run: async ({ page, newVisitor }) => {
+        await page.goto("/admin/settings");
+        await page.getByRole("button", { name: /Delivery fees by state/ }).click();
+        await page.getByLabel("Lagos (₦)").fill("0");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Settings saved")).toBeVisible();
+        const shopper = await newVisitor();
+        await addToBag(shopper, "amber-wave");
+        await shopper.goto("/checkout");
+        await choose(shopper, "State", "Lagos");
+        await expect(shopper.getByText("Free", { exact: true })).toBeVisible();
+        await expect(payButton(shopper)).toContainText("₦90,000");
+        await page.getByLabel("Lagos (₦)").fill("");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect.poll(() => sql("select count(*) from geo_subdivisions where delivery_fee_kobo is not null")).toBe("0");
+        await shopper.reload();
         await expect(payButton(shopper)).toContainText("₦95,000");
       },
     },

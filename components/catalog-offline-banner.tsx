@@ -1,4 +1,4 @@
-import { isPublicApiConfigured, publicApiUrl } from "@/lib/env";
+import { isPublicApiConfigured } from "@/lib/env";
 
 type Props = {
   live: boolean;
@@ -7,28 +7,11 @@ type Props = {
 export function CatalogOfflineBanner({ live }: Props) {
   if (live) return null;
 
-  const configured = isPublicApiConfigured();
-
   return (
-    <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-950">
-      {!configured ? (
-        <p>
-          Preview mode — sample catalogue on screen. Set{" "}
-          <code className="rounded bg-amber-100 px-1 py-0.5">
-            NEXT_PUBLIC_API_URL
-          </code>{" "}
-          to your API Gateway URL in Amplify (Environment variables), then
-          redeploy.
-        </p>
-      ) : (
-        <p>
-          Could not load the live catalogue from{" "}
-          <code className="rounded bg-amber-100 px-1 py-0.5 break-all">
-            {publicApiUrl()}
-          </code>
-          . Check the API is deployed and healthy, then refresh.
-        </p>
-      )}
+    <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-950">
+      {process.env.NODE_ENV !== "production" && !isPublicApiConfigured()
+        ? "Sample products. Set NEXT_PUBLIC_API_URL to see the real ones."
+        : "Our products did not load. Please refresh in a moment."}
     </div>
   );
 }

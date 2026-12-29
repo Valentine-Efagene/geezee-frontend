@@ -124,6 +124,7 @@ export function StepPhotos({
         <input
           ref={inputRef}
           type="file"
+          aria-label="Choose photos"
           accept={ACCEPT}
           multiple
           className="sr-only"
@@ -146,7 +147,7 @@ export function StepPhotos({
       ) : null}
 
       {uploadError ? (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-red-700" role="alert">
           {uploadError}
         </p>
       ) : null}
@@ -204,8 +205,9 @@ export function StepPhotos({
                   ) : null}
                 </div>
                 <Textarea
-                  className="min-h-[64px] text-xs"
-                  placeholder="Describe this photo for accessibility"
+                  className="min-h-[64px] md:text-xs"
+                  aria-label={`Photo ${index + 1} description`}
+                  placeholder="Describe this photo for shoppers who cannot see it"
                   value={displayAlt(m, index)}
                   onChange={(e) =>
                     setAltDraft((d) => ({ ...d, [m.id]: e.target.value }))

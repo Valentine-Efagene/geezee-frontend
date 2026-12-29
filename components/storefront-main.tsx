@@ -13,8 +13,10 @@ export function StorefrontMain({ children }: { children: ReactNode }) {
 
   return (
     <main
+      id="main"
+      tabIndex={-1}
       className={cn(
-        "flex-1",
+        "flex-1 focus:outline-none",
         auth && "flex min-h-dvh flex-col",
         !auth && !onHomeHero && "pt-[7.6rem] sm:pt-[8.35rem]",
       )}

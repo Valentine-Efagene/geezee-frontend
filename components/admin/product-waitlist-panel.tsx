@@ -106,7 +106,7 @@ export function ProductWaitlistPanel({
       ) : rows.length === 0 ? (
         <p className="text-sm text-stone-500">No signups yet.</p>
       ) : (
-        <div className="max-w-full overflow-x-auto border border-stone-200">
+        <div className="relative max-w-full overflow-x-auto border border-stone-200" role="region" aria-label="Waitlist" tabIndex={0}>
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead className="bg-stone-50 text-xs uppercase tracking-wider text-stone-500">
               <tr>

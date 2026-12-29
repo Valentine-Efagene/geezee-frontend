@@ -14,7 +14,6 @@ import {
 import { OrderTracking } from "@/components/account/order-tracking";
 import { OrderProgress } from "@/components/account/order-progress";
 import { EmptyState } from "@/components/empty-state";
-import { SuggestedBadge } from "@/components/admin/suggested-badge";
 import { useAuth } from "@/components/auth-provider";
 import { linkButtonClassName } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/page-loader";
@@ -39,6 +38,12 @@ function displayName(me: MeResponse | null, sessionName?: string, email?: string
 }
 
 /** Waiting for payment, or paid and not with the customer yet. */
+/** A paid order on its way matters more than a newer one left unpaid. */
+function findCurrent(orders: CustomerOrder[]) {
+  const active = orders.filter(isActive);
+  return active.find((o) => o.status === "paid") ?? active[0];
+}
+
 function isActive(order: CustomerOrder) {
   return (
     order.status === "placed" ||
@@ -47,7 +52,7 @@ function isActive(order: CustomerOrder) {
 }
 
 function orderHeadline(orders: CustomerOrder[]): string {
-  const active = orders.find(isActive);
+  const active = findCurrent(orders);
   if (!active) return "Here is your order history.";
   if (active.status === "paid") {
     return "You have an order in progress.";
@@ -86,7 +91,7 @@ export default function AccountOverviewPage() {
 
   const firstName = displayName(me, session?.name, session?.email);
   const currentOrder = useMemo(
-    () => orders.find(isActive) ?? null,
+    () => findCurrent(orders) ?? null,
     [orders],
   );
   const pastOrders = useMemo(
@@ -170,12 +175,14 @@ export default function AccountOverviewPage() {
           </dl>
         </section>
       ) : (
-        <section className="rounded-none border border-dashed border-stone-300 bg-white/60 p-6 text-center text-sm text-stone-600">
-          No active orders.{" "}
-          <PlainLink href="/shop" tone="emphasis" size="md">
-            Continue shopping
-          </PlainLink>
-        </section>
+        <EmptyState
+          compact
+          framed
+          className="mt-4"
+          title="No active orders"
+          description="When you place an order, its status will show here."
+          action={{ label: "Shop now", href: "/shop" }}
+        />
       )}
 
       <section id="orders">
@@ -186,22 +193,26 @@ export default function AccountOverviewPage() {
           onChange={setOrderFilters}
         />
         {pastOrders.length === 0 ? (
-          <div className="mt-4 rounded-none border border-stone-200 bg-white">
-            <EmptyState
+          <EmptyState
               compact
+              framed
+              className="mt-4"
               title="No orders yet"
               description="Orders you place while signed in will show up here."
               action={{ label: "Shop now", href: "/shop" }}
             />
-          </div>
         ) : filteredPastOrders.length === 0 ? (
-          <div className="mt-4 rounded-none border border-stone-200 bg-white">
-            <EmptyState
+          <EmptyState
               compact
+              framed
+              className="mt-4"
               title="No orders match"
               description="Try clearing filters or choose a different status."
+              action={{
+                label: "Clear filters",
+                onClick: () => setOrderFilters(defaultDashboardOrderFilters),
+              }}
             />
-          </div>
         ) : (
           <ul className="mt-4 divide-y divide-stone-200 rounded-none border border-stone-200 bg-white">
             {filteredPastOrders.map((o) => {
@@ -235,26 +246,6 @@ export default function AccountOverviewPage() {
         )}
       </section>
 
-      <section className="rounded-none border border-dashed border-stone-300 bg-stone-50/50 p-5">
-        <h2 className="flex items-center text-sm font-medium text-stone-800">
-          Saved addresses
-          <SuggestedBadge />
-        </h2>
-        <p className="mt-2 text-sm text-stone-600">
-          Re-use delivery addresses from checkout in a future update.
-        </p>
-      </section>
-
-      <section className="rounded-none border border-dashed border-stone-300 bg-stone-50/50 p-5">
-        <h2 className="flex items-center text-sm font-medium text-stone-800">
-          Wishlist
-          <SuggestedBadge />
-        </h2>
-        <p className="mt-2 text-sm text-stone-600">
-          Save favourites from the shop when wishlists launch.
-        </p>
-      </section>
-
       <section aria-labelledby="settings-heading">
         <h2
           id="settings-heading"
@@ -280,13 +271,6 @@ export default function AccountOverviewPage() {
                 Change
               </PlainLink>
             </dd>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-stone-500">
-            <dt className="flex items-center">
-              Notifications
-              <SuggestedBadge />
-            </dt>
-            <dd className="text-xs">Coming later</dd>
           </div>
         </dl>
       </section>

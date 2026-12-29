@@ -134,7 +134,7 @@ export default function FinanceOverviewPage() {
             value={String(summary.paidOrderCount)}
             hint={
               summary.paidOrderCount > 0
-                ? `${orders.length ? formatKobo(orders[0]?.totalKobo ?? 0) : "—"} typical total; delivery fees may apply.`
+                ? `${formatKobo(Math.round(grossKobo(summary) / summary.paidOrderCount))} on average, delivery included.`
                 : "No paid orders in this period."
             }
           />

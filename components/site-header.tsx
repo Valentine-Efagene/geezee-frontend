@@ -60,17 +60,7 @@ export function SiteHeader() {
     <header className={cn("transition-colors duration-300", !overlay && "bg-white")}>
       <div className="mx-auto max-w-6xl px-4">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3 sm:gap-4 sm:py-4">
-          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-            <button
-              type="button"
-              className={navIconClass(searchOpen, overlay)}
-              aria-label="Search"
-              aria-expanded={searchOpen}
-              aria-haspopup="dialog"
-              onClick={openSearch}
-            >
-              <SearchIcon />
-            </button>
+          <div className="flex min-w-0 items-center">
             <ShoppingRegionControl className="hidden sm:block" />
           </div>
 
@@ -83,16 +73,22 @@ export function SiteHeader() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-4 sm:gap-6">
-            <ShoppingRegionControl className="sm:hidden" />
-            <Link
-              href={accountHref}
-              className={navIconClass(accountPageActive, overlay)}
-              aria-label={accountAriaLabel}
-              aria-current={accountPageActive ? "page" : undefined}
+          <div
+            className="flex items-center justify-end gap-0.5 sm:gap-1"
+            role="group"
+            aria-label="Quick actions"
+          >
+            <ShoppingRegionControl className="mr-1 sm:hidden" />
+            <button
+              type="button"
+              className={navIconClass(searchOpen, overlay)}
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              aria-haspopup="dialog"
+              onClick={openSearch}
             >
-              <UserIcon />
-            </Link>
+              <SearchIcon />
+            </button>
             <button
               type="button"
               className={cn(
@@ -120,6 +116,14 @@ export function SiteHeader() {
                 </span>
               ) : null}
             </button>
+            <Link
+              href={accountHref}
+              className={navIconClass(accountPageActive, overlay)}
+              aria-label={accountAriaLabel}
+              aria-current={accountPageActive ? "page" : undefined}
+            >
+              <UserIcon />
+            </Link>
           </div>
         </div>
 

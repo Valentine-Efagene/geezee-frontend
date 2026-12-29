@@ -10,12 +10,14 @@ Geezee is **multi-region** (display currency, diaspora, future locales). Prefer 
 
 ## Use icons (no redundant text beside them)
 
+Utility actions sit in one **right-aligned cluster** (search → bag → account), like common international storefronts — not spelled-out “Shop / Bag / Account” in the header bar.
+
 | Action | Pattern |
 |--------|---------|
+| Search | `SearchIcon` · `aria-label="Search"` |
 | Bag | `BagIcon` + count badge · `aria-label` |
 | Account / sign in | `UserIcon` · `aria-label` |
 | Close sheet / dialog | X icon · `aria-label="Close"` |
-| Search, menu (when added) | Standard glyph · `aria-label` |
 
 Put shared SVGs in `components/icons/`.
 

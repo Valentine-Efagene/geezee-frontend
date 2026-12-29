@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "@/components/auth-provider";
+import { SkipLink } from "@/components/skip-link";
 import { Logo } from "@/components/logo";
 import { buttonClassName } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -32,11 +33,10 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-[calc(100vh-0px)] flex-col bg-[#faf8f5]">
+      <SkipLink />
       <header className="border-b border-stone-200/80 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:h-16">
-          <Link href="/shop" className="shrink-0" aria-label="Geezee home">
-            <Logo height={32} className="h-8 w-auto" />
-          </Link>
+          <Logo height={32} className="h-8 w-auto" href="/shop" />
           <div className="flex items-center gap-3 text-sm">
             <Link
               href="/shop"
@@ -90,7 +90,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
         </aside>
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</main>
       </div>
     </div>
   );

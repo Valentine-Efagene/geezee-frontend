@@ -75,7 +75,7 @@ export default function FinanceRefundsPage() {
               {formatKobo(totalRefunded)}
             </span>
           </div>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto" role="region" aria-label="Refunds" tabIndex={0}>
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
                 <tr>

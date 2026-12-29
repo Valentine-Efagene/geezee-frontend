@@ -147,10 +147,10 @@ export function Calendar({
           defaults.today,
         ),
         outside: cn(
-          "text-stone-400 aria-selected:text-stone-400",
+          "text-stone-500 aria-selected:text-stone-500",
           defaults.outside,
         ),
-        disabled: cn("text-stone-400 opacity-50", defaults.disabled),
+        disabled: cn("text-stone-500 opacity-50", defaults.disabled),
         hidden: cn("invisible", defaults.hidden),
         selected: cn(
           "rounded-sm bg-stone-900 text-white hover:bg-stone-800 hover:text-white",

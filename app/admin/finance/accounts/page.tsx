@@ -60,7 +60,7 @@ export default function FinanceAccountsPage() {
           <h2 className="text-sm font-medium text-stone-900">Ledger accounts</h2>
           <span className="text-xs text-stone-500">{accounts.length} active</span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto" role="region" aria-label="Ledger accounts" tabIndex={0}>
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
               <tr>
@@ -98,7 +98,7 @@ export default function FinanceAccountsPage() {
                     <td
                       className={cn(
                         "px-4 py-3 text-right tabular-nums text-stone-900",
-                        a.balanceKobo === undefined && "text-stone-400",
+                        a.balanceKobo === undefined && "text-stone-500",
                       )}
                     >
                       {a.balanceKobo !== undefined

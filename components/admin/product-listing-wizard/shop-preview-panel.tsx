@@ -57,7 +57,7 @@ export function ShopPreviewPanel({
                 sizes="280px"
               />
             ) : (
-              <div className="flex h-full items-center justify-center p-4 text-center text-xs text-stone-500">
+              <div className="flex h-full items-center justify-center p-4 text-center text-xs text-stone-600">
                 Your cover photo appears here
               </div>
             )}

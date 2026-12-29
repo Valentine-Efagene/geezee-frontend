@@ -34,7 +34,7 @@ npm run uat
 
 Host on **AWS Amplify** (app `geezee-frontend`, `d25g2ul96gjuuh`).
 
-1. **`NEXT_PUBLIC_API_URL`** — set in **Amplify → Environment variables** (app or branch). No trailing slash. Redeploy after changes (Next bakes `NEXT_PUBLIC_*` at build time). API URL: `cd ../api && npm run sls:info`
+1. **`NEXT_PUBLIC_API_URL`** — set in **Amplify → Environment variables** (app or branch). No trailing slash. Redeploy after changes (Next bakes `NEXT_PUBLIC_*` at build time). Production: **`https://api.geezeehairs.com`** (see `cd ../api && npm run sls:info` for the raw API Gateway URL).
 2. **`NEXT_PUBLIC_SITE_URL`** — canonical storefront origin (no trailing slash) for Open Graph, sitemap, and robots. Required for custom domains; on Amplify default hosting the build falls back to `https://{AWS_BRANCH}.{AWS_APP_ID}.amplifyapp.com` when this is unset.
 3. **CORS** — the API Serverless config must include this site’s Amplify origin (e.g. `https://dev.d25g2ul96gjuuh.amplifyapp.com`).
 

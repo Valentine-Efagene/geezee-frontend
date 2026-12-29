@@ -2,7 +2,7 @@ import { type ComponentProps, forwardRef } from "react";
 import { controlClassName } from "@/components/ui/field-styles";
 import { cn } from "@/lib/cn";
 
-const baseClassName = `${controlClassName} w-full px-3 py-2 placeholder:text-stone-400`;
+const baseClassName = `${controlClassName} w-full px-3 py-2 placeholder:text-stone-500`;
 
 export const Textarea = forwardRef<HTMLTextAreaElement, ComponentProps<"textarea">>(
   function Textarea({ className, ...props }, ref) {

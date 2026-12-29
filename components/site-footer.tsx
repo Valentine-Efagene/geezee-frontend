@@ -92,7 +92,7 @@ export async function SiteFooter() {
           </div>
 
           <nav aria-label="Shop">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-400">
               Shop
             </p>
             <ul className="mt-4 space-y-2.5">
@@ -105,7 +105,7 @@ export async function SiteFooter() {
           </nav>
 
           <nav aria-label="Help">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-400">
               Help
             </p>
             <ul className="mt-4 space-y-2.5">
@@ -123,7 +123,7 @@ export async function SiteFooter() {
           </nav>
 
           <nav aria-label="Policies">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-400">
               Policies
             </p>
             <ul className="mt-4 space-y-2.5">
@@ -136,7 +136,7 @@ export async function SiteFooter() {
           </nav>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-500">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-400">
               Nigeria
             </p>
             <p className="mt-4 text-sm leading-relaxed text-stone-400">
@@ -154,7 +154,7 @@ export async function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-stone-800 pt-8 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-stone-800 pt-8 text-xs text-stone-400 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Geezee Hairs. All rights reserved.</p>
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {policyLinks.slice(0, 4).map((item) => (

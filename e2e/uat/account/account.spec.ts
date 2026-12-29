@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { uatJourney } from "../support/journey";
+import { expectUsable, watchErrors } from "../support/usability";
 import { addToBag, fillCheckout, payButton, PASSWORD, readCode, seedProduct, signIn } from "../support/world";
 
 const EMAIL = "ada@example.test";
@@ -73,6 +74,39 @@ uatJourney(
         await page.goto("/dashboard");
         await expect(page.getByText(/Amber Wave/).first()).toBeVisible();
         await expect(page.getByText(/Paid · ₦93,500/)).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Starts a second order without paying, and filters the past orders",
+      run: async ({ page }) => {
+        await addToBag(page, "amber-wave");
+        await page.goto("/checkout");
+        await fillCheckout(page);
+        await payButton(page).click();
+        await expect(page.getByRole("heading", { name: "Pay ₦93,500" })).toBeVisible();
+        await page.goto("/dashboard");
+        await expect(page.getByText("1 order", { exact: true })).toBeVisible();
+        const filter = async (status: string, show: string) => {
+          await page.getByRole("button", { name: /^Filter & sort/ }).click();
+          await page.getByRole("dialog").getByRole("button", { name: status }).click();
+          await page.getByRole("dialog").getByRole("button", { name: "Oldest first" }).click();
+          await page.getByRole("dialog").getByRole("button", { name: show }).click();
+          await expect(page.getByRole("dialog")).toHaveCount(0);
+        };
+        await filter("Cancelled", "Show 0 orders");
+        await expect(page.getByText("No orders match")).toBeVisible();
+        await filter("All statuses", "Show 1 order");
+        await expect(page.getByText("No orders match")).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "The account page reads well and works on a computer and a phone",
+      run: async ({ page }) => {
+        const size = page.viewportSize()!;
+        await expectUsable({ page, errors: watchErrors(page) }, "/dashboard");
+        await page.setViewportSize(size);
       },
     },
     {

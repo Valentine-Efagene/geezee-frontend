@@ -54,7 +54,7 @@ export default function CheckoutPage() {
   const { lines } = useCart();
   const { session } = useAuth();
 
-  const [deliveryFeeKobo, setDeliveryFeeKobo] = useState<number | null>(null);
+  const [defaultFeeKobo, setDefaultFeeKobo] = useState<number | null>(null);
   const [pickupAddress, setPickupAddress] = useState<string | null>(null);
   const [wantsPickup, setWantsPickup] = useState(false);
   const [states, setStates] = useState<GeoState[]>([]);
@@ -75,7 +75,7 @@ export default function CheckoutPage() {
   const [priced, setPriced] = useState<Totals | null>(null);
 
   const pickup = wantsPickup && pickupAddress !== null;
-  const bag = `${pickup ? "pickup" : "delivery"}|${cartFingerprint(lines)}`;
+  const bag = `${pickup ? "pickup" : `delivery:${stateCode}`}|${cartFingerprint(lines)}`;
   const name = typedName ?? session?.name ?? "";
   const email = typedEmail ?? session?.email ?? "";
   const cities = area?.stateCode === stateCode ? area.items : [];
@@ -86,7 +86,7 @@ export default function CheckoutPage() {
     Promise.all([fetchCheckoutSettings(), fetchNgStates()])
       .then(([settings, ng]) => {
         if (stale) return;
-        setDeliveryFeeKobo(settings.defaultDeliveryFeeKobo);
+        setDefaultFeeKobo(settings.defaultDeliveryFeeKobo);
         setPickupAddress(settings.pickupAddress);
         setStates(ng.items);
       })
@@ -139,7 +139,17 @@ export default function CheckoutPage() {
   }, []);
 
   const subtotal = cartSubtotalKobo(lines);
-  const feeKobo = pickup ? 0 : deliveryFeeKobo;
+  const deliveryState = states.find((s) => s.code === stateCode);
+  // With one fee everywhere, it can be shown before a state is chosen.
+  const feeNeedsState =
+    !pickup &&
+    !deliveryState &&
+    states.some((s) => (s.deliveryFeeKobo ?? defaultFeeKobo) !== defaultFeeKobo);
+  const feeKobo = pickup
+    ? 0
+    : feeNeedsState
+      ? null
+      : (deliveryState?.deliveryFeeKobo ?? defaultFeeKobo);
   const totals: Omit<Totals, "bag"> | null =
     priced?.bag === bag
       ? priced
@@ -150,8 +160,7 @@ export default function CheckoutPage() {
             deliveryFeeKobo: feeKobo,
             totalKobo: subtotal + feeKobo,
           };
-  const stateName =
-    states.find((s) => s.code === stateCode)?.name ?? stateCode;
+  const stateName = deliveryState?.name ?? stateCode;
 
   function clearError(field: string) {
     setFieldErrors((errors) =>
@@ -251,6 +260,8 @@ export default function CheckoutPage() {
     return (
       <div className="mx-auto max-w-lg px-4">
         <EmptyState
+          framed
+          className="min-h-[min(50vh,360px)]"
           title="Your bag is empty"
           description="Add a unit before checkout."
           action={{ label: "Shop now", href: "/shop" }}
@@ -459,15 +470,24 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        <div className="mt-8 space-y-2 border-t border-stone-200 pt-6 text-sm">
+        <div
+          className="mt-8 space-y-2 border-t border-stone-200 pt-6 text-sm"
+          aria-live="polite"
+        >
           <div className="flex justify-between">
             <span className="text-stone-600">Subtotal</span>
             <span>{formatNgn(totals?.subtotalKobo ?? subtotal)}</span>
           </div>
-          {totals && totals.deliveryFeeKobo > 0 ? (
+          {!pickup && (totals || feeNeedsState) ? (
             <div className="flex justify-between">
               <span className="text-stone-600">Delivery</span>
-              <span>{formatNgn(totals.deliveryFeeKobo)}</span>
+              <span>
+                {!totals
+                  ? "Choose a state"
+                  : totals.deliveryFeeKobo > 0
+                    ? formatNgn(totals.deliveryFeeKobo)
+                    : "Free"}
+              </span>
             </div>
           ) : null}
           <div className="flex justify-between font-medium text-stone-900">

@@ -1,9 +1,14 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
-import { sql, urls } from "./stack";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { actionsLog, sql, stack, urls } from "./stack";
 
 export { sql, urls };
 export const OWNER = "owner@geezee.test";
 export const PASSWORD = "correct-horse-battery";
+
+const ownerSession = join(dirname(actionsLog), `owner-session-${stack.slot}.json`);
+const ownerToken = () => process.env[`UAT_OWNER_TOKEN_${stack.slot}`];
 
 // --- Setup: these may use the API or the database ---------------------------------------------------------------
 
@@ -16,13 +21,18 @@ export async function resetShop() {
     delete from users where email <> '${OWNER}';
     insert into shop_settings(id,default_delivery_fee_kobo) values ('default',350000);
   `);
+  await fetch(`${urls.providers}/reset`);
+  await setApiDown(false);
   await refreshStorefront();
 }
+
+/** Cuts the site off from the API, as in an outage, and brings it back. */
+export const setApiDown = (down: boolean) => fetch(`${urls.api}/__uat/${down ? "down" : "up"}`);
 
 export async function refreshStorefront(slug?: string) {
   const response = await fetch(`${urls.web}/api/revalidate-catalog`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.UAT_OWNER_TOKEN}` },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken()}` },
     body: JSON.stringify({ slug }),
   });
   if (!response.ok) throw new Error(`Could not refresh the storefront: ${response.status}`);
@@ -41,15 +51,17 @@ export async function seedProduct(
     laceType?: string;
     collection?: string;
     description?: string;
+    isNewSeason?: boolean;
     variants?: SeedVariant[];
   } = {},
 ) {
-  const response = await fetch(`${urls.api}/admin/products`, {
+  const response = await fetch(`${urls.apiDirect}/admin/products`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.UAT_OWNER_TOKEN}` },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken()}` },
     body: JSON.stringify({
       slug,
       name,
+      isNewSeason: options.isNewSeason ?? false,
       description: options.description ?? `${name}, soft and full.`,
       texture: options.texture ?? "wavy",
       colour: options.colour ?? "Jet black",
@@ -93,9 +105,9 @@ export async function prepareContext(context: BrowserContext) {
 }
 
 /** The code from the newest email to this address. */
-export async function confirmationCode(email: string) {
+export async function confirmationCode(email: string, inbox = urls.providers) {
   for (let i = 0; i < 40; i++) {
-    const html = await (await fetch(`${urls.providers}/inbox/${encodeURIComponent(email)}`)).text();
+    const html = await (await fetch(`${inbox}/inbox/${encodeURIComponent(email)}`)).text();
     const code = html.match(/\b(\d{6})\b/)?.[1];
     if (code) return code;
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -130,9 +142,22 @@ export async function signIn(page: Page, email: string, password = PASSWORD) {
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+/**
+ * The first journey signs the owner in on screen. Later ones start already signed in, as the owner's own phone would,
+ * because the shop allows five sign-ins per account in 15 minutes.
+ */
 export async function signInAsOwner(page: Page) {
-  await signIn(page, OWNER);
+  const saved = existsSync(ownerSession) ? readFileSync(ownerSession, "utf8") : "";
+  if (saved) {
+    await page.goto("/login");
+    await page.evaluate((session) => localStorage.setItem("geezee_auth", session), saved);
+    await page.goto("/admin");
+  } else {
+    await signIn(page, OWNER);
+  }
   await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: "Recent orders" })).toBeVisible();
+  writeFileSync(ownerSession, await page.evaluate(() => localStorage.getItem("geezee_auth") ?? ""));
 }
 
 /** Picks an option from one of the site's styled selects. */

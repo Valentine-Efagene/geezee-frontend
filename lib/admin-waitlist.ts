@@ -1,3 +1,4 @@
+import { fetchWithResumeRetry } from "./api-resilience";
 import { apiFetch } from "@/lib/api";
 
 export type WaitlistEntry = {
@@ -29,7 +30,7 @@ export async function downloadWaitlistCsv(productId: string) {
   const { publicApiUrl } = await import("./env");
   const session = await ensureFreshSession();
   const base = publicApiUrl();
-  const res = await fetch(`${base}/admin/products/${productId}/waitlist/export.csv`, {
+  const res = await fetchWithResumeRetry(`${base}/admin/products/${productId}/waitlist/export.csv`, {
     headers: session?.accessToken
       ? { Authorization: `Bearer ${session.accessToken}` }
       : {},

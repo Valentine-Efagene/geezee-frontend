@@ -76,7 +76,6 @@ export function ShoppingRegionControl({ className }: { className?: string }) {
     setOpen(false);
   }
 
-  const triggerLabel = `${currencyGlyph(currency)} ${currency} · ${region.label}`;
 
   return (
     <div ref={rootRef} className={cn("relative min-w-0", className)}>
@@ -93,11 +92,14 @@ export function ShoppingRegionControl({ className }: { className?: string }) {
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="truncate">{triggerLabel}</span>
+        <span className="truncate">
+          {currencyGlyph(currency)} {currency}
+          <span className="sr-only sm:not-sr-only"> · {region.label}</span>
+        </span>
         <ChevronDown
           className={cn(
             "shrink-0",
-            overlay ? "text-white/60" : "text-stone-400",
+            overlay ? "text-white/60" : "text-stone-500",
           )}
         />
       </button>

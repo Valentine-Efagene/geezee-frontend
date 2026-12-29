@@ -9,8 +9,8 @@ _Written by [`delivery.spec.ts`](./delivery.spec.ts) on every run. Do not edit b
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (15 of 15 steps) |
-| **Date** | 2026-12-23 |
-| **Duration** | 15.8 s |
+| **Date** | 2026-12-25 |
+| **Duration** | 27.1 s |
 | **Command** | `npm run uat -- delivery` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -50,17 +50,17 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
-| 2 | Shopper | Buys it and opens tracking from the confirmation | ✅ | 3.9 s |
-| 3 | Shopper | Is refused with the wrong phone, then sees the order is paid | ✅ | 0.3 s |
-| 4 | Owner | Finds the order under Deliveries | ✅ | 1.4 s |
-| 5 | Owner | Cannot send it out without a rider | ✅ | 0.6 s |
-| 6 | Owner | Enters the rider and sends it out | ✅ | 0.4 s |
-| 7 | Shopper | Gets the rider's number by email and on the tracking page | ✅ | 0.5 s |
-| 8 | Owner | Marks it delivered, and it moves to the Done list | ✅ | 0.8 s |
-| 9 | Shopper | Sees it was delivered, without the rider's number | ✅ | 0.2 s |
-| 10 | Shopper | Is not offered pickup while the shop has no pickup address | ✅ | 1.6 s |
-| 11 | Owner | Adds a pickup address in settings | ✅ | 0.4 s |
-| 12 | Shopper | Goes to pay for delivery, comes back, and switches to free pickup | ✅ | 3.1 s |
-| 13 | Owner | Sees it is a pickup and marks it ready, with no rider to fill in | ✅ | 1.1 s |
-| 14 | Shopper | Is told by email and on the tracking page where to collect it | ✅ | 0.4 s |
-| 15 | Owner | Marks it picked up, and nothing is left to do | ✅ | 0.6 s |
+| 2 | Shopper | Buys it and opens tracking from the confirmation | ✅ | 5.1 s |
+| 3 | Shopper | Is refused with the wrong phone, then sees the order is paid | ✅ | 0.7 s |
+| 4 | Owner | Finds the order under Deliveries | ✅ | 3.2 s |
+| 5 | Owner | Cannot send it out without a rider | ✅ | 1.2 s |
+| 6 | Owner | Enters the rider and sends it out | ✅ | 1.8 s |
+| 7 | Shopper | Gets the rider's number by email and on the tracking page | ✅ | 1.0 s |
+| 8 | Owner | Marks it delivered, and it moves to the Done list | ✅ | 1.5 s |
+| 9 | Shopper | Sees it was delivered, without the rider's number | ✅ | 0.4 s |
+| 10 | Shopper | Is not offered pickup while the shop has no pickup address | ✅ | 2.4 s |
+| 11 | Owner | Adds a pickup address in settings | ✅ | 0.9 s |
+| 12 | Shopper | Goes to pay for delivery, comes back, and switches to free pickup | ✅ | 4.6 s |
+| 13 | Owner | Sees it is a pickup and marks it ready, with no rider to fill in | ✅ | 1.6 s |
+| 14 | Shopper | Is told by email and on the tracking page where to collect it | ✅ | 0.9 s |
+| 15 | Owner | Marks it picked up, and nothing is left to do | ✅ | 1.0 s |

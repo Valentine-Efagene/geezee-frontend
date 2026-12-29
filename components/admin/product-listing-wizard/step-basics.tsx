@@ -79,7 +79,7 @@ export function StepBasics({
         <div>
           <label className="block text-sm">
             <span className="font-medium text-stone-800">
-              Name <span className="text-stone-400">(required)</span>
+              Name <span className="text-stone-500">(required)</span>
             </span>
             <Input
               className="mt-2"
@@ -90,17 +90,17 @@ export function StepBasics({
             />
           </label>
           {nameError ? (
-            <p className="mt-1 text-xs text-red-600" role="alert">
+            <p className="mt-1 text-xs text-red-700" role="alert">
               {nameError}
             </p>
           ) : nameEmpty ? (
-            <p className="mt-1 text-xs text-red-600" role="alert">
+            <p className="mt-1 text-xs text-red-700" role="alert">
               Name is required.
             </p>
           ) : nameOk ? (
             <FieldSuccess>Looks good</FieldSuccess>
           ) : (
-            <p className="mt-1 text-xs text-red-600" role="alert">
+            <p className="mt-1 text-xs text-red-700" role="alert">
               Use at least 2 characters.
             </p>
           )}
@@ -110,16 +110,17 @@ export function StepBasics({
         </div>
 
         <div>
-          <p className="text-sm font-medium text-stone-800">Slug</p>
+          <p className="text-sm font-medium text-stone-800">Web address</p>
           <p className="mt-2 font-mono text-sm text-stone-600">{slugPath}</p>
           {values.slugManual ? (
             <Input
-              className="mt-2 font-mono text-sm"
+              className="mt-2 font-mono md:text-sm"
               value={values.slug}
               onChange={(e) =>
                 onChange({ slug: e.target.value.toLowerCase() })
               }
               pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              aria-label="Web address"
             />
           ) : (
             <p className="mt-1 text-xs text-stone-500">
@@ -134,7 +135,7 @@ export function StepBasics({
             </p>
           )}
           {slugError ? (
-            <p className="mt-1 text-xs text-red-600" role="alert">
+            <p className="mt-1 text-xs text-red-700" role="alert">
               {slugError}
             </p>
           ) : slugOk && values.slug ? (
@@ -146,7 +147,7 @@ export function StepBasics({
           <label className="block text-sm">
             <span className="font-medium text-stone-800">
               Description{" "}
-              <span className="font-normal text-stone-400">(optional)</span>
+              <span className="font-normal text-stone-500">(optional)</span>
             </span>
             <Textarea
               className="mt-2 min-h-[120px]"
@@ -156,7 +157,7 @@ export function StepBasics({
             />
           </label>
           {descriptionError ? (
-            <p className="mt-1 text-xs text-red-600" role="alert">
+            <p className="mt-1 text-xs text-red-700" role="alert">
               {descriptionError}
             </p>
           ) : null}
@@ -168,7 +169,7 @@ export function StepBasics({
         {onCollectionSlug ? (
           <div className="space-y-2">
             <span className="text-sm font-medium text-stone-800">
-              Collection <span className="text-stone-400">(required)</span>
+              Collection <span className="text-stone-500">(required)</span>
             </span>
             <SegmentedControl
               name="Collection"
@@ -180,11 +181,11 @@ export function StepBasics({
               }))}
             />
             {collectionError ? (
-              <p className="text-xs text-red-600" role="alert">
+              <p className="text-xs text-red-700" role="alert">
                 {collectionError}
               </p>
             ) : !collectionSlug ? (
-              <p className="text-xs text-red-600" role="alert">
+              <p className="text-xs text-red-700" role="alert">
                 Choose Classic or Elite so filters work on the shop.
               </p>
             ) : null}
@@ -194,7 +195,7 @@ export function StepBasics({
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="space-y-2">
             <span className="text-sm font-medium text-stone-800">
-              Texture <span className="text-stone-400">(required)</span>
+              Texture <span className="text-stone-500">(required)</span>
             </span>
             <SegmentedControl
               name="Texture"
@@ -212,7 +213,7 @@ export function StepBasics({
           </div>
           <div className="space-y-2">
             <span className="text-sm font-medium text-stone-800">
-              Lace <span className="text-stone-400">(required)</span>
+              Lace <span className="text-stone-500">(required)</span>
             </span>
             <SegmentedControl
               name="Lace"
@@ -233,7 +234,7 @@ export function StepBasics({
         <div>
           <label className="block text-sm">
             <span className="font-medium text-stone-800">
-              Colour <span className="text-stone-400">(required)</span>
+              Colour <span className="text-stone-500">(required)</span>
             </span>
             <Input
               className={cn("mt-2", colourError && "border-red-500")}
@@ -242,7 +243,7 @@ export function StepBasics({
             />
           </label>
           {colourError ? (
-            <p className="mt-1 text-xs text-red-600" role="alert">
+            <p className="mt-1 text-xs text-red-700" role="alert">
               Add a colour so shoppers can filter by it.
             </p>
           ) : null}

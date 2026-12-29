@@ -2,9 +2,10 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
-import { PlainLink } from "@/components/ui/plain-link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
+import { EmptyState } from "@/components/empty-state";
 import { ProductCard } from "@/components/product-card";
 import { useSearch } from "@/components/search/search-provider";
 import { SearchIcon } from "@/components/icons/search-icon";
@@ -15,8 +16,7 @@ import {
   loadSearchCatalog,
 } from "@/lib/search-catalog";
 import { cn } from "@/lib/cn";
-import { plainLinkClassName } from "@/lib/plain-link";
-
+import { useReturnFocus } from "@/lib/use-return-focus";
 function CloseIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
@@ -32,6 +32,8 @@ function CloseIcon() {
 
 export function SearchOverlay() {
   const { open, setOpen } = useSearch();
+  const router = useRouter();
+  const returnFocus = useReturnFocus();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<ProductListItem[]>([]);
@@ -93,7 +95,11 @@ export function SearchOverlay() {
             "data-[state=open]:animate-in data-[state=closed]:animate-out",
             "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
           )}
-          onOpenAutoFocus={(e) => e.preventDefault()}
+          onOpenAutoFocus={(e) => {
+            returnFocus.onOpenAutoFocus();
+            e.preventDefault();
+          }}
+          onCloseAutoFocus={returnFocus.onCloseAutoFocus}
         >
           <Dialog.Title className="sr-only">Search the collection</Dialog.Title>
           <Dialog.Description className="sr-only">
@@ -132,9 +138,9 @@ export function SearchOverlay() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="What are you looking for?"
                   autoComplete="off"
-                  className="w-full border-0 bg-transparent py-3 pr-10 font-serif text-2xl text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-0 sm:text-3xl"
+                  className="w-full border-0 bg-transparent py-3 pr-10 font-serif text-2xl text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-0 sm:text-3xl"
                 />
-                <SearchIcon className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-stone-400" />
+                <SearchIcon className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-stone-500" />
               </p>
             </label>
 
@@ -144,30 +150,32 @@ export function SearchOverlay() {
                   Loading…
                 </p>
               ) : failed ? (
-                <p
-                  className="py-6 text-center text-sm text-stone-600"
-                  role="alert"
-                >
-                  Search did not load.{" "}
-                  <button
-                    type="button"
-                    className={plainLinkClassName({ tone: "emphasis" })}
-                    onClick={() => setFailed(false)}
-                  >
-                    Try again
-                  </button>
-                </p>
+                <div role="alert">
+                  <EmptyState
+                    compact
+                    framed
+                    title="Search did not load"
+                    description="We could not reach the catalogue. Please try again."
+                    action={{
+                      label: "Try again",
+                      onClick: () => setFailed(false),
+                    }}
+                  />
+                </div>
               ) : results.length === 0 ? (
-                <p className="py-6 text-center text-sm text-stone-600">
-                  No pieces match.{" "}
-                  <PlainLink
-                    href="/shop"
-                    tone="emphasis"
-                    onClick={close}
-                  >
-                    Browse the shop
-                  </PlainLink>
-                </p>
+                <EmptyState
+                  compact
+                  framed
+                  title="No pieces match"
+                  description="Try another spelling or browse the full collection."
+                  action={{
+                    label: "Browse the shop",
+                    onClick: () => {
+                      setOpen(false);
+                      router.push("/shop");
+                    },
+                  }}
+                />
               ) : (
                 <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                   {results.map((p) => (

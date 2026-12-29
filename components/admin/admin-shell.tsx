@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
+import { SkipLink } from "@/components/skip-link";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -137,7 +138,7 @@ function AdminNav({
               className="block"
               onClick={() => onNavigate?.()}
             >
-              <Logo height={28} className="h-7 w-auto" />
+              <Logo height={28} className="h-7 w-auto" href={null} />
             </Link>
             <p className="mt-2 text-xs font-medium uppercase tracking-wider text-stone-500">
               Admin
@@ -180,7 +181,7 @@ function AdminNav({
         <div className="mt-2 px-3 pt-2">
           <button
             type="button"
-            className="flex w-full items-center justify-between rounded-sm px-3 py-1.5 text-left text-xs font-medium uppercase tracking-wider text-stone-400 hover:text-stone-600"
+            className="flex w-full items-center justify-between rounded-sm px-3 py-1.5 text-left text-xs font-medium uppercase tracking-wider text-stone-500 hover:text-stone-900"
             aria-expanded={financeOpen}
             onClick={() => setFinanceOpen((v) => !v)}
           >
@@ -284,6 +285,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-[calc(100vh-0px)] flex-col overflow-x-clip bg-stone-100 md:flex-row">
+      <SkipLink />
       <aside className="hidden w-60 shrink-0 flex-col border-r border-stone-200 bg-white md:flex md:min-h-[calc(100vh-0px)]">
         <AdminNav {...navProps} />
       </aside>
@@ -295,7 +297,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               {activePage}
             </p>
             <Link href="/admin" className="mt-0.5 inline-block">
-              <Logo height={24} className="h-6 w-auto" />
+              <Logo height={24} className="h-6 w-auto" href={null} />
             </Link>
           </div>
           <Button
@@ -328,7 +330,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </SheetContent>
         </Sheet>
 
-        <main className="min-w-0 flex-1 overflow-x-auto overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none overflow-x-auto overflow-y-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

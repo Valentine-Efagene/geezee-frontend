@@ -1,7 +1,7 @@
 import { COLOUR_OPTIONS } from "@/lib/shop-filter-options";
 
 export const WIZARD_STEPS = [
-  { id: 1, title: "Basics", subtitle: "Name, look and slug" },
+  { id: 1, title: "Basics", subtitle: "Name, look and web address" },
   { id: 2, title: "Photos", subtitle: "Cover and gallery" },
   { id: 3, title: "Variants & pricing", subtitle: "Lengths, prices, stock" },
   { id: 4, title: "Review & publish", subtitle: "Preview and go live" },
