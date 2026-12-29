@@ -1,9 +1,9 @@
 import { Logo } from "@/components/logo";
 import { PlainLink } from "@/components/ui/plain-link";
+import { resolveStoreContact } from "@/lib/contact-defaults";
 import {
   getStoreContact,
   getWhatsappSupportUrl,
-  nonEmptyContactValue,
 } from "@/lib/store-settings";
 
 const shopLinks = [
@@ -55,16 +55,17 @@ function FooterLink({
 
 export async function SiteFooter() {
   const year = new Date().getFullYear();
-  const [store, whatsappUrl] = await Promise.all([
+  const [raw, whatsappUrl] = await Promise.all([
     getStoreContact(),
     getWhatsappSupportUrl(),
   ]);
+  const store = resolveStoreContact(raw);
 
   const socials = [
-    { label: "Instagram", href: nonEmptyContactValue(store.instagramUrl) },
-    { label: "TikTok", href: nonEmptyContactValue(store.tiktokUrl) },
-    { label: "Facebook", href: nonEmptyContactValue(store.facebookUrl) },
-    { label: "X", href: nonEmptyContactValue(store.twitterUrl) },
+    { label: "Instagram", href: store.instagramUrl },
+    { label: "TikTok", href: store.tiktokUrl },
+    { label: "Facebook", href: store.facebookUrl },
+    { label: "X", href: store.twitterUrl },
   ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
   return (

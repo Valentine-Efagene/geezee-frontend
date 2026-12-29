@@ -4,8 +4,18 @@ import { PlainLink } from "@/components/ui/plain-link";
 import { plainLinkClassName } from "@/lib/plain-link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart-provider";
+import { AddressCard } from "@/components/address-card";
+import {
+  AddressForm,
+  emptyAddressForm,
+  validateAddressForm,
+  type AddressFormValue,
+} from "@/components/address-form";
+import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
+import { CheckboxField } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -19,6 +29,13 @@ import { EmptyState } from "@/components/empty-state";
 import { cartSubtotalKobo } from "@/lib/cart";
 import { formatNgn } from "@/lib/format";
 import { formatApiError } from "@/lib/api-error";
+import {
+  fetchCustomerProfile,
+  listCustomerAddresses,
+  updateCustomerProfile,
+  type CustomerAddress,
+} from "@/lib/customer";
+import { splitProfileName } from "@/lib/customer-shape";
 import {
   fetchCheckoutSettings,
   fetchNgCities,
@@ -34,17 +51,16 @@ import {
   savePendingCheckout,
 } from "@/lib/checkout-idempotency";
 import { focusFirstError } from "@/lib/focus-first-error";
+import { isValidNgPhone, ngPhoneError, normalizeNgPhone } from "@/lib/phone";
 
 type Area = { stateCode: string; items: { name: string }[]; error?: string };
 type Totals = {
-  /** The bag, and whether it is delivered, that these are for. */
   bag: string;
   subtotalKobo: number;
   deliveryFeeKobo: number;
   totalKobo: number;
 };
 
-/** 409s that mean this tab's checkout key belongs to an order that can no longer be paid. */
 const STALE_ORDER = [
   "Order is cancelled",
   "Checkout idempotency key already used",
@@ -52,7 +68,8 @@ const STALE_ORDER = [
 
 export default function CheckoutPage() {
   const { lines } = useCart();
-  const { session } = useAuth();
+  const { session, authReady } = useAuth();
+  const signedIn = Boolean(session);
 
   const [defaultFeeKobo, setDefaultFeeKobo] = useState<number | null>(null);
   const [pickupAddress, setPickupAddress] = useState<string | null>(null);
@@ -60,26 +77,60 @@ export default function CheckoutPage() {
   const [states, setStates] = useState<GeoState[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [settingsReady, setSettingsReady] = useState(false);
   const [stateCode, setStateCode] = useState("");
   const [area, setArea] = useState<Area | null>(null);
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
-  // Until typed in, these follow the signed-in account.
   const [typedName, setName] = useState<string | null>(null);
   const [typedEmail, setEmail] = useState<string | null>(null);
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  // The API's totals, once it has priced this bag.
   const [priced, setPriced] = useState<Totals | null>(null);
 
+  const [profilePhone, setProfilePhone] = useState<string | null>(null);
+  const [profileName, setProfileName] = useState<string | null>(null);
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [addressBookReady, setAddressBookReady] = useState(false);
+  const [addressBookAvailable, setAddressBookAvailable] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null,
+  );
+  const [usingDifferent, setUsingDifferent] = useState(false);
+  const [saveAddress, setSaveAddress] = useState(true);
+  const [inlineForm, setInlineForm] = useState<AddressFormValue>(
+    emptyAddressForm(),
+  );
+  const [addingPhone, setAddingPhone] = useState(false);
+  const [phoneDraft, setPhoneDraft] = useState("");
+  const [phoneSaveBusy, setPhoneSaveBusy] = useState(false);
+
   const pickup = wantsPickup && pickupAddress !== null;
-  const bag = `${pickup ? "pickup" : `delivery:${stateCode}`}|${cartFingerprint(lines)}`;
-  const name = typedName ?? session?.name ?? "";
+  const selectedSaved = addresses.find((a) => a.id === selectedAddressId) ?? null;
+  const useSaved =
+    signedIn &&
+    addressBookAvailable &&
+    !pickup &&
+    !usingDifferent &&
+    Boolean(selectedSaved);
+
+  const deliveryStateCode = useSaved
+    ? (selectedSaved?.stateCode ??
+      states.find((s) => s.name === selectedSaved?.state)?.code ??
+      "")
+    : usingDifferent && signedIn && addressBookAvailable
+      ? inlineForm.stateCode
+      : stateCode;
+
+  const bag = `${pickup ? "pickup" : `delivery:${deliveryStateCode}`}|${cartFingerprint(lines)}`;
+  const name = typedName ?? profileName ?? session?.name ?? "";
   const email = typedEmail ?? session?.email ?? "";
   const cities = area?.stateCode === stateCode ? area.items : [];
   const citiesError = area?.stateCode === stateCode ? area.error : undefined;
+  const contactPhone = phone || profilePhone || "";
+  const needsPhone = signedIn && !isValidNgPhone(contactPhone);
 
   useEffect(() => {
     let stale = false;
@@ -89,6 +140,7 @@ export default function CheckoutPage() {
         setDefaultFeeKobo(settings.defaultDeliveryFeeKobo);
         setPickupAddress(settings.pickupAddress);
         setStates(ng.items);
+        setSettingsReady(true);
       })
       .catch(() => {
         if (!stale) setLoadFailed(true);
@@ -99,8 +151,47 @@ export default function CheckoutPage() {
   }, [loadAttempt]);
 
   useEffect(() => {
+    if (!authReady || !session) {
+      return;
+    }
+    let stale = false;
+    Promise.all([
+      fetchCustomerProfile().catch(() => null),
+      listCustomerAddresses().catch(() => null),
+    ]).then(([profile, list]) => {
+      if (stale) return;
+      if (profile) {
+        setProfilePhone(profile.phone);
+        setProfileName(profile.name);
+        if (profile.phone) setPhone(profile.phone);
+        const names = splitProfileName(profile.name ?? session.name);
+        setInlineForm(
+          emptyAddressForm({
+            firstName: names.firstName,
+            lastName: names.lastName,
+            phone: profile.phone ?? "",
+            isDefault: !list?.length,
+          }),
+        );
+      }
+      if (list) {
+        setAddressBookAvailable(true);
+        setAddresses(list);
+        const preferred = list.find((a) => a.isDefault) ?? list[0] ?? null;
+        setSelectedAddressId(preferred?.id ?? null);
+        setUsingDifferent(list.length === 0);
+      } else {
+        setAddressBookAvailable(false);
+      }
+      setAddressBookReady(true);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [authReady, session]);
+
+  useEffect(() => {
     if (!stateCode) return;
-    // Ignore a slow answer for a state the shopper has since changed.
     let stale = false;
     fetchNgCities(stateCode)
       .then((r) => {
@@ -130,7 +221,6 @@ export default function CheckoutPage() {
   }, [stateCode]);
 
   useEffect(() => {
-    // Coming back from Paystack can restore this page just as it was left: busy.
     const onShow = (event: PageTransitionEvent) => {
       if (event.persisted) setBusy(false);
     };
@@ -139,8 +229,7 @@ export default function CheckoutPage() {
   }, []);
 
   const subtotal = cartSubtotalKobo(lines);
-  const deliveryState = states.find((s) => s.code === stateCode);
-  // With one fee everywhere, it can be shown before a state is chosen.
+  const deliveryState = states.find((s) => s.code === deliveryStateCode);
   const feeNeedsState =
     !pickup &&
     !deliveryState &&
@@ -160,7 +249,9 @@ export default function CheckoutPage() {
             deliveryFeeKobo: feeKobo,
             totalKobo: subtotal + feeKobo,
           };
-  const stateName = deliveryState?.name ?? stateCode;
+  const stateName = deliveryState?.name ?? selectedSaved?.state ?? deliveryStateCode;
+
+  const payDisabled = busy || needsPhone || (signedIn && !addressBookReady);
 
   function clearError(field: string) {
     setFieldErrors((errors) =>
@@ -170,29 +261,86 @@ export default function CheckoutPage() {
     );
   }
 
+  async function saveMissingPhone() {
+    const err = ngPhoneError(phoneDraft);
+    if (err) {
+      setFieldErrors({ phone: err });
+      return;
+    }
+    setPhoneSaveBusy(true);
+    try {
+      const saved = await updateCustomerProfile({
+        phone: normalizeNgPhone(phoneDraft),
+      });
+      const next = saved.phone ?? normalizeNgPhone(phoneDraft);
+      setProfilePhone(next);
+      setPhone(next);
+      setAddingPhone(false);
+    } catch (e) {
+      setError(
+        formatApiError(
+          e instanceof Error ? e.message : "",
+          "Could not save your phone number",
+        ),
+      );
+    } finally {
+      setPhoneSaveBusy(false);
+    }
+  }
+
   async function placeOrder() {
-    const checkout = await postCheckout({
-      customerName: name.trim(),
-      customerPhone: phone.trim(),
-      customerEmail: email.trim(),
-      pickup,
-      delivery: pickup
-        ? undefined
+    const names = splitProfileName(name);
+    const delivery = pickup || useSaved
+      ? undefined
+      : usingDifferent && addressBookAvailable
+        ? {
+            country: "Nigeria",
+            state:
+              states.find((s) => s.code === inlineForm.stateCode)?.name ??
+              inlineForm.stateCode,
+            city: inlineForm.city,
+            address: inlineForm.street.trim(),
+            landmark: inlineForm.landmark.trim() || undefined,
+            recipientFirstName: inlineForm.firstName.trim(),
+            recipientLastName: inlineForm.lastName.trim(),
+            phone: normalizeNgPhone(inlineForm.phone),
+            whatsappNumber: inlineForm.whatsapp.trim()
+              ? normalizeNgPhone(inlineForm.whatsapp)
+              : undefined,
+          }
         : {
             country: "Nigeria",
             state: stateName,
             city,
             address: address.trim().replace(/\s*\n\s*/g, ", "),
-          },
+            recipientFirstName: names.firstName,
+            recipientLastName: names.lastName,
+            phone: normalizeNgPhone(contactPhone),
+          };
+
+    const checkout = await postCheckout({
+      customerName: name.trim(),
+      customerPhone: normalizeNgPhone(contactPhone),
+      customerEmail: email.trim(),
+      pickup,
+      delivery,
+      addressId: useSaved ? selectedSaved?.id : undefined,
+      saveAddress:
+        !pickup && usingDifferent && addressBookAvailable
+          ? saveAddress
+          : undefined,
       lines: lines.map((l) => ({
         variantId: l.variantId,
         quantity: l.quantity,
       })),
       idempotencyKey: getCheckoutIdempotencyKey(lines),
     });
-    savePendingCheckout({ orderId: checkout.orderId, phone, lines });
+    savePendingCheckout({
+      orderId: checkout.orderId,
+      phone: contactPhone,
+      lines,
+    });
     if (totals && checkout.totalKobo !== totals.totalKobo) {
-      // Never send someone to pay an amount they have not seen.
       setPriced({ ...checkout, bag });
       setError(
         `Prices changed since you filled your bag. The total is now ${formatNgn(checkout.totalKobo)}.`,
@@ -214,17 +362,23 @@ export default function CheckoutPage() {
 
   async function onPay(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || needsPhone) return;
     setError(null);
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "Enter your full name";
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "Enter a valid email";
-    if (phone.replace(/\D/g, "").length < 10)
-      next.phone = "Enter a valid phone number";
+    const phoneError = ngPhoneError(contactPhone);
+    if (phoneError) next.phone = phoneError;
     if (!pickup) {
-      if (!stateCode) next.state = "Choose a state";
-      if (!city) next.city = "Choose an area";
-      if (!address.trim()) next.address = "Enter your street address";
+      if (useSaved) {
+        if (!selectedSaved) next.address = "Choose a delivery address";
+      } else if (usingDifferent && addressBookAvailable) {
+        Object.assign(next, validateAddressForm(inlineForm));
+      } else {
+        if (!stateCode) next.state = "Choose a state";
+        if (!city) next.city = "Choose an area";
+        if (!address.trim()) next.address = "Enter your street address";
+      }
     }
     setFieldErrors(next);
     if (Object.keys(next).length > 0) {
@@ -243,7 +397,6 @@ export default function CheckoutPage() {
         clearCheckoutIdempotencyKey(lines);
         leaving = await placeOrder();
       }
-      // Stay busy while the browser leaves for Paystack.
       if (!leaving) setBusy(false);
     } catch (err) {
       setError(
@@ -255,6 +408,8 @@ export default function CheckoutPage() {
       setBusy(false);
     }
   }
+
+  const checkoutLoading = !settingsReady && !loadFailed;
 
   if (lines.length === 0) {
     return (
@@ -270,15 +425,41 @@ export default function CheckoutPage() {
     );
   }
 
+  if (checkoutLoading || (signedIn && !addressBookReady)) {
+    return (
+      <div
+        className="mx-auto max-w-lg px-4 py-10"
+        role="status"
+        aria-busy="true"
+        aria-label="Loading checkout"
+      >
+        <Skeleton className="h-9 w-40" />
+        <Skeleton className="mt-3 h-4 w-64" />
+        <div className="mt-8 space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-lg px-4 py-10">
       <h1 className="font-serif text-3xl text-stone-900">Checkout</h1>
       <p className="mt-2 text-sm text-stone-600">
-        Guest checkout — no account required.{" "}
-        <PlainLink href="/login" tone="emphasis">
-          Sign in
-        </PlainLink>{" "}
-        to link this order to your profile.
+        {signedIn ? (
+          "Choose a saved address or enter a different one."
+        ) : (
+          <>
+            Guest checkout — no account required.{" "}
+            <PlainLink href="/login" tone="emphasis">
+              Sign in
+            </PlainLink>{" "}
+            to link this order to your profile.
+          </>
+        )}
       </p>
 
       {loadFailed ? (
@@ -289,12 +470,50 @@ export default function CheckoutPage() {
             className={plainLinkClassName({ tone: "default" })}
             onClick={() => {
               setLoadFailed(false);
+              setSettingsReady(false);
               setLoadAttempt((n) => n + 1);
             }}
           >
             Try again
           </button>
         </p>
+      ) : null}
+
+      {needsPhone ? (
+        <div className="mt-6 border border-stone-200 bg-white p-4">
+          <p className="text-sm font-medium text-stone-900">
+            Add a phone number before you pay
+          </p>
+          <p className="mt-1 text-sm text-stone-600">
+            We use it for delivery updates. Older accounts and Google sign-in
+            may not have one yet.
+          </p>
+          {addingPhone ? (
+            <div className="mt-4 space-y-3">
+              <PhoneField
+                id="checkout-missing-phone"
+                value={phoneDraft}
+                error={fieldErrors.phone}
+                onChange={setPhoneDraft}
+              />
+              <Button
+                type="button"
+                disabled={phoneSaveBusy}
+                onClick={() => void saveMissingPhone()}
+              >
+                {phoneSaveBusy ? "Saving…" : "Save phone"}
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              className="mt-4"
+              onClick={() => setAddingPhone(true)}
+            >
+              Add phone number
+            </Button>
+          )}
+        </div>
       ) : null}
 
       <form onSubmit={(e) => void onPay(e)} noValidate>
@@ -329,21 +548,16 @@ export default function CheckoutPage() {
               required
             />
           </Field>
-          <Field id="checkout-phone" label="Phone (WhatsApp)" error={fieldErrors.phone}>
-            <Input
-              id="checkout-phone"
-              name="phone"
-              {...invalidProps("checkout-phone", fieldErrors.phone)}
-              type="tel"
-              value={phone}
-              onChange={(e) => {
-                setPhone(e.target.value);
-                clearError("phone");
-              }}
-              autoComplete="tel"
-              required
-            />
-          </Field>
+          <PhoneField
+            id="checkout-phone"
+            label="Phone (WhatsApp)"
+            value={contactPhone}
+            error={fieldErrors.phone}
+            onChange={(value) => {
+              setPhone(value);
+              clearError("phone");
+            }}
+          />
           {pickupAddress ? (
             <fieldset disabled={busy} className="text-sm">
               <legend className="font-medium text-stone-800">
@@ -384,6 +598,60 @@ export default function CheckoutPage() {
                 We will email you when it is ready.
               </p>
             </div>
+          ) : signedIn && addressBookAvailable ? (
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-stone-800">
+                Shipping address
+              </p>
+              {addresses.length > 0 && !usingDifferent ? (
+                <div className="grid gap-3">
+                  {addresses.map((item) => (
+                    <AddressCard
+                      key={item.id}
+                      address={item}
+                      selected={item.id === selectedAddressId}
+                      onSelect={() => setSelectedAddressId(item.id)}
+                    />
+                  ))}
+                </div>
+              ) : null}
+              {usingDifferent ? (
+                <div className="border border-stone-200 bg-white p-4">
+                  <AddressForm
+                    idPrefix="checkout"
+                    value={inlineForm}
+                    onChange={setInlineForm}
+                    showDefault={false}
+                    fieldErrors={fieldErrors}
+                  />
+                  <div className="mt-4">
+                    <CheckboxField
+                      id="checkout-saveAddress"
+                      label="Save to my addresses"
+                      checked={saveAddress}
+                      onCheckedChange={setSaveAddress}
+                    />
+                  </div>
+                  {addresses.length > 0 ? (
+                    <button
+                      type="button"
+                      className={`mt-3 text-sm ${plainLinkClassName({ tone: "default" })}`}
+                      onClick={() => setUsingDifferent(false)}
+                    >
+                      Use a saved address
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setUsingDifferent(true)}
+                >
+                  Use a different address
+                </Button>
+              )}
+            </div>
           ) : (
             <>
               <Field id="checkout-state" label="State" error={fieldErrors.state}>
@@ -392,7 +660,6 @@ export default function CheckoutPage() {
                   autoComplete="address-level1"
                   value={stateCode}
                   onValueChange={(v) => {
-                    // The hidden native select reports "" while its options load.
                     if (!v) return;
                     setStateCode(v);
                     setCity("");
@@ -505,7 +772,7 @@ export default function CheckoutPage() {
         <Button
           type="submit"
           className="mt-6 w-full"
-          disabled={busy}
+          disabled={payDisabled}
           aria-busy={busy}
         >
           {busy
@@ -534,7 +801,6 @@ export default function CheckoutPage() {
   );
 }
 
-/** Links a field to its error message while there is one. */
 function invalidProps(id: string, error?: string) {
   return {
     "aria-invalid": Boolean(error),

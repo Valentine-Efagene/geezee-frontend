@@ -4,33 +4,35 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useStorefrontChrome } from "@/components/storefront-chrome-context";
 import { cn } from "@/lib/cn";
+import {
+  isCollectionActive,
+  isNewThisSeasonActive,
+  isShopAllActive,
+} from "@/lib/nav-active";
 
 const LINKS = [
   {
     href: "/shop?collection=classic",
     label: "Classic",
-    match: (collection: string | null) => collection === "classic",
+    match: (collection: string | null) => isCollectionActive(collection, "classic"),
   },
   {
     href: "/shop?collection=elite",
     label: "Elite",
-    match: (collection: string | null) => collection === "elite",
+    match: (collection: string | null) => isCollectionActive(collection, "elite"),
     dotBefore: true,
   },
   {
     href: "/shop?sort=newest",
     label: "New this season",
     match: (collection: string | null, pathname: string, sort: string | null) =>
-      pathname === "/" ||
-      (pathname.startsWith("/shop") && !collection && sort === "newest"),
+      isNewThisSeasonActive(pathname, collection, sort),
   },
   {
     href: "/shop",
     label: "Shop all",
     match: (collection: string | null, pathname: string, sort: string | null) =>
-      (pathname === "/shop" || pathname.startsWith("/products/")) &&
-      !collection &&
-      sort !== "newest",
+      isShopAllActive(pathname, collection, sort),
   },
 ] as const;
 
@@ -67,7 +69,11 @@ export function StorefrontPrimaryNav() {
           const active = item.match(collection, pathname, sort);
           return (
             <li key={item.href + item.label} className="shrink-0">
-              <Link href={item.href} className={navLinkClass(active, overlay)}>
+              <Link
+                href={item.href}
+                className={navLinkClass(active, overlay)}
+                aria-current={active ? "page" : undefined}
+              >
                 {"dotBefore" in item && item.dotBefore ? (
                   <span
                     className={cn(

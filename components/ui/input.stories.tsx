@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithValue: Story = { args: { defaultValue: "hello@geezee.shop" } };
+export const WithValue: Story = { args: { defaultValue: "Geezeehairs@gmail.com" } };
 
 export const Disabled: Story = {
   args: { disabled: true, defaultValue: "Read only" },

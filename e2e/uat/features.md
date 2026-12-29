@@ -35,7 +35,7 @@ e-commerce practice. "Covered by" names the UAT journey that proves it.
 | Edit the home page (main picture, headline, featured pieces) | Fixed in code; "Featured edits" stays hidden because no screen can fill it |
 | Product video | The API stores one; there is no upload, and the gallery ignores it |
 | FAQ page | None |
-| Saved delivery address | Name and email are filled in for signed-in shoppers, the address is not |
+| Saved delivery address | Signed-in shoppers keep an address book and can reuse it at checkout |
 | This week's sales total | Today, this month and a 7-day chart |
 | Add to bag from the product grid | "Choose" opens the product page |
 

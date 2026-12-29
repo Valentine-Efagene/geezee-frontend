@@ -270,6 +270,10 @@ export function ProductListingWizard({
     }
 
     if (step === 3) {
+      if (status !== "coming_soon" && variantRows.length === 0) {
+        toast.error("Add at least one variant");
+        return;
+      }
       if (!validateVariants(status)) {
         return;
       }
@@ -437,7 +441,7 @@ export function ProductListingWizard({
   const footerIssue =
     step === 1 && step1Blocking
       ? "Fix the highlighted fields to continue"
-      : step === 3 && status === "published" && variantRows.length === 0
+      : step === 3 && status !== "coming_soon" && variantRows.length === 0
         ? "Add at least one variant"
         : step === 3 && Object.keys(skuErrors).length
           ? `${Object.keys(skuErrors).length} thing to fix before you continue`

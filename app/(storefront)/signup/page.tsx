@@ -12,6 +12,7 @@ import {
   authSecondaryButtonClass,
 } from "@/components/auth/auth-styles";
 import { PasswordInput } from "@/components/auth/password-input";
+import { PhoneField } from "@/components/phone-field";
 import { Input } from "@/components/ui/input";
 import { PageLoader } from "@/components/ui/page-loader";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
@@ -22,6 +23,7 @@ import {
   signUp,
 } from "@/lib/auth";
 import { focusFirstError } from "@/lib/focus-first-error";
+import { ngPhoneError, normalizeNgPhone } from "@/lib/phone";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 import { toast } from "sonner";
 
@@ -38,6 +40,7 @@ function SignupForm() {
   const [password, setPassword] = useState("");
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
+  const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -66,6 +69,8 @@ function SignupForm() {
     if (!givenName.trim()) next.givenName = "Enter your first name";
     if (!familyName.trim()) next.familyName = "Enter your last name";
     if (!email.trim()) next.email = "Enter your email";
+    const phoneError = ngPhoneError(phone);
+    if (phoneError) next.phone = phoneError;
     if (!password) next.password = "Choose a password";
     else if (password.length < 12) next.password = "Use at least 12 characters";
     setFieldErrors(next);
@@ -76,7 +81,13 @@ function SignupForm() {
 
     setPending(true);
     try {
-      const result = await signUp({ email, password, givenName, familyName });
+      const result = await signUp({
+        email,
+        password,
+        givenName,
+        familyName,
+        phone: normalizeNgPhone(phone),
+      });
       if (result.needsConfirmation) {
         setStep("confirm");
         startResendCooldown();
@@ -169,6 +180,13 @@ function SignupForm() {
               />
             </AuthField>
           </div>
+          <PhoneField
+            id="phone"
+            label="Phone"
+            value={phone}
+            error={fieldErrors.phone}
+            onChange={setPhone}
+          />
           <AuthField id="email" label="Email" error={fieldErrors.email}>
             <Input
               id="email"

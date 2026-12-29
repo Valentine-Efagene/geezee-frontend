@@ -26,6 +26,7 @@ uatJourney(
         await page.goto("/signup");
         await page.getByLabel("First name").fill("Ada");
         await page.getByLabel("Last name").fill("Obi");
+        await page.getByLabel("Phone").fill("08031234567");
         await page.getByLabel("Email").fill(EMAIL);
         await page.getByLabel("Password", { exact: true }).fill("short");
         await page.getByRole("button", { name: "Create account" }).click();
@@ -98,6 +99,16 @@ uatJourney(
         await expect(page.getByText("No orders match")).toBeVisible();
         await filter("All statuses", "Show 1 order");
         await expect(page.getByText("No orders match")).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Opens profile and saved addresses",
+      run: async ({ page }) => {
+        await page.goto("/profile");
+        await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+        await page.goto("/addresses");
+        await expect(page.getByRole("heading", { name: "Addresses" })).toBeVisible();
       },
     },
     {
