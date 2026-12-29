@@ -1,4 +1,4 @@
-import { apiFetch } from "./api";
+import { apiFetch, publicApiFetch } from "./api";
 import type { ProductStatus } from "@/lib/product-status";
 
 export type AdminProductListItem = {
@@ -112,6 +112,21 @@ export type AdminCollection = {
 
 export function listAdminCollections() {
   return apiFetch<AdminCollection[]>("/admin/collections");
+}
+
+/** Slug + name for pickers; falls back to public catalog when admin list fails. */
+export async function listCollectionOptions(): Promise<
+  { slug: string; name: string }[]
+> {
+  try {
+    const rows = await listAdminCollections();
+    return rows.map((c) => ({ slug: c.slug, name: c.name }));
+  } catch {
+    const rows = await publicApiFetch<{ slug: string; name: string }[]>(
+      "/collections",
+    );
+    return rows.map((c) => ({ slug: c.slug, name: c.name }));
+  }
 }
 
 export type UploadUrlResponse = {

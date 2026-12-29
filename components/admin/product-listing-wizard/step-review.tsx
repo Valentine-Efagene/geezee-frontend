@@ -28,14 +28,10 @@ export function StepReview({
   onEditStep,
   onIsNewSeason,
 }: Props) {
-  const minPriceKobo =
-    variants.length > 0
-      ? Math.min(
-          ...variants
-            .map((v) => Math.round(Number.parseFloat(v.priceNaira) * 100))
-            .filter((n) => Number.isFinite(n) && n > 0),
-        )
-      : null;
+  const pricedKobo = variants
+    .map((v) => Math.round(Number.parseFloat(v.priceNaira) * 100))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const minPriceKobo = pricedKobo.length ? Math.min(...pricedKobo) : null;
 
   const outOfStock = variants.filter(
     (v) => (Number.parseInt(v.stock, 10) || 0) === 0,

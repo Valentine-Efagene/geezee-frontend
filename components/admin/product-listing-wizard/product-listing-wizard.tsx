@@ -147,8 +147,6 @@ export function ProductListingWizard({
     !collectionSlug ||
     descriptionMissing;
 
-  const needsPricing = status === "published";
-
   const coverUrl = product?.media.find((m) => m.kind === "image")?.url ?? null;
   const minPriceKobo = useMemo(() => {
     const prices = variantRows
@@ -263,9 +261,8 @@ export function ProductListingWizard({
         return;
       }
       setFieldErrors({});
-      const nextStep = needsPricing ? 3 : 4;
-      setStep(nextStep);
-      setMaxReachable((m) => Math.max(m, nextStep));
+      setStep(3);
+      setMaxReachable((m) => Math.max(m, 3));
       if (!variantRows.length && product) {
         setVariantRows(variantsToRows(product));
       }
@@ -324,10 +321,7 @@ export function ProductListingWizard({
   }
 
   function goBack() {
-    setStep((s) => {
-      if (s === 4 && !needsPricing) return 2;
-      return Math.max(1, s - 1);
-    });
+    setStep((s) => Math.max(1, s - 1));
   }
 
   function createVariantRows() {
@@ -342,7 +336,7 @@ export function ProductListingWizard({
       label: `${length} · ${density}`,
       length,
       density,
-      priceNaira: needsPricing ? bulkPrice || "" : "",
+      priceNaira: showsPricing(variantRows, status) ? bulkPrice || "" : "",
       stock: bulkStock || "0",
       isDefault: i === 0,
     }));
@@ -429,9 +423,9 @@ export function ProductListingWizard({
     step === 1
       ? "Next: Photos"
       : step === 2
-        ? needsPricing
+        ? showsPricing(variantRows, status)
           ? "Next: Variants & pricing"
-          : "Next: Review"
+          : "Next: Variants"
         : step === 3
           ? "Next: Review & publish"
           : status === "published"
@@ -443,7 +437,7 @@ export function ProductListingWizard({
   const footerIssue =
     step === 1 && step1Blocking
       ? "Fix the highlighted fields to continue"
-      : step === 3 && needsPricing && variantRows.length === 0
+      : step === 3 && status === "published" && variantRows.length === 0
         ? "Add at least one variant"
         : step === 3 && Object.keys(skuErrors).length
           ? `${Object.keys(skuErrors).length} thing to fix before you continue`

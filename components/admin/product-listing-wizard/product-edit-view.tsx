@@ -17,7 +17,7 @@ import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   deleteAdminProduct,
   deleteProductMedia,
-  listAdminCollections,
+  listCollectionOptions,
   reorderProductMedia,
   updateAdminProduct,
   type AdminProductDetail,
@@ -118,11 +118,7 @@ export function ProductEditView({
   }, [initialProduct]);
 
   useEffect(() => {
-    listAdminCollections()
-      .then((rows) =>
-        setCollections(rows.map((c) => ({ slug: c.slug, name: c.name }))),
-      )
-      .catch(() => undefined);
+    listCollectionOptions().then(setCollections).catch(() => undefined);
   }, []);
 
   useEffect(() => {
