@@ -29,6 +29,7 @@ import {
   type CustomerAddress,
 } from "@/lib/customer";
 import { splitProfileName } from "@/lib/customer-shape";
+import { focusFirstError } from "@/lib/focus-first-error";
 
 export default function AddressesPage() {
   const { authReady, session } = useAuth();
@@ -113,9 +114,15 @@ export default function AddressesPage() {
   }
 
   async function save() {
-    const errors = validateAddressForm(form);
+    const errors = validateAddressForm(
+      form,
+      editing && editing !== "new" ? editing : undefined,
+    );
     setFieldErrors(errors);
-    if (Object.keys(errors).length) return;
+    if (Object.keys(errors).length) {
+      focusFirstError(errors, "account-address-");
+      return;
+    }
     setBusy(true);
     try {
       const body = addressFormToInput(form, states);

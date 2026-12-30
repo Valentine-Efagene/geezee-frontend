@@ -1,5 +1,5 @@
 import type { DeliveryStatus, DeliveryUpdate } from "./delivery";
-import { normalizeNgPhone } from "./phone.ts";
+import { editedPhoneError } from "./phone.ts";
 
 /** Brings a form up to date with the server, keeping what has been typed or chosen but not saved. */
 export function keepEdits(
@@ -19,10 +19,14 @@ export function keepEdits(
     : { ...merged, status: after.status };
 }
 
-/** The rider or delivery company a status needs. The API asks for the same. */
+/**
+ * The rider or delivery company a status needs. The API asks for the same.
+ * `storedPhone` is the rider's number before the form was touched.
+ */
 export function riderErrors(
   status: DeliveryStatus,
   { riderName, riderPhone, company }: Pick<DeliveryUpdate, "riderName" | "riderPhone" | "company">,
+  storedPhone?: string | null,
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   const name = riderName.trim();
@@ -32,8 +36,10 @@ export function riderErrors(
     (status === "shipped" && !company.trim() && Boolean(name || phone));
   if (needsRider && !name) errors.riderName = "Enter the rider's name";
   if (needsRider && !phone) errors.riderPhone = "Enter the rider's phone";
-  else if (phone && !/^\+?\d{7,15}$/.test(normalizeNgPhone(phone)))
-    errors.riderPhone = "Enter a valid phone number";
+  else {
+    const problem = editedPhoneError(phone, storedPhone, { required: false, anyCountry: true });
+    if (problem) errors.riderPhone = problem;
+  }
   if (status === "shipped" && !name && !phone && !company.trim())
     errors.company = "Enter the delivery company or a rider";
   return errors;
@@ -43,8 +49,9 @@ export function riderErrors(
 export function missingFromUpdate(
   before: DeliveryStatus | null,
   update: DeliveryUpdate,
+  storedPhone?: string | null,
 ): Record<string, string> {
-  const errors = riderErrors(update.status, update);
+  const errors = riderErrors(update.status, update, storedPhone);
   if (update.status === before) return errors;
   const code = update.deliveryCode.trim();
   if (update.status === "delivered") {

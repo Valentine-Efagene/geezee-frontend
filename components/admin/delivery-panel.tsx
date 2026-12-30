@@ -6,6 +6,7 @@ import { DeliveryHistory } from "@/components/account/order-tracking";
 import { AdminField } from "@/components/admin/admin-field";
 import { DeliveryCorrection } from "@/components/admin/delivery-correction";
 import { RiderLinkPanel } from "@/components/admin/rider-link-panel";
+import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,6 +32,7 @@ import {
 import { keepEdits, missingFromUpdate } from "@/lib/delivery-form";
 import { focusFirstError } from "@/lib/focus-first-error";
 import { formatLagosDateInput } from "@/lib/lagos-time";
+import { toE164 } from "@/lib/phone";
 
 function formFor(
   delivery: Tracking | null,
@@ -150,7 +152,7 @@ export function DeliveryPanel({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const missing = missingFromUpdate(now, form);
+    const missing = missingFromUpdate(now, form, delivery?.courier?.riderPhone);
     setErrors(missing);
     if (Object.keys(missing).length) {
       focusFirstError(missing, "delivery-");
@@ -161,6 +163,7 @@ export function DeliveryPanel({
       await show(
         await saveDelivery(orderId, {
           ...form,
+          riderPhone: toE164(form.riderPhone),
           reason: needsReason ? form.reason : "",
           deliveryCode: canEnterCode ? form.deliveryCode : "",
           retryOn: form.status === "failed" ? form.retryOn : "",
@@ -232,13 +235,16 @@ export function DeliveryPanel({
             <AdminField id="delivery-riderName" label="Rider name" error={errors.riderName}>
               <Input {...field("riderName")} maxLength={200} />
             </AdminField>
-            <AdminField
+            <PhoneField
               id="delivery-riderPhone"
               label="Rider phone"
+              appearance="compact"
+              required={false}
+              anyCountry
+              value={form.riderPhone}
               error={errors.riderPhone}
-            >
-              <Input {...field("riderPhone")} type="tel" maxLength={32} />
-            </AdminField>
+              onChange={(riderPhone) => setForm((f) => ({ ...f, riderPhone }))}
+            />
             <AdminField
               id="delivery-company"
               label="Delivery company (optional)"

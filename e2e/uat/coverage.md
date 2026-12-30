@@ -7,7 +7,7 @@ _Written by every full `npm run uat`. Do not edit by hand._
 | Screens opened | 48 of 48 (100%) |
 | Screens checked on a phone | 48 of 48 (100%) |
 | API actions done through the site | 97 of 97 (100%) |
-| Browser code run | 91.39% of lines, 84.27% of functions, 77.05% of branches |
+| Browser code run | 91.4% of lines, 84.75% of functions, 76.76% of branches |
 
 Browser code is what runs in the shopper's or owner's browser. Pages built on the server are counted under screens.
 
@@ -181,24 +181,24 @@ Not used by any screen, and tested by the API's own suite instead:
 | ---- | --------- | ------- |
 | `[project]/components/admin/product-listing-wizard/product-listing-wizard.tsx` | 76.61% | 153 |
 | `[project]/components/admin/product-listing-wizard/product-edit-view.tsx` | 78.61% | 132 |
-| `[project]/app/(storefront)/checkout/page.tsx` | 86.18% | 115 |
-| `[project]/app/(account)/addresses/page.tsx` | 77.99% | 57 |
+| `[project]/app/(storefront)/checkout/page.tsx` | 85.65% | 120 |
+| `[project]/app/(account)/addresses/page.tsx` | 77.44% | 60 |
 | `[project]/lib/auth.ts` | 86.03% | 51 |
-| `[project]/app/(account)/profile/page.tsx` | 72.96% | 43 |
+| `[project]/app/(account)/profile/page.tsx` | 73.49% | 44 |
 | `[project]/app/(account)/settings/security/page.tsx` | 87.09% | 43 |
 | `[project]/app/(account)/dashboard/orders/[id]/page.tsx` | 66.95% | 39 |
 | `[project]/app/admin/email-templates/page.tsx` | 87.46% | 36 |
+| `[project]/lib/phone.ts` | 78.13% | 35 |
 | `[project]/app/admin/document-templates/page.tsx` | 85.47% | 34 |
 | `[project]/components/product-detail.tsx` | 90.23% | 34 |
-| `[project]/lib/admin-settings.ts` | 83.42% | 33 |
-| `[project]/components/address-form.tsx` | 90.24% | 32 |
+| `[project]/lib/admin-settings.ts` | 83.92% | 32 |
 | `[project]/app/admin/orders/[id]/page.tsx` | 87.45% | 30 |
 | `[project]/components/account/order-reviews.tsx` | 89.55% | 30 |
+| `[project]/components/address-form.tsx` | 90.88% | 30 |
 | `[project]/app/(storefront)/forgot-password/page.tsx` | 85.56% | 27 |
 | `[project]/app/(storefront)/signup/page.tsx` | 90.78% | 27 |
 | `[project]/app/admin/reviews/page.tsx` | 82.67% | 26 |
 | `[project]/components/admin/product-listing-wizard/shared.ts` | 86.73% | 26 |
-| `[project]/app/admin/catalog/[id]/edit/page.tsx` | 63.77% | 25 |
 | `[project]/lib/cart.ts` | 78.81% | 25 |
 | `[project]/components/admin/finance/record-refund-form.tsx` | 91.95% | 24 |
 | `[project]/components/product-reviews.tsx` | 74.44% | 23 |

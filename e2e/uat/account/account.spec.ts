@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { uatJourney } from "../support/journey";
 import { LEAKED_PASSWORD } from "../support/stack";
 import { expectUsable, watchErrors } from "../support/usability";
-import { addToBag, fillAddress, payButton, PASSWORD, readCode, seedProduct, signIn } from "../support/world";
+import { addToBag, fillAddress, payButton, PASSWORD, readCode, seedProduct, signIn, sql } from "../support/world";
 
 const EMAIL = "ada@example.test";
 const CHANGED = "another-long-password";
@@ -73,7 +73,7 @@ uatJourney(
         await page.getByRole("dialog", { name: /Your bag/ }).getByRole("button", { name: /Checkout/ }).click();
         await expect(page.getByLabel("Full name")).toHaveValue("Ada Obi");
         await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
-        await expect(page.getByLabel("Phone (WhatsApp)")).toHaveValue("0803 123 4567");
+        await expect(page.getByLabel("Phone (WhatsApp)")).toHaveValue("803 123 4567");
         await payButton(page).click();
         await expect(page.getByText("Choose a state", { exact: true })).toBeVisible();
         await expect(page.getByLabel("State", { exact: true })).toBeFocused();
@@ -119,12 +119,44 @@ uatJourney(
         await page.goto("/profile");
         await page.getByLabel("Phone").fill("0803");
         await page.getByRole("button", { name: "Save profile" }).click();
-        await expect(page.getByText("Enter a Nigerian phone number, for example 0803 123 4567")).toBeVisible();
+        await expect(page.getByText("Enter a complete phone number")).toBeVisible();
         await page.getByLabel("Phone").fill("08031112222");
         await page.getByRole("button", { name: "Save profile" }).click();
         await expect(page.getByText("Profile saved")).toBeVisible();
         await page.reload();
-        await expect(page.getByLabel("Phone")).toHaveValue("0803 111 2222");
+        await expect(page.getByLabel("Phone")).toHaveValue("803 111 2222");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Pastes a number with its country code over the old one",
+      run: async ({ page }) => {
+        const name = page.getByLabel("Name");
+        const phone = page.getByLabel("Phone");
+        await name.fill("+234 803 555 6666");
+        await name.press("ControlOrMeta+a");
+        await name.press("ControlOrMeta+c");
+        await phone.click();
+        await phone.press("ControlOrMeta+v");
+        await expect(phone).toHaveValue("803 555 6666");
+        await name.fill("Ada Obi");
+        await page.getByRole("button", { name: "Save profile" }).click();
+        await expect(page.getByText("Profile saved")).toBeVisible();
+        expect(sql(`select phone from users where email='${EMAIL}'`)).toBe("+2348035556666");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Changes their name while an old, unusable phone number stays as it was",
+      run: async ({ page }) => {
+        sql(`update users set phone='0803 12345' where email='${EMAIL}'`);
+        await page.reload();
+        await expect(page.getByLabel("Phone")).toHaveValue("803 123 45");
+        await page.getByLabel("Name").fill("Ada Obi-Bello");
+        await page.getByRole("button", { name: "Save profile" }).click();
+        await expect(page.getByText("Profile saved")).toBeVisible();
+        expect(sql(`select name, phone from users where email='${EMAIL}'`)).toContain("0803 12345");
+        sql(`update users set name='Ada Obi', phone='+2348031112222' where email='${EMAIL}'`);
       },
     },
     {

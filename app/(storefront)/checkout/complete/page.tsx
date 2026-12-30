@@ -5,7 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { ApiHttpError } from "@/lib/api";
 import { removePurchased } from "@/lib/cart";
+import { focusFirstError } from "@/lib/focus-first-error";
 import { trackingPath } from "@/lib/order-link";
+import { phoneError, toE164 } from "@/lib/phone";
 import { viewOrder, type CustomerOrder } from "@/lib/orders";
 import {
   pendingCheckoutPhone,
@@ -16,8 +18,8 @@ import {
 import { OrderActions } from "@/components/account/order-actions";
 import { OrderDetails } from "@/components/account/order-details";
 import { useAuth } from "@/components/auth-provider";
+import { PhoneField } from "@/components/phone-field";
 import { Button, linkButtonClassName } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { CheckoutCompleteSkeleton } from "@/components/ui/skeleton-layouts";
 import { PlainLink } from "@/components/ui/plain-link";
 
@@ -53,6 +55,8 @@ function CheckoutCompleteContent() {
   const { authReady, session } = useAuth();
   const signedIn = Boolean(session);
   const [entered, setEntered] = useState<{ phone: string } | null>(null);
+  const [typed, setTyped] = useState<string | null>(null);
+  const [badPhone, setBadPhone] = useState<string | null>(null);
   const [lookup, setLookup] = useState<Lookup>({});
   const phone = entered?.phone ?? storedPhone;
   /** Something to look the order up with, so there is no need to ask. */
@@ -115,10 +119,15 @@ function CheckoutCompleteContent() {
 
   function onPhone(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const value = String(new FormData(e.currentTarget).get("phone") ?? "").trim();
-    if (!value) return;
+    const value = typed ?? phone;
+    const problem = phoneError(value, { anyCountry: true });
+    setBadPhone(problem);
+    if (problem) {
+      focusFirstError({ phone: problem }, "order-");
+      return;
+    }
     setLookup({});
-    setEntered({ phone: value });
+    setEntered({ phone: toE164(value) });
   }
 
   return (
@@ -130,36 +139,25 @@ function CheckoutCompleteContent() {
           <p className="text-sm text-stone-600">
             Enter the phone number you used at checkout to view your order.
           </p>
-          <label
-            htmlFor="order-phone"
-            className="mt-4 block text-sm font-medium"
-          >
-            Phone
-          </label>
-          <Input
-            id="order-phone"
-            name="phone"
-            className="mt-1"
-            type="tel"
-            autoComplete="tel"
-            enterKeyHint="go"
-            required
-            defaultValue={phone}
-            aria-invalid={Boolean(notFound && phone)}
-            aria-describedby={
-              notFound && phone ? "order-phone-error" : undefined
-            }
-          />
-          {notFound && phone ? (
-            <p
-              id="order-phone-error"
-              className="mt-2 text-sm text-red-700"
-              role="alert"
-            >
-              We could not find this order. Check the phone number matches
-              checkout.
-            </p>
-          ) : null}
+          <div className="mt-4">
+            <PhoneField
+              id="order-phone"
+              appearance="compact"
+              anyCountry
+              enterKeyHint="go"
+              value={typed ?? phone}
+              error={
+                badPhone ??
+                (notFound && phone
+                  ? "We could not find this order. Check the phone number matches checkout."
+                  : undefined)
+              }
+              onChange={(value) => {
+                setTyped(value);
+                setBadPhone(null);
+              }}
+            />
+          </div>
           <Button type="submit" className="mt-4">
             View order
           </Button>

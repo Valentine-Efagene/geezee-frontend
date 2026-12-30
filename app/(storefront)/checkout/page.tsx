@@ -60,7 +60,7 @@ import {
   type DeliveryTime,
 } from "@/lib/delivery-times";
 import { focusFirstError } from "@/lib/focus-first-error";
-import { isValidNgPhone, ngPhoneError, normalizeNgPhone } from "@/lib/phone";
+import { isValidNgPhone, phoneError, toE164 } from "@/lib/phone";
 
 type Area = { stateCode: string; items: { name: string }[]; error?: string };
 type Totals = {
@@ -105,7 +105,7 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState("");
   const [typedName, setName] = useState<string | null>(null);
   const [typedEmail, setEmail] = useState<string | null>(null);
-  const [phone, setPhone] = useState("");
+  const [typedPhone, setPhone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -150,8 +150,10 @@ export default function CheckoutPage() {
   const email = typedEmail ?? session?.email ?? "";
   const cities = area?.stateCode === stateCode ? area.items : [];
   const citiesError = area?.stateCode === stateCode ? area.error : undefined;
-  const contactPhone = phone || profilePhone || "";
-  const needsPhone = signedIn && !isValidNgPhone(contactPhone);
+  const contactPhone = typedPhone ?? profilePhone ?? "";
+  /** Their account has no number we can use. One being changed below is checked when they pay. */
+  const needsPhone =
+    signedIn && !isValidNgPhone(profilePhone ?? "") && !isValidNgPhone(contactPhone);
 
   useEffect(() => {
     let stale = false;
@@ -185,7 +187,6 @@ export default function CheckoutPage() {
       if (profile) {
         setProfilePhone(profile.phone);
         setProfileName(profile.name);
-        if (profile.phone) setPhone(profile.phone);
         const names = splitProfileName(profile.name ?? session.name);
         setInlineForm(
           emptyAddressForm({
@@ -288,17 +289,18 @@ export default function CheckoutPage() {
   }
 
   async function saveMissingPhone() {
-    const err = ngPhoneError(phoneDraft);
+    const err = phoneError(phoneDraft);
     if (err) {
-      setFieldErrors({ phone: err });
+      setFieldErrors({ "missing-phone": err });
+      focusFirstError({ "missing-phone": err }, "checkout-");
       return;
     }
     setPhoneSaveBusy(true);
     try {
       const saved = await updateCustomerProfile({
-        phone: normalizeNgPhone(phoneDraft),
+        phone: toE164(phoneDraft),
       });
-      const next = saved.phone ?? normalizeNgPhone(phoneDraft);
+      const next = saved.phone ?? toE164(phoneDraft);
       setProfilePhone(next);
       setPhone(next);
       setAddingPhone(false);
@@ -329,9 +331,9 @@ export default function CheckoutPage() {
             landmark: inlineForm.landmark.trim() || undefined,
             recipientFirstName: inlineForm.firstName.trim(),
             recipientLastName: inlineForm.lastName.trim(),
-            phone: normalizeNgPhone(inlineForm.phone),
+            phone: toE164(inlineForm.phone),
             whatsappNumber: inlineForm.whatsapp.trim()
-              ? normalizeNgPhone(inlineForm.whatsapp)
+              ? toE164(inlineForm.whatsapp)
               : undefined,
           }
         : {
@@ -341,12 +343,12 @@ export default function CheckoutPage() {
             address: address.trim().replace(/\s*\n\s*/g, ", "),
             recipientFirstName: names.firstName,
             recipientLastName: names.lastName,
-            phone: normalizeNgPhone(contactPhone),
+            phone: toE164(contactPhone),
           };
 
     const checkout = await postCheckout({
       customerName: name.trim(),
-      customerPhone: normalizeNgPhone(contactPhone),
+      customerPhone: toE164(contactPhone),
       customerEmail: email.trim(),
       pickup,
       delivery,
@@ -395,8 +397,8 @@ export default function CheckoutPage() {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "Enter your full name";
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "Enter a valid email";
-    const phoneError = ngPhoneError(contactPhone);
-    if (phoneError) next.phone = phoneError;
+    const badPhone = phoneError(contactPhone);
+    if (badPhone) next.phone = badPhone;
     if (!pickup) {
       if (useSaved) {
         if (!selectedSaved) next.address = "Choose a delivery address";
@@ -516,8 +518,11 @@ export default function CheckoutPage() {
               <PhoneField
                 id="checkout-missing-phone"
                 value={phoneDraft}
-                error={fieldErrors.phone}
-                onChange={setPhoneDraft}
+                error={fieldErrors["missing-phone"]}
+                onChange={(value) => {
+                  setPhoneDraft(value);
+                  clearError("missing-phone");
+                }}
               />
               <Button
                 type="button"

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { AdminField } from "@/components/admin/admin-field";
+import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ import {
 } from "@/lib/delivery";
 import { riderErrors } from "@/lib/delivery-form";
 import { focusFirstError } from "@/lib/focus-first-error";
+import { toE164 } from "@/lib/phone";
 
 /** Puts a wrong status right. The reason stays in the shop's history. */
 export function DeliveryCorrection({
@@ -64,11 +66,11 @@ export function DeliveryCorrection({
       Object.assign(
         missing,
         // The delivery company cannot be entered here, so without one it has to be a rider.
-        riderErrors(courier?.company ? status : "out_for_delivery", {
-          riderName,
-          riderPhone,
-          company: courier?.company ?? "",
-        }),
+        riderErrors(
+          courier?.company ? status : "out_for_delivery",
+          { riderName, riderPhone, company: courier?.company ?? "" },
+          courier?.riderPhone,
+        ),
       );
     if (!reason.trim()) missing.reason = "Say why you are changing it";
     setErrors(missing);
@@ -85,7 +87,7 @@ export function DeliveryCorrection({
         ...(needsRider
           ? {
               riderName,
-              riderPhone,
+              riderPhone: toE164(riderPhone),
               company: courier?.company ?? "",
               trackingNumber: courier?.trackingNumber ?? "",
             }
@@ -131,18 +133,16 @@ export function DeliveryCorrection({
                   onChange={(e) => setRiderName(e.target.value)}
                 />
               </AdminField>
-              <AdminField
+              <PhoneField
                 id="correction-riderPhone"
                 label="Rider phone"
+                appearance="compact"
+                required={false}
+                anyCountry
+                value={riderPhone}
                 error={errors.riderPhone}
-              >
-                <Input
-                  type="tel"
-                  maxLength={32}
-                  value={riderPhone}
-                  onChange={(e) => setRiderPhone(e.target.value)}
-                />
-              </AdminField>
+                onChange={setRiderPhone}
+              />
             </div>
           ) : null}
           <AdminField

@@ -41,8 +41,11 @@ describe("missingFromUpdate", () => {
     assert.deepEqual(Object.keys(missingFromUpdate(null, { ...shipped, riderPhone: "" })), ["riderPhone"]);
     assert.deepEqual(Object.keys(missingFromUpdate(null, { ...shipped, riderName: "" })), ["riderName"]);
     for (const riderPhone of ["0802", "call me"])
-      assert.deepEqual(missingFromUpdate("shipped", { ...shipped, riderPhone }), { riderPhone: "Enter a valid phone number" });
-    assert.deepEqual(missingFromUpdate("shipped", { ...shipped, riderPhone: "0802 999 8888" }), {});
+      assert.deepEqual(missingFromUpdate("shipped", { ...shipped, riderPhone }), { riderPhone: "Enter a complete phone number" });
+    for (const riderPhone of ["0802 999 8888", "+2348029998888", "+447911123456"])
+      assert.deepEqual(missingFromUpdate("shipped", { ...shipped, riderPhone }), {});
+    // An old number that was not touched does not stop the rest from being saved.
+    assert.deepEqual(missingFromUpdate("shipped", { ...shipped, riderPhone: "0802999" }, "0802999"), {});
   });
 });
 

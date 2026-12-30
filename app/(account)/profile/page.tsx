@@ -13,13 +13,15 @@ import {
   fetchCustomerProfile,
   updateCustomerProfile,
 } from "@/lib/customer";
-import { ngPhoneError, normalizeNgPhone } from "@/lib/phone";
+import { focusFirstError } from "@/lib/focus-first-error";
+import { editedPhoneError, phoneToSave } from "@/lib/phone";
 
 export default function ProfilePage() {
   const { authReady, session } = useAuth();
   const router = useRouter();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [savedPhone, setSavedPhone] = useState("");
   const [email, setEmail] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -39,6 +41,7 @@ export default function ProfilePage() {
         if (stale) return;
         setName(profile.name ?? session.name ?? "");
         setPhone(profile.phone ?? "");
+        setSavedPhone(profile.phone ?? "");
         setEmail(profile.email || session.email);
         setLoaded(true);
       })
@@ -58,19 +61,23 @@ export default function ProfilePage() {
     if (!loaded) return;
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "Enter your name";
-    const phoneError = ngPhoneError(phone);
+    const phoneError = editedPhoneError(phone, savedPhone);
     if (phoneError) next.phone = phoneError;
     setFieldErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      focusFirstError(next, "profile-");
+      return;
+    }
 
     setPending(true);
     try {
       const saved = await updateCustomerProfile({
         name: name.trim(),
-        phone: normalizeNgPhone(phone),
+        phone: phoneToSave(phone),
       });
       setName(saved.name ?? name.trim());
       setPhone(saved.phone ?? phone);
+      setSavedPhone(saved.phone ?? phone);
       toast.success("Profile saved");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save profile");

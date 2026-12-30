@@ -27,7 +27,7 @@ import {
   signUp,
 } from "@/lib/auth";
 import { focusFirstError } from "@/lib/focus-first-error";
-import { ngPhoneError, normalizeNgPhone } from "@/lib/phone";
+import { phoneError, toE164 } from "@/lib/phone";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 import { toast } from "sonner";
 
@@ -73,8 +73,8 @@ function SignupForm() {
     if (!givenName.trim()) next.givenName = "Enter your first name";
     if (!familyName.trim()) next.familyName = "Enter your last name";
     if (!email.trim()) next.email = "Enter your email";
-    const phoneError = ngPhoneError(phone);
-    if (phoneError) next.phone = phoneError;
+    const badPhone = phoneError(phone);
+    if (badPhone) next.phone = badPhone;
     if (!password) next.password = "Choose a password";
     else if (password.length < 12) next.password = "Use at least 12 characters";
     setFieldErrors(next);
@@ -90,7 +90,7 @@ function SignupForm() {
         password,
         givenName,
         familyName,
-        phone: normalizeNgPhone(phone),
+        phone: toE164(phone),
       });
       if (result.needsConfirmation) {
         setStep("confirm");

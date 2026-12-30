@@ -70,7 +70,7 @@ function toApiAddress(body: CustomerAddressInput) {
     recipientFirstName: body.firstName,
     recipientLastName: body.lastName,
     phone: body.phone,
-    whatsappNumber: body.whatsapp ?? null,
+    whatsappNumber: body.whatsapp,
     state: body.state,
     city: body.city,
     address: body.street,

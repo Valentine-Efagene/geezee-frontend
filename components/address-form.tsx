@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { fetchNgCities, fetchNgStates, type GeoState } from "@/lib/checkout";
 import type { CustomerAddressInput } from "@/lib/customer-shape";
 import { formatApiError } from "@/lib/api-error";
-import { ngPhoneError } from "@/lib/phone";
+import { editedPhoneError, phoneToSave } from "@/lib/phone";
 
 export type AddressFormValue = {
   firstName: string;
@@ -61,18 +61,20 @@ type Props = {
   fieldErrors?: Record<string, string>;
 };
 
+/** `stored` is the address being edited, if it is not a new one. */
 export function validateAddressForm(
   value: AddressFormValue,
+  stored?: { phone: string; whatsapp: string | null },
 ): Record<string, string> {
   const next: Record<string, string> = {};
   if (!value.firstName.trim()) next.firstName = "Enter a first name";
   if (!value.lastName.trim()) next.lastName = "Enter a last name";
-  const phoneError = ngPhoneError(value.phone);
-  if (phoneError) next.phone = phoneError;
-  if (value.whatsapp.trim()) {
-    const wa = ngPhoneError(value.whatsapp, false);
-    if (wa) next.whatsapp = wa;
-  }
+  const phone = editedPhoneError(value.phone, stored?.phone);
+  if (phone) next.phone = phone;
+  const whatsapp = editedPhoneError(value.whatsapp, stored?.whatsapp, {
+    required: false,
+  });
+  if (whatsapp) next.whatsapp = whatsapp;
   if (!value.stateCode) next.state = "Choose a state";
   if (!value.city) next.city = "Choose an LGA";
   if (!value.street.trim()) next.street = "Enter the street address";
@@ -87,8 +89,8 @@ export function addressFormToInput(
   return {
     firstName: value.firstName.trim(),
     lastName: value.lastName.trim(),
-    phone: value.phone.trim(),
-    whatsapp: value.whatsapp.trim() || null,
+    phone: phoneToSave(value.phone),
+    whatsapp: value.whatsapp ? phoneToSave(value.whatsapp) : null,
     state: state?.name ?? value.stateCode,
     stateCode: value.stateCode,
     city: value.city,
@@ -197,7 +199,7 @@ export function AddressForm({
       />
       <PhoneField
         id={`${idPrefix}-whatsapp`}
-        label="WhatsApp"
+        label="WhatsApp (optional)"
         required={false}
         value={value.whatsapp}
         disabled={disabled}

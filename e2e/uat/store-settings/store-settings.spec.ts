@@ -45,6 +45,30 @@ uatJourney(
     },
     {
       actor: "Owner",
+      title: "Is asked for the rest of a contact phone, then enters one from Ghana",
+      run: async ({ page }) => {
+        await page.goto("/admin/settings");
+        const phone = page.getByLabel("Contact phone");
+        await phone.fill("0803");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Enter a complete phone number")).toBeVisible();
+        await expect(phone).toBeFocused();
+        await phone.fill("");
+        await page.getByRole("combobox", { name: "Country code" }).last().selectOption({ label: "Ghana (+233)" });
+        await phone.pressSequentially("0241234567");
+        await expect(phone).toHaveValue("241 234 567");
+        await expectAccessible(page);
+        await expectFitsWidth(page);
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Settings saved")).toBeVisible();
+        expect(sql("select contact_phone from shop_settings")).toBe("+233241234567");
+        await page.reload();
+        await expect(phone).toHaveValue("241 234 567");
+        await expect(phone).toHaveAccessibleDescription("+233");
+      },
+    },
+    {
+      actor: "Owner",
       title: "Removes the WhatsApp number and the button goes away",
       run: async ({ page, newVisitor }) => {
         await page.goto("/admin/settings");

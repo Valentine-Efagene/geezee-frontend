@@ -7,6 +7,7 @@ import { OrderProgress } from "@/components/account/order-progress";
 import { OrderReviews } from "@/components/account/order-reviews";
 import { OrderTracking } from "@/components/account/order-tracking";
 import { useAuth } from "@/components/auth-provider";
+import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlainLink } from "@/components/ui/plain-link";
@@ -21,8 +22,10 @@ import {
 } from "@/lib/checkout-idempotency";
 import { trackOrder, type TrackedOrder } from "@/lib/delivery";
 import { formatEstimate } from "@/lib/delivery-times";
+import { focusFirstError } from "@/lib/focus-first-error";
 import { isCancelled } from "@/lib/order-status";
 import type { OrderProof } from "@/lib/orders";
+import { phoneError, toE164 } from "@/lib/phone";
 import { plainLinkClassName } from "@/lib/plain-link";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 
@@ -49,6 +52,8 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   /** What opened the order on screen, to ask for it again. */
   const [opened, setOpened] = useState<{ number: string; proof: OrderProof } | null>(null);
+  const [phone, setPhone] = useState("");
+  const [badPhone, setBadPhone] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   /** True once the form is needed: we could not open the order by ourselves, or they want another. */
@@ -89,11 +94,17 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    const problem = phoneError(phone, { anyCountry: true });
+    setBadPhone(problem);
+    if (problem) {
+      focusFirstError({ phone: problem }, "track-");
+      return;
+    }
     setPending(true);
     setError("");
     try {
       const number = String(data.get("order")).trim();
-      const proof = { phone: String(data.get("phone")).trim() };
+      const proof = { phone: toE164(phone) };
       const found = await trackOrder(number, proof);
       changedHere();
       setOrder(found);
@@ -143,20 +154,18 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
               required
             />
           </div>
-          <div>
-            <label htmlFor="track-phone" className="block text-sm font-medium">
-              Phone used at checkout
-            </label>
-            <Input
-              id="track-phone"
-              name="phone"
-              className="mt-1"
-              type="tel"
-              autoComplete="tel"
-              maxLength={32}
-              required
-            />
-          </div>
+          <PhoneField
+            id="track-phone"
+            label="Phone used at checkout"
+            appearance="compact"
+            anyCountry
+            value={phone}
+            error={badPhone ?? undefined}
+            onChange={(value) => {
+              setPhone(value);
+              setBadPhone(null);
+            }}
+          />
           <div className="sm:col-span-2">
             <Button type="submit" disabled={pending}>
               <SpinnerButtonContent pending={pending} label="Finding your order">

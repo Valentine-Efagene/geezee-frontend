@@ -93,7 +93,7 @@ uatJourney(
         await page.getByLabel("Rider name").fill("Musa Bello");
         await page.getByLabel("Rider phone").fill("0802");
         await page.getByRole("button", { name: "Save and email customer" }).click();
-        await expect(page.getByLabel("Rider phone")).toHaveAccessibleDescription("Enter a valid phone number");
+        await expect(page.getByLabel("Rider phone")).toHaveAccessibleDescription(/Enter a complete phone number/);
         await expect(page.getByLabel("Rider phone")).toBeFocused();
         await page.getByLabel("Rider name").fill("");
         await choose(page, "Status", "Shipped");

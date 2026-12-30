@@ -6,6 +6,7 @@ import { sanitizeNairaInput } from "@/components/admin/product-listing-wizard/sh
 import { AdminField } from "@/components/admin/admin-field";
 import { StateDeliveryFees } from "@/components/admin/state-delivery-fees";
 import { useAuth } from "@/components/auth-provider";
+import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +17,8 @@ import {
   updateAdminShopSettings,
   type AdminShopSettings,
 } from "@/lib/admin-settings";
+import { focusFirstError } from "@/lib/focus-first-error";
+import { editedPhoneError, phoneToSave } from "@/lib/phone";
 import { revalidateStorefrontSettings } from "@/lib/revalidate-catalog-client";
 
 /** Null when the text is not an amount. */
@@ -34,6 +37,10 @@ function typedStateFees(settings: AdminShopSettings): Record<string, string> {
   );
 }
 
+const PHONE_FIELDS = ["whatsappNumber", "contactPhone"] as const;
+/** The shop can use a number from any country. */
+const PHONE_RULES = { required: false, anyCountry: true };
+
 const GUIDE_FIELDS = [
   { key: "length", label: "Length guide" },
   { key: "density", label: "Density guide" },
@@ -45,6 +52,9 @@ type LoadState = "idle" | "loading" | "ready" | "error";
 export default function AdminSettingsPage() {
   const { authReady, session } = useAuth();
   const [settings, setSettings] = useState<AdminShopSettings | null>(null);
+  /** As last loaded or saved, to tell what was changed. */
+  const [stored, setStored] = useState<AdminShopSettings | null>(null);
+  const [phoneErrors, setPhoneErrors] = useState<Record<string, string>>({});
   // Kept as typed, so a half-finished amount is not rewritten.
   const [feeNaira, setFeeNaira] = useState("");
   const [codeAttempts, setCodeAttempts] = useState("");
@@ -57,6 +67,7 @@ export default function AdminSettingsPage() {
 
   const show = useCallback((data: AdminShopSettings) => {
     setSettings(data);
+    setStored(data);
     setFeeNaira(String(data.defaultDeliveryFeeKobo / 100));
     setCodeAttempts(String(data.deliveryCodeMaxAttempts));
     setRestocking(String(data.returnRules.restockingPercent ?? ""));
@@ -88,6 +99,16 @@ export default function AdminSettingsPage() {
 
   async function save() {
     if (!settings || loadState !== "ready") return;
+    const badPhones: Record<string, string> = {};
+    for (const key of PHONE_FIELDS) {
+      const problem = editedPhoneError(settings[key] ?? "", stored?.[key], PHONE_RULES);
+      if (problem) badPhones[key] = problem;
+    }
+    setPhoneErrors(badPhones);
+    if (Object.keys(badPhones).length) {
+      focusFirstError(badPhones, "settings-");
+      return;
+    }
     const feeKobo = nairaToKobo(feeNaira);
     if (feeKobo === null) {
       toast.error("Enter a delivery fee, or 0 for free delivery");
@@ -119,8 +140,8 @@ export default function AdminSettingsPage() {
     try {
       const updated = await updateAdminShopSettings({
         contactEmail: settings.contactEmail,
-        contactPhone: settings.contactPhone,
-        whatsappNumber: settings.whatsappNumber,
+        contactPhone: phoneToSave(settings.contactPhone ?? "", PHONE_RULES),
+        whatsappNumber: phoneToSave(settings.whatsappNumber ?? "", PHONE_RULES),
         instagramUrl: settings.instagramUrl,
         tiktokUrl: settings.tiktokUrl,
         facebookUrl: settings.facebookUrl,
@@ -181,14 +202,16 @@ export default function AdminSettingsPage() {
         </p>
       </header>
       <div className="space-y-4">
-        <label className="block text-sm">
-          <span className="text-stone-600">WhatsApp number, with country code</span>
-          <Input
-            className="mt-1"
-            value={settings.whatsappNumber ?? ""}
-            onChange={(e) => patch({ whatsappNumber: e.target.value })}
-          />
-        </label>
+        <PhoneField
+          id="settings-whatsappNumber"
+          label="WhatsApp number"
+          appearance="quiet"
+          required={false}
+          anyCountry
+          value={settings.whatsappNumber ?? ""}
+          error={phoneErrors.whatsappNumber}
+          onChange={(whatsappNumber) => patch({ whatsappNumber })}
+        />
         <label className="block text-sm">
           <span className="text-stone-600">Contact email</span>
           <Input
@@ -198,14 +221,16 @@ export default function AdminSettingsPage() {
             onChange={(e) => patch({ contactEmail: e.target.value })}
           />
         </label>
-        <label className="block text-sm">
-          <span className="text-stone-600">Contact phone</span>
-          <Input
-            className="mt-1"
-            value={settings.contactPhone ?? ""}
-            onChange={(e) => patch({ contactPhone: e.target.value })}
-          />
-        </label>
+        <PhoneField
+          id="settings-contactPhone"
+          label="Contact phone"
+          appearance="quiet"
+          required={false}
+          anyCountry
+          value={settings.contactPhone ?? ""}
+          error={phoneErrors.contactPhone}
+          onChange={(contactPhone) => patch({ contactPhone })}
+        />
         <label className="block text-sm">
           <span className="text-stone-600">Business address</span>
           <Textarea

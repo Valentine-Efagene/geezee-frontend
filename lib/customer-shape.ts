@@ -23,7 +23,8 @@ export type CustomerAddress = {
 export type CustomerAddressInput = {
   firstName: string;
   lastName: string;
-  phone: string;
+  /** Left out to keep the stored number, as is `whatsapp`. */
+  phone?: string;
   whatsapp?: string | null;
   state: string;
   stateCode?: string | null;
