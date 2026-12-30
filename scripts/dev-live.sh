@@ -12,7 +12,7 @@ if [[ -f "$LIVE_ENV" ]]; then
   set +a
 fi
 
-export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-https://e092i7xtzi.execute-api.us-east-1.amazonaws.com}"
+export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-https://api.geezeehairs.com}"
 export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}"
 
 echo "Geezee web (live API)"
