@@ -2,6 +2,13 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { AdminProductDetail } from "@/lib/admin-catalog";
 import { plainLinkClassName } from "@/lib/plain-link";
@@ -22,11 +29,15 @@ type Props = {
   onUploadFiles: (files: FileList) => Promise<void>;
   onRemove: (mediaId: string) => Promise<void>;
   onAltChange: (mediaId: string, alt: string) => Promise<void>;
+  /** The colours the product comes in. With one, there is nothing to choose. */
+  colours: string[];
+  onColourChange: (mediaId: string, colour: string | null) => Promise<void>;
   onMove: (mediaId: string, direction: "up" | "down") => void | Promise<void>;
   onSetCover: (mediaId: string) => void | Promise<void>;
   reorderBusy?: boolean;
 };
 
+const ALL_COLOURS = "*";
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/webm";
 
 export function StepPhotos({
@@ -39,6 +50,8 @@ export function StepPhotos({
   onUploadFiles,
   onRemove,
   onAltChange,
+  colours,
+  onColourChange,
   onMove,
   onSetCover,
   reorderBusy = false,
@@ -79,6 +92,31 @@ export function StepPhotos({
     });
   }
 
+  function colourField(m: (typeof media)[number], name: string) {
+    if (colours.length < 2) return null;
+    return (
+      <label className="block text-xs text-stone-600">
+        Colour
+        <Select
+          value={m.colour && colours.includes(m.colour) ? m.colour : ALL_COLOURS}
+          onValueChange={(v) => void onColourChange(m.id, v === ALL_COLOURS ? null : v)}
+        >
+          <SelectTrigger className="mt-1 w-full" aria-label={`Colour of ${name}`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_COLOURS}>All colours</SelectItem>
+            {colours.map((c) => (
+              <SelectItem key={c} value={c}>
+                {c}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </label>
+    );
+  }
+
   return (
     <section className="space-y-6">
       <header>
@@ -86,6 +124,9 @@ export function StepPhotos({
         <p className="mt-2 text-sm text-stone-600">
           JPG, PNG or WebP up to 8 MB, and MP4 or WebM videos up to 50 MB. The
           first photo is the cover shown in the shop grid.
+          {colours.length > 1
+            ? " Choose the colour each one shows, so shoppers see the right photos."
+            : null}
         </p>
         {!productId ? (
           <p className="mt-3 rounded-none border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -215,6 +256,7 @@ export function StepPhotos({
                   }
                   onBlur={(e) => void commitAlt(m.id, index, e.target.value)}
                 />
+                {colourField(m, `photo ${index + 1}`)}
                 <button
                   type="button"
                   className={plainLinkClassName({ tone: "muted", size: "xs" })}
@@ -240,7 +282,8 @@ export function StepPhotos({
                 playsInline
                 preload="metadata"
               />
-              <div className="p-3">
+              <div className="space-y-2 p-3">
+                {colourField(m, `video ${index + 1}`)}
                 <button
                   type="button"
                   className={plainLinkClassName({ tone: "muted", size: "xs" })}

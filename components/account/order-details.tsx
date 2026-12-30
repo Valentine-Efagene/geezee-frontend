@@ -1,3 +1,4 @@
+import { OrderItemPhoto } from "@/components/order-item-photo";
 import { formatEstimate } from "@/lib/delivery-times";
 import { formatNgn } from "@/lib/format";
 import type { CustomerOrder } from "@/lib/orders";
@@ -12,8 +13,11 @@ export function OrderDetails({ order }: { order: CustomerOrder }) {
         <ul className="mt-2 space-y-2">
           {order.items.map((item, i) => (
             <li key={i} className="flex justify-between gap-4">
-              <span className="min-w-0 text-stone-800">
-                {item.productName} · {item.variantLabel} × {item.quantity}
+              <span className="flex min-w-0 gap-3 text-stone-800">
+                <OrderItemPhoto url={item.imageUrl} />
+                <span className="min-w-0">
+                  {item.productName} · {item.variantLabel} × {item.quantity}
+                </span>
               </span>
               <span className="shrink-0 tabular-nums text-stone-900">
                 {formatNgn(item.unitPriceKobo * item.quantity)}

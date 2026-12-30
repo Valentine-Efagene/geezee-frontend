@@ -33,7 +33,7 @@ export type AdminProductDetail = {
   featuredSortOrder: number | null;
   waitlistCount: number;
   canNotifyWaitlist: boolean;
-  media: { id: string; url: string; alt: string | null; kind: string }[];
+  media: { id: string; url: string; alt: string | null; kind: string; colour: string | null }[];
   variants: {
     id: string;
     sku: string;
@@ -43,6 +43,7 @@ export type AdminProductDetail = {
     priceKobo: number;
     stock: number;
     isDefault: boolean;
+    colour: string;
   }[];
   collectionSlugs: string[];
 };
@@ -71,6 +72,7 @@ export type CreateProductInput = {
     stock?: number;
     expectedStock?: number;
     isDefault?: boolean;
+    colour?: string;
   }[];
 };
 
@@ -153,7 +155,7 @@ export function deleteProductMedia(productId: string, mediaId: string) {
 export function patchProductMedia(
   productId: string,
   mediaId: string,
-  body: { alt?: string; sortOrder?: number },
+  body: { alt?: string; sortOrder?: number; colour?: string | null },
 ) {
   return apiFetch<AdminProductDetail>(
     `/admin/products/${productId}/media/${mediaId}`,

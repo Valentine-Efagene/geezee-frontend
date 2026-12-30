@@ -4,7 +4,9 @@ import type {
 } from "@/lib/admin-catalog";
 import type { BasicsFormState } from "./step-basics";
 import type { VariantRow } from "./step-variants";
+import { rowColours } from "@/lib/colours";
 import type { ProductStatus } from "@/lib/product-status";
+import { slugifyProductName } from "@/lib/slugify";
 
 export function randomKey() {
   return Math.random().toString(36).slice(2, 10);
@@ -59,20 +61,68 @@ export function variantsToRows(p: AdminProductDetail): VariantRow[] {
     stock: String(v.stock),
     loadedStock: v.stock,
     isDefault: v.isDefault,
+    colour: v.colour === p.colour ? "" : v.colour,
   }));
 }
 
+/** Rows for the chosen lengths, named after their colour when it is not the main one. */
+export function newVariantRows(input: {
+  slug: string;
+  lengths: string[];
+  density: string;
+  colour: string;
+  mainColour: string;
+  price: string;
+  stock: string;
+}): VariantRow[] {
+  const [colour = ""] = rowColours(input.mainColour, [input]).filter(
+    (c) => c.toLowerCase() !== input.mainColour.trim().toLowerCase(),
+  );
+  return input.lengths.map((length) => ({
+    key: randomKey(),
+    sku: [
+      input.slug || "product",
+      slugifyProductName(colour),
+      length.replace(/"/g, ""),
+      input.density.replace("%", ""),
+    ]
+      .filter(Boolean)
+      .join("-")
+      .toLowerCase(),
+    label: `${length} · ${input.density}`,
+    length,
+    density: input.density,
+    colour,
+    priceNaira: input.price,
+    stock: input.stock || "0",
+    isDefault: false,
+  }));
+}
+
+/** @param saved the main colour as last saved, whose photos and rows take the new name. */
 export function variantsForSave(
   rows: VariantRow[],
-  slug: string,
   status: ProductStatus,
+  colour: string,
+  saved?: string,
 ): CreateProductInput["variants"] {
   if (rows.length === 0) {
     return [];
   }
+  const main = colour.trim();
+  if (
+    saved &&
+    main.toLowerCase() !== saved.toLowerCase() &&
+    rows.some((r) => !r.colour.trim()) &&
+    rows.some((r) => r.colour.trim().toLowerCase() === main.toLowerCase())
+  ) {
+    throw new Error(
+      `Some variants are already in ${main}. To make it the main colour, first type ${saved} as the colour of the others.`,
+    );
+  }
   return rowsToVariants(rows, {
     allowZeroPrice: status !== "published",
-  });
+  }).map((v, i) => ({ ...v, colour: rows[i]!.colour.trim() || main }));
 }
 
 export function rowsToVariants(

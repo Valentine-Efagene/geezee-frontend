@@ -1,4 +1,5 @@
 import type { ProductListItem } from "@/lib/catalog";
+import { colourText } from "@/lib/colours";
 import { fetchCatalogJson } from "@/lib/catalog-fetch";
 import { publicApiUrl } from "@/lib/env";
 
@@ -49,7 +50,7 @@ export function filterSearchProducts(
     const haystack = [
       p.name,
       p.texture,
-      p.colour,
+      colourText(p),
       p.laceType,
       p.slug,
       ...(p.collectionSlugs ?? []),

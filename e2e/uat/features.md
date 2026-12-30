@@ -8,6 +8,7 @@ e-commerce practice. "Covered by" names the UAT journey that proves it.
 | Feature | Covered by |
 | ------- | ---------- |
 | Browse, filter by range, texture, lace, colour, length, price and stock, sort, search | [shop-browsing](shop-browsing/report.md) |
+| One product in several colours, each with its own photos | [colour-options](colour-options/report.md) |
 | Product page with photos, zoom, video, lengths, price, stock, delivery and returns | [product-photos](product-photos/report.md), [usability-phone](usability-phone/report.md) |
 | Bag that survives closing the tab, with stock limits | [bag-and-menus](bag-and-menus/report.md) |
 | Guest checkout with Paystack, confirmation page and email | [guest-checkout](guest-checkout/report.md) |

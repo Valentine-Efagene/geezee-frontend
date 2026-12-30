@@ -83,7 +83,7 @@ export default async function ShopPage({
       {products.length > 0 ? (
         <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:mt-8 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((p, i) => (
-            <ProductCard key={p.id} product={p} priority={i < 2} />
+            <ProductCard key={p.id} product={p} priority={i < 2} colour={filters.colour} />
           ))}
         </div>
       ) : (

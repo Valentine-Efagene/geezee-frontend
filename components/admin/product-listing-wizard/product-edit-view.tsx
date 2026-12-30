@@ -17,6 +17,7 @@ import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   deleteAdminProduct,
   deleteProductMedia,
+  patchProductMedia,
   listCollectionOptions,
   reorderProductMedia,
   updateAdminProduct,
@@ -24,6 +25,7 @@ import {
   type CreateProductInput,
 } from "@/lib/admin-catalog";
 import { dispatchCatalogChanged } from "@/lib/catalog-events";
+import { rowColours } from "@/lib/colours";
 import { revalidateStorefrontCatalog } from "@/lib/revalidate-catalog-client";
 import { EditSectionNav } from "./edit-section-nav";
 import { ShopPreviewPanel } from "./shop-preview-panel";
@@ -37,6 +39,7 @@ import { StepPublishing } from "./step-publishing";
 import { StepVariants } from "./step-variants";
 import {
   productToBasics,
+  newVariantRows,
   randomKey,
   showsPricing,
   validateVariantRows,
@@ -82,6 +85,7 @@ export function ProductEditView({
   );
   const [selectedLengths, setSelectedLengths] = useState<string[]>([]);
   const [density, setDensity] = useState("200%");
+  const [newColour, setNewColour] = useState("");
   const [bulkPrice, setBulkPrice] = useState("");
   const [bulkStock, setBulkStock] = useState("");
   const [skuErrors, setSkuErrors] = useState<Record<string, string>>({});
@@ -163,9 +167,9 @@ export function ProductEditView({
       isNewSeason: basics.isNewSeason,
       status,
       collectionSlugs,
-      variants: variantsForSave(variantRows, effectiveSlug, status),
+      variants: variantsForSave(variantRows, status, basics.colour, product.colour),
     };
-  }, [basics, collectionSlugs, effectiveSlug, status, variantRows]);
+  }, [basics, collectionSlugs, effectiveSlug, product.colour, status, variantRows]);
 
   async function handleSave() {
     if (!basics.name.trim() || !basics.colour.trim()) {
@@ -272,6 +276,15 @@ export function ProductEditView({
     }
   }
 
+  async function handleColourChange(mediaId: string, colour: string | null) {
+    try {
+      setProduct(await patchProductMedia(productId, mediaId, { colour }));
+      await revalidateStorefrontCatalog({ slug: effectiveSlug });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save the colour");
+    }
+  }
+
   function handleMoveMedia(mediaId: string, direction: "up" | "down") {
     setProduct((prev) => {
       const next = moveImageLocally(prev, mediaId, direction);
@@ -321,17 +334,16 @@ export function ProductEditView({
       toast.message("Select at least one length");
       return;
     }
-    const slug = effectiveSlug || "product";
-    const created = selectedLengths.map((length, i) => ({
-      key: randomKey(),
-      sku: `${slug}-${length.replace(/"/g, "")}-${density.replace("%", "")}`.toLowerCase(),
-      label: `${length} · ${density}`,
-      length,
+    const created = newVariantRows({
+      slug: effectiveSlug,
+      lengths: selectedLengths,
       density,
-      priceNaira: bulkPrice || "",
-      stock: bulkStock || "0",
-      isDefault: variantRows.length === 0 && i === 0,
-    }));
+      colour: newColour,
+      mainColour: basics.colour,
+      price: bulkPrice,
+      stock: bulkStock,
+    });
+    if (!variantRows.length) created[0]!.isDefault = true;
     setVariantRows((rows) => [...rows, ...created]);
     markDirty();
   }
@@ -423,6 +435,8 @@ export function ProductEditView({
                 onUploadFiles={handleUpload}
                 onRemove={handleRemoveMedia}
                 onAltChange={handleAltChange}
+                colours={rowColours(basics.colour, variantRows)}
+                onColourChange={handleColourChange}
                 onMove={handleMoveMedia}
                 onSetCover={handleSetCover}
                 reorderBusy={mediaReorderBusy}
@@ -440,6 +454,9 @@ export function ProductEditView({
                 rows={variantRows}
                 selectedLengths={selectedLengths}
                 density={density}
+                mainColour={basics.colour.trim()}
+                colour={newColour}
+                onColour={setNewColour}
                 bulkPrice={bulkPrice}
                 bulkStock={bulkStock}
                 skuErrors={skuErrors}
@@ -481,6 +498,7 @@ export function ProductEditView({
                       label: "",
                       length: "",
                       density,
+                      colour: "",
                       priceNaira: "",
                       stock: "0",
                       isDefault: rows.length === 0,
@@ -568,7 +586,7 @@ export function ProductEditView({
         <ShopPreviewPanel
           name={basics.name}
           texture={basics.texture}
-          colour={basics.colour}
+          colour={rowColours(basics.colour, variantRows).join(", ")}
           laceType={basics.laceType}
           coverUrl={coverUrl}
           status={status}

@@ -7,6 +7,7 @@ import { PlainLink } from "@/components/ui/plain-link";
 import { WishlistButton } from "@/components/wishlist-button";
 import type { ProductListItem } from "@/lib/catalog";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
+import { colourText } from "@/lib/colours";
 import { cn } from "@/lib/cn";
 import { defaultProductImage } from "@/lib/placeholder-media";
 
@@ -15,6 +16,8 @@ type Props = {
   showQuickAdd?: boolean;
   /** Set on the first cards of a page, which are its largest visible images. */
   priority?: boolean;
+  /** Opens the product in this colour, such as the one being filtered by. */
+  colour?: string;
   /** Fires when a card link is clicked (e.g. close search overlay). */
   onNavigate?: () => void;
 };
@@ -23,8 +26,10 @@ export function ProductCard({
   product,
   showQuickAdd = true,
   priority = false,
+  colour,
   onNavigate,
 }: Props) {
+  const href = `/products/${product.slug}${colour ? `?colour=${encodeURIComponent(colour)}` : ""}`;
   const image = product.imageUrl ?? defaultProductImage;
   const rangeLabel = primaryCollectionEyebrow(product.collectionSlugs ?? []);
   const maxKobo = product.maxPriceKobo ?? product.priceKobo;
@@ -34,7 +39,7 @@ export function ProductCard({
   return (
     <article className="group relative flex flex-col">
       <Link
-        href={`/products/${product.slug}`}
+        href={href}
         className="relative block"
         onClick={() => onNavigate?.()}
       >
@@ -77,14 +82,14 @@ export function ProductCard({
       />
       <div className="mt-3 flex flex-1 flex-col">
         <Link
-          href={`/products/${product.slug}`}
+          href={href}
           className="font-medium leading-snug text-stone-900"
           onClick={() => onNavigate?.()}
         >
           {product.name}
         </Link>
         <p className="mt-1 text-sm text-stone-500">
-          {product.texture} · {product.colour}
+          {product.texture} · {colourText(product)}
         </p>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           {product.comingSoon ? (
@@ -103,7 +108,7 @@ export function ProductCard({
           )}
           {showQuickAdd ? (
             <PlainLink
-              href={`/products/${product.slug}`}
+              href={href}
               tone="default"
               size="label"
               className="shrink-0"

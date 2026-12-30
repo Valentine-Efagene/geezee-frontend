@@ -1,5 +1,6 @@
 "use client";
 
+import { OrderItemPhoto } from "@/components/order-item-photo";
 import { JournalEntryBlock } from "@/components/admin/finance/journal-entry-block";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -135,8 +136,11 @@ export default function AdminOrderDetailPage() {
               key={i}
               className="flex justify-between gap-4 py-2 text-stone-800"
             >
-              <span>
-                {item.productName} — {item.variantLabel} × {item.quantity}
+              <span className="flex min-w-0 gap-3">
+                <OrderItemPhoto url={item.imageUrl} />
+                <span className="min-w-0">
+                  {item.productName} — {item.variantLabel} × {item.quantity}
+                </span>
               </span>
               <span className="shrink-0">{formatKobo(item.lineTotalKobo)}</span>
             </li>

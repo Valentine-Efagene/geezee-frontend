@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { OrderItemPhoto } from "@/components/order-item-photo";
 import { OrderActions } from "@/components/account/order-actions";
 import { OrderProgress } from "@/components/account/order-progress";
 import { OrderReviews } from "@/components/account/order-reviews";
@@ -166,10 +167,13 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
           <p className="font-serif text-2xl text-stone-900">
             #{order.orderNumber}
           </p>
-          <ul className="mt-2 text-sm text-stone-600">
+          <ul className="mt-2 space-y-2 text-sm text-stone-600">
             {order.items.map((item, i) => (
-              <li key={i}>
-                {item.productName} · {item.variantLabel} × {item.quantity}
+              <li key={i} className="flex gap-3">
+                <OrderItemPhoto url={item.imageUrl} />
+                <span className="min-w-0">
+                  {item.productName} · {item.variantLabel} × {item.quantity}
+                </span>
               </li>
             ))}
           </ul>

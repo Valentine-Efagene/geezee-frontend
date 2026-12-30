@@ -28,6 +28,7 @@ export type AdminOrderDetail = {
     quantity: number;
     unitPriceKobo: number;
     lineTotalKobo: number;
+    imageUrl?: string | null;
   }[];
   subtotalKobo: number;
   deliveryFeeKobo: number;

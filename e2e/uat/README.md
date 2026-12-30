@@ -21,6 +21,7 @@ Each folder is one journey: the test, and the `report.md` it rewrites on every r
 | [Home page, bag and menus](bag-and-menus/bag-and-menus.spec.ts) | [report](bag-and-menus/report.md) |
 | [Help while signing up](sign-up-help/sign-up-help.spec.ts) | [report](sign-up-help/report.md) |
 | [Product photos and video](product-photos/product-photos.spec.ts) | [report](product-photos/report.md) |
+| [One wig in several colours](colour-options/colour-options.spec.ts) | [report](colour-options/report.md) |
 | [When the owner makes a mistake](owner-mistakes/owner-mistakes.spec.ts) | [report](owner-mistakes/report.md) |
 | [Finance](finance/finance.spec.ts) | [report](finance/report.md) |
 | [Email and document wording](templates/templates.spec.ts) | [report](templates/report.md) |

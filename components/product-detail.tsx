@@ -15,6 +15,7 @@ import { useShoppingRegion } from "@/components/shopping-region-provider";
 import type { ProductDetail } from "@/lib/catalog";
 import type { ProductReviews } from "@/lib/reviews";
 import type { SizeGuide } from "@/lib/store-settings";
+import { colourText, mediaForColour, optionInColour } from "@/lib/colours";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
 import { PlainLink } from "@/components/ui/plain-link";
 import { NumberField } from "@/components/ui/number-field";
@@ -23,12 +24,15 @@ import { ProductWaitlistForm } from "@/components/product-waitlist-form";
 export function ProductDetailView({
   product,
   optionId,
+  colour: startColour,
   sizeGuide,
   reviews,
 }: {
   product: ProductDetail;
   /** From a link to one option, such as a back-in-stock email. */
   optionId?: string;
+  /** From a link to one colour, such as the shop's colour filter. */
+  colour?: string;
   sizeGuide: SizeGuide;
   reviews: ProductReviews | null;
 }) {
@@ -39,17 +43,32 @@ export function ProductDetailView({
   const defaultVariant = useMemo(
     () =>
       product.variants.find((v) => v.id === optionId) ??
+      optionInColour(product.variants, startColour ?? "") ??
       product.variants.find((v) => v.isDefault && v.stock > 0) ??
       product.variants.find((v) => v.stock > 0) ??
       product.variants.find((v) => v.isDefault) ??
       product.variants[0] ??
       null,
-    [product.variants, optionId],
+    [product.variants, optionId, startColour],
   );
   const [variantId, setVariantId] = useState(defaultVariant?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const variant =
     product.variants.find((v) => v.id === variantId) ?? defaultVariant;
+
+  const colours = product.colours ?? [];
+  const colour = variant?.colour ?? product.colour;
+  const severalColours = colours.length > 1;
+  const media = severalColours ? mediaForColour(product.media, colour) : product.media;
+  const options = severalColours
+    ? product.variants.filter((v) => v.colour === colour)
+    : product.variants;
+  const optionLabel = variant?.optionLabel ?? variant?.label ?? "";
+
+  function choose(next: (typeof product.variants)[number]) {
+    setVariantId(next.id);
+    setQuantity((q) => Math.min(q, Math.max(next.stock, 1)));
+  }
 
   const comingSoon = product.comingSoon ?? product.status === "coming_soon";
   const canAdd = !comingSoon && Boolean(variant && variant.stock > 0);
@@ -65,14 +84,14 @@ export function ProductDetailView({
   function onAdd() {
     if (!variant || variant.stock <= 0) return;
     const image =
-      product.media.find((m) => m.kind === "image")?.url ?? product.media[0]?.url ?? null;
+      media.find((m) => m.kind === "image")?.url ?? media[0]?.url ?? null;
     addLine(
       {
         variantId: variant.id,
         productId: product.id,
         slug: product.slug,
         name: product.name,
-        variantLabel: variant.label,
+        variantLabel: optionLabel,
         priceKobo: variant.priceKobo,
         imageUrl: image,
         maxQuantity: variant.stock,
@@ -91,7 +110,8 @@ export function ProductDetailView({
     <div className="pb-28 lg:pb-16">
       <div className="lg:mx-auto lg:max-w-6xl lg:grid lg:grid-cols-2 lg:gap-10 lg:px-4 lg:py-10">
         <ProductGallery
-          items={product.media}
+          key={colour}
+          items={media}
           productName={product.name}
         />
 
@@ -115,7 +135,7 @@ export function ProductDetailView({
             {product.name}
           </h1>
           <p className="mt-2 text-sm text-stone-600">
-            {product.texture} · {product.colour} · {product.laceType} lace
+            {product.texture} · {colourText(product)} · {product.laceType} lace
           </p>
           {reviews?.count ? (
             <a
@@ -135,10 +155,42 @@ export function ProductDetailView({
               <DisplayPrice kobo={variant.priceKobo} />
             </p>
           ) : null}
-          {!comingSoon && product.variants.length > 0 ? (
+          {severalColours ? (
             <div className="mt-8">
+              <p className="text-sm font-medium text-stone-800">Colour</p>
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Colours">
+                {colours.map((c) => {
+                  const selected = c === colour;
+                  const soldOut =
+                    !comingSoon && !product.variants.some((v) => v.colour === c && v.stock > 0);
+                  return (
+                    <Button
+                      key={c}
+                      type="button"
+                      size="sm"
+                      variant={selected ? "primary" : "secondary"}
+                      aria-pressed={selected}
+                      aria-label={soldOut ? `${c}, out of stock` : c}
+                      onClick={() => {
+                        const next = optionInColour(product.variants, c, variant);
+                        if (next && !selected) choose(next);
+                      }}
+                      className={cn(
+                        !selected && "border-stone-300",
+                        soldOut && !selected && "text-stone-500 line-through",
+                      )}
+                    >
+                      {c}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+          {!comingSoon && product.variants.length > 0 ? (
+            <div className={severalColours ? "mt-6" : "mt-8"}>
               <p className="text-sm font-medium text-stone-800">
-                {product.variants.length === 1 ? "Your option" : "Choose an option"}
+                {options.length === 1 ? "Your option" : "Choose an option"}
               </p>
               {needsVariant ? (
                 <p className="mt-1 text-xs text-stone-500" role="status">
@@ -146,7 +198,7 @@ export function ProductDetailView({
                 </p>
               ) : variant ? (
                 <p className="mt-1 text-xs text-stone-500" role="status">
-                  Selected: {variant.label}
+                  Selected: {optionLabel}
                 </p>
               ) : null}
               <div
@@ -154,7 +206,7 @@ export function ProductDetailView({
                 role="group"
                 aria-label="Product options"
               >
-                {product.variants.map((v) => {
+                {options.map((v) => {
                   const selected = variantId === v.id;
                   const soldOut = v.stock <= 0;
                   return (
@@ -169,10 +221,7 @@ export function ProductDetailView({
                           ? `${v.label}, out of stock`
                           : v.label
                       }
-                      onClick={() => {
-                        setVariantId(v.id);
-                        setQuantity((q) => Math.min(q, Math.max(v.stock, 1)));
-                      }}
+                      onClick={() => choose(v)}
                       className={cn(
                         selected && "shadow-sm",
                         !selected && "border-stone-300",
@@ -200,7 +249,7 @@ export function ProductDetailView({
                 key={variant.id}
                 slug={product.slug}
                 variantId={variant.id}
-                option={variant.label}
+                option={optionLabel}
               />
             </div>
           ) : (

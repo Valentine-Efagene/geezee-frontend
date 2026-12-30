@@ -5,7 +5,9 @@ export type ProductListItem = {
   slug: string;
   name: string;
   texture: string;
+  /** The main colour. See `colours` for all of them. */
   colour: string;
+  colours?: string[];
   laceType: string;
   isNewSeason: boolean;
   status: ProductStatus;
@@ -25,12 +27,14 @@ export type ProductDetail = {
   careGuide: string | null;
   deliveryInfo: string | null;
   texture: string;
+  /** The main colour. See `colours` for all of them. */
   colour: string;
+  colours?: string[];
   laceType: string;
   isNewSeason: boolean;
   status: ProductStatus;
   comingSoon: boolean;
-  media: { id: string; url: string; alt: string | null; kind: string }[];
+  media: { id: string; url: string; alt: string | null; kind: string; colour?: string | null }[];
   variants: {
     id: string;
     sku: string;
@@ -40,6 +44,9 @@ export type ProductDetail = {
     priceKobo: number;
     stock: number;
     isDefault: boolean;
+    colour?: string;
+    /** The label, with the colour when there is a choice of them. */
+    optionLabel?: string;
   }[];
   collectionSlugs: string[];
 };

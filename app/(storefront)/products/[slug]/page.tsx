@@ -13,7 +13,7 @@ import { getStoreContact } from "@/lib/store-settings";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ option?: string | string[] }>;
+  searchParams: Promise<{ option?: string | string[]; colour?: string | string[] }>;
 };
 
 export async function generateMetadata({
@@ -29,7 +29,7 @@ export async function generateMetadata({
 }
 
 export default async function ProductPage({ params, searchParams }: PageProps) {
-  const [{ slug }, { option }] = await Promise.all([params, searchParams]);
+  const [{ slug }, { option, colour }] = await Promise.all([params, searchParams]);
 
   let product;
   try {
@@ -50,10 +50,11 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
     <>
       <ProductJsonLd product={product} reviews={reviews} />
       <ProductDetailView
-        // Following a link to another option starts there.
-        key={String(option)}
+        // Following a link to another option or colour starts there.
+        key={`${option}-${colour}`}
         product={product}
         optionId={typeof option === "string" ? option : undefined}
+        colour={typeof colour === "string" ? colour : undefined}
         sizeGuide={store.sizeGuide}
         reviews={reviews}
       />

@@ -8,6 +8,7 @@ export type OrderItem = {
   variantLabel: string;
   quantity: number;
   unitPriceKobo: number;
+  imageUrl?: string | null;
 };
 
 /** Null for anyone but the buyer. */
