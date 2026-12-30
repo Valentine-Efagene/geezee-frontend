@@ -22,6 +22,7 @@ import {
   type DeliveryStatus,
   type SavedDelivery,
 } from "@/lib/delivery";
+import { riderErrors } from "@/lib/delivery-form";
 import { focusFirstError } from "@/lib/focus-first-error";
 
 /** Puts a wrong status right. The reason stays in the shop's history. */
@@ -59,9 +60,16 @@ export function DeliveryCorrection({
   async function save() {
     const missing: Record<string, string> = {};
     if (!status) missing.status = "Choose the right status";
-    if (needsRider && !riderName.trim()) missing.riderName = "Enter the rider's name";
-    if (needsRider && !riderPhone.trim())
-      missing.riderPhone = "Enter the rider's phone";
+    if (needsRider)
+      Object.assign(
+        missing,
+        // The delivery company cannot be entered here, so without one it has to be a rider.
+        riderErrors(courier?.company ? status : "out_for_delivery", {
+          riderName,
+          riderPhone,
+          company: courier?.company ?? "",
+        }),
+      );
     if (!reason.trim()) missing.reason = "Say why you are changing it";
     setErrors(missing);
     if (!status || Object.keys(missing).length) {

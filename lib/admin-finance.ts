@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import type { DeliveryStatus } from "./delivery";
 
 export type FinanceSummary = {
   grossProductRevenueKobo: number;
@@ -58,6 +59,8 @@ export type PaidOrderRow = {
   shippingRemainingKobo: number;
   totalRemainingKobo: number;
   refundStatus: OrderRefundStatus;
+  /** Null until something is recorded. */
+  deliveryStatus: DeliveryStatus | null;
 };
 
 export type RefundListRow = {

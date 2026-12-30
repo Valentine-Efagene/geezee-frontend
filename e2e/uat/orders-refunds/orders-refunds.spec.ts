@@ -163,6 +163,7 @@ uatJourney(
         await expect(row.getByText("Refunded", { exact: true })).toBeVisible();
         await row.getByRole("link").click();
         await expect(page.getByText(/Status: paid · Refunded/i)).toBeVisible();
+        await expect(page.getByRole("link", { name: "Send another refund" })).toBeVisible();
       },
     },
   ],

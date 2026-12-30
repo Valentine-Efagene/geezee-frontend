@@ -229,7 +229,9 @@ export default function AdminOrderDetailPage() {
             tone="default"
             className="mt-3 inline-block"
           >
-            Send another refund
+            {order.refunds.some((r) => r.status !== "failed")
+              ? "Send another refund"
+              : "Send a refund"}
           </PlainLink>
         </section>
       ) : null}

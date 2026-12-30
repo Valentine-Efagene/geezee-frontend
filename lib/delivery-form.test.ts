@@ -28,11 +28,21 @@ describe("missingFromUpdate", () => {
     assert.deepEqual(missingFromUpdate("failed", { ...update, status: "returned_to_store" }), {});
   });
 
-  it("wants a rider to send it out, but nothing when only details change", () => {
+  it("wants a rider to send it out, and while it is out", () => {
     const none = { ...update, status: "out_for_delivery" as const, riderName: " ", riderPhone: "" };
     assert.deepEqual(Object.keys(missingFromUpdate(null, none)), ["riderName", "riderPhone"]);
-    assert.deepEqual(missingFromUpdate("out_for_delivery", none), {});
+    assert.deepEqual(Object.keys(missingFromUpdate("out_for_delivery", none)), ["riderName", "riderPhone"]);
     assert.deepEqual(Object.keys(missingFromUpdate(null, { ...none, status: "shipped" })), ["company"]);
+    assert.deepEqual(missingFromUpdate(null, { ...none, status: "shipped", company: "GIG" }), {});
+  });
+
+  it("points at the half of the rider that is missing or wrong", () => {
+    const shipped = { ...update, status: "shipped" as const };
+    assert.deepEqual(Object.keys(missingFromUpdate(null, { ...shipped, riderPhone: "" })), ["riderPhone"]);
+    assert.deepEqual(Object.keys(missingFromUpdate(null, { ...shipped, riderName: "" })), ["riderName"]);
+    for (const riderPhone of ["0802", "call me"])
+      assert.deepEqual(missingFromUpdate("shipped", { ...shipped, riderPhone }), { riderPhone: "Enter a valid phone number" });
+    assert.deepEqual(missingFromUpdate("shipped", { ...shipped, riderPhone: "0802 999 8888" }), {});
   });
 });
 

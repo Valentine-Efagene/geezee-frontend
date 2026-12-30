@@ -135,15 +135,16 @@ export function DeliveryPanel({
     if (saved.emailed === false) {
       toast.warning("Saved, but the customer email was not sent");
     }
+    const done = saved.emailed ? "Saved and customer emailed" : "Saved";
     if (saved.riderHandoffUrl) {
       try {
         await navigator.clipboard.writeText(saved.riderHandoffUrl);
-        toast.success("Saved and rider link copied. Send it to the rider.");
+        toast.success(`${done}. Rider link copied, send it to the rider.`);
       } catch {
-        toast.success("Saved. Copy the rider link below and send it.");
+        toast.success(`${done}. Copy the rider link and send it.`);
       }
     } else if (saved.emailed !== false) {
-      toast.success(saved.emailed ? "Saved and customer emailed" : "Saved");
+      toast.success(done);
     }
   }
 
@@ -179,6 +180,19 @@ export function DeliveryPanel({
       <h2 className="font-medium text-stone-900">
         {pickup ? "Pickup" : "Delivery"}
       </h2>
+      {now === "out_for_delivery" || delivery?.riderLink?.confirmedAt ? (
+        <RiderLinkPanel
+          orderId={orderId}
+          link={delivery?.riderLink ?? null}
+          url={riderHandoffUrl}
+          phone={form.riderPhone}
+          onChanged={(changed) => {
+            onChanging();
+            setDelivery(changed.delivery);
+            setRiderHandoffUrl(changed.riderHandoffUrl);
+          }}
+        />
+      ) : null}
       {changedElsewhere ? (
         <p role="status" className="mt-3 border-l-2 border-amber-400 pl-3 text-stone-800">
           The status is now {deliveryLabel(now)}. What you typed is still here.
@@ -301,19 +315,6 @@ export function DeliveryPanel({
           ) : null}
         </div>
       </form>
-      {now === "out_for_delivery" || delivery?.riderLink?.confirmedAt ? (
-        <RiderLinkPanel
-          orderId={orderId}
-          link={delivery?.riderLink ?? null}
-          url={riderHandoffUrl}
-          phone={form.riderPhone}
-          onChanged={(changed) => {
-            onChanging();
-            setDelivery(changed.delivery);
-            setRiderHandoffUrl(changed.riderHandoffUrl);
-          }}
-        />
-      ) : null}
       {delivery?.events.length ? (
         <div className="mt-6 border-t border-stone-100 pt-4">
           <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-stone-500">

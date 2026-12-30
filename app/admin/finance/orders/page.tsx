@@ -4,6 +4,7 @@ import { PlainLink } from "@/components/ui/plain-link";
 import { useEffect, useState } from "react";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
 import { fetchPaidOrders, formatKobo, type PaidOrderRow } from "@/lib/admin-finance";
+import { deliveryLabel } from "@/lib/delivery";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 import { cn } from "@/lib/cn";
 import { FinanceOrdersTableSkeleton } from "@/components/ui/skeleton-layouts";
@@ -39,10 +40,11 @@ export default function FinanceOrdersPage() {
       <div className="overflow-hidden rounded-none border border-stone-200 bg-white">
         <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
           <h2 className="text-sm font-medium text-stone-900">Paid orders</h2>
-          <span className="text-xs text-stone-500">{orders.length} orders</span>
+          <span className="text-xs text-stone-500">{orders.length} {orders.length === 1 ? "order" : "orders"}
+          </span>
         </div>
         <div className="relative overflow-x-auto" role="region" aria-label="Paid orders" tabIndex={0}>
-          <table className="w-full min-w-[800px] text-left text-sm">
+          <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
               <tr>
                 <th className="px-4 py-2 font-medium">Order</th>
@@ -51,13 +53,14 @@ export default function FinanceOrdersPage() {
                 <th className="px-4 py-2 font-medium">Total</th>
                 <th className="px-4 py-2 font-medium">Refunded</th>
                 <th className="px-4 py-2 font-medium">Remaining</th>
-                <th className="px-4 py-2 font-medium">Status</th>
+                <th className="px-4 py-2 font-medium">Payment</th>
+                <th className="px-4 py-2 font-medium">Delivery</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {orders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-stone-500">
+                  <td colSpan={8} className="px-4 py-8 text-center text-stone-500">
                     No paid orders yet.
                   </td>
                 </tr>
@@ -100,6 +103,9 @@ export default function FinanceOrdersPage() {
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge status={o.refundStatus} />
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-stone-700">
+                        {deliveryLabel(o.deliveryStatus)}
                       </td>
                     </tr>
                   );

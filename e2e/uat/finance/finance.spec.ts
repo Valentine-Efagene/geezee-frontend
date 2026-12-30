@@ -78,8 +78,11 @@ uatJourney(
         await page.goto("/admin/finance/orders");
         const row = page.getByRole("row").filter({ hasText: "Ada Obi" });
         await expect(row).toContainText("₦93,500");
+        await expect(row).toContainText("Not started");
+        await expect(page.getByText("1 order", { exact: true })).toBeVisible();
         await row.getByRole("link").first().click();
         await expect(page).toHaveURL(/\/admin\/orders\//);
+        await expect(page.getByRole("link", { name: "Send a refund" })).toBeVisible();
         await expect(page.getByText("Payment", { exact: false }).first()).toBeVisible();
       },
     },

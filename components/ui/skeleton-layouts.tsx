@@ -134,7 +134,7 @@ export function FinanceOrdersTableSkeleton() {
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-3 w-16" />
         </div>
-        <TableBodySkeleton rows={10} cols={7} />
+        <TableBodySkeleton rows={10} cols={8} />
       </div>
     </LoadingSection>
   );

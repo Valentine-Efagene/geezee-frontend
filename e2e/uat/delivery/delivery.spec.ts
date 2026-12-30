@@ -90,6 +90,17 @@ uatJourney(
         await page.getByRole("button", { name: "Save and email customer" }).click();
         await expect(page.getByText("Enter the rider's name")).toBeVisible();
         await expect(page.getByLabel("Rider name")).toBeFocused();
+        await page.getByLabel("Rider name").fill("Musa Bello");
+        await page.getByLabel("Rider phone").fill("0802");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByLabel("Rider phone")).toHaveAccessibleDescription("Enter a valid phone number");
+        await expect(page.getByLabel("Rider phone")).toBeFocused();
+        await page.getByLabel("Rider name").fill("");
+        await choose(page, "Status", "Shipped");
+        await page.getByLabel("Rider phone").fill("");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByLabel("Delivery company (optional)")).toHaveAccessibleDescription("Enter the delivery company or a rider");
+        await choose(page, "Status", "Out for delivery");
       },
     },
     {
@@ -100,7 +111,10 @@ uatJourney(
         await page.getByLabel("Rider phone").fill("08029998888");
         await page.getByLabel("Note to customer (optional)").fill("Arriving by 4pm");
         await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByText(/^Saved and customer emailed\. .*rider link/i)).toBeVisible();
         riderLink = await page.getByLabel("Rider confirmation link").inputValue();
+        const top = async (label: string) => (await page.getByLabel(label, { exact: true }).boundingBox())!.y;
+        expect(await top("Rider confirmation link")).toBeLessThan(await top("Status"));
         await expect(page.getByRole("link", { name: "Open WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\+?234/);
         await page.reload();
         await expect(page.getByLabel("Rider name")).toHaveValue("Musa Bello");
