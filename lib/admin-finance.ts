@@ -100,19 +100,6 @@ export function formatKobo(kobo: number): string {
   })}`;
 }
 
-/** Parse naira (major units) from admin input into integer kobo. */
-export function parseNairaToKobo(naira: string): number {
-  const normalized = naira.trim().replace(/,/g, "");
-  if (!normalized) {
-    throw new Error("Enter a refund amount in naira");
-  }
-  const value = Number(normalized);
-  if (!Number.isFinite(value) || value < 0) {
-    throw new Error("Invalid naira amount");
-  }
-  return Math.round(value * 100);
-}
-
 export type FinanceRange = {
   all?: boolean;
   from?: string;
