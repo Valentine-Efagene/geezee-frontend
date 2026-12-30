@@ -1,7 +1,7 @@
 // The UAT stack: throwaway Postgres, the real API, a production web build, and stand-ins for Paystack, email and photo storage.
 // Playwright starts it for each run. `npm run uat:stack` keeps one open, and `UAT_REUSE_STACK=1 npm run uat` then uses it.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { createHmac, createSign, generateKeyPairSync, randomInt } from "node:crypto";
+import { createHash, createHmac, createSign, generateKeyPairSync, randomInt } from "node:crypto";
 import { createServer, request, type Server } from "node:http";
 import { dirname, join } from "node:path";
 import { appendFileSync, cpSync, createWriteStream, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -81,6 +81,8 @@ type Payment = {
 
 /** Paystack, Amazon SES and S3, as far as the API and the browser can tell. */
 const google = generateKeyPairSync("rsa", { modulusLength: 2048 });
+/** The only password the leak check knows. */
+export const LEAKED_PASSWORD = "leaked-password-1";
 export const GOOGLE_CLIENT = "uat.apps.googleusercontent.com";
 
 /** What Google's button hands the browser once someone picks their account. */
@@ -249,6 +251,10 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
         if (req.method !== "GET") return res.writeHead(200, cors).end();
         return file ? res.writeHead(200, { ...cors, "Content-Type": file.type ?? "image/png" }).end(file.body) : res.writeHead(404, cors).end();
       }
+      if (pathname.startsWith("/range/")) {
+        const hash = createHash("sha1").update(LEAKED_PASSWORD).digest("hex").toUpperCase();
+        return html(200, hash.startsWith(pathname.slice("/range/".length)) ? `${hash.slice(5)}:3` : "");
+      }
       if (pathname === "/google-keys") {
         return json(200, { keys: [{ ...google.publicKey.export({ format: "jwk" }), kid: "uat", alg: "RS256", use: "sig" }] });
       }
@@ -358,6 +364,7 @@ function startApi({ slot, ports, urls }: Stack) {
     ADMIN_EMAILS: "owner@geezee.test",
     GOOGLE_CLIENT_ID: GOOGLE_CLIENT,
     GOOGLE_KEYS_URL: `${urls.providers}/google-keys`,
+    PWNED_PASSWORDS_URL: urls.providers,
     CORS_ORIGINS: urls.web,
     PAYSTACK_SECRET_KEY: paystackApiSecret,
     PAYSTACK_WEBHOOK_SIGNING_SECRET: paystackWebhookSecret,

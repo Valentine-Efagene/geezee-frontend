@@ -148,6 +148,12 @@ export class AuthApiError extends Error {
 }
 
 /** The password was right, and the account also needs a code. */
+/** What to show under a new password that the API turned away, or null for any other error. */
+export const newPasswordError = (error: unknown) =>
+  error instanceof AuthApiError && error.code === "PASSWORD_BREACHED"
+    ? error.message
+    : null;
+
 export class SecondStepNeededError extends Error {
   readonly challenge: string;
 

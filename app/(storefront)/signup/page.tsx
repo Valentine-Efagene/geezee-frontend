@@ -19,6 +19,7 @@ import { AuthFormSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   confirmSignUp,
+  newPasswordError,
   resendConfirmationCode,
   SecondStepNeededError,
   signIn,
@@ -103,7 +104,11 @@ function SignupForm() {
         router.push(postSignInPath(session));
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Sign up failed");
+      const badPassword = newPasswordError(err);
+      if (badPassword) {
+        setFieldErrors({ password: badPassword });
+        focusFirstError({ password: badPassword });
+      } else toast.error(err instanceof Error ? err.message : "Sign up failed");
     } finally {
       setPending(false);
     }

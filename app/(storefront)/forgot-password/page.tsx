@@ -17,6 +17,7 @@ import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   confirmForgotPassword,
   forgotPassword,
+  newPasswordError,
   SecondStepNeededError,
   signIn,
 } from "@/lib/auth";
@@ -81,7 +82,11 @@ export default function ForgotPasswordPage() {
         router.push("/login?reason=password_changed");
         return;
       }
-      setError(err instanceof Error ? err.message : "Could not reset password");
+      const badPassword = newPasswordError(err);
+      if (badPassword) {
+        setFieldErrors({ newPassword: badPassword });
+        focusFirstError({ newPassword: badPassword });
+      } else setError(err instanceof Error ? err.message : "Could not reset password");
     } finally {
       setPending(false);
     }

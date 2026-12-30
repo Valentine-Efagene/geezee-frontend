@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { uatJourney } from "../support/journey";
+import { LEAKED_PASSWORD } from "../support/stack";
 import { expectUsable, watchErrors } from "../support/usability";
 import { addToBag, fillAddress, payButton, PASSWORD, readCode, seedProduct, signIn } from "../support/world";
 
@@ -31,6 +32,10 @@ uatJourney(
         await page.getByLabel("Password", { exact: true }).fill("short");
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByText("Use at least 12 characters")).toBeVisible();
+        await page.getByLabel("Password", { exact: true }).fill(LEAKED_PASSWORD);
+        await page.getByRole("button", { name: "Create account" }).click();
+        await expect(page.getByText(/known from a data leak/)).toBeVisible();
+        await expect(page.getByLabel("Password", { exact: true })).toBeFocused();
         await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByRole("heading", { name: "Confirm email" })).toBeVisible();
@@ -171,6 +176,9 @@ uatJourney(
       run: async ({ page }) => {
         await page.goto("/settings/password");
         await page.getByLabel("Current password").fill(PASSWORD);
+        await page.getByLabel("New password").fill(LEAKED_PASSWORD);
+        await page.getByRole("button", { name: "Update password" }).click();
+        await expect(page.getByText(/known from a data leak/)).toBeVisible();
         await page.getByLabel("New password").fill(CHANGED);
         await page.getByRole("button", { name: "Update password" }).click();
         await expect(page.getByText("Password updated")).toBeVisible();
@@ -238,6 +246,9 @@ uatJourney(
         await page.getByRole("button", { name: "Send reset code" }).click();
         await expect(page.getByRole("heading", { name: "Reset password" })).toBeVisible();
         await page.getByLabel("Verification code").fill(await readCode(context, EMAIL, /reset|password/i));
+        await page.getByLabel("New password").fill(LEAKED_PASSWORD);
+        await page.getByRole("button", { name: "Update password" }).click();
+        await expect(page.getByText(/known from a data leak/)).toBeVisible();
         await page.getByLabel("New password").fill(RESET);
         await page.getByRole("button", { name: "Update password" }).click();
         await expect(page).toHaveURL(/\/dashboard$/);
