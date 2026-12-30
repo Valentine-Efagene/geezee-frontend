@@ -218,6 +218,35 @@ uatJourney(
       },
     },
     {
+      actor: "Owner",
+      title: "Cancels a paid order nobody asked to cancel: a reason is needed, and it is refunded",
+      run: async ({ page }) => {
+        await page.goto(`/admin/orders/${sql("select id from orders where status='paid' and id in (select order_id from order_cancellations where status='declined')")}`);
+        await page.getByRole("button", { name: "Cancel order" }).click();
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toContainText("₦103,500");
+        await dialog.getByRole("button", { name: "Cancel and refund" }).click();
+        await expect(dialog.getByText("Say why you are cancelling it")).toBeVisible();
+        await dialog.getByLabel("Reason").fill("Damaged in the shop");
+        await dialog.getByLabel("Note to customer (optional)").fill("Sorry, this one was damaged");
+        await dialog.getByRole("button", { name: "Cancel and refund" }).click();
+        await expect(page.getByRole("heading", { name: "Cancelled by the shop" })).toBeVisible();
+        await expect(page.getByText("Reason: Damaged in the shop")).toBeVisible();
+        await expect(page.getByRole("button", { name: "Cancel order" })).toHaveCount(0);
+        await expect(page.getByRole("heading", { name: "Delivery", exact: true })).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Is told by email, without the shop's own reason",
+      run: async () => {
+        const mail = await openInbox(guest.context(), ADDRESS.email, /has been cancelled/);
+        await expect(mail.getByText("Sorry, this one was damaged")).toBeVisible();
+        await expect(mail.getByText("Damaged in the shop")).toHaveCount(0);
+        await mail.close();
+      },
+    },
+    {
       actor: "Shopper",
       title: "Reads how cancelling works",
       run: async () => {

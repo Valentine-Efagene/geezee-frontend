@@ -7,6 +7,11 @@ export type Cancellation = {
   note: string | null;
   requestedAt: string;
   decidedAt: string | null;
+  /** The shop cancelled it, not the customer. */
+  byShop?: boolean;
+  /** Only the shop gets these two. */
+  shopReason?: string | null;
+  decidedBy?: string | null;
 };
 
 type Cancellable = {

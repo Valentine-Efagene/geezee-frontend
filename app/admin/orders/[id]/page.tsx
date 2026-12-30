@@ -9,7 +9,10 @@ import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
 import { formatApiError } from "@/lib/api-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 import { RefundProgress } from "@/components/admin/finance/refund-progress";
-import { CancellationPanel } from "@/components/admin/cancellation-panel";
+import {
+  CancelOrderButton,
+  CancellationPanel,
+} from "@/components/admin/cancellation-panel";
 import { DeliveryPanel } from "@/components/admin/delivery-panel";
 import { AdminOrderDetailSkeleton } from "@/components/ui/skeleton-layouts";
 import { ChevronLeft } from "lucide-react";
@@ -66,6 +69,11 @@ export default function AdminOrderDetailPage() {
           {order.refundStatus === "refunded" ? " · Refunded" : null}
           {order.refundStatus === "partial_refund" ? " · Partial refund" : null}
         </p>
+        {order.canCancel ? (
+          <div className="mt-3">
+            <CancelOrderButton order={order} onCancelled={setOrder} />
+          </div>
+        ) : null}
       </div>
 
       <CancellationPanel order={order} onDecided={setOrder} />
