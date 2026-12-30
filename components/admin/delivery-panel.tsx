@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { DeliveryHistory } from "@/components/account/order-tracking";
 import { AdminField } from "@/components/admin/admin-field";
 import { DeliveryCorrection } from "@/components/admin/delivery-correction";
+import { RiderLinkPanel } from "@/components/admin/rider-link-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,7 +21,6 @@ import { formatKobo } from "@/lib/admin-finance";
 import {
   deliveryLabel,
   isPickupStatus,
-  riderHandoffWhatsAppUrl,
   saveDelivery,
   type DeliveryChoices,
   type DeliveryStatus,
@@ -265,50 +265,17 @@ export function DeliveryPanel({
           ) : null}
         </div>
       </form>
-      {riderHandoffUrl ? (
-        <div className="mt-4 rounded-none border border-dashed border-stone-300 bg-stone-50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-stone-600">
-            Rider confirmation link
-          </p>
-          <p className="mt-1 text-sm text-stone-700">
-            Geezee does not text the rider. Send this link yourself (WhatsApp, SMS,
-            call, etc.). They open it on any phone and enter the customer&apos;s
-            delivery code.
-          </p>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Input
-              readOnly
-              aria-label="Rider confirmation link"
-              value={riderHandoffUrl}
-              className="font-mono text-xs"
-              onFocus={(e) => e.target.select()}
-            />
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                void navigator.clipboard.writeText(riderHandoffUrl);
-                toast.success("Link copied");
-              }}
-            >
-              Copy link
-            </Button>
-            {riderHandoffWhatsAppUrl(form.riderPhone, riderHandoffUrl) ? (
-              <a
-                className="inline-flex h-9 items-center justify-center rounded-none border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 hover:bg-stone-50"
-                href={
-                  riderHandoffWhatsAppUrl(form.riderPhone, riderHandoffUrl) ??
-                  riderHandoffUrl
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open WhatsApp
-              </a>
-            ) : null}
-          </div>
-        </div>
+      {now === "out_for_delivery" || delivery?.riderLink?.confirmedAt ? (
+        <RiderLinkPanel
+          orderId={orderId}
+          link={delivery?.riderLink ?? null}
+          url={riderHandoffUrl}
+          phone={form.riderPhone}
+          onChanged={(changed) => {
+            setDelivery(changed.delivery);
+            setRiderHandoffUrl(changed.riderHandoffUrl);
+          }}
+        />
       ) : null}
       {delivery?.events.length ? (
         <div className="mt-6 border-t border-stone-100 pt-4">

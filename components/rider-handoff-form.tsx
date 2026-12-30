@@ -15,14 +15,16 @@ import {
   type RiderHandoff,
 } from "@/lib/delivery";
 import { focusFirstError } from "@/lib/focus-first-error";
+import { formatLagosDateTime } from "@/lib/lagos-time";
 
 const KICKER = "Geezee delivery";
 
 type View =
-  | { state: "loading" | "inactive" | "failed" | "delivered" }
+  | { state: "loading" | "inactive" | "failed" }
+  | { state: "delivered"; orderNumber: string; confirmedAt: string }
   | { state: "ready"; handoff: RiderHandoff };
 
-/** Used once, delivered another way, replaced by a newer link, or never real. */
+/** Delivered another way, replaced by a newer link, or never real. */
 const isInactive = (error: unknown) =>
   error instanceof ApiHttpError && (error.status === 404 || error.status === 410);
 
@@ -35,7 +37,16 @@ export function RiderHandoffForm({ token }: { token: string }) {
   const load = useCallback(
     () =>
       fetchRiderHandoff(token).then(
-        (handoff) => setView({ state: "ready", handoff }),
+        (handoff) =>
+          setView(
+            handoff.confirmedAt
+              ? {
+                  state: "delivered",
+                  orderNumber: handoff.orderNumber,
+                  confirmedAt: handoff.confirmedAt,
+                }
+              : { state: "ready", handoff },
+          ),
         (err: unknown) =>
           setView({ state: isInactive(err) ? "inactive" : "failed" }),
       ),
@@ -60,10 +71,11 @@ export function RiderHandoffForm({ token }: { token: string }) {
     setPending(true);
     setError("");
     try {
-      await confirmRiderHandoff(token, code);
-      setView({ state: "delivered" });
+      const done = await confirmRiderHandoff(token, code);
+      setView({ state: "delivered", ...done });
     } catch (err) {
-      if (isInactive(err)) setView({ state: "inactive" });
+      // Perhaps it was confirmed in another tab.
+      if (isInactive(err)) await load();
       else
         showError(
           err instanceof Error ? err.message : "Could not confirm. Try again.",
@@ -93,9 +105,15 @@ export function RiderHandoffForm({ token }: { token: string }) {
   if (view.state === "delivered") {
     return (
       <AuthScaffold kicker={KICKER} title="Delivery confirmed">
-        <p className="text-sm text-stone-700" role="status">
-          Thank you. You can close this page.
-        </p>
+        <div className="space-y-2 text-sm text-stone-700" role="status">
+          <p className="text-stone-900">Order #{view.orderNumber}</p>
+          <p>
+            <time dateTime={view.confirmedAt}>
+              {formatLagosDateTime(view.confirmedAt)}
+            </time>
+          </p>
+          <p>Thank you. You can close this page.</p>
+        </div>
       </AuthScaffold>
     );
   }
@@ -104,7 +122,7 @@ export function RiderHandoffForm({ token }: { token: string }) {
     return (
       <AuthScaffold kicker={KICKER} title="Link not active">
         <p className="text-sm text-stone-700">
-          This delivery is already confirmed, or the shop sent a newer link.
+          The shop ended this link or sent a newer one. Ask the shop for help.
         </p>
       </AuthScaffold>
     );

@@ -138,6 +138,30 @@ uatJourney(
       },
     },
     {
+      actor: "Owner",
+      title: "Replaces the rider's link, which ends the old one, and revokes that too",
+      run: async ({ page, newVisitor }) => {
+        const old = await newVisitor();
+        const link = page.getByLabel("Rider confirmation link");
+        const gone = async () => {
+          await old.goto(riderLink);
+          await expect(old.getByRole("heading", { name: "Link not active" })).toBeVisible();
+        };
+        await expect(page.getByText("Not opened yet.")).toBeVisible();
+        await page.getByRole("button", { name: "New link" }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "Make new link" }).click();
+        await expect(link).toBeVisible();
+        await gone();
+        riderLink = await link.inputValue();
+        await page.getByRole("button", { name: "Revoke link" }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "Revoke link" }).click();
+        await expect(page.getByText("No active link.")).toBeVisible();
+        await gone();
+        await page.getByRole("button", { name: "New link" }).click();
+        riderLink = await link.inputValue();
+      },
+    },
+    {
       actor: "Rider",
       title: "Opens the link on a phone and sees the order and area, but not who or where exactly",
       run: async ({ newVisitor }) => {
@@ -146,6 +170,14 @@ uatJourney(
         await expect(rider.getByText("Lagos, Lekki")).toBeVisible();
         await expect(rider.getByText(ADDRESS.name)).toHaveCount(0);
         await expect(rider.getByText(ADDRESS.street)).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Sees that the rider opened the link",
+      run: async ({ page }) => {
+        await page.reload();
+        await expect(page.getByText(/^Opened on /)).toBeVisible();
       },
     },
     {
@@ -163,8 +195,13 @@ uatJourney(
         await code.fill(deliveryCode);
         await confirm.click();
         await expect(rider.getByRole("heading", { name: "Delivery confirmed" })).toBeVisible();
+        await expect(rider.getByText(`Order #${orderNumber}`)).toBeVisible();
+        const time = await rider.locator("time").innerText();
         await rider.reload();
-        await expect(rider.getByRole("heading", { name: "Link not active" })).toBeVisible();
+        await expect(rider.getByRole("heading", { name: "Delivery confirmed" })).toBeVisible();
+        await expect(rider.getByText(`Order #${orderNumber}`)).toBeVisible();
+        await expect(rider.locator("time")).toHaveText(time);
+        await expect(code).toHaveCount(0);
       },
     },
     {

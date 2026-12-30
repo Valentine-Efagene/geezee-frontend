@@ -47,6 +47,16 @@ export type Tracking = {
   courier: Courier | null;
   /** Newest first. */
   events: DeliveryEvent[];
+  /** Only the shop gets this. Null when there is no link. */
+  riderLink?: RiderLink | null;
+};
+
+export type RiderLink = {
+  issuedAt: string | null;
+  openedAt: string | null;
+  confirmedAt: string | null;
+  /** After too many wrong codes. */
+  locked: boolean;
 };
 
 export type DeliveryEvent = {
@@ -160,6 +170,23 @@ export function correctDelivery(orderId: string, correction: DeliveryCorrection)
   );
 }
 
+type RiderLinkChanged = { delivery: Tracking; riderHandoffUrl: string | null };
+
+/** Ends the current link. The customer's code stays the same. */
+export function newRiderLink(orderId: string) {
+  return apiFetch<RiderLinkChanged>(
+    `/admin/orders/${encodeURIComponent(orderId)}/delivery/rider-link`,
+    { method: "POST" },
+  );
+}
+
+export function revokeRiderLink(orderId: string) {
+  return apiFetch<RiderLinkChanged>(
+    `/admin/orders/${encodeURIComponent(orderId)}/delivery/rider-link`,
+    { method: "DELETE" },
+  );
+}
+
 /** Prefilled WhatsApp message — owner still sends manually. */
 export function riderHandoffWhatsAppUrl(phone: string, handoffUrl: string) {
   const digits = phone.replace(/\D/g, "");
@@ -171,7 +198,12 @@ export function riderHandoffWhatsAppUrl(phone: string, handoffUrl: string) {
 }
 
 /** What a rider sees before confirming: no customer name, phone or street. */
-export type RiderHandoff = { orderNumber: string; areaLabel: string };
+export type RiderHandoff = {
+  orderNumber: string;
+  areaLabel: string;
+  /** Set once this link was used. */
+  confirmedAt?: string | null;
+};
 
 export function fetchRiderHandoff(token: string) {
   return publicApiFetch<RiderHandoff>(
@@ -180,7 +212,7 @@ export function fetchRiderHandoff(token: string) {
 }
 
 export function confirmRiderHandoff(token: string, code: string) {
-  return publicApiFetch<{ delivered: boolean; message: string }>(
+  return publicApiFetch<{ orderNumber: string; confirmedAt: string }>(
     `/rider/handoff/${encodeURIComponent(token)}/confirm`,
     { method: "POST", body: JSON.stringify({ code }) },
   );
