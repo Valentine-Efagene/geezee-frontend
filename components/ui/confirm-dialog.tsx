@@ -17,6 +17,8 @@ export type ConfirmDialogProps = {
   onConfirm: () => void | Promise<void>;
   confirming?: boolean;
   destructive?: boolean;
+  /** Fields to fill in before confirming. */
+  children?: ReactNode;
 };
 
 export function ConfirmDialog({
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   onConfirm,
   confirming = false,
   destructive = false,
+  children,
 }: ConfirmDialogProps) {
   const returnFocus = useReturnFocus();
 
@@ -62,6 +65,7 @@ export function ConfirmDialog({
           ) : (
             <Dialog.Description className="sr-only">{title}</Dialog.Description>
           )}
+          {children}
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button
               type="button"

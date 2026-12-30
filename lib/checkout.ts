@@ -31,6 +31,9 @@ export type CheckoutBody = {
   saveAddress?: boolean;
   lines: CheckoutLine[];
   idempotencyKey?: string;
+  /** See `unpaidCheckout`. */
+  previousOrderId?: string;
+  previousPaymentAccessToken?: string;
 };
 
 export type CheckoutResult = {

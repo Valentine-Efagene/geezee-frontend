@@ -5,6 +5,7 @@ import type {
   RefundProgress,
 } from "./admin-finance";
 import type { Tracking } from "./delivery";
+import type { Cancellation } from "./order-status";
 
 export type AdminOrderDetail = {
   id: string;
@@ -54,7 +55,23 @@ export type AdminOrderDetail = {
   /** Chosen at checkout: there is no address to deliver to. */
   pickup: boolean;
   tracking: Tracking | null;
+  cancellation: Cancellation | null;
 };
+
+/** Approving refunds what is left on the order and puts its pieces back on sale. */
+export function decideCancellation(
+  orderId: string,
+  approve: boolean,
+  note: string,
+) {
+  return apiFetch<AdminOrderDetail>(
+    `/admin/orders/${encodeURIComponent(orderId)}/cancellation`,
+    {
+      method: "POST",
+      body: JSON.stringify({ approve, note: note.trim() || undefined }),
+    },
+  );
+}
 
 export function fetchAdminOrder(orderId: string) {
   return apiFetch<AdminOrderDetail>(

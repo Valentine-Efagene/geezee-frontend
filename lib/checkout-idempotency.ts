@@ -62,13 +62,50 @@ export function pendingCheckoutToken(): string {
   return readPendingCheckout()?.paymentAccessToken ?? "";
 }
 
-/** The token for an order placed in this tab, by its short number. */
+/** The order this tab last left unpaid. A changed bag replaces it, so it does not hold pieces against itself. */
+export function unpaidCheckout() {
+  const pending = readPendingCheckout();
+  return pending?.lines
+    ? {
+        previousOrderId: pending.orderId,
+        previousPaymentAccessToken: pending.paymentAccessToken,
+      }
+    : {};
+}
+
+/** So the confirmation page can open an order paid for later, as it does one paid for at checkout. */
+export function rememberResumedCheckout(orderId: string, token: string) {
+  if (readPendingCheckout()?.orderId === orderId) return;
+  savePendingCheckout({ orderId, phone: "", paymentAccessToken: token });
+}
+
+const LINK_KEY = "geezee_order_key_";
+const shortNumber = (orderNumber: string) =>
+  orderNumber.trim().replace(/^#/, "").toUpperCase();
+
+/** Emailed links carry the token after the #. Keeps it for this tab and takes it out of the address bar. */
+export function keepLinkToken(orderNumber: string) {
+  const token = linkToken();
+  if (!token) return;
+  sessionStorage.setItem(LINK_KEY + shortNumber(orderNumber), token);
+  window.history.replaceState(
+    window.history.state,
+    "",
+    window.location.pathname + window.location.search,
+  );
+}
+
+const linkToken = () =>
+  new URLSearchParams(window.location.hash.slice(1)).get("key") ?? "";
+
+/** The token for an order placed in this tab or opened from its email, by its short number. */
 export function checkoutTokenFor(orderNumber: string): string {
   const pending = readPendingCheckout();
   const number = orderNumber.trim().replace(/^#/, "").toLowerCase();
   return number.length === 8 && pending?.orderId.startsWith(number)
     ? (pending.paymentAccessToken ?? "")
-    : "";
+    : linkToken() ||
+        (sessionStorage.getItem(LINK_KEY + shortNumber(orderNumber)) ?? "");
 }
 
 /**

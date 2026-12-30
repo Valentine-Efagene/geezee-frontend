@@ -14,6 +14,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { isCancelled } from "@/lib/order-status";
 import type { CustomerOrder } from "@/lib/orders";
 
 export type DashboardOrderFilterState = {
@@ -45,7 +46,9 @@ export function applyDashboardOrderFilters(
   filters: DashboardOrderFilterState,
 ): CustomerOrder[] {
   let list = filters.status
-    ? orders.filter((o) => o.status === filters.status)
+    ? orders.filter(
+        (o) => (isCancelled(o) ? "cancelled" : o.status) === filters.status,
+      )
     : [...orders];
   list.sort((a, b) => {
     const ta = new Date(a.createdAt).getTime();

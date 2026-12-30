@@ -9,6 +9,7 @@ import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
 import { formatApiError } from "@/lib/api-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 import { RefundProgress } from "@/components/admin/finance/refund-progress";
+import { CancellationPanel } from "@/components/admin/cancellation-panel";
 import { DeliveryPanel } from "@/components/admin/delivery-panel";
 import { AdminOrderDetailSkeleton } from "@/components/ui/skeleton-layouts";
 import { ChevronLeft } from "lucide-react";
@@ -67,6 +68,8 @@ export default function AdminOrderDetailPage() {
         </p>
       </div>
 
+      <CancellationPanel order={order} onDecided={setOrder} />
+
       <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
         <h2 className="font-medium text-stone-900">Timeline (Lagos)</h2>
         <dl className="mt-3 space-y-1 text-stone-700">
@@ -105,7 +108,8 @@ export default function AdminOrderDetailPage() {
         ) : null}
       </section>
 
-      {order.status === "paid" ? (
+      {order.status === "paid" &&
+      (!order.cancellation || order.cancellation.status === "declined") ? (
         <DeliveryPanel
           orderId={order.id}
           pickup={order.pickup}

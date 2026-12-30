@@ -1,12 +1,23 @@
 import { apiFetch } from "./api";
 import type { Tracking } from "./delivery";
 import type { DeliveryEstimate } from "./delivery-times";
+import type { Cancellation } from "./order-status";
 
 export type OrderItem = {
   productName: string;
   variantLabel: string;
   quantity: number;
   unitPriceKobo: number;
+};
+
+/** Null for anyone but the buyer. */
+export type BuyerActions = {
+  orderId: string;
+  /** When an unpaid order is let go. Null once it is paid or cancelled. */
+  payBefore: string | null;
+  /** "request" waits for the shop to agree. */
+  cancel: "now" | "request" | null;
+  receipt: boolean;
 };
 
 export type CustomerOrder = {
@@ -35,6 +46,9 @@ export type CustomerOrder = {
   tracking: Tracking | null;
   /** Null for pickup, and once there is nothing left to wait for. */
   deliveryEstimate: DeliveryEstimate | null;
+  actions?: BuyerActions | null;
+  cancellation?: Cancellation | null;
+  refundedKobo?: number;
 };
 
 /** What proves an order is yours: the token from checkout, or the phone. A signed-in owner needs neither. */

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { OrderActions } from "@/components/account/order-actions";
 import { OrderProgress } from "@/components/account/order-progress";
 import { OrderTracking } from "@/components/account/order-tracking";
 import { useAuth } from "@/components/auth-provider";
@@ -10,9 +11,10 @@ import { PlainLink } from "@/components/ui/plain-link";
 import { TrackedOrderSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { ApiHttpError } from "@/lib/api";
-import { checkoutTokenFor } from "@/lib/checkout-idempotency";
+import { checkoutTokenFor, keepLinkToken } from "@/lib/checkout-idempotency";
 import { trackOrder, type TrackedOrder } from "@/lib/delivery";
 import { formatEstimate } from "@/lib/delivery-times";
+import { isCancelled } from "@/lib/order-status";
 import { plainLinkClassName } from "@/lib/plain-link";
 
 const noSubscription = () => () => {};
@@ -30,6 +32,8 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
   const [pending, setPending] = useState(false);
   /** True once the form is needed: we could not open the order by ourselves, or they want another. */
   const [asking, setAsking] = useState(false);
+
+  useEffect(() => keepLinkToken(orderNumber), [orderNumber]);
 
   // The buyer's own browser or account can open the order. Everyone else gives the phone.
   const canOpen = Boolean(orderNumber && (token || signedIn));
@@ -144,11 +148,7 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
               </li>
             ))}
           </ul>
-          {order.status === "cancelled" ? (
-            <p className="mt-6 text-sm text-stone-800">
-              This order was cancelled.
-            </p>
-          ) : (
+          {isCancelled(order) ? null : (
             <div className="mt-6 border-t border-stone-100 pt-6">
               <OrderProgress order={order} />
               {order.deliveryEstimate ? (
@@ -174,6 +174,20 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
               <OrderTracking tracking={order.tracking} />
             </div>
           )}
+          <div className="mt-6">
+            <OrderActions
+              order={order}
+              token={token}
+              onChange={(changed) =>
+                setOrder({
+                  ...order,
+                  status: changed.status,
+                  actions: changed.actions,
+                  cancellation: changed.cancellation,
+                })
+              }
+            />
+          </div>
           <p className="mt-6 border-t border-stone-100 pt-4 text-sm text-stone-600">
             Something not right?{" "}
             <PlainLink href="/contact" tone="default">

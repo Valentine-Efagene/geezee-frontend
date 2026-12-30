@@ -12,7 +12,16 @@ export function StorefrontStaticPage({ page }: { page: StaticPage }) {
             {section.heading ? (
               <h2 className="font-medium text-stone-900">{section.heading}</h2>
             ) : null}
-            <p className={section.heading ? "mt-2" : undefined}>{section.body}</p>
+            <p className={section.heading ? "mt-2" : undefined}>{section.body}
+              {section.link ? (
+                <>
+                  {" "}
+                  <PlainLink href={section.link.href} tone="default">
+                    {section.link.label}
+                  </PlainLink>
+                </>
+              ) : null}
+            </p>
           </section>
         ))}
       </div>

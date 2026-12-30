@@ -1,6 +1,12 @@
 import { apiFetch, publicApiFetch } from "./api";
 import type { DeliveryEstimate } from "./delivery-times";
-import type { CustomerOrder, OrderItem, OrderProof } from "./orders";
+import type { Cancellation } from "./order-status";
+import type {
+  BuyerActions,
+  CustomerOrder,
+  OrderItem,
+  OrderProof,
+} from "./orders";
 
 /** In the order they normally happen. */
 export const DELIVERY_STATUSES = [
@@ -52,6 +58,9 @@ export type TrackedOrder = {
   pickupAddress: string | null;
   tracking: Tracking | null;
   deliveryEstimate: DeliveryEstimate | null;
+  actions?: BuyerActions | null;
+  cancellation?: Cancellation | null;
+  refundedKobo?: number;
 };
 
 export type DeliveryRow = {
@@ -67,6 +76,7 @@ export type DeliveryRow = {
   riderName: string | null;
   riderPhone: string | null;
   company: string | null;
+  cancellationRequested?: boolean;
 };
 
 export type DeliveryUpdate = {

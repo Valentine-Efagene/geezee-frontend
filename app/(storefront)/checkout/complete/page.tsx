@@ -11,6 +11,7 @@ import {
   pendingCheckoutToken,
   settlePendingCheckout,
 } from "@/lib/checkout-idempotency";
+import { OrderActions } from "@/components/account/order-actions";
 import { OrderDetails } from "@/components/account/order-details";
 import { useAuth } from "@/components/auth-provider";
 import { Button, linkButtonClassName } from "@/components/ui/button";
@@ -193,6 +194,13 @@ function CheckoutCompleteContent() {
           </div>
           <div className="my-6 border-y border-stone-200 py-6">
             <OrderDetails order={order} />
+            <div className="mt-6">
+              <OrderActions
+                order={order}
+                token={token}
+                onChange={(changed) => setLookup({ order: changed })}
+              />
+            </div>
           </div>
           <PlainLink
             href={`/track?order=${order.orderNumber}`}

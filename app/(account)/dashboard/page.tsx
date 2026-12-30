@@ -11,6 +11,7 @@ import {
   defaultDashboardOrderFilters,
   type DashboardOrderFilterState,
 } from "@/components/account/dashboard-order-filters";
+import { OrderActions } from "@/components/account/order-actions";
 import { OrderTracking } from "@/components/account/order-tracking";
 import { OrderProgress } from "@/components/account/order-progress";
 import { EmptyState } from "@/components/empty-state";
@@ -21,6 +22,7 @@ import { fetchCustomerProfile } from "@/lib/customer";
 import { formatNgn } from "@/lib/format";
 import { deliveryLabel, isFulfilled } from "@/lib/delivery";
 import { fetchMyOrders, type CustomerOrder } from "@/lib/orders";
+import { isCancelled } from "@/lib/order-status";
 import { formatRelativeTime, timeGreeting } from "@/lib/relative-time";
 
 type MeResponse = {
@@ -38,17 +40,17 @@ function displayName(me: MeResponse | null, sessionName?: string, email?: string
   return "there";
 }
 
-/** Waiting for payment, or paid and not with the customer yet. */
 /** A paid order on its way matters more than a newer one left unpaid. */
 function findCurrent(orders: CustomerOrder[]) {
   const active = orders.filter(isActive);
   return active.find((o) => o.status === "paid") ?? active[0];
 }
 
+/** Waiting for payment, or paid and not with the customer yet. */
 function isActive(order: CustomerOrder) {
   return (
-    order.status === "placed" ||
-    (order.status === "paid" && !isFulfilled(order.tracking))
+    !isCancelled(order) &&
+    (order.status === "placed" || !isFulfilled(order.tracking))
   );
 }
 
@@ -166,6 +168,23 @@ export default function AccountOverviewPage() {
               </dd>
             </div>
           </dl>
+          <div className="mt-6 space-y-4 border-t border-stone-100 pt-6">
+            <OrderActions
+              order={currentOrder}
+              onChange={(changed) =>
+                setOrders((all) =>
+                  all.map((o) => (o.id === changed.id ? changed : o)),
+                )
+              }
+            />
+            <PlainLink
+              href={`/dashboard/orders/${currentOrder.id}`}
+              tone="default"
+              className="inline-block text-sm"
+            >
+              View order
+            </PlainLink>
+          </div>
         </section>
       ) : (
         <EmptyState
@@ -212,10 +231,11 @@ export default function AccountOverviewPage() {
               const line = o.items[0];
               const more = o.items.length - 1;
               return (
-                <li
-                  key={o.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-4"
-                >
+                <li key={o.id}>
+                  <Link
+                    href={`/dashboard/orders/${o.id}`}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 hover:bg-stone-50"
+                  >
                   <div className="min-w-0">
                     <p className="font-medium text-stone-900">
                       {line
@@ -225,13 +245,18 @@ export default function AccountOverviewPage() {
                     <p className="text-xs text-stone-500">
                       {o.orderNumber} · {formatRelativeTime(o.createdAt)} ·{" "}
                       <span className="capitalize">
-                        {o.tracking ? deliveryLabel(o.tracking.status) : o.status}
+                        {isCancelled(o)
+                          ? "Cancelled"
+                          : o.tracking
+                            ? deliveryLabel(o.tracking.status)
+                            : o.status}
                       </span>
                     </p>
                   </div>
                   <p className="shrink-0 text-sm font-medium text-stone-900">
                     {formatNgn(o.totalKobo)}
                   </p>
+                  </Link>
                 </li>
               );
             })}

@@ -81,7 +81,9 @@ export default function AdminDeliveriesPage() {
                   {d.customerName} · {d.orderNumber}
                 </p>
                 <p className="font-medium text-stone-900">
-                  {deliveryLabel(d.status)}
+                  {d.cancellationRequested
+                    ? "Cancellation requested"
+                    : deliveryLabel(d.status)}
                 </p>
               </div>
               <p className="mt-1">{d.pickup ? "Pickup" : d.addressLine}</p>

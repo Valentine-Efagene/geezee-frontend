@@ -30,6 +30,14 @@ export type AdminDashboard = {
     unitsSold: number;
     revenueKobo: number;
   }[];
+  cancellationRequests?: {
+    orderId: string;
+    orderNumber: string;
+    customerName: string;
+    totalKobo: number;
+    reason: string | null;
+    requestedAt: string;
+  }[];
 };
 
 export function fetchAdminDashboard() {

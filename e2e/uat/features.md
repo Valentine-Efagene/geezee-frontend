@@ -14,6 +14,7 @@ e-commerce practice. "Covered by" names the UAT journey that proves it.
 | Declined, abandoned, late and changed-price payments | [payment-retry](payment-retry/report.md), [product-admin](product-admin/report.md) |
 | Track an order without an account; pickup or delivery | [delivery](delivery/report.md) |
 | Accounts, order history, password change and reset | [account](account/report.md), [sign-up-help](sign-up-help/report.md) |
+| Resume payment, cancel, and download a receipt | [order-self-service](order-self-service/report.md) |
 | Coming-soon products with a waitlist | [waitlist](waitlist/report.md) |
 | Prices shown in other currencies (payment is in naira) | [bag-and-menus](bag-and-menus/report.md) |
 | Policies, contact page and WhatsApp button | [shop-browsing](shop-browsing/report.md), [store-settings](store-settings/report.md) |
@@ -46,7 +47,6 @@ e-commerce practice. "Covered by" names the UAT journey that proves it.
 | Customer reviews | None |
 | Discount codes | None; the PRD leaves them out on purpose |
 | Asking for a return online | By email or WhatsApp |
-| Receipt for the customer | A receipt template can be edited, but nothing sends it |
 | Visitor statistics | None, so sales cannot be traced to Instagram or ads |
 | Reminder for an abandoned bag | None |
-| Owner cancels an unpaid order | It is cancelled by itself and its stock released after two hours |
+| Owner cancels an unpaid order | The customer can; otherwise it is cancelled by itself and its stock released after two hours |

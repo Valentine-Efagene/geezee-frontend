@@ -217,6 +217,27 @@ export default function AdminOverviewPage() {
         </div>
 
         <aside className="space-y-4">
+          {data.cancellationRequests?.length ? (
+            <Widget title="Cancellation requests">
+              <ul className="space-y-3 text-sm">
+                {data.cancellationRequests.map((c) => (
+                  <li key={c.orderId}>
+                    <PlainLink
+                      href={`/admin/orders/${c.orderId}`}
+                      tone="emphasis"
+                    >
+                      {c.orderNumber}
+                    </PlainLink>
+                    <p className="text-xs text-stone-600">
+                      {formatNgn(c.totalKobo)} · {c.customerName} ·{" "}
+                      {formatRelativeTime(c.requestedAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Widget>
+          ) : null}
+
           <Widget title="Low stock">
             <ul className="space-y-3 text-sm">
               {data.lowStock.length === 0 ? (

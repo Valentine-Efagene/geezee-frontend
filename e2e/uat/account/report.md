@@ -10,7 +10,7 @@ _Written by [`account.spec.ts`](./account.spec.ts) on every run. Do not edit by 
 | ----- | ----- |
 | **Result** | ✅ **PASS** (17 of 17 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 23.3 s |
+| **Duration** | 32.2 s |
 | **Command** | `npm run uat -- account` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -54,17 +54,17 @@ flowchart TD
 | 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
 | 2 | Shopper | Signs up and is asked for the emailed code | ✅ | 1.3 s |
 | 3 | Shopper | Sees the resend button count down | ✅ | 0.9 s |
-| 4 | Shopper | Closes the tab, signs in later, and confirms with the code | ✅ | 1.3 s |
-| 5 | Shopper | Buys a wig while signed in and finds it in the account | ✅ | 4.3 s |
-| 6 | Shopper | Starts a second order without paying, and filters the past orders | ✅ | 3.9 s |
-| 7 | Shopper | Changes the phone number on the profile | ✅ | 0.7 s |
-| 8 | Shopper | Adds a second address, corrects it, makes it the default and deletes the first | ✅ | 1.9 s |
-| 9 | Shopper | The profile and address pages read well and work on a computer and a phone | ✅ | 2.7 s |
-| 10 | Shopper | The account page reads well and works on a computer and a phone | ✅ | 1.8 s |
-| 11 | Shopper | Changes the password | ✅ | 1.3 s |
-| 12 | Shopper | Is still signed in when the session renews after that change | ✅ | 0.2 s |
+| 4 | Shopper | Closes the tab, signs in later, and confirms with the code | ✅ | 2.8 s |
+| 5 | Shopper | Buys a wig while signed in and finds it in the account | ✅ | 5.8 s |
+| 6 | Shopper | Starts a second order without paying, and filters the past orders | ✅ | 5.3 s |
+| 7 | Shopper | Changes the phone number on the profile | ✅ | 1.0 s |
+| 8 | Shopper | Adds a second address, corrects it, makes it the default and deletes the first | ✅ | 2.8 s |
+| 9 | Shopper | The profile and address pages read well and work on a computer and a phone | ✅ | 3.4 s |
+| 10 | Shopper | The account page reads well and works on a computer and a phone | ✅ | 1.9 s |
+| 11 | Shopper | Changes the password | ✅ | 1.1 s |
+| 12 | Shopper | Is still signed in when the session renews after that change | ✅ | 0.5 s |
 | 13 | Shopper | Stays signed in when the connection drops while the session renews | ✅ | 0.4 s |
-| 14 | Shopper | Signs out in one tab and the other tab follows | ✅ | 0.6 s |
-| 15 | Shopper | Cannot sign in with the old password | ✅ | 0.3 s |
-| 16 | Shopper | Resets a forgotten password with an emailed code | ✅ | 1.0 s |
-| 17 | Shopper | Cannot open the owner's dashboard | ✅ | 0.1 s |
+| 14 | Shopper | Signs out in one tab and the other tab follows | ✅ | 0.7 s |
+| 15 | Shopper | Cannot sign in with the old password | ✅ | 0.6 s |
+| 16 | Shopper | Resets a forgotten password with an emailed code | ✅ | 2.7 s |
+| 17 | Shopper | Cannot open the owner's dashboard | ✅ | 0.3 s |

@@ -103,17 +103,18 @@ uatJourney(
     },
     {
       actor: "Shopper",
-      title: "Gets the rider's number by email, and the delivery code on the tracking page",
+      title: "Gets the rider's number and the delivery code by email, and the same on the tracking page it links to",
       run: async () => {
         const mail = await openInbox(shopper.context(), ADDRESS.email, /out for delivery/);
         await expect(mail.getByText(/Musa Bello, \+2348029998888/)).toBeVisible();
+        const emailed = (await mail.getByText(/^Delivery code: \d{4}/).innerText()).match(/\d{4}/)![0];
         await mail.getByRole("link", { name: "Track your order" }).click();
-        await track(mail, ADDRESS.phone);
         await expect(order(mail).locator("[aria-current=step]")).toContainText("Out for delivery");
         await expect(order(mail).getByRole("link", { name: "+2348029998888" })).toBeVisible();
         await expect(order(mail).getByText("Arriving by 4pm")).toBeVisible();
         await expect(order(mail).getByText("Delivery code", { exact: true })).toBeVisible();
         deliveryCode = await order(mail).getByText(/^\d{4}$/).innerText();
+        expect(emailed).toBe(deliveryCode);
         await mail.close();
       },
     },
@@ -234,7 +235,6 @@ uatJourney(
         const mail = await openInbox(shopper.context(), COLLECTOR.email, /ready for pickup/);
         await expect(mail.getByText("Pick up from: 5 Allen Avenue, Ikeja")).toBeVisible();
         await mail.getByRole("link", { name: "Track your order" }).click();
-        await track(mail, COLLECTOR.phone);
         await expect(order(mail).locator("[aria-current=step]")).toContainText("Ready for pickup");
         await expect(order(mail).getByText("5 Allen Avenue, Ikeja")).toBeVisible();
         await mail.close();

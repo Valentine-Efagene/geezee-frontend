@@ -30,6 +30,7 @@ import { useAuth } from "@/components/auth-provider";
 import { EmptyState } from "@/components/empty-state";
 import { cartSubtotalKobo } from "@/lib/cart";
 import { formatNgn } from "@/lib/format";
+import { ApiHttpError } from "@/lib/api";
 import { formatApiError } from "@/lib/api-error";
 import {
   fetchCustomerProfile,
@@ -51,6 +52,7 @@ import {
   clearCheckoutIdempotencyKey,
   getCheckoutIdempotencyKey,
   savePendingCheckout,
+  unpaidCheckout,
 } from "@/lib/checkout-idempotency";
 import {
   businessDays,
@@ -358,6 +360,7 @@ export default function CheckoutPage() {
         quantity: l.quantity,
       })),
       idempotencyKey: getCheckoutIdempotencyKey(lines),
+      ...unpaidCheckout(),
     });
     savePendingCheckout({
       orderId: checkout.orderId,
@@ -425,6 +428,11 @@ export default function CheckoutPage() {
       }
       if (!leaving) setBusy(false);
     } catch (err) {
+      if (err instanceof ApiHttpError && err.code === "PREVIOUS_ORDER_PAID") {
+        // Shows that order, and takes what it bought out of the bag.
+        window.location.href = `/checkout/complete?orderId=${unpaidCheckout().previousOrderId}`;
+        return;
+      }
       setError(
         formatApiError(
           err instanceof Error ? err.message : "",
