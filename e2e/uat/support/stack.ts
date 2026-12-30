@@ -104,12 +104,14 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
   const paidOut = new Set<Payment | Refund>();
   const files = new Map<string, { type?: string; body: Buffer }>();
 
+  const feeOf = (payment: Payment) => Math.round(payment.amount * 0.015);
   const webhook = (event: string, status: string, payment: Payment) =>
     tellShop(event, {
       id: payment.id,
       status,
       reference: payment.reference,
       amount: payment.amount,
+      fees: status === "success" ? feeOf(payment) : null,
       metadata: payment.metadata,
     });
 
@@ -160,7 +162,7 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
       if (pathname.startsWith("/transaction/verify/")) {
         const payment = payments.get(pathname.split("/").pop() ?? "");
         if (!payment) return json(404, { status: false, message: "Transaction reference not found." });
-        return json(200, { status: true, data: { id: payment.id, status: payment.status, amount: payment.amount } });
+        return json(200, { status: true, data: { id: payment.id, status: payment.status, amount: payment.amount, fees: feeOf(payment) } });
       }
       if (pathname === "/settlement") return json(200, { status: true, data: payouts, meta: { pageCount: 1 } });
       if (pathname === "/payout") {
@@ -170,7 +172,7 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
         for (const item of [...sales, ...returned]) paidOut.add(item);
         const total = sales.reduce((sum, p) => sum + p.amount, 0);
         const deducted = returned.reduce((sum, r) => sum + r.amount, 0);
-        const fees = Math.round(total * 0.015);
+        const fees = sales.reduce((sum, p) => sum + feeOf(p), 0);
         payouts.unshift({
           id: randomInt(1e9), status: "success", total_processed: total, total_fees: fees, total_amount: total - fees,
           effective_amount: total - fees - deducted, deductions: deducted || null,

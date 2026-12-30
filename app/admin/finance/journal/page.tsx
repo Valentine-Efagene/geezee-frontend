@@ -27,6 +27,7 @@ const KINDS = [
   { value: "", label: "All types" },
   { value: "order_payment", label: "Payments" },
   { value: "order_refund", label: "Refunds" },
+  { value: "paystack_fee", label: "Paystack fees" },
   { value: "paystack_settlement", label: "Paystack payouts" },
   { value: "ledger_adjustment", label: "Corrections" },
 ] as const;

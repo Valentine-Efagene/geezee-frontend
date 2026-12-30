@@ -21,6 +21,7 @@ import {
   journalActivityTitle,
   orderIdFromJournalReference,
 } from "@/lib/finance-journal-ui";
+import { missingFeesNote } from "@/lib/missing-fees";
 import {
   endOfLagosDay,
   formatLagosDateInput,
@@ -47,7 +48,7 @@ export default function FinanceOverviewPage() {
     const from = startOfLagosDay(
       new Date(to.getTime() - 6 * 86_400_000),
     );
-    return { from: from.toISOString(), to: to.toISOString(), journalLimit: 200 };
+    return { from: from.toISOString(), to: to.toISOString(), journalLimit: 200, kind: "order_payment" };
   }, []);
 
   const load = useCallback(async () => {
@@ -103,7 +104,7 @@ export default function FinanceOverviewPage() {
       <FinancePageHeader
         section="Summary"
         title="Summary"
-        description="Revenue, refunds, and ledger balances. Filter by period; clearing and bank balances are all-time."
+        description="Revenue, refunds, Paystack fees, and ledger balances. Filter by period; clearing and bank balances are all-time."
       />
       <FinanceDateRange
         rangePreset={rangeCtl.rangePreset}
@@ -121,7 +122,7 @@ export default function FinanceOverviewPage() {
           {formatApiError(error, error)}
         </p>
       ) : null}
-      {loading && summary == null ? <FinanceSummarySkeleton /> : null}
+      {loading && summary == null ? <FinanceSummarySkeleton cards={6} /> : null}
       {summary ? (
         <section className="grid gap-3 sm:grid-cols-2">
           <MetricCard
@@ -151,6 +152,19 @@ export default function FinanceOverviewPage() {
                 : "No refunds recorded in this period."
             }
           />
+          <MetricCard
+            label={`Paystack fees · ${rangeCtl.periodLabel}`}
+            value={formatKobo(summary.paystackFeesKobo)}
+            hint={
+              missingFeesNote(summary.paymentsWithoutFeeCount) ||
+              "What Paystack kept from each payment. Refunds do not return it."
+            }
+          />
+          <MetricCard
+            label={`Revenue after fees · ${rangeCtl.periodLabel}`}
+            value={formatKobo(summary.netAfterFeesKobo)}
+            hint={`Net revenue ${formatKobo(summary.netTotalKobo)} less ${formatKobo(summary.paystackFeesKobo)} in Paystack fees.`}
+          />
           <div className="rounded-none border border-stone-200 bg-white p-4">
             <p className="text-xs uppercase tracking-wide text-stone-500">
               Balances · all time
@@ -177,8 +191,9 @@ export default function FinanceOverviewPage() {
               </div>
             </dl>
             <p className="mt-3 text-xs text-stone-500">
-              Syncing a Paystack payout moves clearing into bank. Paystack
-              refunds come off clearing once Paystack confirms them.
+              Syncing a Paystack payout moves clearing into bank. Fees come off
+              clearing with each payment, and Paystack refunds once Paystack
+              confirms them.
             </p>
           </div>
         </section>
@@ -264,7 +279,10 @@ export default function FinanceOverviewPage() {
                             : "text-stone-900",
                         )}
                       >
-                        {entry.kind === "order_refund" ? "−" : ""}
+                        {entry.kind === "order_refund" ||
+                        entry.kind === "paystack_fee"
+                          ? "−"
+                          : ""}
                         {formatKobo(amount)}
                       </span>
                     ) : null}

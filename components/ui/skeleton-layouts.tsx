@@ -199,11 +199,11 @@ export function AdminSettingsFormSkeleton() {
   );
 }
 
-export function FinanceSummarySkeleton() {
+export function FinanceSummarySkeleton({ cards = 4 }: { cards?: number }) {
   return (
     <LoadingSection label="Loading finance summary">
       <section className="grid gap-3 sm:grid-cols-2">
-        {Array.from({ length: 4 }, (_, i) => (
+        {Array.from({ length: cards }, (_, i) => (
           <div
             key={i}
             className="space-y-3 border border-stone-200 bg-white p-4 shadow-sm shadow-stone-900/5"

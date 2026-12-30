@@ -2,7 +2,7 @@ import type { JournalEntry } from "./admin-finance";
 import { formatKobo } from "./admin-finance";
 
 export function orderIdFromJournalReference(reference: string): string | null {
-  const pay = reference.match(/^order-payment:([0-9a-f-]{36})$/i);
+  const pay = reference.match(/^(?:order-payment|payment-fee):([0-9a-f-]{36})$/i);
   if (pay) return pay[1];
   return null;
 }
@@ -17,6 +17,8 @@ export function journalKindLabel(kind: string): string {
       return "Payment";
     case "order_refund":
       return "Refund";
+    case "paystack_fee":
+      return "Paystack fee";
     case "paystack_settlement":
       return "Paystack payout";
     case "ledger_adjustment":
@@ -35,6 +37,9 @@ export function journalActivityTitle(entry: JournalEntry): string {
   const orderId = orderIdFromJournalReference(entry.reference);
   if (entry.kind === "order_payment" && orderId) {
     return `Payment received — ${orderNumberFromUuid(orderId)}`;
+  }
+  if (entry.kind === "paystack_fee" && orderId) {
+    return `Paystack fee — ${orderNumberFromUuid(orderId)}`;
   }
   if (entry.kind === "order_refund") {
     const metaOrder = entry.description?.match(/order\s+([0-9a-f]{8})/i);
@@ -58,6 +63,9 @@ export function journalActivityAmountKobo(entry: JournalEntry): number {
   if (entry.kind === "order_refund") {
     // Paystack refunds are credited to clearing (1100), bank transfers to the bank (1200).
     return entry.lines.reduce((s, l) => s + l.creditKobo, 0);
+  }
+  if (entry.kind === "paystack_fee") {
+    return entry.lines.reduce((s, l) => s + l.debitKobo, 0);
   }
   return 0;
 }

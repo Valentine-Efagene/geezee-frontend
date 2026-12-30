@@ -54,6 +54,18 @@ uatJourney(
     },
     {
       actor: "Owner",
+      title: "Sees Paystack's ₦1,402.50 fee straight away, and what is left after it",
+      run: async ({ page }) => {
+        const card = (label: string) => page.getByText(new RegExp(`^${label} ·`)).locator("..");
+        await expect(card("Net revenue").first()).toContainText("₦93,500.00");
+        await expect(card("Paystack fees")).toContainText("₦1,402.50");
+        await expect(card("Revenue after fees")).toContainText("₦92,097.50");
+        await expect(page.getByText(/Paystack fee — /)).toBeVisible();
+        await expect(page.getByText("−₦1,402.50")).toBeVisible();
+      },
+    },
+    {
+      actor: "Owner",
       title: "Narrows it to this month, then to chosen dates",
       run: async ({ page }) => {
         await page.getByRole("button", { name: "This month" }).click();
@@ -92,6 +104,7 @@ uatJourney(
       run: async ({ page }) => {
         await page.goto("/admin/finance/settlements");
         await expect(page.getByText(/No settlements have been synced yet/)).toBeVisible();
+        await expect(page.getByText("Once synced, bank and cash would read ₦92,097.50.")).toBeVisible();
         await page.getByRole("button", { name: "Sync Paystack settlements" }).click();
         await expect(page.getByText(/Synced 0 settlement/)).toBeVisible();
       },
@@ -114,6 +127,9 @@ uatJourney(
         await sync.click();
         await expect(page.getByText(/0 posted, 1 already booked/)).toBeVisible();
         await expect(page.getByText("1 synced")).toBeVisible();
+        await expect(page.getByText("Clearing is empty.")).toBeVisible();
+        await page.goto("/admin/finance/accounts");
+        await expect(page.getByRole("row").filter({ hasText: "5100" })).toContainText("₦1,402.50");
       },
     },
     {
@@ -127,9 +143,12 @@ uatJourney(
         await expect(page.getByRole("article")).toHaveCount(1);
         await expect(page.getByRole("article")).toContainText("Paystack payout");
         await pick(page, "Account", "All accounts");
-        await expect(page.getByRole("article")).toHaveCount(2);
+        await expect(page.getByRole("article")).toHaveCount(3);
         await pick(page, "Type", "Payments");
         await expect(page.getByRole("article")).toHaveCount(1);
+        await pick(page, "Type", "Paystack fees");
+        await expect(page.getByRole("article")).toHaveCount(1);
+        await expect(page.getByRole("article")).toContainText("Paystack fee — Order");
         await pick(page, "Type", "Refunds");
         await expect(page.getByText("No journal entries match.")).toBeVisible();
       },

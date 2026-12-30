@@ -12,6 +12,7 @@ import {
   type JournalEntry,
 } from "@/lib/admin-finance";
 import { formatLagosDateTime } from "@/lib/lagos-time";
+import { missingFeesNote } from "@/lib/missing-fees";
 import { cn } from "@/lib/cn";
 import { FinanceSummarySkeleton } from "@/components/ui/skeleton-layouts";
 
@@ -51,7 +52,11 @@ export default function FinanceSettlementsPage() {
     try {
       const result = await syncPaystackSettlements();
       setMessage(
-        `Synced ${result.scanned} settlement(s): ${result.posted} posted, ${result.duplicate} already booked, ${result.skipped} skipped.`,
+        `Synced ${result.scanned} settlement(s): ${result.posted} posted, ${result.duplicate} already booked, ${result.skipped} skipped.${
+          result.feesRecorded > 0
+            ? ` Added Paystack fees for ${result.feesRecorded} earlier payment${result.feesRecorded === 1 ? "" : "s"}.`
+            : ""
+        }`,
       );
       await load();
     } catch (e) {
@@ -92,7 +97,7 @@ export default function FinanceSettlementsPage() {
             value={formatKobo(clearing)}
             hint={
               clearing > 0
-                ? "Paid orders, less Paystack refunds, until the payout is synced."
+                ? "Paid orders, less Paystack fees and refunds, until the payout is synced."
                 : "Clearing is empty."
             }
           />
@@ -105,11 +110,14 @@ export default function FinanceSettlementsPage() {
           <BalanceCard
             label="Awaiting settlement"
             value={formatKobo(awaiting)}
-            hint={
+            hint={[
               settlements.length === 0
                 ? `Once synced, bank and cash would read ${formatKobo(bank + awaiting)}.`
-                : `${settlements.length} settlement(s) already synced.`
-            }
+                : `${settlements.length} settlement(s) already synced.`,
+              missingFeesNote(summary.paymentsWithoutFeeCount),
+            ]
+              .filter(Boolean)
+              .join(" ")}
           />
         </div>
       ) : null}
@@ -120,7 +128,12 @@ export default function FinanceSettlementsPage() {
             Paid orders credit revenue (4000/4100) and debit Paystack clearing
             (1100).
           </li>
-          <li>They do not touch bank and cash until a settlement is synced.</li>
+          <li>
+            Paystack&apos;s fee (5100) comes off clearing with each payment, so a
+            payout does not count it again. Syncing also looks up any fee that is
+            missing.
+          </li>
+          <li>Payments do not touch bank and cash until a settlement is synced.</li>
           <li>
             Paystack takes refunds out of your next payout, so they come off
             clearing once Paystack confirms them. Only refunds you send by bank

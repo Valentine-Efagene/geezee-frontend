@@ -175,7 +175,7 @@ uatJourney(
       run: async ({ page }) => {
         const account = (code: string) => page.getByRole("row").filter({ hasText: code });
         await page.goto("/admin/finance/accounts");
-        await expect(account("1100")).toContainText("₦70,000.00");
+        await expect(account("1100")).toContainText("₦68,597.50");
         await expect(account("1200")).toContainText("₦0.00");
         await page.goto("/admin/finance/settlements");
         await page.getByRole("button", { name: "Sync Paystack settlements" }).click();

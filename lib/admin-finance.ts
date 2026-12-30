@@ -14,6 +14,11 @@ export type FinanceSummary = {
   paystackClearingBalanceKobo: number;
   bankAndCashBalanceKobo: number;
   paidOrderCount: number;
+  paystackFeesKobo: number;
+  /** Net revenue less Paystack fees. */
+  netAfterFeesKobo: number;
+  /** All time. Their fees are not in the books until a sync gets them from Paystack. */
+  paymentsWithoutFeeCount: number;
   refundCount: number;
 };
 
@@ -192,6 +197,7 @@ export type SyncSettlementsResult = {
   posted: number;
   duplicate: number;
   skipped: number;
+  feesRecorded: number;
 };
 
 export async function syncPaystackSettlements() {
