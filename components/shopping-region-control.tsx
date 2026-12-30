@@ -1,6 +1,8 @@
 "use client";
 
+import { ChevronDown as ChevronDownIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { Icon } from "@/components/icons/icon";
 import {
   SHOPPING_REGIONS,
   type ShoppingRegionId,
@@ -33,24 +35,7 @@ function currencyGlyph(code: string): string {
 }
 
 function ChevronDown({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="10"
-      height="10"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        d="m3 4.5 3 3 3-3"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <Icon icon={ChevronDownIcon} className={className ?? "size-2.5"} />;
 }
 
 export function ShoppingRegionControl({ className }: { className?: string }) {

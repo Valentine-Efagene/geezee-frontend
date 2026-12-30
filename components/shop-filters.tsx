@@ -12,6 +12,9 @@ import {
   SORT_OPTIONS,
   TEXTURE_OPTIONS,
 } from "@/lib/shop-filter-options";
+import { ChevronDown as ChevronDownIcon, SlidersHorizontal } from "lucide-react";
+import { CloseIcon } from "@/components/icons/close-icon";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 
 type FilterState = {
@@ -55,24 +58,7 @@ function filtersToParams(state: FilterState) {
 }
 
 function ChevronDown({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        d="m3 4.5 3 3 3-3"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <Icon icon={ChevronDownIcon} className={className ?? "size-3"} />;
 }
 
 function segmentButtonClass(active: boolean) {
@@ -246,8 +232,14 @@ function FilterSheet({
           <Dialog.Title className="font-serif text-2xl text-stone-900">
             Filter
           </Dialog.Title>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Close
+          <Button
+            type="button"
+            variant="icon"
+            size="iconMd"
+            aria-label="Close filters"
+            onClick={onClose}
+          >
+            <CloseIcon />
           </Button>
         </div>
 
@@ -508,6 +500,7 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
             aria-controls="shop-filter-sheet"
             onClick={openSheet}
           >
+            <Icon icon={SlidersHorizontal} className="mr-1.5 inline size-4" />
             Filter
             {active.collection ? (
               <span className="ml-1 text-stone-500">· {rangeLabel}</span>

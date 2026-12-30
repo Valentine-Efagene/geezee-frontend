@@ -6,6 +6,13 @@ import {
   getDefaultClassNames,
   type DayButtonProps,
 } from "react-day-picker";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+} from "lucide-react";
+import { Icon } from "@/components/icons/icon";
 import { cn } from "@/lib/cn";
 import { buttonClassName } from "@/components/ui/button";
 
@@ -14,32 +21,15 @@ function Chevron({
 }: {
   orientation: "left" | "right" | "up" | "down";
 }) {
-  const path =
+  const glyph =
     orientation === "left"
-      ? "M8 2 L2 6 L8 10"
+      ? ChevronLeft
       : orientation === "right"
-        ? "M4 2 L10 6 L4 10"
+        ? ChevronRight
         : orientation === "up"
-          ? "M2 8 L6 2 L10 8"
-          : "M2 4 L6 10 L10 4";
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      className="size-4"
-      aria-hidden
-    >
-      <path
-        d={path}
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+          ? ChevronUp
+          : ChevronDown;
+  return <Icon icon={glyph} className="size-4" />;
 }
 
 function CalendarDayButton({

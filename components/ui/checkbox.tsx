@@ -1,11 +1,13 @@
 "use client";
 
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
+import { Check } from "lucide-react";
 import {
   type ComponentPropsWithoutRef,
   type ComponentRef,
   forwardRef,
 } from "react";
+import { Icon } from "@/components/icons/icon";
 import { cn } from "@/lib/cn";
 
 const Checkbox = forwardRef<
@@ -27,33 +29,11 @@ const Checkbox = forwardRef<
       <CheckboxPrimitive.Indicator
         className={cn("flex items-center justify-center text-current")}
       >
-        <CheckIcon className="size-3" />
+        <Icon icon={Check} className="size-3" strokeWidth={2} />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );
 });
-
-function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      xmlns="http://www.w3.org/2000/svg"
-      width="12"
-      height="12"
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-        d="m3.5 7 2.5 2.5 4.5-5"
-      />
-    </svg>
-  );
-}
 
 type CheckboxFieldProps = {
   id: string;

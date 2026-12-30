@@ -1,5 +1,7 @@
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Icon } from "@/components/icons/icon";
 import { unsplash } from "@/lib/placeholder-media";
 
 const RANGES = [
@@ -21,23 +23,8 @@ const RANGES = [
   },
 ] as const;
 
-function ArrowUpRight({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        d="M4 12 12 4M12 4H6M12 4v6"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+function ArrowUpRightIcon({ className }: { className?: string }) {
+  return <Icon icon={ArrowUpRight} className={className ?? "size-3.5"} />;
 }
 
 export function HomeRangesSection() {
@@ -77,7 +64,7 @@ export function HomeRangesSection() {
               <p className="mt-2 text-sm text-stone-300">{range.blurb}</p>
               <span className="mt-5 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-white/90 transition-colors group-hover:text-white">
                 Shop {range.name}
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRightIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
               </span>
               <span
                 className="mt-2 block h-px max-w-[10rem] bg-white/35 transition-colors group-hover:bg-white/60"

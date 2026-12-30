@@ -1,7 +1,9 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState } from "react";
+import { Icon } from "@/components/icons/icon";
 import { cn } from "@/lib/cn";
 import { defaultProductImage } from "@/lib/placeholder-media";
 
@@ -17,27 +19,6 @@ type Props = {
   productName: string;
   className?: string;
 };
-
-function Chevron({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden
-      className={cn(direction === "left" && "rotate-180")}
-    >
-      <path
-        d="M9 6l6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export function ProductGallery({ items, productName, className }: Props) {
   const slides =
@@ -78,19 +59,19 @@ export function ProductGallery({ items, productName, className }: Props) {
           <>
             <button
               type="button"
-              className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full border border-white/40 bg-white/90 p-2 text-stone-900 shadow-sm backdrop-blur-sm hover:bg-white lg:flex"
+              className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/90 text-stone-900 shadow-sm backdrop-blur-sm hover:bg-white"
               aria-label="Previous photo"
               onClick={() => go(-1)}
             >
-              <Chevron direction="left" />
+              <Icon icon={ChevronLeft} className="size-6" />
             </button>
             <button
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white/90 p-2 text-stone-900 shadow-sm backdrop-blur-sm hover:bg-white"
+              className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/90 text-stone-900 shadow-sm backdrop-blur-sm hover:bg-white"
               aria-label="Next photo"
               onClick={() => go(1)}
             >
-              <Chevron direction="right" />
+              <Icon icon={ChevronRight} className="size-6" />
             </button>
             <p className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 rounded-full bg-stone-950/55 px-3 py-1 text-xs text-white backdrop-blur-sm lg:block">
               {index + 1} / {slides.length}
@@ -108,7 +89,7 @@ export function ProductGallery({ items, productName, className }: Props) {
               aria-current={i === index}
               onClick={() => setIndex(i)}
               className={cn(
-                "relative h-14 w-11 shrink-0 overflow-hidden border-2 bg-stone-200",
+                "relative h-14 w-11 min-h-11 min-w-11 shrink-0 overflow-hidden border-2 bg-stone-200",
                 i === index ? "border-stone-900" : "border-transparent opacity-70",
               )}
             >

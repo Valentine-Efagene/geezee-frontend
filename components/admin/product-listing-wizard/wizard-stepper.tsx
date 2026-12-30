@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+import { Icon } from "@/components/icons/icon";
 import { cn } from "@/lib/cn";
 import { WIZARD_STEPS } from "./constants";
 
@@ -23,20 +25,7 @@ export function WizardStepper({ step, maxReachable, onGoTo }: Props) {
               !active && !done && "border-stone-300 text-stone-500",
             )}
           >
-            {done ? (
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-                <path
-                  d="M3 7.5 5.5 10 11 4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            ) : (
-              s.id
-            )}
+            {done ? <Icon icon={Check} className="size-3.5" /> : s.id}
           </span>
         );
 

@@ -1,6 +1,8 @@
 "use client";
 
+import { Minus, Plus } from "lucide-react";
 import { useCallback, useId, useState } from "react";
+import { Icon } from "@/components/icons/icon";
 import { controlClassName } from "@/components/ui/field-styles";
 
 function clamp(value: number, min: number, max?: number) {
@@ -8,44 +10,6 @@ function clamp(value: number, min: number, max?: number) {
   if (next < min) next = min;
   if (max !== undefined && next > max) next = max;
   return next;
-}
-
-function MinusIcon() {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        d="M2.5 6h7"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        d="M6 2.5v7M2.5 6h7"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
 
 type NumberFieldProps = {
@@ -98,13 +62,13 @@ export function NumberField({
 
   const sizes =
     size === "sm"
-      ? { btn: "h-7 w-7", input: "w-9 py-1 text-base md:text-sm", group: "h-7" }
-      : { btn: "h-8 w-8", input: "w-11 py-1.5 text-base md:text-sm", group: "h-8" };
+      ? { btn: "h-11 w-11 sm:h-8 sm:w-8", input: "w-9 py-1 text-base md:text-sm", group: "h-11 sm:h-8" }
+      : { btn: "h-11 w-11 sm:h-9 sm:w-9", input: "w-11 py-1.5 text-base md:text-sm", group: "h-11 sm:h-9" };
 
   const plainSizes =
     size === "sm"
-      ? { btn: "h-7 min-w-7 text-sm", input: "w-7 text-base md:text-sm", gap: "gap-2 sm:gap-5" }
-      : { btn: "h-8 min-w-8 text-base", input: "w-8 text-base", gap: "gap-6" };
+      ? { btn: "h-11 min-w-11 text-sm sm:h-8 sm:min-w-8", input: "w-7 text-base md:text-sm", gap: "gap-2 sm:gap-5" }
+      : { btn: "h-11 min-w-11 text-base sm:h-9 sm:min-w-9", input: "w-8 text-base", gap: "gap-6" };
 
   const groupClass =
     variant === "plain"
@@ -141,7 +105,7 @@ export function NumberField({
         aria-label="Decrease quantity"
         onClick={() => onValueChange(clamp(value - step, min, max))}
       >
-        {variant === "plain" ? "−" : <MinusIcon />}
+        <Icon icon={Minus} className="size-3.5" />
       </button>
       <input
         id={id}
@@ -188,7 +152,7 @@ export function NumberField({
         aria-label="Increase quantity"
         onClick={() => onValueChange(clamp(value + step, min, max))}
       >
-        {variant === "plain" ? "+" : <PlusIcon />}
+        <Icon icon={Plus} className="size-3.5" />
       </button>
     </div>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { X } from "lucide-react";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -288,11 +290,11 @@ export function StepVariants({
                   <td className="px-3 py-2 align-top">
                     <button
                       type="button"
-                      className="size-8 text-stone-500 hover:text-stone-800"
+                      className="inline-flex size-11 items-center justify-center text-stone-500 hover:text-stone-800 sm:size-8"
                       aria-label={`Remove ${row.label || "new variant"}`}
                       onClick={() => onRemoveRow(row.key)}
                     >
-                      ×
+                      <Icon icon={X} className="size-4" />
                     </button>
                   </td>
                 </tr>

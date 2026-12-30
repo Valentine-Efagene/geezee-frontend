@@ -1,7 +1,9 @@
 "use client";
 
+import { CalendarDays } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -113,21 +115,10 @@ export function FinanceDateRange({
             aria-label={`${triggerLabel}, change dates`}
           >
             <span className="truncate">{triggerLabel}</span>
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 12 12"
-              fill="none"
-              className="shrink-0 text-stone-500"
-              aria-hidden
-            >
-              <path
-                d="M2 2h8v8H2z M3.5 1v1.5 M8.5 1v1.5 M2 4.5h8"
-                stroke="currentColor"
-                strokeWidth="1.1"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Icon
+              icon={CalendarDays}
+              className="size-3.5 shrink-0 text-stone-500"
+            />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">

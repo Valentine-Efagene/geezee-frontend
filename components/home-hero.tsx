@@ -1,5 +1,7 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { HeroMedia } from "@/components/hero-media";
+import { Icon } from "@/components/icons/icon";
 import type { HomePayload } from "@/lib/catalog";
 
 type Props = {
@@ -31,7 +33,7 @@ export function HomeHero({ tagline, heroImageUrl, trust }: Props) {
         >
           <span className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] sm:text-xs">
             Shop the collection
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowIcon className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
           </span>
           <span
             className="mt-2 h-px w-full min-w-[12rem] bg-white/40 transition-colors group-hover:bg-white/70 sm:min-w-[14rem]"
@@ -45,23 +47,8 @@ export function HomeHero({ tagline, heroImageUrl, trust }: Props) {
   );
 }
 
-function ArrowUpRight({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        d="M4 12 12 4M12 4H6M12 4v6"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+function ArrowIcon({ className }: { className?: string }) {
+  return <Icon icon={ArrowUpRight} className={className ?? "size-3.5"} />;
 }
 
 function HomeHeroTrustStrip({
