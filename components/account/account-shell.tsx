@@ -79,7 +79,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
             Your account
           </p>
-          <nav className="mt-3 flex gap-2 sm:flex-col sm:gap-0.5" aria-label="Account">
+          <nav className="mt-3 flex flex-wrap gap-2 sm:flex-col sm:gap-0.5" aria-label="Account">
             {accountLinks.map(({ href, label, match }) => {
               const active = match(pathname);
               return (

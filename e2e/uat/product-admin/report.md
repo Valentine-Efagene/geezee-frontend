@@ -10,7 +10,7 @@ _Written by [`product-admin.spec.ts`](./product-admin.spec.ts) on every run. Do 
 | ----- | ----- |
 | **Result** | ✅ **PASS** (12 of 12 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 11.7 s |
+| **Duration** | 14.4 s |
 | **Command** | `npm run uat -- product-admin` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -46,15 +46,15 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Owner | Signs in and starts a new product | ✅ | 0.9 s |
-| 2 | Owner | Fills in the basics and sees the address shoppers will use | ✅ | 0.6 s |
+| 1 | Owner | Signs in and starts a new product | ✅ | 0.8 s |
+| 2 | Owner | Fills in the basics and sees the address shoppers will use | ✅ | 0.5 s |
 | 3 | Owner | Uploads a photo | ✅ | 0.6 s |
-| 4 | Owner | Sets lengths, price and stock, then publishes | ✅ | 0.4 s |
-| 5 | Shopper | Finds it by its colour and puts it in the bag | ✅ | 0.5 s |
-| 6 | Owner | Raises the price while the shopper still has it in the bag | ✅ | 0.8 s |
-| 7 | Shopper | Is told about the new price before paying it | ✅ | 2.6 s |
-| 8 | Owner | Edits it after the sale and clears the description | ✅ | 1.6 s |
-| 9 | Owner | Takes it off sale without losing the prices | ✅ | 2.3 s |
-| 10 | Owner | Is told why a product that has sold cannot be deleted | ✅ | 0.3 s |
-| 11 | Setup | Add a product listed by mistake | ✅ | 0.0 s |
-| 12 | Owner | Deletes the mistake and it leaves the shop at once | ✅ | 0.7 s |
+| 4 | Owner | Sets lengths, price and stock, then publishes | ✅ | 0.6 s |
+| 5 | Shopper | Finds it by its colour and puts it in the bag | ✅ | 0.8 s |
+| 6 | Owner | Raises the price while the shopper still has it in the bag | ✅ | 1.2 s |
+| 7 | Shopper | Is told about the new price before paying it | ✅ | 3.0 s |
+| 8 | Owner | Edits it after the sale and clears the description | ✅ | 0.7 s |
+| 9 | Owner | Takes it off sale without losing the prices | ✅ | 2.5 s |
+| 10 | Owner | Is told why a product that has sold cannot be deleted | ✅ | 2.2 s |
+| 11 | Setup | Add a product listed by mistake | ✅ | 0.2 s |
+| 12 | Owner | Deletes the mistake and it leaves the shop at once | ✅ | 1.0 s |

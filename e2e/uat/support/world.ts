@@ -187,6 +187,15 @@ export async function fillCheckout(page: Page, details: Partial<typeof ADDRESS> 
   await page.mouse.move(0, 0);
 }
 
+/** The address form a signed-in customer sees. Their name and phone are already filled in. */
+export async function fillAddress(page: Page, details: Partial<Pick<typeof ADDRESS, "state" | "area" | "street">> = {}) {
+  const d = { ...ADDRESS, ...details };
+  await choose(page, "State", d.state);
+  await choose(page, "LGA", d.area);
+  await page.getByLabel("Street address").fill(d.street);
+  await page.mouse.move(0, 0);
+}
+
 export const payButton = (page: Page) => page.getByRole("button", { name: /^Pay / });
 
 export async function addToBag(page: Page, slug: string) {

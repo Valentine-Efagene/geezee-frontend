@@ -4,10 +4,10 @@ _Written by every full `npm run uat`. Do not edit by hand._
 
 | What | Covered |
 | ---- | ------- |
-| Screens opened | 38 of 38 (100%) |
-| Screens checked on a phone | 38 of 38 (100%) |
-| API actions done through the site | 62 of 68 (91.1%) |
-| Browser code run | 91.97% of lines, 85.29% of functions, 74.81% of branches |
+| Screens opened | 40 of 40 (100%) |
+| Screens checked on a phone | 40 of 40 (100%) |
+| API actions done through the site | 68 of 68 (100%) |
+| Browser code run | 91.14% of lines, 84.39% of functions, 74.51% of branches |
 
 Browser code is what runs in the shopper's or owner's browser. Pages built on the server are counted under screens.
 
@@ -17,6 +17,7 @@ Browser code is what runs in the shopper's or owner's browser. Pages built on th
 | ------ | ------- | ----- |
 | `/` | ✅ | ✅ |
 | `/about` | ✅ | ✅ |
+| `/addresses` | ✅ | ✅ |
 | `/admin` | ✅ | ✅ |
 | `/admin/catalog` | ✅ | ✅ |
 | `/admin/catalog/[id]/edit` | ✅ | ✅ |
@@ -45,6 +46,7 @@ Browser code is what runs in the shopper's or owner's browser. Pages built on th
 | `/policies/[slug]` | ✅ | ✅ |
 | `/privacy` | ✅ | ✅ |
 | `/products/[slug]` | ✅ | ✅ |
+| `/profile` | ✅ | ✅ |
 | `/r/[token]` | ✅ | ✅ |
 | `/returns` | ✅ | ✅ |
 | `/settings/password` | ✅ | ✅ |
@@ -58,11 +60,11 @@ Browser code is what runs in the shopper's or owner's browser. Pages built on th
 
 | Action | Done |
 | ------ | ---- |
-| `GET /addresses` | ❌ |
-| `POST /addresses` | ❌ |
-| `DELETE /addresses/{id}` | ❌ |
-| `PATCH /addresses/{id}` | ❌ |
-| `POST /addresses/{id}/default` | ❌ |
+| `GET /addresses` | ✅ |
+| `POST /addresses` | ✅ |
+| `DELETE /addresses/{id}` | ✅ |
+| `PATCH /addresses/{id}` | ✅ |
+| `POST /addresses/{id}/default` | ✅ |
 | `GET /admin/collections` | ✅ |
 | `GET /admin/dashboard` | ✅ |
 | `GET /admin/deliveries` | ✅ |
@@ -114,7 +116,7 @@ Browser code is what runs in the shopper's or owner's browser. Pages built on th
 | `GET /geo/{countryCode}/states` | ✅ |
 | `GET /home` | ✅ |
 | `GET /me` | ✅ |
-| `PATCH /me` | ❌ |
+| `PATCH /me` | ✅ |
 | `POST /orders/{id}/payment` | ✅ |
 | `GET /orders/by-reference/{reference}` | ✅ |
 | `GET /orders/mine` | ✅ |
@@ -139,28 +141,28 @@ Not used by any screen, and tested by the API's own suite instead:
 
 | File | Lines run | Not run |
 | ---- | --------- | ------- |
-| `[project]/components/admin/product-listing-wizard/product-listing-wizard.tsx` | 77.88% | 138 |
+| `[project]/components/admin/product-listing-wizard/product-listing-wizard.tsx` | 77.39% | 142 |
 | `[project]/components/admin/product-listing-wizard/product-edit-view.tsx` | 78.17% | 131 |
-| `[project]/lib/auth.ts` | 80% | 64 |
+| `[project]/app/(storefront)/checkout/page.tsx` | 84.22% | 128 |
+| `[project]/lib/auth.ts` | 80.63% | 62 |
 | `[project]/components/ui/number-field.tsx` | 67.04% | 59 |
-| `[project]/app/(storefront)/checkout/page.tsx` | 91.78% | 44 |
+| `[project]/app/(account)/addresses/page.tsx` | 77.6% | 56 |
+| `[project]/app/(account)/profile/page.tsx` | 72.26% | 43 |
 | `[project]/app/admin/email-templates/page.tsx` | 86.86% | 36 |
 | `[project]/app/admin/document-templates/page.tsx` | 84.62% | 34 |
 | `[project]/app/admin/orders/[id]/page.tsx` | 84.08% | 32 |
-| `[project]/components/product-detail.tsx` | 87.05% | 29 |
+| `[project]/components/address-form.tsx` | 90.15% | 32 |
+| `[project]/components/product-detail.tsx` | 87.3% | 31 |
 | `[project]/components/account/order-tracking.tsx` | 59.09% | 27 |
 | `[project]/app/admin/catalog/[id]/edit/page.tsx` | 63.77% | 25 |
+| `[project]/lib/cart.ts` | 78.81% | 25 |
 | `[project]/app/(storefront)/forgot-password/page.tsx` | 86.05% | 24 |
+| `[project]/lib/admin-settings.ts` | 86.67% | 24 |
 | `[project]/components/rider-handoff-form.tsx` | 84.56% | 23 |
 | `[project]/components/shop-filters.tsx` | 95.47% | 23 |
-| `[project]/lib/admin-settings.ts` | 87.08% | 23 |
-| `[project]/lib/cart.ts` | 80.51% | 23 |
+| `[project]/lib/customer-shape.ts` | 77.23% | 23 |
 | `[project]/components/admin/product-listing-wizard/step-photos.tsx` | 90.28% | 21 |
 | `[project]/components/admin/delivery-panel.tsx` | 91.56% | 20 |
 | `[project]/components/admin/finance/record-refund-form.tsx` | 92.34% | 20 |
-| `[project]/components/admin/product-listing-wizard/step-variants.tsx` | 93.91% | 19 |
+| `[project]/components/admin/product-listing-wizard/step-variants.tsx` | 93.59% | 20 |
 | `[project]/components/admin/product-listing-wizard/shared.ts` | 87.76% | 18 |
-| `[project]/components/admin/product-listing-wizard/step-basics.tsx` | 94.1% | 17 |
-| `[project]/components/shopping-region-control.tsx` | 86.4% | 17 |
-| `[project]/app/(account)/dashboard/page.tsx` | 94.07% | 16 |
-| `[project]/app/(storefront)/checkout/complete/page.tsx` | 92.16% | 16 |

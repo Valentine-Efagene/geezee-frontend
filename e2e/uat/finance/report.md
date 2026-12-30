@@ -10,7 +10,7 @@ _Written by [`finance.spec.ts`](./finance.spec.ts) on every run. Do not edit by 
 | ----- | ----- |
 | **Result** | ✅ **PASS** (10 of 10 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 10.1 s |
+| **Duration** | 10.6 s |
 | **Command** | `npm run uat -- finance` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -44,13 +44,13 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
-| 2 | Shopper | Buys it for ₦93,500 with delivery | ✅ | 4.3 s |
+| 1 | Setup | Put one wig in the shop | ✅ | 0.2 s |
+| 2 | Shopper | Buys it for ₦93,500 with delivery | ✅ | 4.1 s |
 | 3 | Owner | Gets an email saying what sold, to whom, and where it is going | ✅ | 0.2 s |
-| 4 | Owner | Sees the sale on the finance summary, with the average order | ✅ | 1.0 s |
-| 5 | Owner | Narrows it to this month, then to chosen dates | ✅ | 1.1 s |
-| 6 | Owner | Finds the paid order in the list and opens it | ✅ | 0.4 s |
-| 7 | Owner | Syncs before any payout and is told there is nothing yet | ✅ | 0.3 s |
+| 4 | Owner | Sees the sale on the finance summary, with the average order | ✅ | 0.8 s |
+| 5 | Owner | Narrows it to this month, then to chosen dates | ✅ | 1.0 s |
+| 6 | Owner | Finds the paid order in the list and opens it | ✅ | 0.6 s |
+| 7 | Owner | Syncs before any payout and is told there is nothing yet | ✅ | 0.4 s |
 | 8 | Setup | Paystack pays out, less its fee | ✅ | 0.0 s |
 | 9 | Owner | Syncs the payout, and syncing again does not count it twice | ✅ | 0.3 s |
-| 10 | Owner | Goes from the bank account to its journal, and filters by type | ✅ | 1.9 s |
+| 10 | Owner | Goes from the bank account to its journal, and filters by type | ✅ | 2.3 s |

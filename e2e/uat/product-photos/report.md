@@ -10,7 +10,7 @@ _Written by [`product-photos.spec.ts`](./product-photos.spec.ts) on every run. D
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 2.7 s |
+| **Duration** | 4.1 s |
 | **Command** | `npm run uat -- product-photos` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -41,8 +41,8 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop without photos | ✅ | 0.1 s |
-| 2 | Owner | Uploads three photos at once | ✅ | 1.3 s |
+| 2 | Owner | Uploads three photos at once | ✅ | 1.2 s |
 | 3 | Owner | Describes each photo, for shoppers who cannot see them | ✅ | 0.1 s |
-| 4 | Owner | Moves one down, makes the back view the cover, and removes the side view | ✅ | 0.2 s |
-| 5 | Owner | Still sees that order after reloading | ✅ | 0.2 s |
-| 6 | Shopper | Looks through both photos on the product page | ✅ | 0.4 s |
+| 4 | Owner | Moves one down, makes the back view the cover, and removes the side view | ✅ | 1.0 s |
+| 5 | Owner | Still sees that order after reloading | ✅ | 0.4 s |
+| 6 | Shopper | Looks through both photos on the product page | ✅ | 0.9 s |

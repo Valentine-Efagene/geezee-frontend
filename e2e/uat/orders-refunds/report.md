@@ -10,7 +10,7 @@ _Written by [`orders-refunds.spec.ts`](./orders-refunds.spec.ts) on every run. D
 | ----- | ----- |
 | **Result** | ✅ **PASS** (11 of 11 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 11.1 s |
+| **Duration** | 12.2 s |
 | **Command** | `npm run uat -- orders-refunds` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -46,13 +46,13 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
-| 2 | Shopper | Buys it | ✅ | 3.3 s |
-| 3 | Owner | Sees the order on the overview and opens it | ✅ | 1.1 s |
-| 4 | Owner | Sends back ₦20,000 of the product, which waits for Paystack | ✅ | 1.1 s |
-| 5 | Owner | Cannot send a second refund while the first is waiting | ✅ | 0.9 s |
-| 6 | Setup | Paystack returns the ₦20,000 | ✅ | 0.2 s |
-| 7 | Owner | Sees the refund went through | ✅ | 0.9 s |
+| 2 | Shopper | Buys it | ✅ | 3.5 s |
+| 3 | Owner | Sees the order on the overview and opens it | ✅ | 1.4 s |
+| 4 | Owner | Sends back ₦20,000 of the product, which waits for Paystack | ✅ | 1.2 s |
+| 5 | Owner | Cannot send a second refund while the first is waiting | ✅ | 0.8 s |
+| 6 | Setup | Paystack returns the ₦20,000 | ✅ | 0.1 s |
+| 7 | Owner | Sees the refund went through | ✅ | 0.6 s |
 | 8 | Owner | Is stopped from refunding more than is left | ✅ | 0.7 s |
 | 9 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 1.2 s |
 | 10 | Owner | Sees ₦23,500 in refunds on the finance summary | ✅ | 0.2 s |
-| 11 | Owner | Refunds the rest, and the order shows as refunded | ✅ | 1.1 s |
+| 11 | Owner | Refunds the rest, and the order shows as refunded | ✅ | 1.9 s |

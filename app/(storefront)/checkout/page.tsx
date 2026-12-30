@@ -66,6 +66,17 @@ const STALE_ORDER = [
   "Checkout idempotency key already used",
 ];
 
+/** Keeps the address form's phone apart from the contact phone above it. */
+const ADDRESS_ERROR = "address-";
+
+function addressErrors(errors: Record<string, string>) {
+  return Object.fromEntries(
+    Object.entries(errors)
+      .filter(([key]) => key.startsWith(ADDRESS_ERROR))
+      .map(([key, message]) => [key.slice(ADDRESS_ERROR.length), message]),
+  );
+}
+
 export default function CheckoutPage() {
   const { lines } = useCart();
   const { session, authReady } = useAuth();
@@ -373,7 +384,8 @@ export default function CheckoutPage() {
       if (useSaved) {
         if (!selectedSaved) next.address = "Choose a delivery address";
       } else if (usingDifferent && addressBookAvailable) {
-        Object.assign(next, validateAddressForm(inlineForm));
+        for (const [key, message] of Object.entries(validateAddressForm(inlineForm)))
+          next[`${ADDRESS_ERROR}${key}`] = message;
       } else {
         if (!stateCode) next.state = "Choose a state";
         if (!city) next.city = "Choose an area";
@@ -618,11 +630,11 @@ export default function CheckoutPage() {
               {usingDifferent ? (
                 <div className="border border-stone-200 bg-white p-4">
                   <AddressForm
-                    idPrefix="checkout"
+                    idPrefix="checkout-address"
                     value={inlineForm}
                     onChange={setInlineForm}
                     showDefault={false}
-                    fieldErrors={fieldErrors}
+                    fieldErrors={addressErrors(fieldErrors)}
                   />
                   <div className="mt-4">
                     <CheckboxField

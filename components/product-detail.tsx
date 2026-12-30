@@ -118,7 +118,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               ) : null}
               <div
                 className="mt-3 flex flex-wrap gap-2"
-                role="listbox"
+                role="group"
                 aria-label="Product options"
               >
                 {product.variants.map((v) => {

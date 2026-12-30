@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { uatJourney } from "../support/journey";
 import { expectUsable, watchErrors } from "../support/usability";
-import { addToBag, fillCheckout, payButton, PASSWORD, readCode, seedProduct, signIn } from "../support/world";
+import { addToBag, fillAddress, payButton, PASSWORD, readCode, seedProduct, signIn } from "../support/world";
 
 const EMAIL = "ada@example.test";
 const CHANGED = "another-long-password";
@@ -26,7 +26,6 @@ uatJourney(
         await page.goto("/signup");
         await page.getByLabel("First name").fill("Ada");
         await page.getByLabel("Last name").fill("Obi");
-        await page.getByLabel("Phone").fill("08031234567");
         await page.getByLabel("Email").fill(EMAIL);
         await page.getByLabel("Phone (WhatsApp)").fill("08031234567");
         await page.getByLabel("Password", { exact: true }).fill("short");
@@ -69,7 +68,12 @@ uatJourney(
         await page.getByRole("dialog", { name: /Your bag/ }).getByRole("button", { name: /Checkout/ }).click();
         await expect(page.getByLabel("Full name")).toHaveValue("Ada Obi");
         await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
-        await fillCheckout(page);
+        await expect(page.getByLabel("Phone (WhatsApp)")).toHaveValue("0803 123 4567");
+        await payButton(page).click();
+        await expect(page.getByText("Choose a state", { exact: true })).toBeVisible();
+        await expect(page.getByLabel("State", { exact: true })).toBeFocused();
+        await fillAddress(page);
+        await expect(page.getByLabel("Save to my addresses")).toBeChecked();
         await payButton(page).click();
         await page.getByRole("button", { name: "Pay with a good card" }).click();
         await expect(page.getByText("Order confirmed")).toBeVisible();
@@ -84,7 +88,8 @@ uatJourney(
       run: async ({ page }) => {
         await addToBag(page, "amber-wave");
         await page.goto("/checkout");
-        await fillCheckout(page);
+        // The address saved with the first order is ready to use.
+        await expect(page.getByRole("button", { name: /12 Admiralty Way/ })).toHaveAttribute("aria-pressed", "true");
         await payButton(page).click();
         await expect(page.getByRole("heading", { name: "Pay ₦93,500" })).toBeVisible();
         await page.goto("/dashboard");
@@ -104,12 +109,51 @@ uatJourney(
     },
     {
       actor: "Shopper",
-      title: "Opens profile and saved addresses",
+      title: "Changes the phone number on the profile",
       run: async ({ page }) => {
         await page.goto("/profile");
-        await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+        await page.getByLabel("Phone").fill("0803");
+        await page.getByRole("button", { name: "Save profile" }).click();
+        await expect(page.getByText("Enter a Nigerian phone number, for example 0803 123 4567")).toBeVisible();
+        await page.getByLabel("Phone").fill("08031112222");
+        await page.getByRole("button", { name: "Save profile" }).click();
+        await expect(page.getByText("Profile saved")).toBeVisible();
+        await page.reload();
+        await expect(page.getByLabel("Phone")).toHaveValue("0803 111 2222");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Adds a second address, corrects it, makes it the default and deletes the first",
+      run: async ({ page }) => {
         await page.goto("/addresses");
-        await expect(page.getByRole("heading", { name: "Addresses" })).toBeVisible();
+        const card = (street: string) => page.getByRole("article").filter({ hasText: street });
+        await expect(card("12 Admiralty Way")).toContainText("Default");
+        await page.getByRole("button", { name: "Add address" }).click();
+        await fillAddress(page, { state: "Oyo", area: "Ibadan", street: "5 Ring Road" });
+        await page.getByRole("button", { name: "Save", exact: true }).click();
+        await expect(card("5 Ring Road")).toBeVisible();
+        await card("5 Ring Road").getByRole("button", { name: "Edit" }).click();
+        await page.getByLabel("Street address").fill("7 Ring Road");
+        await page.getByRole("button", { name: "Save", exact: true }).click();
+        await expect(card("5 Ring Road")).toHaveCount(0);
+        await card("7 Ring Road").getByRole("button", { name: "Set as default" }).click();
+        await expect(card("7 Ring Road")).toContainText("Default");
+        await card("12 Admiralty Way").getByRole("button", { name: "Delete" }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+        await expect(card("12 Admiralty Way")).toHaveCount(0);
+        await page.reload();
+        await expect(card("7 Ring Road")).toContainText("Default");
+        await expect(page.getByRole("article")).toHaveCount(1);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "The profile and address pages read well and work on a computer and a phone",
+      run: async ({ page }) => {
+        const size = page.viewportSize()!;
+        for (const path of ["/profile", "/addresses"]) await expectUsable({ page, errors: watchErrors(page) }, path);
+        await page.setViewportSize(size);
       },
     },
     {

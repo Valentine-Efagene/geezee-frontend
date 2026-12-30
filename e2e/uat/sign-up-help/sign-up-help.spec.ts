@@ -28,13 +28,12 @@ uatJourney(
       run: async ({ page }) => {
         await page.getByLabel("First name").fill("Bisi");
         await page.getByLabel("Last name").fill("Ade");
-        await page.getByLabel("Phone").fill("08031234567");
         await page.getByLabel("Email").fill(EMAIL);
         await page.getByLabel("Phone (WhatsApp)").fill("0803");
         await page.getByLabel("Password", { exact: true }).fill("short");
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByText(/12 characters/).first()).toBeVisible();
-        await expect(page.getByText("Enter a valid phone number")).toBeVisible();
+        await expect(page.getByText("Enter a Nigerian phone number, for example 0803 123 4567")).toBeVisible();
         await expect(page.getByLabel("Phone (WhatsApp)")).toBeFocused();
         await expect(page.getByLabel("Confirmation code")).toHaveCount(0);
       },
@@ -75,7 +74,6 @@ uatJourney(
         await page.goto("/signup");
         await page.getByLabel("First name").fill("Bisi");
         await page.getByLabel("Last name").fill("Ade");
-        await page.getByLabel("Phone").fill("08031234567");
         await page.getByLabel("Email").fill(EMAIL);
         await page.getByLabel("Phone (WhatsApp)").fill("08031112222");
         await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
