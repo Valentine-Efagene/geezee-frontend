@@ -41,10 +41,10 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Shopper | Submits an empty form and is taken to the first field to fix | ✅ | 0.4 s |
-| 2 | Shopper | Types half a phone number and a short password, and is told what is wrong with each | ✅ | 0.2 s |
+| 1 | Shopper | Submits an empty form and is taken to the first field to fix | ✅ | 0.3 s |
+| 2 | Shopper | Types half a phone number and a short password, and is told what is wrong with each | ✅ | 0.1 s |
 | 3 | Shopper | Fixes it, then types the wrong code | ✅ | 0.7 s |
-| 4 | Shopper | Asks for a new code once the wait is over, and signs in with it | ✅ | 1.6 s |
+| 4 | Shopper | Asks for a new code once the wait is over, and signs in with it | ✅ | 1.7 s |
 | 5 | Shopper | Signs up again with the same email and is told an account exists | ✅ | 0.8 s |
-| 6 | Shopper | Types the wrong password and is not told which part was wrong | ✅ | 0.7 s |
-| 7 | Shopper | Asks to reset a password for an unknown email and learns nothing about who has an account | ✅ | 9.3 s |
+| 6 | Shopper | Types the wrong password and is not told which part was wrong | ✅ | 0.6 s |
+| 7 | Shopper | Asks to reset a password for an unknown email and learns nothing about who has an account | ✅ | 9.5 s |

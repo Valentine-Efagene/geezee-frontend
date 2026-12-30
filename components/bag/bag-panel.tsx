@@ -1,8 +1,10 @@
 "use client";
 
+import { ShoppingBag, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/icons/icon";
 import { DisplayPrice } from "@/components/display-price";
 import { PlainLink } from "@/components/ui/plain-link";
 import { plainLinkClassName } from "@/lib/plain-link";
@@ -31,6 +33,7 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
         className={cn(
           variant === "page" ? "mt-8" : "flex-1 px-6",
         )}
+        icon={ShoppingBag}
         title="Your bag is empty"
         description="Find something you love in the collection."
         action={{
@@ -121,9 +124,14 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
                 />
                 <button
                   type="button"
-                  className={plainLinkClassName({ tone: "subtle", size: "xs" })}
+                  className={plainLinkClassName({
+                    tone: "subtle",
+                    size: "xs",
+                    className: "inline-flex min-h-11 items-center gap-1.5",
+                  })}
                   onClick={() => setQuantity(line.variantId, 0)}
                 >
+                  <Icon icon={Trash2} className="size-3.5" />
                   Remove
                 </button>
               </div>

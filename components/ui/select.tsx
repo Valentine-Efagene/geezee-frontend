@@ -6,6 +6,8 @@ import {
   type ComponentRef,
   forwardRef,
 } from "react";
+import { Check, ChevronDown as ChevronDownIcon } from "lucide-react";
+import { Icon } from "@/components/icons/icon";
 import { authControlClassName } from "@/components/ui/field-styles";
 import { cn } from "@/lib/cn";
 
@@ -126,47 +128,11 @@ const SelectSeparator = forwardRef<
 });
 
 function ChevronDown({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.25"
-        d="m3 4.5 3 3 3-3"
-      />
-    </svg>
-  );
+  return <Icon icon={ChevronDownIcon} className={cn("size-4", className)} />;
 }
 
 function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      xmlns="http://www.w3.org/2000/svg"
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.5"
-        d="m3.5 7 2.5 2.5 4.5-5"
-      />
-    </svg>
-  );
+  return <Icon icon={Check} className={cn("size-3.5", className)} />;
 }
 
 export {

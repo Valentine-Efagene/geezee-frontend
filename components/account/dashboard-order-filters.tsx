@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { CloseIcon } from "@/components/icons/close-icon";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -68,18 +71,6 @@ function segmentButtonClass(active: boolean) {
   ].join(" ");
 }
 
-function CloseIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-      <path
-        d="M3 3l8 8M11 3l-8 8"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 type Props = {
   orders: CustomerOrder[];
@@ -125,6 +116,7 @@ export function DashboardOrderFilters({ orders, value, onChange }: Props) {
           className="px-0 text-stone-900"
           onClick={openSheet}
         >
+          <Icon icon={SlidersHorizontal} className="mr-1.5 inline size-4" />
           Filter &amp; sort
           {hasActiveFilters ? (
             <span className="ml-1 text-stone-500">· on</span>

@@ -2,6 +2,7 @@
 
 import { BagPanel } from "@/components/bag/bag-panel";
 import { useCart } from "@/components/cart-provider";
+import { CloseIcon } from "@/components/icons/close-icon";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,19 +12,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-
-function CloseIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-      <path
-        d="M5 5l10 10M15 5L5 15"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 export function BagDrawer() {
   const { bagOpen, setBagOpen, count } = useCart();

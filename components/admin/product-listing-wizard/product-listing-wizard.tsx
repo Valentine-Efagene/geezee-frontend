@@ -1,9 +1,11 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
@@ -621,11 +623,12 @@ export function ProductListingWizard({
             {step > 1 ? (
               <button
                 type="button"
-                className="text-stone-600 hover:text-stone-900"
+                className="inline-flex min-h-11 items-center gap-1 text-stone-600 hover:text-stone-900"
                 onClick={goBack}
                 disabled={busy}
               >
-                ← Back
+                <Icon icon={ChevronLeft} className="size-4" />
+                Back
               </button>
             ) : null}
             {footerIssue ? (
@@ -657,7 +660,10 @@ export function ProductListingWizard({
               disabled={busy}
             >
               <SpinnerButtonContent pending={busy} label={nextLabel}>
-                {nextLabel} {step < 4 ? "→" : ""}
+                <span className="inline-flex items-center gap-1">
+                  {nextLabel}
+                  {step < 4 ? <Icon icon={ChevronRight} className="size-4" /> : null}
+                </span>
               </SpinnerButtonContent>
             </Button>
           </div>

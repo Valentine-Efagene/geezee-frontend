@@ -1,10 +1,13 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Icon } from "@/components/icons/icon";
 import { PlainLink } from "@/components/ui/plain-link";
 import { Button, linkButtonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageLoader } from "@/components/ui/page-loader";
+import { AdminTemplatesSkeleton } from "@/components/ui/skeleton-layouts";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -103,13 +106,14 @@ export default function AdminDocumentTemplatesPage() {
   }
 
   if (loading && list.length === 0) {
-    return <PageLoader className="py-12" label="Loading document templates" />;
+    return <AdminTemplatesSkeleton label="Loading document templates" />;
   }
 
   return (
     <div className="min-w-0 max-w-full">
-      <PlainLink href="/admin" tone="muted">
-        ← Admin
+      <PlainLink href="/admin" tone="muted" className="inline-flex items-center gap-1">
+        <Icon icon={ChevronLeft} className="size-4" />
+        Admin
       </PlainLink>
       <h1 className="mt-2 font-serif text-2xl text-stone-900">
         Document templates
@@ -228,7 +232,16 @@ export default function AdminDocumentTemplatesPage() {
             </Button>
           </form>
         ) : (
-          <PageLoader className="py-8" label="Select a template" />
+          <div
+            className="space-y-4 border border-stone-200 bg-white p-5"
+            role="status"
+            aria-busy="true"
+            aria-label="Loading template"
+          >
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-40 w-full" />
+          </div>
         )}
       </div>
     </div>

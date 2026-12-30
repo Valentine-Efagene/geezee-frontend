@@ -14,6 +14,9 @@ import {
   type AddressFormValue,
 } from "@/components/address-form";
 import { useAuth } from "@/components/auth-provider";
+import { MapPin, Plus } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
@@ -195,7 +198,8 @@ export default function AddressesPage() {
             Saved delivery addresses for faster checkout.
           </p>
         </div>
-        <Button type="button" onClick={startNew} disabled={Boolean(editing)}>
+        <Button type="button" onClick={startNew} disabled={Boolean(editing)} className="gap-1.5">
+          <Icon icon={Plus} className="size-4" />
           Add address
         </Button>
       </div>
@@ -230,9 +234,14 @@ export default function AddressesPage() {
       ) : null}
 
       {addresses.length === 0 && !editing ? (
-        <p className="mt-8 text-sm text-stone-600">
-          You have no saved addresses yet.
-        </p>
+        <EmptyState
+          framed
+          className="mt-8"
+          icon={MapPin}
+          title="No saved addresses"
+          description="Add one for faster checkout."
+          action={{ label: "Add address", onClick: startNew }}
+        />
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {addresses.map((address) => (

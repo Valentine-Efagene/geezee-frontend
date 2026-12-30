@@ -1,6 +1,8 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useId, useMemo, useState } from "react";
+import { Icon } from "@/components/icons/icon";
 import { authControlClassName } from "@/components/ui/field-styles";
 import { Input } from "@/components/ui/input";
 import {
@@ -126,23 +128,5 @@ export function Combobox({
 }
 
 function Chevron({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      xmlns="http://www.w3.org/2000/svg"
-      width="16"
-      height="16"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.25"
-        d="m3 4.5 3 3 3-3"
-      />
-    </svg>
-  );
+  return <Icon icon={ChevronDown} className={className ?? "size-4"} />;
 }

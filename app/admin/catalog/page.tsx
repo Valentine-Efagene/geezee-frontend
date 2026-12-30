@@ -1,8 +1,10 @@
 "use client";
 
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { Icon } from "@/components/icons/icon";
 import { DeleteProductConfirmDialog } from "@/components/admin/delete-product-dialog";
 import { Button, linkButtonClassName } from "@/components/ui/button";
 import { AdminCatalogGridSkeleton } from "@/components/ui/skeleton-layouts";
@@ -93,6 +95,7 @@ export default function AdminCatalogPage() {
           href="/admin/catalog/new"
           className={linkButtonClassName({ variant: "primary" })}
         >
+          <Icon icon={Plus} className="mr-1.5 size-4" />
           New product
         </Link>
       </div>
@@ -142,16 +145,20 @@ export default function AdminCatalogPage() {
                   className={linkButtonClassName({
                     variant: "secondary",
                     size: "sm",
+                    className: "gap-1.5",
                   })}
                 >
+                  <Icon icon={Pencil} className="size-3.5" />
                   Edit
                 </Link>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
+                  className="gap-1.5"
                   onClick={() => setDeleteTarget({ id: p.id, slug: p.slug, name: p.name })}
                 >
+                  <Icon icon={Trash2} className="size-3.5" />
                   Delete
                 </Button>
               </div>

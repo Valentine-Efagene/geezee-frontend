@@ -10,7 +10,7 @@ _Written by [`store-settings.spec.ts`](./store-settings.spec.ts) on every run. D
 | ----- | ----- |
 | **Result** | ✅ **PASS** (12 of 12 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 14.6 s |
+| **Duration** | 14.3 s |
 | **Command** | `npm run uat -- store-settings` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -46,15 +46,15 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Owner | Enters a WhatsApp number, email and Instagram link | ✅ | 0.6 s |
+| 1 | Owner | Enters a WhatsApp number, email and Instagram link | ✅ | 1.0 s |
 | 2 | Shopper | Finds the new details on the contact page and the WhatsApp button | ✅ | 0.2 s |
-| 3 | Owner | Is stopped from saving a bad link, and told which field | ✅ | 0.3 s |
+| 3 | Owner | Is stopped from saving a bad link, and told which field | ✅ | 0.4 s |
 | 4 | Owner | Removes the WhatsApp number and the button goes away | ✅ | 0.5 s |
 | 5 | Setup | A ₦90,000 wig is on sale | ✅ | 0.0 s |
 | 6 | Owner | Changes the delivery fee, and cannot leave it blank | ✅ | 0.6 s |
 | 7 | Owner | Chooses how many wrong delivery codes a rider may enter | ✅ | 0.5 s |
-| 8 | Shopper | Sees the new fee at checkout | ✅ | 0.6 s |
-| 9 | Owner | Sets ₦2,000 for Lagos and leaves Oyo on the default | ✅ | 1.3 s |
-| 10 | Shopper | Is asked for a state before seeing a total, and each state shows its own fee | ✅ | 2.0 s |
-| 11 | Shopper | Goes to pay for Lagos, comes back, switches to Oyo and pays the Oyo total | ✅ | 5.0 s |
-| 12 | Owner | Makes Lagos free, then puts it back on the default | ✅ | 2.6 s |
+| 8 | Shopper | Sees the new fee at checkout | ✅ | 0.5 s |
+| 9 | Owner | Sets ₦2,000 for Lagos and leaves Oyo on the default | ✅ | 1.4 s |
+| 10 | Shopper | Is asked for a state before seeing a total, and each state shows its own fee | ✅ | 1.8 s |
+| 11 | Shopper | Goes to pay for Lagos, comes back, switches to Oyo and pays the Oyo total | ✅ | 5.2 s |
+| 12 | Owner | Makes Lagos free, then puts it back on the default | ✅ | 2.1 s |

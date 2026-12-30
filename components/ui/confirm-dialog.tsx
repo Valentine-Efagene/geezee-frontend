@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useId, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { cn } from "@/lib/cn";
+import { useReturnFocus } from "@/lib/use-return-focus";
 
 export type ConfirmDialogProps = {
   open: boolean;
@@ -28,83 +30,64 @@ export function ConfirmDialog({
   confirming = false,
   destructive = false,
 }: ConfirmDialogProps) {
-  const titleId = useId();
-  const descriptionId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !confirming) {
-        onOpenChange(false);
-      }
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, confirming, onOpenChange]);
-
-  if (!open) return null;
-
-  function close() {
-    if (!confirming) onOpenChange(false);
-  }
+  const returnFocus = useReturnFocus();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
-      <button
-        type="button"
-        className="absolute inset-0 bg-stone-900/40"
-        aria-label="Close dialog"
-        onClick={close}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
-        className="relative w-full max-w-md rounded-none border border-stone-200 bg-white p-6 shadow-xl"
-      >
-        <h2 id={titleId} className="font-serif text-xl text-stone-900">
-          {title}
-        </h2>
-        {description ? (
-          <p id={descriptionId} className="mt-2 text-sm text-stone-600">
-            {description}
-          </p>
-        ) : null}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={close}
-            disabled={confirming}
-          >
-            {cancelLabel}
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            className={cn(
-              destructive &&
-                "bg-red-700 shadow-red-900/10 hover:bg-red-800 active:bg-red-900",
-            )}
-            disabled={confirming}
-            onClick={() => void onConfirm()}
-          >
-            <SpinnerButtonContent pending={confirming} label={confirmLabel}>
-              {confirmLabel}
-            </SpinnerButtonContent>
-          </Button>
-        </div>
-      </div>
-    </div>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && confirming) return;
+        onOpenChange(next);
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-stone-900/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:animate-none" />
+        <Dialog.Content
+          {...returnFocus}
+          onEscapeKeyDown={(event) => {
+            if (confirming) event.preventDefault();
+          }}
+          onPointerDownOutside={(event) => {
+            if (confirming) event.preventDefault();
+          }}
+          className="fixed inset-x-4 bottom-4 z-50 w-auto max-w-md rounded-none border border-stone-200 bg-white p-6 shadow-xl outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2"
+        >
+          <Dialog.Title className="font-serif text-xl text-stone-900">
+            {title}
+          </Dialog.Title>
+          {description ? (
+            <Dialog.Description className="mt-2 text-sm text-stone-600">
+              {description}
+            </Dialog.Description>
+          ) : (
+            <Dialog.Description className="sr-only">{title}</Dialog.Description>
+          )}
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => onOpenChange(false)}
+              disabled={confirming}
+            >
+              {cancelLabel}
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              className={cn(
+                destructive &&
+                  "bg-red-700 shadow-red-900/10 hover:bg-red-800 active:bg-red-900",
+              )}
+              disabled={confirming}
+              onClick={() => void onConfirm()}
+            >
+              <SpinnerButtonContent pending={confirming} label={confirmLabel}>
+                {confirmLabel}
+              </SpinnerButtonContent>
+            </Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

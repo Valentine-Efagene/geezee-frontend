@@ -10,7 +10,7 @@ _Written by [`launch-checks.spec.ts`](./launch-checks.spec.ts) on every run. Do 
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 1.7 s |
+| **Duration** | 1.9 s |
 | **Command** | `npm run uat -- launch-checks` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |

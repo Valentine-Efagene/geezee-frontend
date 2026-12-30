@@ -38,7 +38,7 @@ const LINKS = [
 
 function navLinkClass(active: boolean, overlay: boolean) {
   return cn(
-    "whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-300 sm:text-xs sm:tracking-[0.16em]",
+    "whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.1em] transition-colors duration-300 sm:text-xs sm:tracking-[0.16em]",
     overlay
       ? active
         ? "text-white underline decoration-white underline-offset-[7px]"
@@ -64,7 +64,7 @@ export function StorefrontPrimaryNav() {
       )}
       aria-label="Collections and shop"
     >
-      <ul className="mx-auto flex max-w-6xl items-center justify-center gap-5 overflow-x-auto px-4 py-3 text-center sm:gap-8 sm:py-3.5">
+      <ul className="mx-auto flex max-w-6xl items-center justify-between gap-3 overflow-x-auto px-4 py-3 text-center sm:justify-center sm:gap-8 sm:py-3.5">
         {LINKS.map((item) => {
           const active = item.match(collection, pathname, sort);
           return (

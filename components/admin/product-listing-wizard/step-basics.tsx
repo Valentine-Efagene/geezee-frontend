@@ -1,5 +1,7 @@
 "use client";
 
+import { Check } from "lucide-react";
+import { Icon } from "@/components/icons/icon";
 import { Input } from "@/components/ui/input";
 import { plainLinkClassName } from "@/lib/plain-link";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,7 +48,7 @@ type Props = {
 function FieldSuccess({ children }: { children: string }) {
   return (
     <p className="mt-1 flex items-center gap-1 text-xs text-emerald-700">
-      <span aria-hidden>✓</span>
+      <Icon icon={Check} className="size-3.5" />
       {children}
     </p>
   );

@@ -139,6 +139,7 @@ export default function ForgotPasswordPage() {
             <Input
               id="code"
               edges="line"
+              type="text"
               name="code"
               autoComplete="one-time-code"
               inputMode="numeric"

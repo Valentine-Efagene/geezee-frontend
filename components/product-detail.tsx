@@ -72,7 +72,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
         />
 
         <div className="px-4 py-8 lg:px-0 lg:py-0">
-          <PlainLink href="/shop" tone="subtle" size="xs">
+          <PlainLink href="/shop" tone="subtle" size="xs" className="inline-flex items-center gap-1">
             Back to shop
           </PlainLink>
 

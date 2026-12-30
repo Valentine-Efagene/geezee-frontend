@@ -1,9 +1,10 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
+import { Icon } from "@/components/icons/icon";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
-import { plainLinkClassName } from "@/lib/plain-link";
 
 type Props = Omit<React.ComponentProps<typeof Input>, "type">;
 
@@ -34,17 +35,14 @@ export function PasswordInput({
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        className={plainLinkClassName({
-          tone: "subtle",
-          size: "xs",
-          className: cn(
-            "absolute inset-y-0 right-0 inline-flex items-center whitespace-nowrap",
-            edges === "line" ? "px-0" : "px-3",
-          ),
-        })}
+        className={cn(
+          "absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center text-stone-500 transition-colors hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900",
+          edges === "line" ? "px-0" : "px-3",
+        )}
         aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
       >
-        {visible ? "Hide" : "Show"}
+        <Icon icon={visible ? EyeOff : Eye} className="size-5" />
       </button>
     </div>
   );

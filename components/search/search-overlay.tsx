@@ -1,15 +1,16 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { EmptyState } from "@/components/empty-state";
 import { ProductCard } from "@/components/product-card";
 import { useSearch } from "@/components/search/search-provider";
+import { CloseIcon } from "@/components/icons/close-icon";
 import { SearchIcon } from "@/components/icons/search-icon";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ProductListItem } from "@/lib/catalog";
 import {
   filterSearchProducts,
@@ -17,19 +18,6 @@ import {
 } from "@/lib/search-catalog";
 import { cn } from "@/lib/cn";
 import { useReturnFocus } from "@/lib/use-return-focus";
-function CloseIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-      <path
-        d="M5 5l10 10M15 5L5 15"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function SearchOverlay() {
   const { open, setOpen } = useSearch();
   const router = useRouter();
@@ -146,9 +134,20 @@ export function SearchOverlay() {
 
             <div className="mt-8 min-h-0 flex-1 overflow-y-auto">
               {loading ? (
-                <p className="py-6 text-center text-sm text-stone-500">
-                  Loading…
-                </p>
+                <div
+                  className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4"
+                  role="status"
+                  aria-busy="true"
+                  aria-label="Loading search"
+                >
+                  {Array.from({ length: 8 }, (_, i) => (
+                    <div key={i} className="space-y-3">
+                      <Skeleton className="aspect-square w-full" />
+                      <Skeleton className="h-3.5 w-3/4" />
+                      <Skeleton className="h-3 w-1/2" />
+                    </div>
+                  ))}
+                </div>
               ) : failed ? (
                 <div role="alert">
                   <EmptyState

@@ -1,24 +1,11 @@
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Icon } from "@/components/icons/icon";
 import { storyCampaignPoster } from "@/lib/campaign-media";
 
-function ArrowUpRight({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden
-    >
-      <path
-        d="M4 12 12 4M12 4H6M12 4v6"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+function ArrowUpRightIcon({ className }: { className?: string }) {
+  return <Icon icon={ArrowUpRight} className={className ?? "size-3.5"} />;
 }
 
 function RangeCta({ href, label }: { href: string; label: string }) {
@@ -29,7 +16,7 @@ function RangeCta({ href, label }: { href: string; label: string }) {
     >
       <span className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.2em]">
         {label}
-        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
       </span>
       <span
         className="mt-2 h-px w-full min-w-[10rem] bg-white/35 transition-colors group-hover:bg-white/60"
