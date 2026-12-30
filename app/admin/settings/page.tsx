@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { sanitizeNairaInput } from "@/components/admin/product-listing-wizard/shared";
+import { AdminField } from "@/components/admin/admin-field";
 import { StateDeliveryFees } from "@/components/admin/state-delivery-fees";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -47,10 +48,21 @@ export default function AdminSettingsPage() {
   // Kept as typed, so a half-finished amount is not rewritten.
   const [feeNaira, setFeeNaira] = useState("");
   const [codeAttempts, setCodeAttempts] = useState("");
+  const [restocking, setRestocking] = useState("");
+  const [exclusions, setExclusions] = useState("");
   const [stateFees, setStateFees] = useState<Record<string, string>>({});
   const [loadState, setLoadState] = useState<LoadState>("idle");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const show = useCallback((data: AdminShopSettings) => {
+    setSettings(data);
+    setFeeNaira(String(data.defaultDeliveryFeeKobo / 100));
+    setCodeAttempts(String(data.deliveryCodeMaxAttempts));
+    setRestocking(String(data.returnRules.restockingPercent ?? ""));
+    setExclusions(data.returnRules.exclusions.join("\n"));
+    setStateFees(typedStateFees(data));
+  }, []);
 
   const load = useCallback(() => {
     if (!authReady || !session?.accessToken) return;
@@ -58,10 +70,7 @@ export default function AdminSettingsPage() {
     setLoadError(null);
     getAdminShopSettings()
       .then((data) => {
-        setSettings(data);
-        setFeeNaira(String(data.defaultDeliveryFeeKobo / 100));
-        setCodeAttempts(String(data.deliveryCodeMaxAttempts));
-        setStateFees(typedStateFees(data));
+        show(data);
         setLoadState("ready");
       })
       .catch((err) => {
@@ -71,7 +80,7 @@ export default function AdminSettingsPage() {
           err instanceof Error ? err.message : "Could not load settings",
         );
       });
-  }, [authReady, session?.accessToken]);
+  }, [authReady, session?.accessToken, show]);
 
   useEffect(() => {
     load();
@@ -87,6 +96,14 @@ export default function AdminSettingsPage() {
     const deliveryCodeMaxAttempts = Number(codeAttempts);
     if (deliveryCodeMaxAttempts < 3 || deliveryCodeMaxAttempts > 20) {
       toast.error("Wrong delivery codes allowed must be from 3 to 20");
+      return;
+    }
+    if (Number(restocking) > 100) {
+      toast.error("The restocking fee can't be more than 100%");
+      return;
+    }
+    if (!exclusions.trim()) {
+      toast.error("List at least one thing that can't be returned");
       return;
     }
     const stateDeliveryFees = settings.stateDeliveryFees.map((s) => {
@@ -120,11 +137,10 @@ export default function AdminSettingsPage() {
         lengthGuide: settings.sizeGuide.length ?? "",
         densityGuide: settings.sizeGuide.density ?? "",
         capSizeGuide: settings.sizeGuide.capSize ?? "",
+        restockingPercent: restocking ? Number(restocking) : null,
+        returnExclusions: exclusions,
       });
-      setSettings(updated);
-      setFeeNaira(String(updated.defaultDeliveryFeeKobo / 100));
-      setCodeAttempts(String(updated.deliveryCodeMaxAttempts));
-      setStateFees(typedStateFees(updated));
+      show(updated);
       await revalidateStorefrontSettings();
       toast.success("Settings saved");
     } catch (err) {
@@ -272,6 +288,41 @@ export default function AdminSettingsPage() {
           />
         </label>
       </div>
+      <section className="space-y-4" aria-labelledby="returns-heading">
+        <div>
+          <h2 id="returns-heading" className="font-serif text-xl text-stone-900">
+            Returns
+          </h2>
+          <p className="mt-1 text-xs text-stone-500">
+            Shown in the returns policy and when you send a refund.
+          </p>
+        </div>
+        <AdminField
+          id="restocking-percent"
+          label="Restocking fee (% of the product price)"
+          hint="Filled in for you on a refund, where you can still change it. Leave empty for none."
+        >
+          <Input
+            className="w-28"
+            inputMode="decimal"
+            maxLength={5}
+            value={restocking}
+            onChange={(e) => setRestocking(sanitizeNairaInput(e.target.value))}
+          />
+        </AdminField>
+        <AdminField
+          id="return-exclusions"
+          label="What can't be returned"
+          hint="One on each line."
+        >
+          <Textarea
+            rows={4}
+            maxLength={2000}
+            value={exclusions}
+            onChange={(e) => setExclusions(e.target.value)}
+          />
+        </AdminField>
+      </section>
       <section className="space-y-4" aria-labelledby="size-guide-heading">
         <div>
           <h2 id="size-guide-heading" className="font-serif text-xl text-stone-900">

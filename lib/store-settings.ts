@@ -19,6 +19,13 @@ export type SizeGuide = {
   capSize: string | null;
 };
 
+export type ReturnRules = {
+  /** Null until the owner sets one. */
+  restockingPercent: number | null;
+  /** What cannot be returned. */
+  exclusions: string[];
+};
+
 export type StoreContact = {
   contactEmail: string | null;
   contactPhone: string | null;
@@ -34,6 +41,7 @@ export type StoreContact = {
   sizeGuide: SizeGuide;
   /** Empty while the API cannot be reached: pages then leave the times out. */
   deliveryTimes: DeliveryTime[];
+  returnRules: ReturnRules;
   /** Null while the API cannot be reached. */
   content: ShopContent | null;
 };
@@ -51,6 +59,7 @@ const EMPTY_STORE_CONTACT: StoreContact = {
   updatedAt: new Date(0).toISOString(),
   sizeGuide: { length: null, density: null, capSize: null },
   deliveryTimes: [],
+  returnRules: { restockingPercent: null, exclusions: [] },
   content: null,
 };
 
@@ -66,7 +75,7 @@ async function fetchStoreContact(): Promise<StoreContact> {
 /** A failure is not kept, so the last good answer stays in use while the API is down. */
 const cachedStoreContact = unstable_cache(
   fetchStoreContact,
-  ["store-contact-v4"],
+  ["store-contact-v5"],
   { tags: ["store-settings"], revalidate: 60 },
 );
 

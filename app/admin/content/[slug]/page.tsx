@@ -8,6 +8,8 @@ import { HELP_PAGES, POLICIES, shopPage } from "@/lib/shop-pages";
 
 const HINTS: Record<string, string> = {
   faq: "Make each question a heading, with its answer below.",
+  returns:
+    "{{messageUs}} becomes your WhatsApp link, or your email while no WhatsApp number is set. {{restockingFee}} and {{returnExclusions}} come from Returns in Settings.",
   "shipping-delivery":
     "Keep {{deliveryTimes}} where the delivery times should go. They are filled in for you, the same as at checkout.",
 };

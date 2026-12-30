@@ -8,9 +8,9 @@ _Written by [`orders-refunds.spec.ts`](./orders-refunds.spec.ts) on every run. D
 
 | Field | Value |
 | ----- | ----- |
-| **Result** | ✅ **PASS** (11 of 11 steps) |
+| **Result** | ✅ **PASS** (13 of 13 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 25.3 s |
+| **Duration** | 24.6 s |
 | **Command** | `npm run uat -- orders-refunds` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -29,16 +29,18 @@ flowchart TD
     S1["✅ 1 Setup: Put one wig in the shop"]:::setup
     S2["✅ 2 Shopper: Buys it"]:::pass
     S3["✅ 3 Owner: Sees the order on the overview and opens it"]:::pass
-    S4["✅ 4 Owner: Sends back ₦20,000 of the product, which waits for Paystack"]:::pass
-    S5["✅ 5 Owner: Cannot send a second refund while the first is waiting"]:::pass
-    S6["✅ 6 Setup: Paystack returns the ₦20,000"]:::setup
-    S7["✅ 7 Owner: Sees the refund went through"]:::pass
-    S8["✅ 8 Owner: Is stopped from refunding more than is left"]:::pass
-    S9["✅ 9 Owner: Refunds the delivery only, and the product amount does not move"]:::pass
-    S10["✅ 10 Owner: Sees ₦23,500 in refunds on the finance summary"]:::pass
-    S11["✅ 11 Owner: Refunds the rest, and the order shows as refunded"]:::pass
+    S4["✅ 4 Owner: Starts a refund with no restocking fee suggested, and sees what can't be returned"]:::pass
+    S5["✅ 5 Owner: Sets a restocking fee, finds it filled in on the refund, and types an amount instead"]:::pass
+    S6["✅ 6 Owner: Sends back ₦20,000 of the product, which waits for Paystack"]:::pass
+    S7["✅ 7 Owner: Cannot send a second refund while the first is waiting"]:::pass
+    S8["✅ 8 Setup: Paystack returns the ₦20,000"]:::setup
+    S9["✅ 9 Owner: Sees the refund went through"]:::pass
+    S10["✅ 10 Owner: Is stopped from refunding more than is left"]:::pass
+    S11["✅ 11 Owner: Refunds the delivery only, and the product amount does not move"]:::pass
+    S12["✅ 12 Owner: Sees ₦23,500 in refunds on the finance summary"]:::pass
+    S13["✅ 13 Owner: Refunds the rest, and the order shows as refunded"]:::pass
 
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11 --> S12 --> S13
 ```
 
 ## Per-step checklist
@@ -46,13 +48,15 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
-| 2 | Shopper | Buys it | ✅ | 5.1 s |
-| 3 | Owner | Sees the order on the overview and opens it | ✅ | 1.9 s |
-| 4 | Owner | Sends back ₦20,000 of the product, which waits for Paystack | ✅ | 1.4 s |
-| 5 | Owner | Cannot send a second refund while the first is waiting | ✅ | 2.6 s |
-| 6 | Setup | Paystack returns the ₦20,000 | ✅ | 0.3 s |
-| 7 | Owner | Sees the refund went through | ✅ | 2.0 s |
-| 8 | Owner | Is stopped from refunding more than is left | ✅ | 1.3 s |
-| 9 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 4.9 s |
-| 10 | Owner | Sees ₦23,500 in refunds on the finance summary | ✅ | 0.9 s |
-| 11 | Owner | Refunds the rest, and the order shows as refunded | ✅ | 4.0 s |
+| 2 | Shopper | Buys it | ✅ | 5.5 s |
+| 3 | Owner | Sees the order on the overview and opens it | ✅ | 3.5 s |
+| 4 | Owner | Starts a refund with no restocking fee suggested, and sees what can't be returned | ✅ | 0.8 s |
+| 5 | Owner | Sets a restocking fee, finds it filled in on the refund, and types an amount instead | ✅ | 2.9 s |
+| 6 | Owner | Sends back ₦20,000 of the product, which waits for Paystack | ✅ | 4.4 s |
+| 7 | Owner | Cannot send a second refund while the first is waiting | ✅ | 1.4 s |
+| 8 | Setup | Paystack returns the ₦20,000 | ✅ | 0.3 s |
+| 9 | Owner | Sees the refund went through | ✅ | 0.9 s |
+| 10 | Owner | Is stopped from refunding more than is left | ✅ | 0.9 s |
+| 11 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 1.6 s |
+| 12 | Owner | Sees ₦23,500 in refunds on the finance summary | ✅ | 0.3 s |
+| 13 | Owner | Refunds the rest, and the order shows as refunded | ✅ | 1.6 s |

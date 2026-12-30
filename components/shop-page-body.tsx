@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { resolveStoreContact } from "@/lib/contact-defaults";
 import { businessDays } from "@/lib/delivery-times";
 import { plainLinkClassName } from "@/lib/plain-link";
 import { fillPage, type ShopPage } from "@/lib/shop-pages";
@@ -19,11 +20,17 @@ export async function ShopPageBody({
       </p>
     );
   }
-  const { deliveryTimes } = await getStoreContact();
+  const store = await getStoreContact();
+  const { deliveryTimes, returnRules } = store;
+  const { whatsappUrl, contactEmail } = resolveStoreContact(store);
   const html = fillPage(page.body, {
     deliveryTimes: deliveryTimes.length
       ? deliveryTimes.map((t) => `${t.label}: about ${businessDays(t)}`)
       : ["The time for your state is shown at checkout"],
+    returnExclusions: returnRules.exclusions,
+    restockingPercent: returnRules.restockingPercent,
+    whatsappUrl,
+    contactEmail,
   }).replaceAll("<a ", `<a class="${plainLinkClassName({ tone: "default" })}" `);
   return (
     <div

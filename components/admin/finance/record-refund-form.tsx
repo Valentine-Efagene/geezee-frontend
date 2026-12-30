@@ -17,6 +17,8 @@ import {
   type PaidOrderRow,
   type RefundContext,
 } from "@/lib/admin-finance";
+import { getAdminShopSettings } from "@/lib/admin-settings";
+import type { ReturnRules } from "@/lib/store-settings";
 
 type Props = {
   onRecorded?: () => void;
@@ -27,10 +29,19 @@ function koboToNairaInput(kobo: number): string {
   return (kobo / 100).toFixed(2);
 }
 
+/** Empty when none is set, and once part of the product price is back: what is left may be a fee already kept. */
+function suggestedPercent(ctx: RefundContext, rules: ReturnRules | null) {
+  return ctx.productRemainingKobo === ctx.subtotalKobo
+    ? String(rules?.restockingPercent ?? "")
+    : "";
+}
+
 export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
   const [orders, setOrders] = useState<PaidOrderRow[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState(initialOrderId ?? "");
   const [refundCtx, setRefundCtx] = useState<RefundContext | null>(null);
+  const [rules, setRules] = useState<ReturnRules | null>(null);
+  const [rulesFailed, setRulesFailed] = useState(false);
   const [deductionPercent, setDeductionPercent] = useState("");
   const [productRefundNaira, setProductRefundNaira] = useState("");
   const [refundFullProduct, setRefundFullProduct] = useState(false);
@@ -68,9 +79,17 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
     setDeductionPercent("");
     if (!selectedOrderId) return;
     let stale = false;
-    fetchRefundContext(selectedOrderId)
-      .then((ctx) => {
-        if (!stale) setRefundCtx(ctx);
+    // Together, so the form never opens before the shop's restocking fee is in it.
+    Promise.all([
+      fetchRefundContext(selectedOrderId),
+      getAdminShopSettings().then((s) => s.returnRules, () => null),
+    ])
+      .then(([ctx, returnRules]) => {
+        if (stale) return;
+        setRules(returnRules);
+        setRulesFailed(!returnRules);
+        setDeductionPercent(suggestedPercent(ctx, returnRules));
+        setRefundCtx(ctx);
       })
       .catch((e) => {
         if (!stale)
@@ -191,19 +210,38 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
             </div>
           </dl>
         ) : null}
+        {refundCtx && rules?.exclusions.length ? (
+          <div className="text-sm text-stone-700">
+            <p className="font-medium">Can&apos;t be returned</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {rules.exclusions.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {refundCtx && rulesFailed ? (
+          <p className="text-sm text-red-700" role="alert">
+            Your return rules did not load. Check the restocking fee yourself.
+          </p>
+        ) : null}
         <label className="block text-sm text-stone-700">
           Product restocking % (optional)
           <Input
             type="number"
             min={0}
             max={100}
+            step="any"
             edges="sharp"
             className="mt-1"
             placeholder="e.g. 10"
             value={deductionPercent}
-            disabled={refundFullProduct}
+            disabled={!refundCtx || refundFullProduct}
             readOnly={refundFullProduct}
-            onChange={(e) => setDeductionPercent(e.target.value)}
+            onChange={(e) => {
+              setDeductionPercent(e.target.value);
+              setProductRefundNaira("");
+            }}
           />
         </label>
         <CheckboxField
@@ -216,6 +254,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
             setRefundFullProduct(next);
             if (!next) {
               setProductRefundNaira("");
+              if (refundCtx) setDeductionPercent(suggestedPercent(refundCtx, rules));
             }
           }}
         />
@@ -229,11 +268,13 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
             className="mt-1"
             placeholder="e.g. 1500.00"
             value={productRefundNaira}
-            disabled={refundFullProduct}
+            disabled={!refundCtx || refundFullProduct}
             readOnly={refundFullProduct}
             onChange={(e) => {
               if (refundFullProduct) return;
               setProductRefundNaira(e.target.value);
+              // One or the other: the percentage would win over the amount.
+              setDeductionPercent("");
             }}
           />
         </label>

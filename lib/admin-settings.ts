@@ -1,4 +1,4 @@
-import type { SizeGuide } from "@/lib/store-settings";
+import type { ReturnRules, SizeGuide } from "@/lib/store-settings";
 import { apiFetch, publicApiFetch } from "@/lib/api";
 
 /** `feeKobo` is null when the state uses the default fee. */
@@ -26,6 +26,7 @@ export type AdminShopSettings = {
   businessAddress: string | null;
   /** Shown on every product page. Each part is hidden while empty. */
   sizeGuide: SizeGuide;
+  returnRules: ReturnRules;
   updatedAt: string;
 };
 
@@ -112,6 +113,10 @@ export function normalizeAdminShopSettings(raw: unknown): AdminShopSettings {
       density: null,
       capSize: null,
     },
+    returnRules: (o.returnRules as ReturnRules | undefined) ?? {
+      restockingPercent: null,
+      exclusions: [],
+    },
     updatedAt,
   };
 }
@@ -196,12 +201,15 @@ export function updateAdminShopSettings(
   body: Partial<
     Omit<
       AdminShopSettings,
-      "whatsappUrl" | "updatedAt" | "stateDeliveryFees" | "sizeGuide"
+      "whatsappUrl" | "updatedAt" | "stateDeliveryFees" | "sizeGuide" | "returnRules"
     > & {
       stateDeliveryFees: Omit<StateDeliveryFee, "name">[];
       lengthGuide: string;
       densityGuide: string;
       capSizeGuide: string;
+      restockingPercent: number | null;
+      /** One on each line. */
+      returnExclusions: string;
     }
   >,
 ) {

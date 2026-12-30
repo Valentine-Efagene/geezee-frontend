@@ -132,6 +132,28 @@ uatJourney(
     },
     {
       actor: "Shopper",
+      title: "Is sent to the shop's email to start a return, and to WhatsApp once the shop has a number",
+      run: async ({ page: owner, newVisitor }) => {
+        const page = await newVisitor();
+        const main = page.locator("#main");
+        await page.goto("/policies/returns");
+        await expect(main.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:/);
+        await expect(main.getByText(/WhatsApp/)).toHaveCount(0);
+        await expect(main.getByRole("listitem").filter({ hasText: "Items marked final sale" })).toBeVisible();
+        await expect(main.getByText(/We may deduct a restocking fee to cover/)).toBeVisible();
+        await owner.goto("/admin/settings");
+        await owner.getByLabel(/^WhatsApp number/).fill("+2348031234567");
+        await owner.getByLabel(/^Restocking fee/).fill("7.5");
+        await owner.getByRole("button", { name: "Save settings" }).click();
+        await expect(owner.getByText("Settings saved")).toBeVisible();
+        await page.goto("/policies/returns");
+        await expect(main.getByRole("link", { name: "Message us on WhatsApp" })).toHaveAttribute("href", "https://wa.me/2348031234567");
+        await expect(main.getByText(/restocking fee of 7.5% of the product price/)).toBeVisible();
+        await expect(main.getByText("{{")).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Shopper",
       title: "Is safe even if a script got into a page",
       run: async ({ newVisitor }) => {
         sql(`update shop_pages set body='<p onclick="window.bad=1">Safe words</p><script>window.bad=1</script><img src=x onerror="window.bad=1">' where slug='cancellations'`);

@@ -55,6 +55,34 @@ uatJourney(
     },
     {
       actor: "Owner",
+      title: "Starts a refund with no restocking fee suggested, and sees what can't be returned",
+      run: async ({ page }) => {
+        await refundPage(page);
+        await expect(page.getByText("Items marked final sale")).toBeVisible();
+        await expect(page.getByLabel(/Product restocking %/)).toHaveValue("");
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Sets a restocking fee, finds it filled in on the refund, and types an amount instead",
+      run: async ({ page }) => {
+        await page.goto("/admin/settings");
+        await page.getByLabel(/^Restocking fee/).fill("10");
+        await page.getByLabel("What can't be returned").fill("Worn units\nCut lace");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Settings saved")).toBeVisible();
+        await refundPage(page);
+        await expect(page.getByText("Cut lace")).toBeVisible();
+        const percent = page.getByLabel(/Product restocking %/);
+        await expect(percent).toHaveValue("10");
+        await page.getByPlaceholder("e.g. 1500.00").fill("20000");
+        await expect(percent).toHaveValue("");
+        await percent.fill("15");
+        await expect(page.getByPlaceholder("e.g. 1500.00")).toHaveValue("");
+      },
+    },
+    {
+      actor: "Owner",
       title: "Sends back ₦20,000 of the product, which waits for Paystack",
       run: async ({ page }) => {
         await refundPage(page);
