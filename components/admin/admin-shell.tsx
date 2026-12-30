@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { SkipLink } from "@/components/skip-link";
 import { Logo } from "@/components/logo";
-import { Button } from "@/components/ui/button";
+import { Button, linkButtonClassName } from "@/components/ui/button";
 import {
   Sheet,
   SheetClose,
@@ -79,6 +79,20 @@ function CloseIcon() {
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function StorefrontIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
+      <path
+        d="M4 3.5h12l1.5 4a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0l1.5-4ZM4 10v6.5h12V10M8 16.5v-4h4v4"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -217,19 +231,30 @@ function AdminNav({
         </div>
       </nav>
       <div className="mt-auto border-t border-stone-100 p-4">
-        {sessionEmail ? (
-          <p className="truncate text-xs text-stone-500" title={sessionEmail}>
-            {sessionEmail}
-          </p>
-        ) : null}
-        <div className="mt-3 flex flex-col gap-2 text-sm">
+        <div className="flex items-center gap-2">
+          {sessionEmail ? (
+            <p
+              className="min-w-0 truncate text-xs text-stone-500"
+              title={sessionEmail}
+            >
+              {sessionEmail}
+            </p>
+          ) : null}
           <Link
             href="/shop"
-            className="text-stone-600 hover:text-stone-900"
+            className={linkButtonClassName({
+              variant: "icon",
+              size: "iconMd",
+              className: "ml-auto shrink-0",
+            })}
+            aria-label="View storefront"
+            title="View storefront"
             onClick={() => onNavigate?.()}
           >
-            View storefront
+            <StorefrontIcon />
           </Link>
+        </div>
+        <div className="mt-3 flex flex-col gap-2 text-sm">
           <Link
             href="/settings/password"
             className="text-stone-600 hover:text-stone-900"

@@ -9,8 +9,8 @@ _Written by [`usability-owner-screens.spec.ts`](./usability-owner-screens.spec.t
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (19 of 19 steps) |
-| **Date** | 2026-12-25 |
-| **Duration** | 71.8 s |
+| **Date** | 2026-12-30 |
+| **Duration** | 49.4 s |
 | **Command** | `npm run uat -- usability-owner-screens` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -53,22 +53,22 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Stock the shop and pay for one order | ✅ | 4.4 s |
-| 2 | Owner | Signs in | ✅ | 0.8 s |
-| 3 | Owner | Account: reads well and works on a computer and a phone | ✅ | 2.0 s |
-| 4 | Owner | Change password: reads well and works on a computer and a phone | ✅ | 1.3 s |
-| 5 | Owner | Overview: reads well and works on a computer and a phone | ✅ | 1.7 s |
-| 6 | Owner | Deliveries: reads well and works on a computer and a phone | ✅ | 2.6 s |
-| 7 | Owner | Order: reads well and works on a computer and a phone | ✅ | 4.5 s |
-| 8 | Owner | Catalog: reads well and works on a computer and a phone | ✅ | 2.6 s |
-| 9 | Owner | New product: reads well and works on a computer and a phone | ✅ | 2.5 s |
-| 10 | Owner | Edit product: reads well and works on a computer and a phone | ✅ | 3.4 s |
-| 11 | Owner | Store settings: reads well and works on a computer and a phone | ✅ | 2.1 s |
-| 12 | Owner | Email templates: reads well and works on a computer and a phone | ✅ | 2.0 s |
-| 13 | Owner | Document templates: reads well and works on a computer and a phone | ✅ | 2.8 s |
-| 14 | Owner | Finance summary: reads well and works on a computer and a phone | ✅ | 3.7 s |
-| 15 | Owner | Finance orders: reads well and works on a computer and a phone | ✅ | 3.0 s |
-| 16 | Owner | Refunds: reads well and works on a computer and a phone | ✅ | 7.2 s |
-| 17 | Owner | Settlements: reads well and works on a computer and a phone | ✅ | 6.8 s |
-| 18 | Owner | Journal: reads well and works on a computer and a phone | ✅ | 12.0 s |
-| 19 | Owner | Accounts: reads well and works on a computer and a phone | ✅ | 5.7 s |
+| 1 | Setup | Stock the shop and pay for one order | ✅ | 3.4 s |
+| 2 | Owner | Signs in | ✅ | 0.7 s |
+| 3 | Owner | Account: reads well and works on a computer and a phone | ✅ | 1.9 s |
+| 4 | Owner | Change password: reads well and works on a computer and a phone | ✅ | 1.2 s |
+| 5 | Owner | Overview: reads well and works on a computer and a phone | ✅ | 1.5 s |
+| 6 | Owner | Deliveries: reads well and works on a computer and a phone | ✅ | 1.4 s |
+| 7 | Owner | Order: reads well and works on a computer and a phone | ✅ | 1.9 s |
+| 8 | Owner | Catalog: reads well and works on a computer and a phone | ✅ | 1.5 s |
+| 9 | Owner | New product: reads well and works on a computer and a phone | ✅ | 1.9 s |
+| 10 | Owner | Edit product: reads well and works on a computer and a phone | ✅ | 2.6 s |
+| 11 | Owner | Store settings: reads well and works on a computer and a phone | ✅ | 1.3 s |
+| 12 | Owner | Email templates: reads well and works on a computer and a phone | ✅ | 1.4 s |
+| 13 | Owner | Document templates: reads well and works on a computer and a phone | ✅ | 1.8 s |
+| 14 | Owner | Finance summary: reads well and works on a computer and a phone | ✅ | 2.2 s |
+| 15 | Owner | Finance orders: reads well and works on a computer and a phone | ✅ | 1.7 s |
+| 16 | Owner | Refunds: reads well and works on a computer and a phone | ✅ | 2.8 s |
+| 17 | Owner | Settlements: reads well and works on a computer and a phone | ✅ | 2.3 s |
+| 18 | Owner | Journal: reads well and works on a computer and a phone | ✅ | 4.6 s |
+| 19 | Owner | Accounts: reads well and works on a computer and a phone | ✅ | 12.9 s |

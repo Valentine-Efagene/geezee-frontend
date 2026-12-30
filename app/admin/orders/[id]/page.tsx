@@ -8,6 +8,7 @@ import { formatKobo } from "@/lib/admin-finance";
 import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
 import { formatApiError } from "@/lib/api-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
+import { RefundProgress } from "@/components/admin/finance/refund-progress";
 import { DeliveryPanel } from "@/components/admin/delivery-panel";
 import { AdminOrderDetailSkeleton } from "@/components/ui/skeleton-layouts";
 import { PlainLink } from "@/components/ui/plain-link";
@@ -58,6 +59,8 @@ export default function AdminOrderDetailPage() {
         </h1>
         <p className="mt-1 text-sm capitalize text-stone-600">
           Status: {order.status}
+          {order.refundStatus === "refunded" ? " · Refunded" : null}
+          {order.refundStatus === "partial_refund" ? " · Partial refund" : null}
         </p>
       </div>
 
@@ -174,7 +177,8 @@ export default function AdminOrderDetailPage() {
               >
                 {formatLagosDateTime(r.createdAt)} — product{" "}
                 {formatKobo(r.productRefundKobo)}, shipping{" "}
-                {formatKobo(r.shippingRefundKobo)}
+                {formatKobo(r.shippingRefundKobo)}{" "}
+                <RefundProgress status={r.status} />
                 {r.note ? (
                   <span className="block text-stone-500">{r.note}</span>
                 ) : null}
@@ -186,7 +190,7 @@ export default function AdminOrderDetailPage() {
             tone="default"
             className="mt-3 inline-block"
           >
-            Record another refund
+            Send another refund
           </PlainLink>
         </section>
       ) : null}

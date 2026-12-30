@@ -5,10 +5,23 @@ import { formatLagosDateTime } from "@/lib/lagos-time";
 /** Who has the parcel, and what has happened to it so far. */
 export function OrderTracking({ tracking }: { tracking: Tracking | null }) {
   if (!tracking) return null;
-  const { courier, events } = tracking;
+  const { courier, deliveryCode, events } = tracking;
 
   return (
     <div className="mt-6 space-y-6 text-sm">
+      {deliveryCode ? (
+        <div>
+          <p className="text-xs uppercase tracking-wide text-stone-500">
+            Delivery code
+          </p>
+          <p className="mt-1 font-mono text-2xl tracking-[0.2em] text-stone-900">
+            {deliveryCode}
+          </p>
+          <p className="mt-1 text-stone-600">
+            Give this to the rider once you have your parcel.
+          </p>
+        </div>
+      ) : null}
       {courier?.riderName || courier?.riderPhone ? (
         <div>
           <p className="text-xs uppercase tracking-wide text-stone-500">Rider</p>

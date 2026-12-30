@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FinanceDateRange } from "@/components/admin/finance/finance-date-range";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
 import { RecordRefundForm } from "@/components/admin/finance/record-refund-form";
+import { RefundProgress } from "@/components/admin/finance/refund-progress";
 import { useFinanceRange } from "@/components/admin/finance/use-finance-range";
 import {
   fetchRefundList,
@@ -36,17 +37,16 @@ export default function FinanceRefundsPage() {
     void load();
   }, [load]);
 
-  const totalRefunded = refunds.reduce(
-    (s, r) => s + r.productRefundKobo + r.shippingRefundKobo,
-    0,
-  );
+  const totalRefunded = refunds
+    .filter((r) => r.status === "processed")
+    .reduce((s, r) => s + r.productRefundKobo + r.shippingRefundKobo, 0);
 
   return (
     <div className="mx-auto min-w-0 max-w-6xl space-y-6">
       <FinancePageHeader
         section="Refunds"
         title="Refunds"
-        description="Refunds are manual bank transfers. Recording one credits 1200 Bank and cash and debits 4900 Refunds. Nothing is sent to Paystack."
+        description="Refunds are sent through Paystack. One reaches the books only when Paystack confirms the money has gone back to the customer."
       />
       <FinanceDateRange
         rangePreset={rangeCtl.rangePreset}
@@ -68,15 +68,15 @@ export default function FinanceRefundsPage() {
           <>
           <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
             <h2 className="text-sm font-medium text-stone-900">
-              Recorded refunds
+              All refunds
             </h2>
             <span className="text-xs text-stone-500">
               {refunds.length} refund{refunds.length === 1 ? "" : "s"} ·{" "}
-              {formatKobo(totalRefunded)}
+              {formatKobo(totalRefunded)} refunded
             </span>
           </div>
           <div className="relative overflow-x-auto" role="region" aria-label="Refunds" tabIndex={0}>
-            <table className="w-full min-w-[560px] text-left text-sm">
+            <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
                 <tr>
                   <th className="px-4 py-2 font-medium">Date</th>
@@ -84,13 +84,14 @@ export default function FinanceRefundsPage() {
                   <th className="px-4 py-2 font-medium">Note</th>
                   <th className="px-4 py-2 font-medium">Product</th>
                   <th className="px-4 py-2 font-medium">Shipping</th>
+                  <th className="px-4 py-2 font-medium">Progress</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {refunds.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="px-4 py-8 text-center text-stone-500"
                     >
                       No refunds in this period.
@@ -120,6 +121,9 @@ export default function FinanceRefundsPage() {
                       </td>
                       <td className="px-4 py-3 tabular-nums">
                         {formatKobo(r.shippingRefundKobo)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <RefundProgress status={r.status} />
                       </td>
                     </tr>
                   ))

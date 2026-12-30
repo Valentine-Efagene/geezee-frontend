@@ -37,8 +37,8 @@ export function journalActivityTitle(entry: JournalEntry): string {
   if (entry.kind === "order_refund") {
     const metaOrder = entry.description?.match(/order\s+([0-9a-f]{8})/i);
     return metaOrder
-      ? `Manual refund on ${metaOrder[1].toUpperCase()}`
-      : "Manual refund";
+      ? `Refund on ${metaOrder[1].toUpperCase()}`
+      : "Refund";
   }
   if (entry.kind === "paystack_settlement") {
     return "Paystack payout to bank";

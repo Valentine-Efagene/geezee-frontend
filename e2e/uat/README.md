@@ -81,6 +81,6 @@ UAT_REUSE_STACK=1 npm run uat -- account
 
 ## Rules
 
-- **Shopper** and **Owner** steps only use what is on screen: buttons, links and emailed codes. If a button is missing, the
+- **Shopper**, **Owner** and **Rider** steps only use what is on screen: buttons, links and emailed codes. If a button is missing, the
   step fails. **Setup** steps may use the API or database, and are marked as setup in the report.
 - Add a journey as a folder with `<name>.spec.ts` that calls `uatJourney(...)`, then add it to the table above.

@@ -134,7 +134,7 @@ function StatusBadge({
           : "bg-amber-50 text-amber-900",
       )}
     >
-      {paid ? "Paid" : "Partial refund"}
+      {paid ? "Paid" : status === "refunded" ? "Refunded" : "Partial refund"}
     </span>
   );
 }

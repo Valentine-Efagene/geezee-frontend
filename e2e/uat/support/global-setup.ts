@@ -17,8 +17,12 @@ export default async function globalSetup() {
   // `npm run uat -- account` names a journey, so it is not a full run.
   const fullRun = !process.argv.slice(2).some((arg) => arg !== "test" && !arg.startsWith("-"));
   return async () => {
-    await writeCoverageReport(fullRun);
-    await stop();
+    try {
+      await writeCoverageReport(fullRun);
+    } finally {
+      // It throws when something was missed, and servers left running would block the next run.
+      await stop();
+    }
   };
 }
 
@@ -45,7 +49,7 @@ async function openShop(slot: number) {
   if (exists) {
     tokens = await post("/auth/token", { email: OWNER, password: PASSWORD });
   } else {
-    await post("/auth/sign-up", { email: OWNER, password: PASSWORD, givenName: "Gee", familyName: "Zee" });
+    await post("/auth/sign-up", { email: OWNER, password: PASSWORD, phone: "08031234567", givenName: "Gee", familyName: "Zee" });
     tokens = await post("/auth/confirm-email", { email: OWNER, code: await confirmationCode(OWNER, stack.urls.providers) });
   }
   if (!tokens.ok) throw new Error(`Could not create the owner: ${await tokens.text()}`);

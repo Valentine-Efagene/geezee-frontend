@@ -67,6 +67,8 @@ const page = (title: string, body: string) =>
   `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>${title}</title>` +
   `<body style="font:16px system-ui;max-width:32rem;margin:3rem auto;padding:0 1rem">${body}</body></html>`;
 
+type Refund = { id: number; reference: string; transaction: number; amount: number; currency: string; status: string };
+
 type Payment = {
   id: number;
   status: string;
@@ -81,20 +83,21 @@ type Payment = {
 function startProviders({ ports, urls }: Stack): Promise<Server> {
   const payments = new Map<string, Payment>();
   const mails: { to: string; subject: string; html: string }[] = [];
+  const refunds: Refund[] = [];
   const payouts: object[] = [];
   const files = new Map<string, { type?: string; body: Buffer }>();
 
-  async function webhook(event: string, status: string, payment: Payment) {
-    const body = JSON.stringify({
-      event,
-      data: {
-        id: payment.id,
-        status,
-        reference: payment.reference,
-        amount: payment.amount,
-        metadata: payment.metadata,
-      },
+  const webhook = (event: string, status: string, payment: Payment) =>
+    tellShop(event, {
+      id: payment.id,
+      status,
+      reference: payment.reference,
+      amount: payment.amount,
+      metadata: payment.metadata,
     });
+
+  async function tellShop(event: string, data: object) {
+    const body = JSON.stringify({ event, data });
     const response = await fetch(`${urls.apiDirect}/webhooks/paystack`, {
       method: "POST",
       headers: {
@@ -150,7 +153,36 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
         payouts.push({ id: randomInt(1e9), status: "success", total_processed: total, total_fees: fees, effective_amount: total - fees });
         return json(200, { total, fees });
       }
+      if (pathname === "/refund" && req.method === "POST") {
+        const body = JSON.parse(raw.toString());
+        const payment = [...payments.values()].find((p) => String(p.id) === body.transaction || p.reference === body.transaction);
+        if (!payment) return json(404, { status: false, message: "Transaction not found" });
+        if (refunds.some((r) => r.reference === body.reference)) {
+          return json(409, { status: false, message: `A refund with reference ${body.reference} already exists` });
+        }
+        const refund = { id: randomInt(1e9), reference: body.reference, transaction: payment.id, amount: body.amount, currency: "NGN", status: "pending" };
+        refunds.push(refund);
+        return json(200, { status: true, message: "Refund has been queued for processing", data: refund });
+      }
+      if (pathname === "/refund") {
+        const reference = new URL(req.url ?? "/", urls.providers).searchParams.get("reference");
+        return json(200, { status: true, data: refunds.filter((r) => !reference || r.reference === reference), meta: { pageCount: 1 } });
+      }
+      if (pathname === "/refunds/finish") {
+        // As Paystack documents it: the event names the payment, not the refund.
+        const waiting = refunds.filter((r) => r.status === "pending");
+        for (const refund of waiting) {
+          refund.status = "processed";
+          const payment = [...payments.values()].find((p) => p.id === refund.transaction);
+          await tellShop("refund.processed", {
+            status: "processed", transaction_reference: payment?.reference, refund_reference: String(randomInt(1e9)),
+            amount: String(refund.amount), currency: "NGN",
+          });
+        }
+        return json(200, { finished: waiting.length });
+      }
       if (pathname === "/reset") {
+        refunds.length = 0;
         payments.clear();
         payouts.length = 0;
         mails.length = 0;
@@ -294,7 +326,9 @@ async function databaseReady({ container }: Stack) {
 }
 
 function startApi({ slot, ports, urls }: Stack) {
-  return run(`api-${slot}`, "mvn", ["-q", "spring-boot:run"], apiRoot, {
+  // They share one build folder, so only the first compiles: two at once delete each other's classes.
+  const compiled = slot ? ["-Dmaven.main.skip=true", "-Dmaven.test.skip=true"] : [];
+  return run(`api-${slot}`, "mvn", ["-q", ...compiled, "spring-boot:run"], apiRoot, {
     DATABASE_URL: `postgresql://geezee:geezee@127.0.0.1:${ports.postgres}/${databaseName}`,
     SPRING_FLYWAY_ENABLED: "true",
     SPRING_PROFILES_ACTIVE: "",

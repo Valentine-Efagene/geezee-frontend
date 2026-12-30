@@ -9,6 +9,8 @@ export type StateDeliveryFee = {
 
 export type AdminShopSettings = {
   defaultDeliveryFeeKobo: number;
+  /** Wrong delivery codes before a rider's link locks. */
+  deliveryCodeMaxAttempts: number;
   stateDeliveryFees: StateDeliveryFee[];
   geonamesUsername: string | null;
   pickupAddress: string | null;
@@ -79,6 +81,7 @@ export function normalizeAdminShopSettings(raw: unknown): AdminShopSettings {
 
   return {
     defaultDeliveryFeeKobo,
+    deliveryCodeMaxAttempts: Number(o.deliveryCodeMaxAttempts ?? 12),
     stateDeliveryFees: Array.isArray(o.stateDeliveryFees)
       ? (o.stateDeliveryFees as StateDeliveryFee[])
       : [],

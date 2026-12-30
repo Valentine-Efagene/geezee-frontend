@@ -32,6 +32,9 @@ export type Courier = {
 
 export type Tracking = {
   status: DeliveryStatus;
+  statusHeadline?: string | null;
+  /** Four digits — shown to the customer while out for delivery. */
+  deliveryCode?: string | null;
   /** Customers only get this while the parcel is on its way. */
   courier: Courier | null;
   /** Newest first. */
@@ -91,8 +94,39 @@ export function fetchDeliveries(done: boolean) {
 
 /** `emailed` is null when nothing the customer is told about changed. */
 export function saveDelivery(orderId: string, update: DeliveryUpdate) {
-  return apiFetch<{ delivery: Tracking; emailed: boolean | null }>(
-    `/admin/orders/${encodeURIComponent(orderId)}/delivery`,
-    { method: "PUT", body: JSON.stringify(update) },
+  return apiFetch<{
+    delivery: Tracking;
+    emailed: boolean | null;
+    /** One-time private link for the rider — share off-platform (WhatsApp, etc.). */
+    riderHandoffUrl: string | null;
+  }>(`/admin/orders/${encodeURIComponent(orderId)}/delivery`, {
+    method: "PUT",
+    body: JSON.stringify(update),
+  });
+}
+
+/** Prefilled WhatsApp message — owner still sends manually. */
+export function riderHandoffWhatsAppUrl(phone: string, handoffUrl: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (!digits) return null;
+  const text = encodeURIComponent(
+    `Geezee delivery — confirm when the customer has the parcel: ${handoffUrl}`,
+  );
+  return `https://wa.me/${digits}?text=${text}`;
+}
+
+/** What a rider sees before confirming: no customer name, phone or street. */
+export type RiderHandoff = { orderNumber: string; areaLabel: string };
+
+export function fetchRiderHandoff(token: string) {
+  return publicApiFetch<RiderHandoff>(
+    `/rider/handoff/${encodeURIComponent(token)}`,
+  );
+}
+
+export function confirmRiderHandoff(token: string, code: string) {
+  return publicApiFetch<{ delivered: boolean; message: string }>(
+    `/rider/handoff/${encodeURIComponent(token)}/confirm`,
+    { method: "POST", body: JSON.stringify({ code }) },
   );
 }

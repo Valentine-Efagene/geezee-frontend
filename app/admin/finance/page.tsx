@@ -143,7 +143,7 @@ export default function FinanceOverviewPage() {
             value={formatKobo(summary.cashOutRefundsKobo)}
             hint={
               summary.refundCount > 0
-                ? `${summary.refundCount} manual bank transfer${summary.refundCount === 1 ? "" : "s"}.${
+                ? `${summary.refundCount} refund${summary.refundCount === 1 ? "" : "s"}.${
                     partialOrder
                       ? ` ${formatKobo(partialOrder.totalRemainingKobo)} still refundable on ${partialOrder.orderNumber}.`
                       : ""
@@ -177,8 +177,8 @@ export default function FinanceOverviewPage() {
               </div>
             </dl>
             <p className="mt-3 text-xs text-stone-500">
-              Awaiting settlement sync moves clearing into bank. Manual refunds
-              debit bank immediately.
+              Awaiting settlement sync moves clearing into bank. Refunds
+              debit bank once Paystack confirms them.
             </p>
           </div>
         </section>
@@ -292,7 +292,7 @@ export default function FinanceOverviewPage() {
           <GoToCard
             href="/admin/finance/refunds"
             title="Refunds"
-            body="Record a manual bank transfer or review refunds already booked."
+            body="Send a refund through Paystack, or check on earlier ones."
           />
           <GoToCard
             href="/admin/finance/settlements"

@@ -27,6 +27,7 @@ uatJourney(
         await page.getByLabel("First name").fill("Ada");
         await page.getByLabel("Last name").fill("Obi");
         await page.getByLabel("Email").fill(EMAIL);
+        await page.getByLabel("Phone (WhatsApp)").fill("08031234567");
         await page.getByLabel("Password", { exact: true }).fill("short");
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByText("Use at least 12 characters")).toBeVisible();

@@ -1,9 +1,21 @@
 import { expect, type Page } from "@playwright/test";
 import { uatJourney } from "../support/journey";
+import { urls } from "../support/stack";
 import { addToBag, choose, fillCheckout, payButton, PHOTO, seedProduct, signInAsOwner, sql } from "../support/world";
 
 const stock = () => sql("select stock from product_variants where sku='amber-wave-18'");
 const save = (page: Page) => page.getByRole("button", { name: /^Save/ }).filter({ visible: true }).first().click();
+const pickRefundOrder = async (page: Page) => {
+  await page.goto("/admin/finance/refunds");
+  await page.getByText("Select order…").click();
+  await page.getByRole("option").first().getByRole("button").click();
+};
+/** The form shows what is left when an order is picked, so pick it again once the money has gone. */
+const paystackFinishes = async (page: Page) => {
+  await expect(page.getByText(/Sent to Paystack/)).toBeVisible();
+  expect(await (await fetch(`${urls.providers}/refunds/finish`)).json()).toEqual({ finished: 1 });
+  await pickRefundOrder(page);
+};
 
 uatJourney(
   {
@@ -134,20 +146,20 @@ uatJourney(
       actor: "Owner",
       title: "Submits a refund with no amount, then keeps back 10% for restocking",
       run: async ({ page }) => {
-        await page.goto("/admin/finance/refunds");
-        await page.getByText("Select order…").click();
-        await page.getByRole("option").first().getByRole("button").click();
+        await pickRefundOrder(page);
         await expect(page.getByText(/Product remaining: ₦90,000/)).toBeVisible();
-        const record = page.getByRole("button", { name: "Record refund" });
+        const record = page.getByRole("button", { name: "Send refund" });
         await record.click();
         await expect(page.getByText(/Choose a product amount/)).toBeVisible();
         await page.getByLabel(/Product restocking %/).fill("10");
         await page.getByLabel("Note").fill("Box opened");
         await record.click();
+        await paystackFinishes(page);
         await expect(page.getByText(/Product remaining: ₦9,000/)).toBeVisible();
         await page.getByLabel("Refund full remaining product").click();
         await expect(page.getByLabel("Product refund (₦)")).toHaveValue("9000.00");
         await record.click();
+        await paystackFinishes(page);
         await expect(page.getByText(/Product remaining: ₦0/)).toBeVisible();
       },
     },

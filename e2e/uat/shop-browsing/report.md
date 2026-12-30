@@ -9,8 +9,8 @@ _Written by [`shop-browsing.spec.ts`](./shop-browsing.spec.ts) on every run. Do 
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (16 of 16 steps) |
-| **Date** | 2026-12-25 |
-| **Duration** | 11.9 s |
+| **Date** | 2026-12-30 |
+| **Duration** | 6.6 s |
 | **Command** | `npm run uat -- shop-browsing` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -50,19 +50,19 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Stock the shop with five pieces, one of them a draft | ✅ | 0.3 s |
-| 2 | Shopper | Opens the shop and sees four pieces, not the draft | ✅ | 0.4 s |
-| 3 | Shopper | Filters by texture | ✅ | 0.5 s |
-| 4 | Shopper | Filters by lace size | ✅ | 0.4 s |
+| 1 | Setup | Stock the shop with five pieces, one of them a draft | ✅ | 0.2 s |
+| 2 | Shopper | Opens the shop and sees four pieces, not the draft | ✅ | 0.2 s |
+| 3 | Shopper | Filters by texture | ✅ | 0.3 s |
+| 4 | Shopper | Filters by lace size | ✅ | 0.3 s |
 | 5 | Shopper | Filters to pieces that are coming soon | ✅ | 0.3 s |
-| 6 | Shopper | Sorts by price, lowest first, with unpriced pieces last | ✅ | 0.4 s |
-| 7 | Shopper | Gets a clear message when nothing matches | ✅ | 0.2 s |
-| 8 | Shopper | Uses the filter sheet on a phone without a misleading count | ✅ | 0.7 s |
-| 9 | Shopper | Searches by name and opens the result | ✅ | 0.9 s |
-| 10 | Shopper | Leaves search by clicking the logo | ✅ | 0.8 s |
-| 11 | Shopper | Is told when search cannot reach the shop, and can retry | ✅ | 0.8 s |
+| 6 | Shopper | Sorts by price, lowest first, with unpriced pieces last | ✅ | 0.3 s |
+| 7 | Shopper | Gets a clear message when nothing matches | ✅ | 0.1 s |
+| 8 | Shopper | Uses the filter sheet on a phone without a misleading count | ✅ | 0.4 s |
+| 9 | Shopper | Searches by name and opens the result | ✅ | 0.8 s |
+| 10 | Shopper | Leaves search by clicking the logo | ✅ | 0.6 s |
+| 11 | Shopper | Is told when search cannot reach the shop, and can retry | ✅ | 0.7 s |
 | 12 | Shopper | Opens a piece whose first length is sold out and lands on one that is not | ✅ | 0.3 s |
-| 13 | Shopper | Switches to a length with less stock and the quantity follows | ✅ | 0.7 s |
-| 14 | Shopper | Opens a piece in a new window and the loading bar does not hang on the first one | ✅ | 0.4 s |
-| 15 | Shopper | Follows a dead link and sees a not-found page | ✅ | 0.2 s |
-| 16 | Shopper | Reads the policies without seeing unfinished text | ✅ | 3.8 s |
+| 13 | Shopper | Switches to a length with less stock and the quantity follows | ✅ | 0.3 s |
+| 14 | Shopper | Opens a piece in a new window and the loading bar does not hang on the first one | ✅ | 0.2 s |
+| 15 | Shopper | Follows a dead link and sees a not-found page | ✅ | 0.1 s |
+| 16 | Shopper | Reads the policies without seeing unfinished text | ✅ | 1.1 s |

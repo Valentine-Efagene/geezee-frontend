@@ -18,6 +18,7 @@ import { formatKobo } from "@/lib/admin-finance";
 import {
   DELIVERY_STATUSES,
   isPickupStatus,
+  riderHandoffWhatsAppUrl,
   saveDelivery,
   type DeliveryStatus,
   type DeliveryUpdate,
@@ -49,6 +50,7 @@ export function DeliveryPanel({
   const [delivery, setDelivery] = useState(initial);
   const [form, setForm] = useState(() => formFor(initial));
   const [saving, setSaving] = useState(false);
+  const [riderHandoffUrl, setRiderHandoffUrl] = useState<string | null>(null);
   // Someone who paid for delivery may still collect, but a pickup order has no address to send it to.
   const statuses = DELIVERY_STATUSES.filter(
     (s) => !pickup || s.value === "preparing" || isPickupStatus(s.value),
@@ -77,12 +79,18 @@ export function DeliveryPanel({
       const saved = await saveDelivery(orderId, form);
       setDelivery(saved.delivery);
       setForm(formFor(saved.delivery));
-      if (saved.emailed === false) {
+      if (saved.riderHandoffUrl) {
+        setRiderHandoffUrl(saved.riderHandoffUrl);
+        try {
+          await navigator.clipboard.writeText(saved.riderHandoffUrl);
+          toast.success("Saved — rider link copied. Send it to the rider on WhatsApp or any channel.");
+        } catch {
+          toast.success("Saved — copy the rider link below and send it off-platform.");
+        }
+      } else if (saved.emailed === false) {
         toast.warning("Saved, but the customer email was not sent");
       } else {
-        toast.success(
-          saved.emailed ? "Saved and customer emailed" : "Saved",
-        );
+        toast.success(saved.emailed ? "Saved and customer emailed" : "Saved");
       }
     } catch (error) {
       toast.error(
@@ -178,6 +186,51 @@ export function DeliveryPanel({
           </Button>
         </div>
       </form>
+      {riderHandoffUrl ? (
+        <div className="mt-4 rounded-none border border-dashed border-stone-300 bg-stone-50 p-4">
+          <p className="text-xs font-medium uppercase tracking-wide text-stone-600">
+            Rider confirmation link
+          </p>
+          <p className="mt-1 text-sm text-stone-700">
+            Geezee does not text the rider. Send this link yourself (WhatsApp, SMS,
+            call, etc.). They open it on any phone and enter the customer&apos;s
+            delivery code.
+          </p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Input
+              readOnly
+              aria-label="Rider confirmation link"
+              value={riderHandoffUrl}
+              className="font-mono text-xs"
+              onFocus={(e) => e.target.select()}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                void navigator.clipboard.writeText(riderHandoffUrl);
+                toast.success("Link copied");
+              }}
+            >
+              Copy link
+            </Button>
+            {riderHandoffWhatsAppUrl(form.riderPhone, riderHandoffUrl) ? (
+              <a
+                className="inline-flex h-9 items-center justify-center rounded-none border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 hover:bg-stone-50"
+                href={
+                  riderHandoffWhatsAppUrl(form.riderPhone, riderHandoffUrl) ??
+                  riderHandoffUrl
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open WhatsApp
+              </a>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       {delivery?.events.length ? (
         <div className="mt-6 border-t border-stone-100 pt-4">
           <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-stone-500">

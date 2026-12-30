@@ -4,8 +4,8 @@ import { test, type BrowserContext, type Page } from "@playwright/test";
 import { watchContext } from "./coverage";
 import { prepareContext, resetShop, urls } from "./world";
 
-/** Who acts. "Setup" steps prepare data and may use the API; shoppers and owners only use what is on screen. */
-export type Actor = "Shopper" | "Owner" | "Setup";
+/** Who acts. "Setup" steps prepare data and may use the API; everyone else only uses what is on screen. */
+export type Actor = "Shopper" | "Owner" | "Rider" | "Setup";
 export type JourneyWorld = { page: Page; context: BrowserContext; newVisitor: () => Promise<Page> };
 export type JourneyStep = { actor: Actor; title: string; run: (world: JourneyWorld) => Promise<void> };
 type Outcome = { ok: boolean; millis: number; error?: string };

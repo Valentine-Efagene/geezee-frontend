@@ -9,8 +9,8 @@ _Written by [`usability-speed.spec.ts`](./usability-speed.spec.ts) on every run.
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (8 of 8 steps) |
-| **Date** | 2026-12-25 |
-| **Duration** | 36.1 s |
+| **Date** | 2026-12-30 |
+| **Duration** | 32.6 s |
 | **Command** | `npm run uat -- usability-speed` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -42,11 +42,11 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put eight wigs in the shop | ✅ | 0.5 s |
-| 2 | Shopper | Home shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.1 s |
-| 3 | Shopper | The shop shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.4 s |
-| 4 | Shopper | A product shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.5 s |
-| 5 | Shopper | Order tracking shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.3 s |
-| 6 | Shopper | Double-taps Pay on a slow phone and only one order is made | ✅ | 9.6 s |
-| 7 | Shopper | Doubles the text size and can still read and buy | ✅ | 9.0 s |
-| 8 | Shopper | Asks their phone for less motion and nothing keeps moving | ✅ | 3.0 s |
+| 1 | Setup | Put eight wigs in the shop | ✅ | 0.2 s |
+| 2 | Shopper | Home shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 2.9 s |
+| 3 | Shopper | The shop shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.1 s |
+| 4 | Shopper | A product shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.2 s |
+| 5 | Shopper | Order tracking shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.1 s |
+| 6 | Shopper | Double-taps Pay on a slow phone and only one order is made | ✅ | 7.5 s |
+| 7 | Shopper | Doubles the text size and can still read and buy | ✅ | 10.5 s |
+| 8 | Shopper | Asks their phone for less motion and nothing keeps moving | ✅ | 1.8 s |

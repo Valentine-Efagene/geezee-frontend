@@ -24,14 +24,17 @@ uatJourney(
     },
     {
       actor: "Shopper",
-      title: "Picks a password that is too short and is told the length",
+      title: "Types half a phone number and a short password, and is told what is wrong with each",
       run: async ({ page }) => {
         await page.getByLabel("First name").fill("Bisi");
         await page.getByLabel("Last name").fill("Ade");
         await page.getByLabel("Email").fill(EMAIL);
+        await page.getByLabel("Phone (WhatsApp)").fill("0803");
         await page.getByLabel("Password", { exact: true }).fill("short");
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByText(/12 characters/).first()).toBeVisible();
+        await expect(page.getByText("Enter a valid phone number")).toBeVisible();
+        await expect(page.getByLabel("Phone (WhatsApp)")).toBeFocused();
         await expect(page.getByLabel("Confirmation code")).toHaveCount(0);
       },
     },
@@ -40,6 +43,7 @@ uatJourney(
       title: "Fixes it, then types the wrong code",
       run: async ({ page, context }) => {
         await page.clock.install();
+        await page.getByLabel("Phone (WhatsApp)").fill("0803 111 2222");
         await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByLabel("Confirmation code")).toBeVisible();
@@ -71,6 +75,7 @@ uatJourney(
         await page.getByLabel("First name").fill("Bisi");
         await page.getByLabel("Last name").fill("Ade");
         await page.getByLabel("Email").fill(EMAIL);
+        await page.getByLabel("Phone (WhatsApp)").fill("08031112222");
         await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByText(/already/i).first()).toBeVisible();

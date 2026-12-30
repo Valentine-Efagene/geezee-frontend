@@ -40,6 +40,7 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<AdminShopSettings | null>(null);
   // Kept as typed, so a half-finished amount is not rewritten.
   const [feeNaira, setFeeNaira] = useState("");
+  const [codeAttempts, setCodeAttempts] = useState("");
   const [stateFees, setStateFees] = useState<Record<string, string>>({});
   const [loadState, setLoadState] = useState<LoadState>("idle");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export default function AdminSettingsPage() {
       .then((data) => {
         setSettings(data);
         setFeeNaira(String(data.defaultDeliveryFeeKobo / 100));
+        setCodeAttempts(String(data.deliveryCodeMaxAttempts));
         setStateFees(typedStateFees(data));
         setLoadState("ready");
       })
@@ -74,6 +76,11 @@ export default function AdminSettingsPage() {
     const feeKobo = nairaToKobo(feeNaira);
     if (feeKobo === null) {
       toast.error("Enter a delivery fee, or 0 for free delivery");
+      return;
+    }
+    const deliveryCodeMaxAttempts = Number(codeAttempts);
+    if (deliveryCodeMaxAttempts < 3 || deliveryCodeMaxAttempts > 20) {
+      toast.error("Wrong delivery codes allowed must be from 3 to 20");
       return;
     }
     const stateDeliveryFees = settings.stateDeliveryFees.map((s) => {
@@ -98,6 +105,7 @@ export default function AdminSettingsPage() {
         businessAddress: settings.businessAddress,
         pickupAddress: settings.pickupAddress,
         defaultDeliveryFeeKobo: feeKobo,
+        deliveryCodeMaxAttempts,
         stateDeliveryFees: stateDeliveryFees.map(({ code, feeKobo }) => ({
           code,
           feeKobo,
@@ -106,6 +114,7 @@ export default function AdminSettingsPage() {
       });
       setSettings(updated);
       setFeeNaira(String(updated.defaultDeliveryFeeKobo / 100));
+      setCodeAttempts(String(updated.deliveryCodeMaxAttempts));
       setStateFees(typedStateFees(updated));
       await revalidateStorefrontSettings();
       toast.success("Settings saved");
@@ -143,7 +152,7 @@ export default function AdminSettingsPage() {
       <header>
         <h1 className="font-serif text-2xl text-stone-900">Store settings</h1>
         <p className="mt-2 text-sm text-stone-600">
-          Contact details, social links, delivery fee and pickup.
+          Contact details, social links, delivery and pickup.
         </p>
       </header>
       <div className="space-y-4">
@@ -206,6 +215,22 @@ export default function AdminSettingsPage() {
             }
           />
         ) : null}
+        <div className="text-sm">
+          <label className="block">
+            <span className="text-stone-600">Wrong delivery codes allowed</span>
+            <Input
+              className="mt-1"
+              inputMode="numeric"
+              maxLength={2}
+              aria-describedby="code-attempts-hint"
+              value={codeAttempts}
+              onChange={(e) => setCodeAttempts(e.target.value.replace(/\D/g, ""))}
+            />
+          </label>
+          <p id="code-attempts-hint" className="mt-1 text-xs text-stone-500">
+            From 3 to 20. After this many, the rider&apos;s link locks.
+          </p>
+        </div>
         <div className="text-sm">
           <label className="block">
             <span className="text-stone-600">Pickup address</span>

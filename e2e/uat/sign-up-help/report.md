@@ -9,8 +9,8 @@ _Written by [`sign-up-help.spec.ts`](./sign-up-help.spec.ts) on every run. Do no
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (7 of 7 steps) |
-| **Date** | 2026-12-25 |
-| **Duration** | 18.0 s |
+| **Date** | 2026-12-30 |
+| **Duration** | 14.0 s |
 | **Command** | `npm run uat -- sign-up-help` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -27,7 +27,7 @@ flowchart TD
     classDef setup fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
 
     S1["✅ 1 Shopper: Submits an empty form and is taken to the first field to fix"]:::pass
-    S2["✅ 2 Shopper: Picks a password that is too short and is told the length"]:::pass
+    S2["✅ 2 Shopper: Types half a phone number and a short password, and is told what is wrong with each"]:::pass
     S3["✅ 3 Shopper: Fixes it, then types the wrong code"]:::pass
     S4["✅ 4 Shopper: Asks for a new code once the wait is over, and signs in with it"]:::pass
     S5["✅ 5 Shopper: Signs up again with the same email and is told an account exists"]:::pass
@@ -41,10 +41,10 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Shopper | Submits an empty form and is taken to the first field to fix | ✅ | 0.4 s |
-| 2 | Shopper | Picks a password that is too short and is told the length | ✅ | 0.2 s |
-| 3 | Shopper | Fixes it, then types the wrong code | ✅ | 1.1 s |
-| 4 | Shopper | Asks for a new code once the wait is over, and signs in with it | ✅ | 2.0 s |
-| 5 | Shopper | Signs up again with the same email and is told an account exists | ✅ | 2.0 s |
-| 6 | Shopper | Types the wrong password and is not told which part was wrong | ✅ | 1.7 s |
-| 7 | Shopper | Asks to reset a password for an unknown email and learns nothing about who has an account | ✅ | 10.0 s |
+| 1 | Shopper | Submits an empty form and is taken to the first field to fix | ✅ | 0.2 s |
+| 2 | Shopper | Types half a phone number and a short password, and is told what is wrong with each | ✅ | 0.2 s |
+| 3 | Shopper | Fixes it, then types the wrong code | ✅ | 0.7 s |
+| 4 | Shopper | Asks for a new code once the wait is over, and signs in with it | ✅ | 1.6 s |
+| 5 | Shopper | Signs up again with the same email and is told an account exists | ✅ | 0.8 s |
+| 6 | Shopper | Types the wrong password and is not told which part was wrong | ✅ | 0.8 s |
+| 7 | Shopper | Asks to reset a password for an unknown email and learns nothing about who has an account | ✅ | 9.6 s |

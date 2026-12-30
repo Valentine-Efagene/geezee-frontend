@@ -9,8 +9,8 @@ _Written by [`bag-and-menus.spec.ts`](./bag-and-menus.spec.ts) on every run. Do 
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (8 of 8 steps) |
-| **Date** | 2026-12-25 |
-| **Duration** | 18.7 s |
+| **Date** | 2026-12-30 |
+| **Duration** | 12.0 s |
 | **Command** | `npm run uat -- bag-and-menus` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -42,11 +42,11 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put two wigs in the shop, one with only two left | ✅ | 0.2 s |
-| 2 | Shopper | Sees the pieces on the home page and opens one | ✅ | 2.1 s |
-| 3 | Shopper | Adds both and cannot ask for more than are in stock | ✅ | 1.7 s |
-| 4 | Shopper | Finds the same bag after closing the tab | ✅ | 0.8 s |
-| 5 | Shopper | Lowers one, removes the other, then empties the bag | ✅ | 1.0 s |
-| 6 | Shopper | Sees prices in another currency, and back in naira | ✅ | 0.4 s |
-| 7 | Shopper | Every link in the menu and footer opens a real page | ✅ | 7.2 s |
-| 8 | Shopper | Follows old policy addresses and lands on the right policy | ✅ | 4.6 s |
+| 1 | Setup | Put two wigs in the shop, one with only two left | ✅ | 0.1 s |
+| 2 | Shopper | Sees the pieces on the home page and opens one | ✅ | 1.7 s |
+| 3 | Shopper | Adds both and cannot ask for more than are in stock | ✅ | 0.9 s |
+| 4 | Shopper | Finds the same bag after closing the tab | ✅ | 0.3 s |
+| 5 | Shopper | Lowers one, removes the other, then empties the bag | ✅ | 0.1 s |
+| 6 | Shopper | Sees prices in another currency, and back in naira | ✅ | 0.1 s |
+| 7 | Shopper | Every link in the menu and footer opens a real page | ✅ | 4.6 s |
+| 8 | Shopper | Follows old policy addresses and lands on the right policy | ✅ | 3.4 s |

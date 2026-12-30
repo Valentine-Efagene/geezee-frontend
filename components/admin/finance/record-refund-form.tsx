@@ -38,6 +38,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
 
   const orderOptions = useMemo(
     () =>
@@ -60,6 +61,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
     // Nothing typed for one order may carry over to the next.
     setRefundCtx(null);
     setError(null);
+    setSent(null);
     setRefundFullProduct(false);
     setIncludeShipping(false);
     setProductRefundNaira("");
@@ -95,12 +97,14 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
     if (!refundCtx) return;
     setPending(true);
     setError(null);
+    setSent(null);
     try {
       const shippingRefundKobo = includeShipping
         ? refundCtx.shippingRemainingKobo
         : 0;
+      let refund: Awaited<ReturnType<typeof createRefund>>;
       if (deductionPercent.trim()) {
-        await createRefund({
+        refund = await createRefund({
           orderId: refundCtx.orderId,
           productDeductionPercent: Number(deductionPercent),
           shippingRefundKobo,
@@ -118,13 +122,18 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
           );
           return;
         }
-        await createRefund({
+        refund = await createRefund({
           orderId: refundCtx.orderId,
           productRefundKobo,
           shippingRefundKobo,
           note: note || undefined,
         });
       }
+      setSent(
+        refund.status === "processed"
+          ? "Refunded."
+          : "Sent to Paystack. The amounts here change once Paystack confirms the refund.",
+      );
       setNote("");
       setDeductionPercent("");
       setProductRefundNaira("");
@@ -135,6 +144,8 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
       onRecorded?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Refund failed");
+      // A refund Paystack refused is still listed, as failed.
+      onRecorded?.();
     } finally {
       setPending(false);
     }
@@ -142,7 +153,7 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
 
   return (
     <Card className="p-5">
-      <h2 className="text-sm font-medium text-stone-900">Record refund</h2>
+      <h2 className="text-sm font-medium text-stone-900">Send a refund</h2>
       {error ? (
         <p className="mt-2 text-sm text-red-700" role="alert">{error}</p>
       ) : null}
@@ -243,15 +254,19 @@ export function RecordRefundForm({ onRecorded, initialOrderId }: Props) {
           />
         </label>
         <p className="text-xs leading-relaxed text-stone-500">
-          Restocking % withholds that share from the product refund. Entries hit
-          bank and refund accounts (manual transfer), not Paystack clearing.
+          Paystack sends this money back to the customer. Do not use this form if
+          you have already paid them yourself. Restocking % withholds that share
+          from the product refund.
         </p>
+        {sent ? (
+          <p className="text-sm text-emerald-800" role="status">{sent}</p>
+        ) : null}
         <Button
           type="submit"
           fullWidth
           disabled={pending || !refundCtx}
         >
-          {pending ? "Saving…" : "Record refund"}
+          {pending ? "Sending…" : "Send refund"}
         </Button>
       </form>
     </Card>

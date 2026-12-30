@@ -64,7 +64,7 @@ export const POLICIES: PolicyDoc[] = [
     title: "Returns & refunds",
     summary:
       "When you can return a unit, how to start a return, and how refunds work.",
-    updated: UPDATED,
+    updated: "2026-12-30",
     sections: [
       {
         title: "Our approach",
@@ -99,8 +99,8 @@ export const POLICIES: PolicyDoc[] = [
       {
         title: "Refunds",
         paragraphs: [
-          "Once we receive and inspect an approved return, we will refund the product price for the returned item(s). Delivery fees are non-refundable unless the mistake was ours (wrong item sent, defective unit we failed to catch, or similar).",
-          "Approved refunds are paid to the bank account details you provide. Processing usually takes a few business days after inspection. Original Paystack card charges are not automatically reversed in the app; we process refunds as transfers unless we agree otherwise with you.",
+          "Once we receive and inspect an approved return, we will refund the product price for the returned item(s). We may deduct a restocking fee to cover the cost of the transaction. Delivery fees are non-refundable unless the mistake was ours (wrong item sent, defective unit we failed to catch, or similar).",
+          "Approved refunds are sent through Paystack and may take a few business days to reach you.",
         ],
       },
       {

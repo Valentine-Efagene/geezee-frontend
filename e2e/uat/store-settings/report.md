@@ -9,8 +9,8 @@ _Written by [`store-settings.spec.ts`](./store-settings.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (11 of 11 steps) |
-| **Date** | 2026-12-25 |
-| **Duration** | 17.3 s |
+| **Date** | 2026-12-30 |
+| **Duration** | 20.4 s |
 | **Command** | `npm run uat -- store-settings` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -45,14 +45,14 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Owner | Enters a WhatsApp number, email and Instagram link | ✅ | 1.1 s |
-| 2 | Shopper | Finds the new details on the contact page and the WhatsApp button | ✅ | 0.3 s |
-| 3 | Owner | Is stopped from saving a bad link, and told which field | ✅ | 0.5 s |
-| 4 | Owner | Removes the WhatsApp number and the button goes away | ✅ | 0.6 s |
+| 1 | Owner | Enters a WhatsApp number, email and Instagram link | ✅ | 0.8 s |
+| 2 | Shopper | Finds the new details on the contact page and the WhatsApp button | ✅ | 0.2 s |
+| 3 | Owner | Is stopped from saving a bad link, and told which field | ✅ | 0.4 s |
+| 4 | Owner | Removes the WhatsApp number and the button goes away | ✅ | 0.4 s |
 | 5 | Setup | A ₦90,000 wig is on sale | ✅ | 0.0 s |
-| 6 | Owner | Changes the delivery fee, and cannot leave it blank | ✅ | 0.6 s |
-| 7 | Shopper | Sees the new fee at checkout | ✅ | 0.7 s |
-| 8 | Owner | Sets ₦2,000 for Lagos and leaves Oyo on the default | ✅ | 1.7 s |
-| 9 | Shopper | Is asked for a state before seeing a total, and each state shows its own fee | ✅ | 2.5 s |
-| 10 | Shopper | Goes to pay for Lagos, comes back, switches to Oyo and pays the Oyo total | ✅ | 5.4 s |
-| 11 | Owner | Makes Lagos free, then puts it back on the default | ✅ | 3.4 s |
+| 6 | Owner | Changes the delivery fee, and cannot leave it blank | ✅ | 0.7 s |
+| 7 | Shopper | Sees the new fee at checkout | ✅ | 0.6 s |
+| 8 | Owner | Sets ₦2,000 for Lagos and leaves Oyo on the default | ✅ | 1.4 s |
+| 9 | Shopper | Is asked for a state before seeing a total, and each state shows its own fee | ✅ | 3.3 s |
+| 10 | Shopper | Goes to pay for Lagos, comes back, switches to Oyo and pays the Oyo total | ✅ | 7.1 s |
+| 11 | Owner | Makes Lagos free, then puts it back on the default | ✅ | 5.2 s |

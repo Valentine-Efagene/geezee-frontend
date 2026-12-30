@@ -9,8 +9,8 @@ _Written by [`launch-checks.spec.ts`](./launch-checks.spec.ts) on every run. Do 
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
-| **Date** | 2026-12-25 |
-| **Duration** | 5.8 s |
+| **Date** | 2026-12-30 |
+| **Duration** | 2.0 s |
 | **Command** | `npm run uat -- launch-checks` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -40,9 +40,9 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig on sale and leave one as a draft | ✅ | 0.3 s |
+| 1 | Setup | Put one wig on sale and leave one as a draft | ✅ | 0.1 s |
 | 2 | Shopper | Gets pages that other sites cannot frame, over a connection that stays secure | ✅ | 0.3 s |
-| 3 | Shopper | Shares a product and the preview has a name, description, picture and price | ✅ | 1.0 s |
-| 4 | Shopper | Can find the shop on Google, but not the dashboard, checkout or drafts | ✅ | 0.1 s |
-| 5 | Shopper | Gets a real 404 for a page or draft that is not public | ✅ | 0.6 s |
-| 6 | Shopper | Cannot open any owner screen or read owner data without signing in | ✅ | 2.3 s |
+| 3 | Shopper | Shares a product and the preview has a name, description, picture and price | ✅ | 0.3 s |
+| 4 | Shopper | Can find the shop on Google, but not the dashboard, checkout or drafts | ✅ | 0.0 s |
+| 5 | Shopper | Gets a real 404 for a page or draft that is not public | ✅ | 0.2 s |
+| 6 | Shopper | Cannot open any owner screen or read owner data without signing in | ✅ | 0.7 s |

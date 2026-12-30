@@ -30,6 +30,16 @@ export type JournalEntry = {
   }[];
 };
 
+export type OrderRefundStatus = "paid" | "partial_refund" | "refunded";
+
+/** Money has only gone back to the customer once a refund is processed. */
+export type RefundProgress =
+  | "pending"
+  | "processing"
+  | "processed"
+  | "failed"
+  | "needs_attention";
+
 export type PaidOrderRow = {
   id: string;
   orderNumber: string;
@@ -47,7 +57,7 @@ export type PaidOrderRow = {
   productRemainingKobo: number;
   shippingRemainingKobo: number;
   totalRemainingKobo: number;
-  refundStatus: "paid" | "partial_refund";
+  refundStatus: OrderRefundStatus;
 };
 
 export type RefundListRow = {
@@ -57,6 +67,7 @@ export type RefundListRow = {
   customerName: string;
   productRefundKobo: number;
   shippingRefundKobo: number;
+  status: RefundProgress;
   note: string | null;
   createdAt: string;
 };
@@ -175,11 +186,15 @@ export type CreateRefundBody =
       note?: string;
     };
 
+/** Sends real money back through Paystack. */
 export async function createRefund(body: CreateRefundBody) {
-  return apiFetch<{ refundId: string }>("/admin/finance/refunds", {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  return apiFetch<{ refundId: string; status: RefundProgress }>(
+    "/admin/finance/refunds",
+    {
+      method: "POST",
+      body: JSON.stringify({ ...body, method: "PAYSTACK" }),
+    },
+  );
 }
 
 export type SyncSettlementsResult = {

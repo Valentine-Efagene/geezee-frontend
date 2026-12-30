@@ -8,9 +8,9 @@ _Written by [`orders-refunds.spec.ts`](./orders-refunds.spec.ts) on every run. D
 
 | Field | Value |
 | ----- | ----- |
-| **Result** | ✅ **PASS** (7 of 7 steps) |
-| **Date** | 2026-12-25 |
-| **Duration** | 13.2 s |
+| **Result** | ✅ **PASS** (11 of 11 steps) |
+| **Date** | 2026-12-30 |
+| **Duration** | 11.1 s |
 | **Command** | `npm run uat -- orders-refunds` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -29,22 +29,30 @@ flowchart TD
     S1["✅ 1 Setup: Put one wig in the shop"]:::setup
     S2["✅ 2 Shopper: Buys it"]:::pass
     S3["✅ 3 Owner: Sees the order on the overview and opens it"]:::pass
-    S4["✅ 4 Owner: Refunds ₦20,000 of the product"]:::pass
-    S5["✅ 5 Owner: Is stopped from refunding more than is left"]:::pass
-    S6["✅ 6 Owner: Refunds the delivery only, and the product amount does not move"]:::pass
-    S7["✅ 7 Owner: Sees ₦23,500 in refunds on the finance summary"]:::pass
+    S4["✅ 4 Owner: Sends back ₦20,000 of the product, which waits for Paystack"]:::pass
+    S5["✅ 5 Owner: Cannot send a second refund while the first is waiting"]:::pass
+    S6["✅ 6 Setup: Paystack returns the ₦20,000"]:::setup
+    S7["✅ 7 Owner: Sees the refund went through"]:::pass
+    S8["✅ 8 Owner: Is stopped from refunding more than is left"]:::pass
+    S9["✅ 9 Owner: Refunds the delivery only, and the product amount does not move"]:::pass
+    S10["✅ 10 Owner: Sees ₦23,500 in refunds on the finance summary"]:::pass
+    S11["✅ 11 Owner: Refunds the rest, and the order shows as refunded"]:::pass
 
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11
 ```
 
 ## Per-step checklist
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
-| 2 | Shopper | Buys it | ✅ | 4.0 s |
-| 3 | Owner | Sees the order on the overview and opens it | ✅ | 2.8 s |
-| 4 | Owner | Refunds ₦20,000 of the product | ✅ | 1.4 s |
-| 5 | Owner | Is stopped from refunding more than is left | ✅ | 1.2 s |
-| 6 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 2.2 s |
-| 7 | Owner | Sees ₦23,500 in refunds on the finance summary | ✅ | 0.7 s |
+| 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
+| 2 | Shopper | Buys it | ✅ | 3.3 s |
+| 3 | Owner | Sees the order on the overview and opens it | ✅ | 1.1 s |
+| 4 | Owner | Sends back ₦20,000 of the product, which waits for Paystack | ✅ | 1.1 s |
+| 5 | Owner | Cannot send a second refund while the first is waiting | ✅ | 0.9 s |
+| 6 | Setup | Paystack returns the ₦20,000 | ✅ | 0.2 s |
+| 7 | Owner | Sees the refund went through | ✅ | 0.9 s |
+| 8 | Owner | Is stopped from refunding more than is left | ✅ | 0.7 s |
+| 9 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 1.2 s |
+| 10 | Owner | Sees ₦23,500 in refunds on the finance summary | ✅ | 0.2 s |
+| 11 | Owner | Refunds the rest, and the order shows as refunded | ✅ | 1.1 s |

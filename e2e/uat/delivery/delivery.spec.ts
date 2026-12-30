@@ -1,10 +1,14 @@
 import { expect, type Page } from "@playwright/test";
 import { uatJourney } from "../support/journey";
+import { expectUsable, watchErrors } from "../support/usability";
 import {
   addToBag, ADDRESS, choose, fillCheckout, openInbox, payButton, seedProduct, signInAsOwner,
 } from "../support/world";
 
 let shopper: Page;
+let rider: Page;
+let riderLink = "";
+let deliveryCode = "";
 const COLLECTOR = { name: "Bola Ade", email: "bola@example.test", phone: "08035556666" };
 
 const track = async (page: Page, phone: string) => {
@@ -17,7 +21,7 @@ uatJourney(
   {
     folder: __dirname,
     title: "Delivery, pickup and tracking",
-    purpose: "The owner records who is delivering an order and how far it has got, and the shopper can follow it or collect it instead.",
+    purpose: "The owner records who is delivering an order and how far it has got, the rider confirms it with the shopper's code, and the shopper can follow it or collect it instead.",
   },
   [
     {
@@ -81,7 +85,8 @@ uatJourney(
         await page.getByLabel("Rider phone").fill("08029998888");
         await page.getByLabel("Note to customer (optional)").fill("Arriving by 4pm");
         await page.getByRole("button", { name: "Save and email customer" }).click();
-        await expect(page.getByText("Saved and customer emailed")).toBeVisible();
+        riderLink = await page.getByLabel("Rider confirmation link").inputValue();
+        await expect(page.getByRole("link", { name: "Open WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\+?234/);
         await page.reload();
         await expect(page.getByLabel("Rider name")).toHaveValue("Musa Bello");
         await expect(page.getByLabel("Status", { exact: true })).toContainText("Out for delivery");
@@ -89,7 +94,7 @@ uatJourney(
     },
     {
       actor: "Shopper",
-      title: "Gets the rider's number by email and on the tracking page",
+      title: "Gets the rider's number by email, and the delivery code on the tracking page",
       run: async () => {
         const mail = await openInbox(shopper.context(), ADDRESS.email, /out for delivery/);
         await expect(mail.getByText(/Musa Bello, \+2348029998888/)).toBeVisible();
@@ -98,16 +103,45 @@ uatJourney(
         await expect(order(mail).locator("[aria-current=step]")).toContainText("Out for delivery");
         await expect(order(mail).getByRole("link", { name: "+2348029998888" })).toBeVisible();
         await expect(order(mail).getByText("Arriving by 4pm")).toBeVisible();
+        await expect(order(mail).getByText("Delivery code", { exact: true })).toBeVisible();
+        deliveryCode = await order(mail).getByText(/^\d{4}$/).innerText();
         await mail.close();
       },
     },
     {
+      actor: "Rider",
+      title: "Opens the link on a phone and sees the order and area, but not who or where exactly",
+      run: async ({ newVisitor }) => {
+        rider = await newVisitor();
+        await expectUsable({ page: rider, errors: watchErrors(rider) }, riderLink);
+        await expect(rider.getByText("Lagos, Lekki")).toBeVisible();
+        await expect(rider.getByText(ADDRESS.name)).toHaveCount(0);
+        await expect(rider.getByText(ADDRESS.street)).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Rider",
+      title: "Is stopped by a missing or wrong code, then confirms with the customer's",
+      run: async () => {
+        const code = rider.getByLabel("Customer's delivery code");
+        const confirm = rider.getByRole("button", { name: "Confirm delivery" });
+        await confirm.click();
+        await expect(rider.getByText("Enter the 4-digit code")).toBeVisible();
+        await expect(code).toBeFocused();
+        await code.fill(deliveryCode === "1000" ? "2000" : "1000");
+        await confirm.click();
+        await expect(rider.getByText(/That code does not match/)).toBeVisible();
+        await code.fill(deliveryCode);
+        await confirm.click();
+        await expect(rider.getByRole("heading", { name: "Delivery confirmed" })).toBeVisible();
+        await rider.reload();
+        await expect(rider.getByRole("heading", { name: "Link not active" })).toBeVisible();
+      },
+    },
+    {
       actor: "Owner",
-      title: "Marks it delivered, and it moves to the Done list",
+      title: "Finds it on the Done list without having to mark it delivered",
       run: async ({ page }) => {
-        await choose(page, "Status", "Delivered");
-        await page.getByRole("button", { name: "Save and email customer" }).click();
-        await expect(page.getByText("Saved and customer emailed")).toBeVisible();
         await page.getByRole("link", { name: "Deliveries", exact: true }).click();
         await expect(page.getByText("Nothing to do.")).toBeVisible();
         await page.getByRole("button", { name: "Done", exact: true }).click();
@@ -116,11 +150,12 @@ uatJourney(
     },
     {
       actor: "Shopper",
-      title: "Sees it was delivered, without the rider's number",
+      title: "Sees it was delivered, without the rider's number or the code",
       run: async () => {
         await track(shopper, ADDRESS.phone);
         await expect(order(shopper).locator("[aria-current=step]")).toContainText("Delivered");
         await expect(order(shopper).getByText("+2348029998888")).toHaveCount(0);
+        await expect(order(shopper).getByText("Delivery code", { exact: true })).toHaveCount(0);
       },
     },
     {

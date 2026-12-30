@@ -1,6 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 import { uatJourney } from "../support/journey";
+import { urls } from "../support/stack";
 import { addToBag, ADDRESS, fillCheckout, payButton, seedProduct, signInAsOwner } from "../support/world";
+
+const paystackFinishes = async () => {
+  expect(await (await fetch(`${urls.providers}/refunds/finish`)).json()).toEqual({ finished: 1 });
+};
+const sendRefund = (page: Page) => page.getByRole("button", { name: "Send refund" }).click();
 
 const refundPage = async (page: Page) => {
   await page.goto("/admin/finance/refunds");
@@ -49,12 +55,36 @@ uatJourney(
     },
     {
       actor: "Owner",
-      title: "Refunds ₦20,000 of the product",
+      title: "Sends back ₦20,000 of the product, which waits for Paystack",
       run: async ({ page }) => {
         await refundPage(page);
         await page.getByPlaceholder("e.g. 1500.00").fill("20000");
-        await page.getByRole("button", { name: /refund/i }).last().click();
+        await sendRefund(page);
+        await expect(page.getByText(/Sent to Paystack/)).toBeVisible();
+        await expect(page.getByText("Waiting for Paystack")).toBeVisible();
+        await expect(page.getByText(/Product remaining: ₦90,000/)).toBeVisible();
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Cannot send a second refund while the first is waiting",
+      run: async ({ page }) => {
+        await refundPage(page);
+        await page.getByPlaceholder("e.g. 1500.00").fill("20000");
+        await sendRefund(page);
+        await expect(page.getByText(/already has a refund in progress/)).toBeVisible();
+      },
+    },
+    { actor: "Setup", title: "Paystack returns the ₦20,000", run: paystackFinishes },
+    {
+      actor: "Owner",
+      title: "Sees the refund went through",
+      run: async ({ page }) => {
+        await refundPage(page);
+        await expect(page.getByRole("region", { name: "Refunds" }).getByRole("row").nth(1)).toContainText("Refunded");
         await expect(page.getByText(/Product remaining: ₦70,000/)).toBeVisible();
+        await page.goto("/admin/finance/orders");
+        await expect(page.getByText("Partial refund")).toBeVisible();
       },
     },
     {
@@ -63,7 +93,7 @@ uatJourney(
       run: async ({ page }) => {
         await refundPage(page);
         await page.getByPlaceholder("e.g. 1500.00").fill("80000");
-        await page.getByRole("button", { name: /refund/i }).last().click();
+        await sendRefund(page);
         await expect(page.getByText(/Invalid product refund amount/)).toBeVisible();
         await expect(page.getByText(/Product remaining: ₦70,000/)).toBeVisible();
       },
@@ -74,7 +104,10 @@ uatJourney(
       run: async ({ page }) => {
         await refundPage(page);
         await page.getByLabel("Refund remaining shipping").click();
-        await page.getByRole("button", { name: /refund/i }).last().click();
+        await sendRefund(page);
+        await expect(page.getByText(/Sent to Paystack/)).toBeVisible();
+        await paystackFinishes();
+        await refundPage(page);
         await expect(page.getByText(/Shipping remaining: ₦0/)).toBeVisible();
         await expect(page.getByText(/Product remaining: ₦70,000/)).toBeVisible();
       },
@@ -86,6 +119,22 @@ uatJourney(
         await page.goto("/admin/finance");
         await expect(page.getByText("₦23,500", { exact: false }).first()).toBeVisible();
         await expect(page.getByText("₦70,000", { exact: false }).first()).toBeVisible();
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Refunds the rest, and the order shows as refunded",
+      run: async ({ page }) => {
+        await refundPage(page);
+        await page.getByLabel("Refund full remaining product").click();
+        await sendRefund(page);
+        await expect(page.getByText(/Sent to Paystack/)).toBeVisible();
+        await paystackFinishes();
+        await page.goto("/admin/finance/orders");
+        const row = page.getByRole("row").filter({ hasText: ADDRESS.name });
+        await expect(row.getByText("Refunded", { exact: true })).toBeVisible();
+        await row.getByRole("link").click();
+        await expect(page.getByText(/Status: paid · Refunded/i)).toBeVisible();
       },
     },
   ],

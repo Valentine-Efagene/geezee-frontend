@@ -1,5 +1,9 @@
 import { apiFetch } from "./api";
-import type { JournalEntry } from "./admin-finance";
+import type {
+  JournalEntry,
+  OrderRefundStatus,
+  RefundProgress,
+} from "./admin-finance";
 import type { Tracking } from "./delivery";
 
 export type AdminOrderDetail = {
@@ -34,6 +38,7 @@ export type AdminOrderDetail = {
     productRefundKobo: number;
     shippingRefundKobo: number;
     withheldProductKobo: number;
+    status: RefundProgress;
     note: string | null;
     createdAt: string;
   }[];
@@ -43,6 +48,8 @@ export type AdminOrderDetail = {
     productRemainingKobo: number;
     shippingRemainingKobo: number;
   } | null;
+  /** Null until the order is paid. */
+  refundStatus: OrderRefundStatus | null;
   journal: JournalEntry[];
   /** Chosen at checkout: there is no address to deliver to. */
   pickup: boolean;

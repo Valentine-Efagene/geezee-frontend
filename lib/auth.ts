@@ -257,6 +257,7 @@ export async function ensureFreshSession(): Promise<AuthSession | null> {
 
 export async function signUp(input: {
   email: string;
+  phone: string;
   password: string;
   givenName: string;
   familyName: string;

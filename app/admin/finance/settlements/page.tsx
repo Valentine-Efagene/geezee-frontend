@@ -100,7 +100,7 @@ export default function FinanceSettlementsPage() {
             label="Bank and cash · 1200"
             value={formatKobo(bank)}
             negative={bank < 0}
-            hint="Manual refunds debit bank before the first settlement lands."
+            hint="Refunds debit bank before the first settlement lands."
           />
           <BalanceCard
             label="Awaiting settlement"
@@ -122,7 +122,7 @@ export default function FinanceSettlementsPage() {
           </li>
           <li>They do not touch bank and cash until a settlement is synced.</li>
           <li>
-            Manual refunds leave 1200 Bank and cash immediately — bank can be
+            Refunds leave 1200 Bank and cash once Paystack confirms them — bank can be
             negative before the first payout.
           </li>
           <li>Syncing does not issue a Paystack refund.</li>

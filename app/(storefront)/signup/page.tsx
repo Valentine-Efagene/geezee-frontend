@@ -38,6 +38,7 @@ function SignupForm() {
   const [password, setPassword] = useState("");
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
+  const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -66,6 +67,8 @@ function SignupForm() {
     if (!givenName.trim()) next.givenName = "Enter your first name";
     if (!familyName.trim()) next.familyName = "Enter your last name";
     if (!email.trim()) next.email = "Enter your email";
+    if (phone.replace(/\D/g, "").length < 10)
+      next.phone = "Enter a valid phone number";
     if (!password) next.password = "Choose a password";
     else if (password.length < 12) next.password = "Use at least 12 characters";
     setFieldErrors(next);
@@ -76,7 +79,13 @@ function SignupForm() {
 
     setPending(true);
     try {
-      const result = await signUp({ email, password, givenName, familyName });
+      const result = await signUp({
+        email,
+        phone: phone.trim(),
+        password,
+        givenName,
+        familyName,
+      });
       if (result.needsConfirmation) {
         setStep("confirm");
         startResendCooldown();
@@ -181,6 +190,19 @@ function SignupForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+            />
+          </AuthField>
+          <AuthField id="phone" label="Phone (WhatsApp)" error={fieldErrors.phone}>
+            <Input
+              id="phone"
+              edges="line"
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              maxLength={32}
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
             />
           </AuthField>
           <AuthField id="password" label="Password" error={fieldErrors.password}>
