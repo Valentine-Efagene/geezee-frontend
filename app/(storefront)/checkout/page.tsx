@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -501,7 +502,9 @@ export default function CheckoutPage() {
                 disabled={phoneSaveBusy}
                 onClick={() => void saveMissingPhone()}
               >
-                {phoneSaveBusy ? "Saving…" : "Save phone"}
+                <SpinnerButtonContent pending={phoneSaveBusy} label="Saving phone">
+                  Save phone
+                </SpinnerButtonContent>
               </Button>
             </div>
           ) : (

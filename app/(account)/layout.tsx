@@ -2,6 +2,7 @@ import { AccountShell } from "@/components/account/account-shell";
 
 export const metadata = {
   title: "Account",
+  robots: { index: false, follow: false },
 };
 
 export default function AccountLayout({

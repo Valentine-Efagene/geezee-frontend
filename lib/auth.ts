@@ -261,7 +261,6 @@ export async function signUp(input: {
   password: string;
   givenName: string;
   familyName: string;
-  phone: string;
 }) {
   const res = await fetchWithResumeRetry(`${apiBase}/auth/sign-up`, {
     method: "POST",

@@ -11,6 +11,8 @@ import { formatLagosDateTime } from "@/lib/lagos-time";
 import { RefundProgress } from "@/components/admin/finance/refund-progress";
 import { DeliveryPanel } from "@/components/admin/delivery-panel";
 import { AdminOrderDetailSkeleton } from "@/components/ui/skeleton-layouts";
+import { ChevronLeft } from "lucide-react";
+import { Icon } from "@/components/icons/icon";
 import { PlainLink } from "@/components/ui/plain-link";
 
 export default function AdminOrderDetailPage() {
@@ -50,9 +52,10 @@ export default function AdminOrderDetailPage() {
       <div>
         <Link
           href="/admin"
-          className="text-sm text-stone-600 hover:text-stone-900"
+          className="inline-flex min-h-11 items-center gap-1 text-sm text-stone-600 hover:text-stone-900"
         >
-          ← Admin
+          <Icon icon={ChevronLeft} className="size-4" />
+          Admin
         </Link>
         <h1 className="mt-2 font-serif text-2xl text-stone-900">
           Order {order.orderNumber}

@@ -123,6 +123,7 @@ export default function ProfilePage() {
           </label>
           <Input
             id="profile-name"
+            name="name"
             className="mt-1"
             value={name}
             disabled={!loaded || pending}
@@ -139,10 +140,13 @@ export default function ProfilePage() {
           </label>
           <Input
             id="profile-email"
+            name="email"
+            type="email"
             className="mt-1"
             value={email}
             disabled
             readOnly
+            autoComplete="email"
           />
         </div>
         <PhoneField

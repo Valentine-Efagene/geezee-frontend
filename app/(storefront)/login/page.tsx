@@ -14,7 +14,7 @@ import {
 import { PasswordInput } from "@/components/auth/password-input";
 import { useAuth } from "@/components/auth-provider";
 import { Input } from "@/components/ui/input";
-import { PageLoader } from "@/components/ui/page-loader";
+import { AuthFormSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { UserNotConfirmedError } from "@/lib/auth";
 import { focusFirstError } from "@/lib/focus-first-error";
@@ -150,7 +150,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<AuthFormSkeleton label="Loading sign in" />}>
       <LoginForm />
     </Suspense>
   );

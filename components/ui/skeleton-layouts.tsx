@@ -306,6 +306,50 @@ export function WaitlistTableSkeleton() {
   );
 }
 
+export function AuthFormSkeleton({ label = "Loading form" }: { label?: string }) {
+  return (
+    <LoadingSection label={label}>
+      <div className="mx-auto w-full max-w-md space-y-5 px-4 py-16">
+        <Skeleton className="h-8 w-40" />
+        <SkeletonText width="w-48" />
+        <FormFieldSkeleton />
+        <FormFieldSkeleton />
+        <Skeleton className="h-11 w-full" />
+      </div>
+    </LoadingSection>
+  );
+}
+
+export function AdminTemplatesSkeleton({
+  label = "Loading templates",
+}: {
+  label?: string;
+}) {
+  return (
+    <LoadingSection label={label}>
+      <SkeletonText width="w-20" />
+      <Skeleton className="mt-3 h-8 w-56" />
+      <SkeletonText width="w-72" className="mt-2" />
+      <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,240px)_1fr]">
+        <div className="divide-y divide-stone-200 border border-stone-200 bg-white">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="space-y-2 px-4 py-3">
+              <SkeletonText width="w-3/4" />
+              <SkeletonText width="w-1/2" className="h-3" />
+            </div>
+          ))}
+        </div>
+        <div className="space-y-4 border border-stone-200 bg-white p-5">
+          <FormFieldSkeleton />
+          <FormFieldSkeleton tall />
+          <FormFieldSkeleton tall />
+          <Skeleton className="h-11 w-full" />
+        </div>
+      </div>
+    </LoadingSection>
+  );
+}
+
 export function ShopPageSkeleton() {
   return (
     <LoadingSection label="Loading shop">

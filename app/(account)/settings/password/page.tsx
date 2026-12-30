@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
-import { PageLoader } from "@/components/ui/page-loader";
+import { AccountFormSkeleton } from "@/components/account/account-skeleton";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/auth/password-input";
 import { changePassword } from "@/lib/auth";
 
 export default function ChangePasswordPage() {
@@ -25,7 +25,7 @@ export default function ChangePasswordPage() {
   }, [authReady, session, router]);
 
   if (!authReady || !session) {
-    return <PageLoader label="Loading account" />;
+    return <AccountFormSkeleton label="Loading account" />;
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -65,10 +65,10 @@ export default function ChangePasswordPage() {
           <label htmlFor="current-password" className="text-sm font-medium">
             Current password
           </label>
-          <Input
+          <PasswordInput
             id="current-password"
             name="current-password"
-            type="password"
+            edges="soft"
             autoComplete="current-password"
             required
             className="mt-1"
@@ -80,10 +80,10 @@ export default function ChangePasswordPage() {
           <label htmlFor="new-password" className="text-sm font-medium">
             New password
           </label>
-          <Input
+          <PasswordInput
             id="new-password"
             name="new-password"
-            type="password"
+            edges="soft"
             autoComplete="new-password"
             required
             minLength={12}

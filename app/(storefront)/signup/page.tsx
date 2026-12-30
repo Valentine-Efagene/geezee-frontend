@@ -14,7 +14,7 @@ import {
 import { PasswordInput } from "@/components/auth/password-input";
 import { PhoneField } from "@/components/phone-field";
 import { Input } from "@/components/ui/input";
-import { PageLoader } from "@/components/ui/page-loader";
+import { AuthFormSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   confirmSignUp,
@@ -183,6 +183,7 @@ function SignupForm() {
           <PhoneField
             id="phone"
             label="Phone (WhatsApp)"
+            appearance="auth"
             value={phone}
             error={fieldErrors.phone}
             onChange={setPhone}
@@ -229,6 +230,7 @@ function SignupForm() {
             <Input
               id="code"
               edges="line"
+              type="text"
               name="code"
               autoComplete="one-time-code"
               inputMode="numeric"
@@ -260,7 +262,7 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<AuthFormSkeleton label="Loading sign up" />}>
       <SignupForm />
     </Suspense>
   );

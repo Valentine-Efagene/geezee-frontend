@@ -165,6 +165,7 @@ export function AddressForm({
         >
           <Input
             id={`${idPrefix}-firstName`}
+            name="given-name"
             value={value.firstName}
             disabled={disabled}
             autoComplete="given-name"
@@ -178,6 +179,7 @@ export function AddressForm({
         >
           <Input
             id={`${idPrefix}-lastName`}
+            name="family-name"
             value={value.lastName}
             disabled={disabled}
             autoComplete="family-name"
@@ -260,6 +262,7 @@ export function AddressForm({
       >
         <Textarea
           id={`${idPrefix}-street`}
+          name="street-address"
           className="min-h-[4.5rem]"
           rows={2}
           disabled={disabled}
