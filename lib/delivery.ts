@@ -14,6 +14,7 @@ export const DELIVERY_STATUSES = [
   { value: "shipped", label: "Shipped" },
   { value: "out_for_delivery", label: "Out for delivery" },
   { value: "failed", label: "Delivery attempt failed" },
+  { value: "returned_to_store", label: "Returned to store" },
   { value: "delivered", label: "Delivered" },
   { value: "ready_for_pickup", label: "Ready for pickup" },
   { value: "picked_up", label: "Picked up" },
@@ -45,7 +46,24 @@ export type Tracking = {
   /** Customers only get this while the parcel is on its way. */
   courier: Courier | null;
   /** Newest first. */
-  events: { status: DeliveryStatus; note: string | null; createdAt: string }[];
+  events: DeliveryEvent[];
+};
+
+export type DeliveryEvent = {
+  status: DeliveryStatus;
+  note: string | null;
+  createdAt: string;
+  /** Only the shop gets this. */
+  reason?: string | null;
+  correction?: boolean;
+  /** YYYY-MM-DD, after a failed attempt. */
+  retryOn?: string | null;
+};
+
+/** What an admin may pick next, and what a correction may change the status to. */
+export type DeliveryChoices = {
+  next: DeliveryStatus[];
+  corrections: DeliveryStatus[];
 };
 
 export type TrackedOrder = {
@@ -86,6 +104,28 @@ export type DeliveryUpdate = {
   company: string;
   trackingNumber: string;
   note: string;
+  reason: string;
+  deliveryCode: string;
+  retryOn: string;
+};
+
+export type DeliveryCorrection = {
+  status: DeliveryStatus;
+  reason: string;
+  emailCustomer: boolean;
+  riderName?: string;
+  riderPhone?: string;
+  company?: string;
+  trackingNumber?: string;
+};
+
+export type SavedDelivery = {
+  delivery: Tracking;
+  /** Null when the customer was not to be told. */
+  emailed: boolean | null;
+  /** Private link for the rider, shown once: share off-platform (WhatsApp, etc.). */
+  riderHandoffUrl: string | null;
+  choices: DeliveryChoices;
 };
 
 export function deliveryLabel(status: DeliveryStatus | null) {
@@ -105,17 +145,19 @@ export function fetchDeliveries(done: boolean) {
   return apiFetch<DeliveryRow[]>(`/admin/deliveries?done=${done}`);
 }
 
-/** `emailed` is null when nothing the customer is told about changed. */
 export function saveDelivery(orderId: string, update: DeliveryUpdate) {
-  return apiFetch<{
-    delivery: Tracking;
-    emailed: boolean | null;
-    /** One-time private link for the rider — share off-platform (WhatsApp, etc.). */
-    riderHandoffUrl: string | null;
-  }>(`/admin/orders/${encodeURIComponent(orderId)}/delivery`, {
-    method: "PUT",
-    body: JSON.stringify(update),
-  });
+  return apiFetch<SavedDelivery>(
+    `/admin/orders/${encodeURIComponent(orderId)}/delivery`,
+    { method: "PUT", body: JSON.stringify(update) },
+  );
+}
+
+/** Puts a wrong status right, whatever it was. */
+export function correctDelivery(orderId: string, correction: DeliveryCorrection) {
+  return apiFetch<SavedDelivery>(
+    `/admin/orders/${encodeURIComponent(orderId)}/delivery/correction`,
+    { method: "POST", body: JSON.stringify(correction) },
+  );
 }
 
 /** Prefilled WhatsApp message — owner still sends manually. */

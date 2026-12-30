@@ -1,5 +1,6 @@
 import { PlainLink } from "@/components/ui/plain-link";
 import { deliveryLabel, type Tracking } from "@/lib/delivery";
+import { formatDay } from "@/lib/delivery-times";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 
 /** Who has the parcel, and what has happened to it so far. */
@@ -61,9 +62,18 @@ export function DeliveryHistory({ events }: { events: Tracking["events"] }) {
     <ol className="space-y-3 border-l border-stone-200 pl-4">
       {events.map((event) => (
         <li key={event.createdAt}>
-          <p className="font-medium text-stone-900">{deliveryLabel(event.status)}</p>
+          <p className="font-medium text-stone-900">
+            {deliveryLabel(event.status)}
+            {event.correction ? " (corrected)" : null}
+          </p>
+          {event.reason ? (
+            <p className="break-words text-stone-700">Reason: {event.reason}</p>
+          ) : null}
           {event.note ? (
             <p className="break-words text-stone-700">{event.note}</p>
+          ) : null}
+          {event.retryOn ? (
+            <p className="text-stone-700">Next try: {formatDay(event.retryOn)}</p>
           ) : null}
           <p className="text-xs text-stone-500">
             {formatLagosDateTime(event.createdAt)}

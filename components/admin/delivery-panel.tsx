@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { DeliveryHistory } from "@/components/account/order-tracking";
+import { AdminField } from "@/components/admin/admin-field";
+import { DeliveryCorrection } from "@/components/admin/delivery-correction";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,23 +18,34 @@ import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatKobo } from "@/lib/admin-finance";
 import {
-  DELIVERY_STATUSES,
+  deliveryLabel,
   isPickupStatus,
   riderHandoffWhatsAppUrl,
   saveDelivery,
+  type DeliveryChoices,
   type DeliveryStatus,
   type DeliveryUpdate,
+  type SavedDelivery,
   type Tracking,
 } from "@/lib/delivery";
+import { missingFromUpdate } from "@/lib/delivery-form";
+import { focusFirstError } from "@/lib/focus-first-error";
+import { formatLagosDateInput } from "@/lib/lagos-time";
 
-function formFor(delivery: Tracking | null): DeliveryUpdate {
+function formFor(
+  delivery: Tracking | null,
+  choices: DeliveryChoices,
+): DeliveryUpdate {
   return {
-    status: delivery?.status ?? "preparing",
+    status: delivery?.status ?? choices.next[0] ?? "preparing",
     riderName: delivery?.courier?.riderName ?? "",
     riderPhone: delivery?.courier?.riderPhone ?? "",
     company: delivery?.courier?.company ?? "",
     trackingNumber: delivery?.courier?.trackingNumber ?? "",
     note: "",
+    reason: "",
+    deliveryCode: "",
+    retryOn: "",
   };
 }
 
@@ -41,27 +54,33 @@ export function DeliveryPanel({
   pickup,
   deliveryFeeKobo,
   initial,
+  initialChoices,
 }: {
   orderId: string;
   pickup: boolean;
   deliveryFeeKobo: number;
   initial: Tracking | null;
+  initialChoices: DeliveryChoices;
 }) {
   const [delivery, setDelivery] = useState(initial);
-  const [form, setForm] = useState(() => formFor(initial));
+  const [form, setForm] = useState(() => formFor(initial, initialChoices));
+  const [choices, setChoices] = useState(initialChoices);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [riderHandoffUrl, setRiderHandoffUrl] = useState<string | null>(null);
-  // Someone who paid for delivery may still collect, but a pickup order has no address to send it to.
-  const statuses = DELIVERY_STATUSES.filter(
-    (s) => !pickup || s.value === "preparing" || isPickupStatus(s.value),
-  );
+  const now = delivery?.status ?? null;
+  // The status it already has stays in the list, for changing the rider or adding a note.
+  const statuses = now ? [now, ...choices.next] : choices.next;
+  const changing = form.status !== now;
+  const canEnterCode = now === "out_for_delivery" && form.status === "delivered";
+  const needsReason =
+    changing &&
+    ["delivered", "failed", "returned_to_store"].includes(form.status);
   const collecting = pickup || isPickupStatus(form.status);
-  const willEmail =
-    form.status !== delivery?.status || form.note.trim() !== "";
+  const willEmail = changing || form.note.trim() !== "";
 
   function field(name: Exclude<keyof DeliveryUpdate, "status">) {
     return {
-      id: `delivery-${name}`,
       value: form[name],
       onChange: (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -72,26 +91,49 @@ export function DeliveryPanel({
     };
   }
 
+  async function show(saved: SavedDelivery) {
+    setDelivery(saved.delivery);
+    setChoices(saved.choices);
+    setForm(formFor(saved.delivery, saved.choices));
+    setErrors({});
+    setRiderHandoffUrl((url) =>
+      saved.delivery.status === "out_for_delivery"
+        ? (saved.riderHandoffUrl ?? url)
+        : null,
+    );
+    if (saved.emailed === false) {
+      toast.warning("Saved, but the customer email was not sent");
+    }
+    if (saved.riderHandoffUrl) {
+      try {
+        await navigator.clipboard.writeText(saved.riderHandoffUrl);
+        toast.success("Saved and rider link copied. Send it to the rider.");
+      } catch {
+        toast.success("Saved. Copy the rider link below and send it.");
+      }
+    } else if (saved.emailed !== false) {
+      toast.success(saved.emailed ? "Saved and customer emailed" : "Saved");
+    }
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const missing = missingFromUpdate(now, form);
+    setErrors(missing);
+    if (Object.keys(missing).length) {
+      focusFirstError(missing, "delivery-");
+      return;
+    }
     setSaving(true);
     try {
-      const saved = await saveDelivery(orderId, form);
-      setDelivery(saved.delivery);
-      setForm(formFor(saved.delivery));
-      if (saved.riderHandoffUrl) {
-        setRiderHandoffUrl(saved.riderHandoffUrl);
-        try {
-          await navigator.clipboard.writeText(saved.riderHandoffUrl);
-          toast.success("Saved — rider link copied. Send it to the rider on WhatsApp or any channel.");
-        } catch {
-          toast.success("Saved — copy the rider link below and send it off-platform.");
-        }
-      } else if (saved.emailed === false) {
-        toast.warning("Saved, but the customer email was not sent");
-      } else {
-        toast.success(saved.emailed ? "Saved and customer emailed" : "Saved");
-      }
+      await show(
+        await saveDelivery(orderId, {
+          ...form,
+          reason: needsReason ? form.reason : "",
+          deliveryCode: canEnterCode ? form.deliveryCode : "",
+          retryOn: form.status === "failed" ? form.retryOn : "",
+        }),
+      );
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not save",
@@ -122,8 +164,8 @@ export function DeliveryPanel({
             </SelectTrigger>
             <SelectContent>
               {statuses.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
+                <SelectItem key={s} value={s}>
+                  {deliveryLabel(s)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -137,53 +179,90 @@ export function DeliveryPanel({
         </div>
         {collecting ? null : (
           <>
-            <div>
-              <label htmlFor="delivery-riderName" className="font-medium">
-                Rider name
-              </label>
-              <Input {...field("riderName")} className="mt-1" maxLength={200} />
-            </div>
-            <div>
-              <label htmlFor="delivery-riderPhone" className="font-medium">
-                Rider phone
-              </label>
-              <Input
-                {...field("riderPhone")}
-                className="mt-1"
-                type="tel"
-                maxLength={32}
-              />
-            </div>
-            <div>
-              <label htmlFor="delivery-company" className="font-medium">
-                Delivery company (optional)
-              </label>
-              <Input {...field("company")} className="mt-1" maxLength={200} />
-            </div>
-            <div>
-              <label htmlFor="delivery-trackingNumber" className="font-medium">
-                Tracking number (optional)
-              </label>
-              <Input {...field("trackingNumber")} className="mt-1" maxLength={100} />
-            </div>
+            <AdminField id="delivery-riderName" label="Rider name" error={errors.riderName}>
+              <Input {...field("riderName")} maxLength={200} />
+            </AdminField>
+            <AdminField
+              id="delivery-riderPhone"
+              label="Rider phone"
+              error={errors.riderPhone}
+            >
+              <Input {...field("riderPhone")} type="tel" maxLength={32} />
+            </AdminField>
+            <AdminField
+              id="delivery-company"
+              label="Delivery company (optional)"
+              error={errors.company}
+            >
+              <Input {...field("company")} maxLength={200} />
+            </AdminField>
+            <AdminField id="delivery-trackingNumber" label="Tracking number (optional)">
+              <Input {...field("trackingNumber")} maxLength={100} />
+            </AdminField>
           </>
         )}
-        <div className="sm:col-span-2">
-          <label htmlFor="delivery-note" className="font-medium">
-            Note to customer (optional)
-          </label>
-          <Textarea
-            {...field("note")}
-            className="mt-1 min-h-[72px]"
-            maxLength={500}
-          />
-        </div>
-        <div className="sm:col-span-2">
+        {canEnterCode ? (
+          <AdminField
+            id="delivery-deliveryCode"
+            label="Customer's delivery code"
+            hint="Leave empty if they cannot give it."
+            error={errors.deliveryCode}
+          >
+            <Input
+              {...field("deliveryCode")}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+            />
+          </AdminField>
+        ) : null}
+        {form.status === "failed" && changing ? (
+          <AdminField id="delivery-retryOn" label="Next try (optional)">
+            <Input
+              {...field("retryOn")}
+              type="date"
+              min={formatLagosDateInput()}
+            />
+          </AdminField>
+        ) : null}
+        {needsReason && !(canEnterCode && form.deliveryCode.trim()) ? (
+          <AdminField
+            id="delivery-reason"
+            label={
+              form.status === "delivered"
+                ? "Reason there is no code"
+                : form.status === "returned_to_store" && now === "failed"
+                  ? "Reason (optional)"
+                  : "Reason"
+            }
+            hint="Only the shop sees this."
+            error={errors.reason}
+            className="sm:col-span-2"
+          >
+            <Textarea {...field("reason")} className="min-h-[72px]" maxLength={500} />
+          </AdminField>
+        ) : null}
+        <AdminField
+          id="delivery-note"
+          label="Note to customer (optional)"
+          className="sm:col-span-2"
+        >
+          <Textarea {...field("note")} className="min-h-[72px]" maxLength={500} />
+        </AdminField>
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
           <Button type="submit" disabled={saving}>
             <SpinnerButtonContent pending={saving} label="Saving">
               {willEmail ? "Save and email customer" : "Save"}
             </SpinnerButtonContent>
           </Button>
+          {choices.corrections.length ? (
+            <DeliveryCorrection
+              orderId={orderId}
+              statuses={choices.corrections}
+              courier={delivery?.courier}
+              onSaved={(saved) => void show(saved)}
+            />
+          ) : null}
         </div>
       </form>
       {riderHandoffUrl ? (

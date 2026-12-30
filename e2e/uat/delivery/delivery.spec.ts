@@ -84,7 +84,8 @@ uatJourney(
       run: async ({ page }) => {
         await choose(page, "Status", "Out for delivery");
         await page.getByRole("button", { name: "Save and email customer" }).click();
-        await expect(page.getByText("Add the rider's name and phone number first")).toBeVisible();
+        await expect(page.getByText("Enter the rider's name")).toBeVisible();
+        await expect(page.getByLabel("Rider name")).toBeFocused();
       },
     },
     {
@@ -187,6 +188,61 @@ uatJourney(
       },
     },
     {
+      actor: "Owner",
+      title: "Corrects a wrong status with a reason and without an email, then records a failed try and its return",
+      run: async ({ page }) => {
+        await page.getByRole("listitem").filter({ hasText: ADDRESS.name }).getByRole("link", { name: "Update delivery" }).click();
+        const status = page.getByLabel("Status", { exact: true });
+        const save = page.getByRole("button", { name: "Save and email customer" });
+        await status.click();
+        await expect(page.getByRole("option")).toHaveText(["Delivered"]);
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Correct status" }).click();
+        const dialog = page.getByRole("dialog", { name: "Correct the status" });
+        await choose(page, "Right status", "Out for delivery");
+        await dialog.getByRole("button", { name: "Save correction" }).click();
+        await expect(dialog.getByText("Say why you are changing it")).toBeVisible();
+        await dialog.getByLabel("Reason").fill("Confirmed the wrong parcel");
+        await dialog.getByRole("switch", { name: "Email the customer" }).click();
+        await dialog.getByRole("button", { name: "Save correction" }).click();
+        await expect(status).toContainText("Out for delivery");
+        await expect(page.getByText("Out for delivery (corrected)")).toBeVisible();
+        await expect(page.getByText("Reason: Confirmed the wrong parcel")).toBeVisible();
+        await expect(page.getByText(/customer emailed/)).toHaveCount(0);
+
+        await status.click();
+        await expect(page.getByRole("option")).toHaveText([
+          "Out for delivery", "Delivered", "Delivery attempt failed", "Returned to store",
+        ]);
+        await page.getByRole("option", { name: "Delivery attempt failed" }).click();
+        await save.click();
+        await expect(page.getByText("Say why it failed")).toBeVisible();
+        await page.getByLabel("Reason").fill("Gate was locked");
+        await page.getByLabel("Next try (optional)").fill("2099-01-05");
+        await save.click();
+        await expect(page.getByText("Next try: Mon 5 Jan")).toBeVisible();
+        await choose(page, "Status", "Returned to store");
+        await save.click();
+        await expect(status).toContainText("Returned to store");
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Sends it out again and must explain marking it delivered without the code",
+      run: async ({ page }) => {
+        await choose(page, "Status", "Out for delivery");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByLabel("Rider confirmation link")).toBeVisible();
+        await choose(page, "Status", "Delivered");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByText("Enter the code, or say why there is none")).toBeVisible();
+        await page.getByLabel("Reason there is no code").fill("Customer called to say it came");
+        await page.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(page.getByText("Reason: Customer called to say it came")).toBeVisible();
+        await expect(page.getByLabel("Rider confirmation link")).toHaveCount(0);
+      },
+    },
+    {
       actor: "Shopper",
       title: "Is not offered pickup while the shop has no pickup address",
       run: async ({ newVisitor }) => {
@@ -241,7 +297,7 @@ uatJourney(
         await expect(page.getByRole("heading", { name: "Pickup" })).toBeVisible();
         await expect(page.getByLabel("Rider name")).toHaveCount(0);
         await page.getByLabel("Status", { exact: true }).click();
-        await expect(page.getByRole("option")).toHaveText(["Preparing", "Ready for pickup", "Picked up"]);
+        await expect(page.getByRole("option")).toHaveText(["Preparing", "Ready for pickup"]);
         await page.getByRole("option", { name: "Ready for pickup" }).click();
         await page.getByRole("button", { name: "Save and email customer" }).click();
         await expect(page.getByText("Saved and customer emailed")).toBeVisible();

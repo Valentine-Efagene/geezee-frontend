@@ -43,7 +43,13 @@ uatJourney(
         owner = await newVisitor();
         await signInAsOwner(owner);
         await owner.goto(`/admin/orders/${sql("select id from orders limit 1")}`);
+        await choose(owner, "Status", "Out for delivery");
+        await owner.getByLabel("Rider name").fill("Musa");
+        await owner.getByLabel("Rider phone").fill("08029998888");
+        await owner.getByRole("button", { name: "Save and email customer" }).click();
+        await expect(owner.getByLabel("Rider confirmation link")).toBeVisible();
         await choose(owner, "Status", "Delivered");
+        await owner.getByLabel("Reason there is no code").fill("Seen by the rider");
         await owner.getByRole("button", { name: "Save and email customer" }).click();
         await expect.poll(() => sql("select status from order_deliveries limit 1")).toBe("delivered");
       },

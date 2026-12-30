@@ -4,7 +4,7 @@ import type {
   OrderRefundStatus,
   RefundProgress,
 } from "./admin-finance";
-import type { Tracking } from "./delivery";
+import type { DeliveryChoices, Tracking } from "./delivery";
 import type { Cancellation } from "./order-status";
 
 export type AdminOrderDetail = {
@@ -55,6 +55,7 @@ export type AdminOrderDetail = {
   /** Chosen at checkout: there is no address to deliver to. */
   pickup: boolean;
   tracking: Tracking | null;
+  deliveryChoices: DeliveryChoices;
   cancellation: Cancellation | null;
 };
 

@@ -3,7 +3,7 @@ import type { DeliveryStatus, Tracking } from "./delivery";
 type Step = { label: string; statuses: DeliveryStatus[] };
 
 const DELIVERY: Step[] = [
-  { label: "Preparing", statuses: ["preparing"] },
+  { label: "Preparing", statuses: ["preparing", "returned_to_store"] },
   // The rider still has a failed one, so it goes back to waiting for another try.
   { label: "Shipped", statuses: ["shipped", "failed"] },
   { label: "Out for delivery", statuses: ["out_for_delivery"] },

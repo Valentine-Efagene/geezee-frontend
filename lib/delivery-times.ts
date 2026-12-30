@@ -34,12 +34,13 @@ const day = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+/** "Tue 1 Dec", from YYYY-MM-DD. */
+export const formatDay = (date: string) =>
+  day.format(new Date(`${date}T00:00:00Z`)).replace(",", "");
+
 /** "Tue 1 Dec to Wed 2 Dec", or the number of days while there is no payment to count from. */
 export function formatEstimate(estimate: DeliveryEstimate) {
   if (!estimate.from || !estimate.to)
     return `${businessDays(estimate)} after payment`;
-  const [from, to] = [estimate.from, estimate.to].map((date) =>
-    day.format(new Date(`${date}T00:00:00Z`)).replace(",", ""),
-  );
-  return `${from} to ${to}`;
+  return `${formatDay(estimate.from)} to ${formatDay(estimate.to)}`;
 }

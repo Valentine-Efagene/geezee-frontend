@@ -115,6 +115,7 @@ export default function AdminOrderDetailPage() {
           pickup={order.pickup}
           deliveryFeeKobo={order.deliveryFeeKobo}
           initial={order.tracking}
+          initialChoices={order.deliveryChoices}
         />
       ) : null}
 
