@@ -8,9 +8,9 @@ _Written by [`shop-content.spec.ts`](./shop-content.spec.ts) on every run. Do no
 
 | Field | Value |
 | ----- | ----- |
-| **Result** | ✅ **PASS** (9 of 9 steps) |
+| **Result** | ✅ **PASS** (10 of 10 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 19.4 s |
+| **Duration** | 10.6 s |
 | **Command** | `npm run uat -- shop-content` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -34,9 +34,10 @@ flowchart TD
     S6["✅ 6 Owner: Gives the wavy tile a new picture and words"]:::pass
     S7["✅ 7 Shopper: Sees every change"]:::pass
     S8["✅ 8 Shopper: Is sent to the shop's email to start a return, and to WhatsApp once the shop has a number"]:::pass
-    S9["✅ 9 Shopper: Is safe even if a script got into a page"]:::pass
+    S9["✅ 9 Shopper: Stops reading about a restocking fee once the owner sets it to 0, and reads it on a rewritten policy once it is 10"]:::pass
+    S10["✅ 10 Shopper: Is safe even if a script got into a page"]:::pass
 
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10
 ```
 
 ## Per-step checklist
@@ -44,11 +45,12 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wavy wig in the shop | ✅ | 0.1 s |
-| 2 | Shopper | Reads the pages as they were before the owner changes anything | ✅ | 2.0 s |
-| 3 | Owner | Writes the About page with a heading, bold text and a link | ✅ | 2.1 s |
-| 4 | Owner | Adds an FAQ, and changes the privacy policy. Its date becomes today | ✅ | 1.3 s |
-| 5 | Owner | Is stopped from emptying a policy, then gives the terms a date of their own | ✅ | 1.6 s |
-| 6 | Owner | Gives the wavy tile a new picture and words | ✅ | 2.0 s |
-| 7 | Shopper | Sees every change | ✅ | 3.1 s |
-| 8 | Shopper | Is sent to the shop's email to start a return, and to WhatsApp once the shop has a number | ✅ | 4.8 s |
-| 9 | Shopper | Is safe even if a script got into a page | ✅ | 1.8 s |
+| 2 | Shopper | Reads the pages as they were before the owner changes anything | ✅ | 0.7 s |
+| 3 | Owner | Writes the About page with a heading, bold text and a link | ✅ | 1.4 s |
+| 4 | Owner | Adds an FAQ, and changes the privacy policy. Its date becomes today | ✅ | 1.0 s |
+| 5 | Owner | Is stopped from emptying a policy, then gives the terms a date of their own | ✅ | 0.8 s |
+| 6 | Owner | Gives the wavy tile a new picture and words | ✅ | 0.9 s |
+| 7 | Shopper | Sees every change | ✅ | 0.9 s |
+| 8 | Shopper | Is sent to the shop's email to start a return, and to WhatsApp once the shop has a number | ✅ | 1.2 s |
+| 9 | Shopper | Stops reading about a restocking fee once the owner sets it to 0, and reads it on a rewritten policy once it is 10 | ✅ | 2.8 s |
+| 10 | Shopper | Is safe even if a script got into a page | ✅ | 0.4 s |

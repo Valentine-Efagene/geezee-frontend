@@ -51,27 +51,59 @@ export type LiveDetails = {
   contactEmail: string | null;
 };
 
+/** What the returns policy came with, before the sentence below replaced it. */
+const OLD_FEE_SENTENCE =
+  /(?:\s|&nbsp;)*We may deduct a (?:\{\{restockingFee\}\}|restocking fee) to cover the cost of the transaction\./g;
+
+const feeSentence = (fee: string) =>
+  `<p>For change-of-mind returns, we deduct a ${fee}. If we sent the wrong item or a defective unit, we will not deduct a restocking fee.</p>`;
+
+const plainText = (html: string) => html.replace(/<[^>]*>|&nbsp;/g, " ").trim();
+
+/** Puts the fee after the paragraph on approved returns, or as near to it as the owner's text allows. */
+function addToRefunds(body: string, sentence: string) {
+  const headings = [...body.matchAll(/<h([23])>[\s\S]*?<\/h\1>/g)];
+  const at = headings.findIndex(([heading]) => /^refunds?\b/i.test(plainText(heading)));
+  if (at < 0) return `${body}<h2>Refunds</h2>${sentence}`;
+  const start = headings[at]!.index + headings[at]![0].length;
+  const section = body.slice(start, headings[at + 1]?.index);
+  const paragraphs = [...section.matchAll(/<p>[\s\S]*?<\/p>/g)];
+  const after =
+    paragraphs.find(([p]) => plainText(p).startsWith("Once we receive and inspect an approved return")) ??
+    paragraphs[0];
+  const end = start + (after ? after.index + after[0].length : 0);
+  return body.slice(0, end) + sentence + body.slice(end);
+}
+
+/** Shoppers read about a restocking fee only while the shop charges one. */
+function fillRestockingFee({ slug, body }: Pick<ShopPage, "slug" | "body">, percent: number | null) {
+  if (!percent) {
+    return body.replace(OLD_FEE_SENTENCE, "").replace(/(?:\s|&nbsp;)*\{\{restockingFee\}\}/g, "");
+  }
+  const fee = `restocking fee of ${percent}% of the product price`;
+  if (slug === "returns") {
+    const rest = body.replace(OLD_FEE_SENTENCE, "");
+    // Otherwise the owner has put the fee in their own words.
+    if (!/restocking/i.test(rest)) return addToRefunds(rest, feeSentence(fee));
+    return rest.replaceAll("{{restockingFee}}", fee);
+  }
+  return body.replaceAll("{{restockingFee}}", fee);
+}
+
 /** Puts live details where the text asks for them. */
-export function fillPage(body: string, live: LiveDetails) {
+export function fillPage(page: Pick<ShopPage, "slug" | "body">, live: LiveDetails) {
   const list = (items: string[]) =>
     `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
   const lists: Record<string, string> = {
     deliveryTimes: list(live.deliveryTimes),
     returnExclusions: list(live.returnExclusions),
   };
-  const words: Record<string, string> = {
-    messageUs: messageUs(live),
-    restockingFee:
-      live.restockingPercent === null
-        ? "restocking fee"
-        : `restocking fee of ${live.restockingPercent}% of the product price`,
-  };
-  return body
+  return fillRestockingFee(page, live.restockingPercent)
     .replace(
       /<p>\s*\{\{(deliveryTimes|returnExclusions)\}\}\s*<\/p>|\{\{(deliveryTimes|returnExclusions)\}\}/g,
       (_, alone, inline) => lists[alone ?? inline]!,
     )
-    .replace(/\{\{(messageUs|restockingFee)\}\}/g, (_, name) => words[name]!);
+    .replace(/\{\{messageUs\}\}/g, () => messageUs(live));
 }
 
 /** WhatsApp when the shop has a number, email otherwise. */
