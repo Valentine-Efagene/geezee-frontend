@@ -48,7 +48,7 @@ function FooterLink({
     <PlainLink
       href={href}
       tone="onDark"
-      size="sm"
+      size="md"
       {...(external ? { external: true as const } : {})}
     >
       {label}

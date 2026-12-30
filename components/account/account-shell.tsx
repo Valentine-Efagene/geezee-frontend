@@ -79,7 +79,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3 text-sm">
             <Link
               href="/shop"
-              className="text-stone-600 hover:text-stone-900"
+              className="font-medium text-stone-600 hover:text-stone-900"
             >
               Shop
             </Link>
@@ -117,9 +117,9 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm transition-colors",
+                    "inline-flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "bg-white font-medium text-stone-900 shadow-sm ring-1 ring-stone-200"
+                      ? "bg-white text-stone-900 shadow-sm ring-1 ring-stone-200"
                       : "text-stone-600 hover:bg-white/60 hover:text-stone-900",
                   )}
                   aria-current={active ? "page" : undefined}

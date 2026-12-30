@@ -364,7 +364,7 @@ function MetricCard({
       <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
         {label}
       </p>
-      <p className="mt-2 font-serif text-2xl text-stone-900">{value}</p>
+      <p className="mt-2 text-2xl font-medium text-stone-900">{value}</p>
       <p className="mt-1 text-xs text-stone-600">{hint}</p>
     </div>
   );

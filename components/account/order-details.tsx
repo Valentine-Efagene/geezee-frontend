@@ -19,7 +19,7 @@ export function OrderDetails({ order }: { order: CustomerOrder }) {
                   {item.productName} · {item.variantLabel} × {item.quantity}
                 </span>
               </span>
-              <span className="shrink-0 tabular-nums text-stone-900">
+              <span className="shrink-0 font-medium tabular-nums text-stone-900">
                 {formatNgn(item.unitPriceKobo * item.quantity)}
               </span>
             </li>
@@ -65,7 +65,7 @@ function Amount({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between">
       <dt className="text-stone-600">{label}</dt>
-      <dd>{value}</dd>
+      <dd className="font-medium">{value}</dd>
     </div>
   );
 }

@@ -773,12 +773,12 @@ export default function CheckoutPage() {
         >
           <div className="flex justify-between">
             <span className="text-stone-600">Subtotal</span>
-            <span>{formatNgn(totals?.subtotalKobo ?? subtotal)}</span>
+            <span className="font-medium">{formatNgn(totals?.subtotalKobo ?? subtotal)}</span>
           </div>
           {!pickup && (totals || feeNeedsState) ? (
             <div className="flex justify-between">
               <span className="text-stone-600">Delivery</span>
-              <span>
+              <span className={totals ? "font-medium" : undefined}>
                 {!totals
                   ? "Choose a state"
                   : totals.deliveryFeeKobo > 0
