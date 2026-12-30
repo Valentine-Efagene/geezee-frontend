@@ -26,6 +26,7 @@ Each folder is one journey: the test, and the `report.md` it rewrites on every r
 | [One wig in several colours](colour-options/colour-options.spec.ts) | [report](colour-options/report.md) |
 | [When the owner makes a mistake](owner-mistakes/owner-mistakes.spec.ts) | [report](owner-mistakes/report.md) |
 | [Finance](finance/finance.spec.ts) | [report](finance/report.md) |
+| [One money story](money-story/money-story.spec.ts) | [report](money-story/report.md) |
 | [Email and document wording](templates/templates.spec.ts) | [report](templates/report.md) |
 | [When the shop's server is down](outage/outage.spec.ts) | [report](outage/report.md) |
 | [Search engines, sharing and browser safety](launch-checks/launch-checks.spec.ts) | [report](launch-checks/report.md) |

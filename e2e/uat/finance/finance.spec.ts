@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { uatJourney } from "../support/journey";
-import { addToBag, fillCheckout, openInbox, OWNER, payButton, seedProduct, signInAsOwner, urls } from "../support/world";
+import { addToBag, fillCheckout, openInbox, OWNER, payButton, seedProduct, signInAsOwner, statementLine, urls } from "../support/world";
 
 async function pick(page: Page, filter: string, option: string) {
   await page.getByRole("combobox", { name: new RegExp(`^${filter}`) }).click();
@@ -48,7 +48,7 @@ uatJourney(
       run: async ({ page }) => {
         await signInAsOwner(page);
         await page.goto("/admin/finance");
-        await expect(page.getByText(/^₦93,500(\.00)? on average, delivery included\.$/)).toBeVisible();
+        await expect(page.getByText("1 paid order, ₦93,500.00 on average, delivery included.")).toBeVisible();
         await expect(page.getByText(/Payment received/)).toBeVisible();
       },
     },
@@ -56,12 +56,14 @@ uatJourney(
       actor: "Owner",
       title: "Sees Paystack's ₦1,402.50 fee straight away, and what is left after it",
       run: async ({ page }) => {
-        const card = (label: string) => page.getByText(new RegExp(`^${label} ·`)).locator("..");
-        await expect(card("Net revenue").first()).toContainText("₦93,500.00");
-        await expect(card("Paystack fees")).toContainText("₦1,402.50");
-        await expect(card("Revenue after fees")).toContainText("₦92,097.50");
+        await expect(statementLine(page, "Money collected")).toContainText("₦93,500.00");
+        await expect(statementLine(page, "Net revenue")).toContainText("₦93,500.00");
+        await expect(statementLine(page, "Paystack fees")).toContainText("−₦1,402.50");
+        await expect(statementLine(page, "Revenue after fees")).toContainText("₦92,097.50");
+        await expect(statementLine(page, "Held by Paystack")).toContainText("₦92,097.50");
+        await expect(statementLine(page, "In your bank")).toContainText("₦0.00");
         await expect(page.getByText(/Paystack fee — /)).toBeVisible();
-        await expect(page.getByText("−₦1,402.50")).toBeVisible();
+        await expect(page.getByText("Paystack kept ₦1,402.50 for taking this payment.")).toBeVisible();
       },
     },
     {
@@ -69,7 +71,7 @@ uatJourney(
       title: "Narrows it to this month, then to chosen dates",
       run: async ({ page }) => {
         await page.getByRole("button", { name: "This month" }).click();
-        await expect(page.getByText(/^₦93,500(\.00)? on average, delivery included\.$/)).toBeVisible();
+        await expect(page.getByText("1 paid order, ₦93,500.00 on average, delivery included.")).toBeVisible();
         await page.getByRole("button", { name: /change dates/ }).click();
         const calendar = page.getByRole("dialog");
         await calendar.getByRole("button", { name: /Go to the Previous Month/i }).click();
@@ -80,7 +82,7 @@ uatJourney(
         await expect(calendar).toHaveCount(0);
         await expect(page.getByText("No paid orders in this period.")).toBeVisible();
         await page.getByRole("button", { name: "All time" }).click();
-        await expect(page.getByText(/^₦93,500(\.00)? on average, delivery included\.$/)).toBeVisible();
+        await expect(page.getByText("1 paid order, ₦93,500.00 on average, delivery included.")).toBeVisible();
       },
     },
     {
@@ -104,7 +106,7 @@ uatJourney(
       run: async ({ page }) => {
         await page.goto("/admin/finance/settlements");
         await expect(page.getByText(/No settlements have been synced yet/)).toBeVisible();
-        await expect(page.getByText("Once synced, bank and cash would read ₦92,097.50.")).toBeVisible();
+        await expect(page.getByText("After the next payouts").locator("..")).toContainText("₦92,097.50");
         await page.getByRole("button", { name: "Sync Paystack settlements" }).click();
         await expect(page.getByText(/Synced 0 settlement/)).toBeVisible();
       },
@@ -127,7 +129,7 @@ uatJourney(
         await sync.click();
         await expect(page.getByText(/0 posted, 1 already booked/)).toBeVisible();
         await expect(page.getByText("1 synced")).toBeVisible();
-        await expect(page.getByText("Clearing is empty.")).toBeVisible();
+        await expect(page.getByText("Paystack has nothing left to pay out.")).toBeVisible();
         await page.goto("/admin/finance/accounts");
         await expect(page.getByRole("row").filter({ hasText: "5100" })).toContainText("₦1,402.50");
       },
@@ -141,7 +143,7 @@ uatJourney(
         await expect(bank).toContainText("₦92,097.50");
         await bank.getByRole("link", { name: "Journal" }).click();
         await expect(page.getByRole("article")).toHaveCount(1);
-        await expect(page.getByRole("article")).toContainText("Paystack payout");
+        await expect(page.getByRole("article")).toContainText("Paystack paid ₦92,097.50 into your bank.");
         await pick(page, "Account", "All accounts");
         await expect(page.getByRole("article")).toHaveCount(3);
         await pick(page, "Type", "Payments");

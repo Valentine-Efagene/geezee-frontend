@@ -9,7 +9,8 @@ export type FinanceSummary = {
   netProductKobo: number;
   netShippingKobo: number;
   netTotalKobo: number;
-  withheldRestockingKobo: number;
+  /** What refunds in the period held back and the shop still keeps. It shrinks when that is refunded too. */
+  restockingKeptKobo: number;
   cashOutRefundsKobo: number;
   paystackClearingBalanceKobo: number;
   bankAndCashBalanceKobo: number;
@@ -28,12 +29,26 @@ export type JournalEntry = {
   kind: string;
   postedAt: string;
   description: string | null;
+  metadata: {
+    orderId?: string;
+    /** On a payout: what Paystack took back for refunds, or below 0 when it returned some. */
+    deductionKobo?: number;
+  } | null;
   lines: {
     accountCode: string;
     accountName: string;
     debitKobo: number;
     creditKobo: number;
   }[];
+};
+
+/** A Lagos calendar day. */
+export type DailyRevenue = {
+  day: string;
+  collectedKobo: number;
+  refundsKobo: number;
+  /** Below 0 when more was refunded than collected. */
+  netRevenueKobo: number;
 };
 
 export type OrderRefundStatus = "paid" | "partial_refund" | "refunded";
@@ -63,6 +78,7 @@ export type PaidOrderRow = {
   productRemainingKobo: number;
   shippingRemainingKobo: number;
   totalRemainingKobo: number;
+  restockingKeptKobo: number;
   refundStatus: OrderRefundStatus;
   /** Null until something is recorded. */
   deliveryStatus: DeliveryStatus | null;
@@ -75,9 +91,12 @@ export type RefundListRow = {
   customerName: string;
   productRefundKobo: number;
   shippingRefundKobo: number;
+  restockingKeptKobo: number;
   status: RefundProgress;
   note: string | null;
   createdAt: string;
+  /** When it reached the books. Null until then. */
+  processedAt: string | null;
 };
 
 export type LedgerAccountRow = {
@@ -98,12 +117,7 @@ export type RefundContext = {
   shippingRemainingKobo: number;
 };
 
-export function formatKobo(kobo: number): string {
-  return `₦${(kobo / 100).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
+export { formatKobo } from "./format";
 
 export type FinanceRange = {
   all?: boolean;
@@ -149,6 +163,11 @@ export async function fetchJournal(range?: FinanceRange) {
   return apiFetch<JournalEntry[]>(
     `/admin/finance/journal${financeQuery(range)}`,
   );
+}
+
+/** The last 7 days, oldest first, ending today. */
+export async function fetchDailyRevenue() {
+  return apiFetch<DailyRevenue[]>("/admin/finance/daily-revenue");
 }
 
 export async function fetchPaidOrders() {

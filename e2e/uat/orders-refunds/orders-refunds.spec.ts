@@ -180,7 +180,7 @@ uatJourney(
         await page.goto("/admin/finance/settlements");
         await page.getByRole("button", { name: "Sync Paystack settlements" }).click();
         await expect(page.getByText(/1 posted, 0 already booked, 0 skipped/)).toBeVisible();
-        await expect(page.getByText("Clearing is empty.")).toBeVisible();
+        await expect(page.getByText("Paystack has nothing left to pay out.")).toBeVisible();
         await page.goto("/admin/finance/accounts");
         await expect(account("1100")).toContainText("₦0.00");
         await expect(account("1200")).toContainText("₦68,597.50");
