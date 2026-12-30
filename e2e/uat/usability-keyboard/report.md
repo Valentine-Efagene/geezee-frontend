@@ -10,9 +10,9 @@ _Written by [`usability-keyboard.spec.ts`](./usability-keyboard.spec.ts) on ever
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 8.9 s |
+| **Duration** | 5.0 s |
 | **Command** | `npm run uat -- usability-keyboard` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -40,9 +40,9 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop | ✅ | 0.2 s |
-| 2 | Shopper | Skips the menu and goes straight to the pieces | ✅ | 1.0 s |
-| 3 | Shopper | Opens search, closes it with Escape and is back where they were | ✅ | 0.8 s |
-| 4 | Shopper | Opens a piece and adds it to the bag | ✅ | 1.2 s |
+| 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
+| 2 | Shopper | Skips the menu and goes straight to the pieces | ✅ | 0.2 s |
+| 3 | Shopper | Opens search, closes it with Escape and is back where they were | ✅ | 0.7 s |
+| 4 | Shopper | Opens a piece and adds it to the bag | ✅ | 0.7 s |
 | 5 | Shopper | Fills in checkout, including the state and area lists, and reaches payment | ✅ | 2.1 s |
-| 6 | Shopper | Uses the filter panel on a small screen without getting lost behind it | ✅ | 2.9 s |
+| 6 | Shopper | Uses the filter panel on a small screen without getting lost behind it | ✅ | 0.7 s |

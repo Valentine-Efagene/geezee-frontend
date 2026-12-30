@@ -40,7 +40,7 @@ Each folder is one journey: the test, and the `report.md` it rewrites on every r
 
 ## Run
 
-Needs Docker, Java 17+, Maven, and the API repo at `../api` (or set `UAT_API_DIR`). The first time, install the browser:
+Needs Docker Desktop with Kubernetes turned on, `kubectl`, `helm`, and the API repo at `../api` (or set `UAT_API_DIR`). The first time, install the browser:
 
 ```bash
 npx playwright install chromium
@@ -74,9 +74,13 @@ UAT_REUSE_STACK=1 npm run uat -- account
 
 ## How it works
 
-- [`stack.ts`](support/stack.ts) starts a throwaway Postgres (port 55436), the real API (30012), a production build of
-  this site in `.next/uat` (3105), and stand-ins for Paystack, email and photo storage (30098). It removes them
-  afterwards. Three of these run side by side, each on its own ports; set `UAT_WORKERS=1` for one at a time. Your dev database and normal build are not touched.
+- [`stack.ts`](support/stack.ts) puts the current API code on new databases in the `geezee-test` Kubernetes namespace, with
+  stand-ins for Paystack, email and photo storage. The chart and scripts are in the API repo, under `infra/k8s`. The site is a
+  production build in `.next/uat` on this computer (3130). Three of these run side by side, each on its own ports; set
+  `UAT_WORKERS=1` for one at a time. Your dev database and normal build are not touched.
+- The cluster stays up afterwards, so the next run starts sooner. `npm run test:down` in `../api` removes it.
+- `npm run uat` checks memory first. If it is short, it offers the spot runner, which is a paid server and needs your yes.
+  `TEST_LOCAL=1 npm run uat` runs here anyway.
 - The stand-in Paystack has a page with a good card, a declined card and a payment whose webhook never arrives. It signs its webhooks and refuses a reused reference.
 - [`usability.ts`](support/usability.ts) holds the usability checks: WCAG 2.2 AA through axe, no sideways scrolling down to
   320px, 16px fields on phones, one heading, plain words and no browser errors.

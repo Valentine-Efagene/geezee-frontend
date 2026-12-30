@@ -10,9 +10,9 @@ _Written by [`outage.spec.ts`](./outage.spec.ts) on every run. Do not edit by ha
 | ----- | ----- |
 | **Result** | ✅ **PASS** (7 of 7 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 22.3 s |
+| **Duration** | 8.2 s |
 | **Command** | `npm run uat -- outage` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -41,10 +41,10 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put a wig in the shop | ✅ | 0.3 s |
-| 2 | Shopper | Fills in checkout just before the server goes down | ✅ | 3.1 s |
-| 3 | Owner | Is signed in when it happens | ✅ | 1.8 s |
-| 4 | Shopper | Cannot pay, is told so plainly, and keeps the form and bag | ✅ | 0.2 s |
-| 5 | Shopper | Opens the shop, a product and tracking, and gets a clear message on each | ✅ | 3.4 s |
-| 6 | Owner | Gets a message on every dashboard screen, not a blank one | ✅ | 5.9 s |
-| 7 | Shopper | Pays once it is back, without typing anything again | ✅ | 6.7 s |
+| 1 | Setup | Put a wig in the shop | ✅ | 0.1 s |
+| 2 | Shopper | Fills in checkout just before the server goes down | ✅ | 2.1 s |
+| 3 | Owner | Is signed in when it happens | ✅ | 0.7 s |
+| 4 | Shopper | Cannot pay, is told so plainly, and keeps the form and bag | ✅ | 0.3 s |
+| 5 | Shopper | Opens the shop, a product and tracking, and gets a clear message on each | ✅ | 1.3 s |
+| 6 | Owner | Gets a message on every dashboard screen, not a blank one | ✅ | 2.2 s |
+| 7 | Shopper | Pays once it is back, without typing anything again | ✅ | 0.8 s |

@@ -10,8 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --experimental-strip-types --test lib/*.test.ts",
-    "uat": "playwright test",
-    "uat:headed": "playwright test --headed",
+    "uat": "bash e2e/uat/support/run.sh",
+    "uat:headed": "bash e2e/uat/support/run.sh --headed",
     "uat:stack": "node e2e/uat/support/open-stack.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

@@ -10,9 +10,9 @@ _Written by [`owner-mistakes.spec.ts`](./owner-mistakes.spec.ts) on every run. D
 | ----- | ----- |
 | **Result** | ✅ **PASS** (9 of 9 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 38.3 s |
+| **Duration** | 13.1 s |
 | **Command** | `npm run uat -- owner-mistakes` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -43,12 +43,12 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop with five in stock | ✅ | 0.2 s |
-| 2 | Owner | Tries to skip the name, collection and colour of a new product | ✅ | 4.3 s |
-| 3 | Owner | Types a web address with spaces and is told what is allowed | ✅ | 2.7 s |
-| 4 | Owner | Cannot publish without a photo, lengths or a price | ✅ | 3.8 s |
-| 5 | Owner | Goes back to change the name, then keeps it as a draft no shopper can see | ✅ | 7.0 s |
-| 6 | Owner | Opens the wig on sale to edit it, and a shopper buys one meanwhile | ✅ | 6.1 s |
-| 7 | Owner | Saves a new description, and the sale still counts | ✅ | 1.4 s |
-| 8 | Owner | Changes the stock after another sale and is asked to look again first | ✅ | 3.6 s |
-| 9 | Owner | Submits a refund with no amount, then keeps back 10% for restocking | ✅ | 8.1 s |
+| 1 | Setup | Put one wig in the shop with five in stock | ✅ | 0.1 s |
+| 2 | Owner | Tries to skip the name, collection and colour of a new product | ✅ | 1.1 s |
+| 3 | Owner | Types a web address with spaces and is told what is allowed | ✅ | 0.6 s |
+| 4 | Owner | Cannot publish without a photo, lengths or a price | ✅ | 0.7 s |
+| 5 | Owner | Goes back to change the name, then keeps it as a draft no shopper can see | ✅ | 1.2 s |
+| 6 | Owner | Opens the wig on sale to edit it, and a shopper buys one meanwhile | ✅ | 3.8 s |
+| 7 | Owner | Saves a new description, and the sale still counts | ✅ | 0.5 s |
+| 8 | Owner | Changes the stock after another sale and is asked to look again first | ✅ | 2.2 s |
+| 9 | Owner | Submits a refund with no amount, then keeps back 10% for restocking | ✅ | 2.2 s |

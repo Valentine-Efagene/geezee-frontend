@@ -10,9 +10,9 @@ _Written by [`shop-content.spec.ts`](./shop-content.spec.ts) on every run. Do no
 | ----- | ----- |
 | **Result** | ✅ **PASS** (9 of 9 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 19.4 s |
+| **Duration** | 6.9 s |
 | **Command** | `npm run uat -- shop-content` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -43,12 +43,12 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wavy wig in the shop | ✅ | 0.1 s |
-| 2 | Shopper | Reads the pages as they were before the owner changes anything | ✅ | 2.0 s |
-| 3 | Owner | Writes the About page with a heading, bold text and a link | ✅ | 2.1 s |
-| 4 | Owner | Adds an FAQ, and changes the privacy policy. Its date becomes today | ✅ | 1.3 s |
-| 5 | Owner | Is stopped from emptying a policy, then gives the terms a date of their own | ✅ | 1.6 s |
-| 6 | Owner | Gives the wavy tile a new picture and words | ✅ | 2.0 s |
-| 7 | Shopper | Sees every change | ✅ | 3.1 s |
-| 8 | Shopper | Is sent to the shop's email to start a return, and to WhatsApp once the shop has a number | ✅ | 4.8 s |
-| 9 | Shopper | Is safe even if a script got into a page | ✅ | 1.8 s |
+| 1 | Setup | Put one wavy wig in the shop | ✅ | 0.0 s |
+| 2 | Shopper | Reads the pages as they were before the owner changes anything | ✅ | 0.8 s |
+| 3 | Owner | Writes the About page with a heading, bold text and a link | ✅ | 1.3 s |
+| 4 | Owner | Adds an FAQ, and changes the privacy policy. Its date becomes today | ✅ | 0.8 s |
+| 5 | Owner | Is stopped from emptying a policy, then gives the terms a date of their own | ✅ | 0.5 s |
+| 6 | Owner | Gives the wavy tile a new picture and words | ✅ | 0.4 s |
+| 7 | Shopper | Sees every change | ✅ | 0.7 s |
+| 8 | Shopper | Is sent to the shop's email to start a return, and to WhatsApp once the shop has a number | ✅ | 0.9 s |
+| 9 | Shopper | Is safe even if a script got into a page | ✅ | 0.8 s |

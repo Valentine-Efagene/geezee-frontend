@@ -10,7 +10,11 @@ export default defineConfig({
   fullyParallel: false,
   timeout: 180_000,
   expect: { timeout: 10_000 },
-  reporter: [["list"], ["html", { open: "never" }]],
+  reporter: [
+    ["list"],
+    ["html", { open: "never" }],
+    ...(process.env.UAT_RESULTS ? [["./e2e/uat/support/results-reporter.ts"] as const] : []),
+  ],
   use: {
     ...devices["Desktop Chrome"],
     actionTimeout: 10_000,

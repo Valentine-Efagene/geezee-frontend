@@ -3,7 +3,7 @@ import { startCoverage, writeCoverageReport } from "./coverage";
 import { rmSync } from "node:fs";
 import { appCode, confirmationCode, OWNER, ownerSessionFile, PASSWORD } from "./world";
 
-/** Starts a stack for each worker, then adds what a live shop already has: delivery areas, collections and the owner. */
+/** Starts a stack for each worker, then adds the owner. Delivery areas and collections come with the test stack. */
 export default async function globalSetup() {
   const reuse = process.env.UAT_REUSE_STACK === "1";
   const slots = reuse ? 1 : SLOTS;
@@ -29,16 +29,6 @@ export default async function globalSetup() {
 
 async function openShop(slot: number) {
   const stack = stackOf(slot);
-  sql(`
-    insert into geo_countries(code,name) values ('NG','Nigeria') on conflict do nothing;
-    insert into geo_subdivisions(id,country_code,code,name)
-      values ('ng-la','NG','LA','Lagos'),('ng-oy','NG','OY','Oyo') on conflict do nothing;
-    insert into geo_localities(id,subdivision_id,name,geoname_id,latitude,longitude)
-      values ('lekki','ng-la','Lekki',1,6.44,3.47),('ikeja','ng-la','Ikeja',2,6.6,3.35),('ibadan','ng-oy','Ibadan',3,7.38,3.9)
-      on conflict do nothing;
-    insert into collections(id,slug,name,sort_order)
-      values ('c1','classic','Classic',1),('c2','elite','Elite',2) on conflict do nothing;
-  `, stack);
   const post = (path: string, body: object, token = "") =>
     fetch(`${stack.urls.apiDirect}${path}`, {
       method: "POST",

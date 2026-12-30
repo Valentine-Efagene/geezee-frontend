@@ -10,9 +10,9 @@ _Written by [`product-photos.spec.ts`](./product-photos.spec.ts) on every run. D
 | ----- | ----- |
 | **Result** | ✅ **PASS** (9 of 9 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 22.6 s |
+| **Duration** | 5.5 s |
 | **Command** | `npm run uat -- product-photos` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -43,12 +43,12 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop without photos | ✅ | 0.7 s |
-| 2 | Owner | Uploads three photos at once | ✅ | 9.3 s |
-| 3 | Owner | Describes each photo, for shoppers who cannot see them | ✅ | 0.9 s |
-| 4 | Owner | Moves one down, makes the back view the cover, and removes the side view | ✅ | 1.5 s |
-| 5 | Owner | Still sees that order after reloading | ✅ | 1.1 s |
-| 6 | Shopper | Looks through both photos on the product page | ✅ | 1.4 s |
-| 7 | Shopper | Opens a photo full size, zooms in, and closes it with Escape | ✅ | 1.1 s |
-| 8 | Owner | Adds a video | ✅ | 2.4 s |
-| 9 | Shopper | Plays the video in the gallery | ✅ | 1.9 s |
+| 1 | Setup | Put one wig in the shop without photos | ✅ | 0.0 s |
+| 2 | Owner | Uploads three photos at once | ✅ | 1.7 s |
+| 3 | Owner | Describes each photo, for shoppers who cannot see them | ✅ | 0.2 s |
+| 4 | Owner | Moves one down, makes the back view the cover, and removes the side view | ✅ | 0.3 s |
+| 5 | Owner | Still sees that order after reloading | ✅ | 0.2 s |
+| 6 | Shopper | Looks through both photos on the product page | ✅ | 0.4 s |
+| 7 | Shopper | Opens a photo full size, zooms in, and closes it with Escape | ✅ | 0.5 s |
+| 8 | Owner | Adds a video | ✅ | 1.2 s |
+| 9 | Shopper | Plays the video in the gallery | ✅ | 0.4 s |
