@@ -68,22 +68,23 @@ export function StorefrontPrimaryNav() {
         {LINKS.map((item) => {
           const active = item.match(collection, pathname, sort);
           return (
-            <li key={item.href + item.label} className="shrink-0">
+            <li
+              key={item.href + item.label}
+              className="flex shrink-0 items-center gap-3 sm:gap-8"
+            >
+              {"dotBefore" in item ? (
+                <span
+                  aria-hidden
+                  className={overlay ? "text-amber-200/90" : "text-amber-800/90"}
+                >
+                  ·
+                </span>
+              ) : null}
               <Link
                 href={item.href}
                 className={navLinkClass(active, overlay)}
                 aria-current={active ? "page" : undefined}
               >
-                {"dotBefore" in item && item.dotBefore ? (
-                  <span
-                    className={cn(
-                      overlay ? "text-amber-200/90" : "text-amber-800/90",
-                    )}
-                  >
-                    ·
-                  </span>
-                ) : null}
-                {"dotBefore" in item && item.dotBefore ? " " : null}
                 {item.label}
               </Link>
             </li>

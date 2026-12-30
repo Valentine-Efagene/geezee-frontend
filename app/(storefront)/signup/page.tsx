@@ -202,7 +202,12 @@ function SignupForm() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </AuthField>
-          <AuthField id="password" label="Password" error={fieldErrors.password}>
+          <AuthField
+            id="password"
+            label="Password"
+            hint="At least 12 characters."
+            error={fieldErrors.password}
+          >
             <PasswordInput
               id="password"
               name="new-password"
@@ -218,6 +223,17 @@ function SignupForm() {
               Create account
             </SpinnerButtonContent>
           </button>
+          <p className="text-xs leading-relaxed text-stone-500">
+            By creating an account, you agree to our{" "}
+            <Link href="/policies/terms" className={authLinkClass}>
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/policies/privacy" className={authLinkClass}>
+              Privacy policy
+            </Link>
+            .
+          </p>
         </form>
       ) : (
         <form onSubmit={onConfirm} className="space-y-5" noValidate>

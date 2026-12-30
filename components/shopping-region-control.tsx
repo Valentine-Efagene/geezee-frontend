@@ -44,27 +44,39 @@ export function ShoppingRegionControl({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    function onPointerDown(e: MouseEvent) {
+    // Pointer events, because a tap on plain page content sends no mouse events on iPhones.
+    function onPointerDown(e: PointerEvent) {
       if (!rootRef.current?.contains(e.target as Node)) {
         setOpen(false);
       }
     }
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   function onSelect(id: ShoppingRegionId) {
     setRegionId(id);
     setOpen(false);
+    buttonRef.current?.focus();
   }
-
 
   return (
     <div ref={rootRef} className={cn("relative min-w-0", className)}>
       <button
+        ref={buttonRef}
         type="button"
         className={cn(
           "inline-flex max-w-full items-center gap-1 truncate text-left text-xs transition-colors duration-300 sm:text-sm",

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
+import { CurrencyNotice } from "@/components/currency-notice";
 import { cn } from "@/lib/cn";
 import { isAuthPath } from "@/lib/auth-routes";
 
@@ -21,6 +22,7 @@ export function StorefrontMain({ children }: { children: ReactNode }) {
         !auth && !onHomeHero && "pt-[7.6rem] sm:pt-[8.35rem]",
       )}
     >
+      {auth || onHomeHero ? null : <CurrencyNotice />}
       {children}
     </main>
   );

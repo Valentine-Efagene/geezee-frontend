@@ -1,9 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PlainLink } from "@/components/ui/plain-link";
+import type { ProductListItem } from "@/lib/catalog";
 import { textureSpotlights } from "@/lib/home-fallback";
 
-export function HomeTextureStrip() {
+/** Leaves out a texture with nothing in it. `products` is null when the shop did not load: then all are shown. */
+export function HomeTextureStrip({
+  products,
+}: {
+  products: ProductListItem[] | null;
+}) {
+  const textures = textureSpotlights.filter(
+    (item) =>
+      !products || products.some((p) => p.texture === item.label.toLowerCase()),
+  );
+  if (textures.length === 0) return null;
+
   return (
     <section className="border-t border-stone-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-16">
@@ -19,7 +31,7 @@ export function HomeTextureStrip() {
           </PlainLink>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          {textureSpotlights.map((item) => (
+          {textures.map((item) => (
             <Link
               key={item.label}
               href={item.href}

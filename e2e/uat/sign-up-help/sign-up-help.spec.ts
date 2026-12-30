@@ -17,6 +17,11 @@ uatJourney(
       title: "Submits an empty form and is taken to the first field to fix",
       run: async ({ page }) => {
         await page.goto("/signup");
+        await expect(page.getByText("At least 12 characters.")).toBeVisible();
+        await expect(page.getByText("Nigerian number, for example 0803 123 4567.")).toBeVisible();
+        await expect(page.getByText("+234", { exact: true })).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/policies/terms");
+        await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/policies/privacy");
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByLabel("First name")).toBeFocused();
         await expect(page).toHaveURL(/\/signup$/);

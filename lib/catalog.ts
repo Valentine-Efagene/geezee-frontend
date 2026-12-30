@@ -86,11 +86,14 @@ export function listProducts(params?: Record<string, string>) {
   return catalogGet<ProductListItem[]>(`/products${q ? `?${q}` : ""}`);
 }
 
+/**
+ * Never cached. With a cache, the first visitor after a sale was shown the old stock while the page refreshed behind
+ * them, for as long as nobody else had opened it. React still shares one request between the page and its metadata.
+ */
 export function getProduct(slug: string) {
-  return catalogGet<ProductDetail>(`/products/${slug}`, [
-    "catalog",
-    `product-${slug}`,
-  ]);
+  return fetchCatalogJson<ProductDetail>(`${apiBase()}/products/${slug}`, {
+    cache: "no-store",
+  });
 }
 
 export async function fetchPublishedProductSlugs(): Promise<string[]> {

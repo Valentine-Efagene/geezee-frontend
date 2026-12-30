@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { uatJourney } from "../support/journey";
-import { seedProduct } from "../support/world";
+import { seedProduct, sql } from "../support/world";
 
 uatJourney(
   {
@@ -122,6 +122,43 @@ uatJourney(
     },
     {
       actor: "Shopper",
+      title: "Types a search and presses Enter to see the results as a page",
+      run: async ({ page }) => {
+        const warnings: string[] = [];
+        page.on("console", (message) => warnings.push(message.text()));
+        await page.goto("/shop?collection=elite");
+        await page.getByRole("button", { name: "Search" }).click();
+        const search = page.getByRole("dialog", { name: "Search the collection" });
+        await expect(search.getByRole("searchbox")).toBeFocused();
+        await search.getByRole("searchbox").fill("amber");
+        await search.getByRole("searchbox").press("Enter");
+        await expect(page).toHaveURL(/\/shop\?q=amber$/);
+        await expect(search).toBeHidden();
+        await expect(page.getByRole("heading", { level: 1 })).toContainText("amber");
+        await expect(page.getByRole("article")).toHaveCount(1);
+        expect(warnings.filter((text) => /aria-hidden/i.test(text))).toEqual([]);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Is not left waiting when search never answers",
+      run: async ({ newVisitor }) => {
+        const page = await newVisitor();
+        await page.goto("/shop");
+        await page.clock.install();
+        await page.route("**/products", () => {});
+        await page.getByRole("button", { name: "Search" }).click();
+        const search = page.getByRole("dialog", { name: "Search the collection" });
+        await expect(search.getByRole("status")).toBeVisible();
+        await page.clock.runFor(16_000);
+        await expect(search.getByRole("alert")).toBeVisible();
+        await page.unroute("**/products");
+        await search.getByRole("button", { name: "Try again" }).click();
+        await expect(search.getByRole("article")).toHaveCount(4);
+      },
+    },
+    {
+      actor: "Shopper",
       title: "Leaves search by clicking the logo",
       run: async ({ page }) => {
         await page.goto("/shop");
@@ -167,6 +204,24 @@ uatJourney(
         await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("5");
         await page.getByRole("button", { name: '22"' }).click();
         await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("2");
+      },
+    },
+    {
+      actor: "Setup",
+      title: "Someone else buys the last ones",
+      run: async ({ page }) => {
+        await page.goto("/products/amber-wave");
+        await expect(page.getByText("5 in stock")).toBeVisible();
+        sql("update product_variants set stock=0 where sku='amber-wave-18'");
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Reloads and sees at once that it has sold out",
+      run: async ({ page }) => {
+        await page.reload();
+        await expect(page.getByRole("button", { name: "Out of stock" }).first()).toBeDisabled();
+        await expect(page.getByRole("button", { name: "Add to bag" })).toHaveCount(0);
       },
     },
     {

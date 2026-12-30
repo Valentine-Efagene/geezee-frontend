@@ -5,7 +5,7 @@
  */
 
 export const NG_PHONE_HELP =
-  "Nigerian number with +234, for example 0803 123 4567.";
+  "Nigerian number, for example 0803 123 4567.";
 
 export function digitsOnly(phone: string): string {
   return phone.replace(/\D/g, "");

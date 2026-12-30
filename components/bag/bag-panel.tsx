@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons/icon";
+import { CurrencyNotice } from "@/components/currency-notice";
 import { DisplayPrice } from "@/components/display-price";
 import { PlainLink } from "@/components/ui/plain-link";
 import { plainLinkClassName } from "@/lib/plain-link";
@@ -173,6 +174,7 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
             <DisplayPrice kobo={subtotal} />
           </span>
         </div>
+        {variant === "drawer" ? <CurrencyNotice className="mt-3" /> : null}
         <Button
           type="button"
           fullWidth

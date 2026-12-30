@@ -24,53 +24,49 @@ export function SearchOverlay() {
   const returnFocus = useReturnFocus();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [products, setProducts] = useState<ProductListItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [products, setProducts] = useState<ProductListItem[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const loading = products === null && !failed;
 
   useEffect(() => {
-    if (!open) return;
-    setQuery("");
-    const t = window.setTimeout(() => inputRef.current?.focus(), 50);
-    return () => window.clearTimeout(t);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open || loaded || failed) return;
+    if (!open || !loading) return;
     let cancelled = false;
-    setLoading(true);
     loadSearchCatalog()
       .then((items) => {
-        if (!cancelled) {
-          setProducts(items);
-          setLoaded(true);
-        }
+        if (!cancelled) setProducts(items);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [open, loaded, failed]);
+  }, [open, loading]);
 
   const results = useMemo(
-    () => filterSearchProducts(products, query),
+    () => filterSearchProducts(products ?? [], query),
     [products, query],
   );
 
   function changeOpen(next: boolean) {
     // A failed load is tried again the next time search opens.
-    if (!next) setFailed(false);
+    if (!next) {
+      setFailed(false);
+      setQuery("");
+    }
     setOpen(next);
   }
 
   function close() {
     changeOpen(false);
+  }
+
+  /** Opens the results as a page, which also works while the list here is still loading. */
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    close();
+    router.push(q ? `/shop?${new URLSearchParams({ q })}` : "/shop");
   }
 
   return (
@@ -86,6 +82,8 @@ export function SearchOverlay() {
           onOpenAutoFocus={(e) => {
             returnFocus.onOpenAutoFocus();
             e.preventDefault();
+            // At once: the page behind is hidden from screen readers next, and focus must have left it by then.
+            inputRef.current?.focus();
           }}
           onCloseAutoFocus={returnFocus.onCloseAutoFocus}
         >
@@ -114,7 +112,12 @@ export function SearchOverlay() {
           </header>
 
           <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-hidden px-4 pb-8 pt-6">
-            <label className="mx-auto block w-full max-w-2xl">
+            <form
+              role="search"
+              onSubmit={onSubmit}
+              className="mx-auto w-full max-w-2xl"
+            >
+            <label className="block">
               <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-500">
                 Search the collection
               </span>
@@ -125,12 +128,14 @@ export function SearchOverlay() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="What are you looking for?"
+                  enterKeyHint="search"
                   autoComplete="off"
                   className="w-full border-0 bg-transparent py-3 pr-10 font-serif text-2xl text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-0 sm:text-3xl"
                 />
                 <SearchIcon className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-stone-500" />
               </p>
             </label>
+            </form>
 
             <div className="mt-8 min-h-0 flex-1 overflow-y-auto">
               {loading ? (
@@ -170,7 +175,7 @@ export function SearchOverlay() {
                   action={{
                     label: "Browse the shop",
                     onClick: () => {
-                      setOpen(false);
+                      close();
                       router.push("/shop");
                     },
                   }}

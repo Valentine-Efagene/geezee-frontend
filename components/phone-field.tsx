@@ -47,17 +47,8 @@ export function PhoneField({
         {label}
         {required ? "" : " (optional)"}
       </label>
-      <div className={auth ? "mt-2 flex items-end" : "mt-1.5 flex"}>
-        <span
-          className={
-            auth
-              ? "inline-flex items-center border-b border-stone-300 pb-2.5 pr-3 text-sm text-stone-600"
-              : "inline-flex items-center border border-r-0 border-stone-200 bg-stone-50 px-3 text-sm text-stone-600"
-          }
-          aria-hidden
-        >
-          +234
-        </span>
+      {/* No +234 prefix: people type and autofill numbers with their own 0 or +234, and both are accepted. */}
+      <div className={auth ? "mt-2" : "mt-1.5"}>
         <Input
           id={id}
           name="tel"

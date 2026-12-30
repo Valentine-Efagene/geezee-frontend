@@ -3,15 +3,18 @@ import { CatalogOfflineBanner } from "@/components/catalog-offline-banner";
 import { HomeHero } from "@/components/home-hero";
 import { HomeEditorialSection } from "@/components/home-editorial-section";
 import { HomeRangesSection } from "@/components/home-ranges-section";
-import { EmptyState } from "@/components/empty-state";
+import { CurrencyNotice } from "@/components/currency-notice";
 import { HomeTextureStrip } from "@/components/home-texture-strip";
 import { ProductCard } from "@/components/product-card";
-import { getHomeOptional } from "@/lib/catalog";
+import { getHomeOptional, listProducts } from "@/lib/catalog";
 import { resolveHome } from "@/lib/home-fallback";
 import { defaultHeroImage } from "@/lib/placeholder-media";
 
 export default async function HomePage() {
-  const apiHome = await getHomeOptional();
+  const [apiHome, catalogue] = await Promise.all([
+    getHomeOptional(),
+    listProducts().catch(() => null),
+  ]);
   const { home, catalogLive } = resolveHome(apiHome);
 
   return (
@@ -23,8 +26,11 @@ export default async function HomePage() {
         trust={home.trust}
       />
 
-      <HomeRangesSection />
+      <HomeRangesSection products={catalogue} />
 
+      <CurrencyNotice />
+
+      {home.newThisSeason.length > 0 ? (
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -38,32 +44,19 @@ export default async function HomePage() {
             View all
           </Link>
         </div>
-        {home.newThisSeason.length === 0 ? (
-          <EmptyState
-            compact
-            framed
-            className="mt-8"
-            title="Nothing new yet"
-            description={
-              catalogLive
-                ? "Check back soon for fresh drops."
-                : "Our products did not load. Please refresh in a moment."
-            }
-            action={{ label: "Shop all", href: "/shop" }}
-          />
-        ) : (
           <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {home.newThisSeason.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
-        )}
       </section>
+      ) : null}
 
-      <HomeTextureStrip />
+      <HomeTextureStrip products={catalogue} />
 
       <HomeEditorialSection />
 
+      {home.featured.length > 0 ? (
       <section className="border-t border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <div className="flex items-end justify-between gap-4">
@@ -80,28 +73,14 @@ export default async function HomePage() {
               View all
             </Link>
           </div>
-          {home.featured.length === 0 ? (
-            <EmptyState
-              compact
-              framed
-              className="mt-8"
-              title="No featured edits yet"
-              description={
-                catalogLive
-                  ? "When we spotlight a unit, it will sit here."
-                  : "Our products did not load. Please refresh in a moment."
-              }
-              action={{ label: "Shop all", href: "/shop" }}
-            />
-          ) : (
             <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
               {home.featured.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
-          )}
         </div>
       </section>
+      ) : null}
 
     </>
   );

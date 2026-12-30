@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/product-card";
 import { ShopFilters } from "@/components/shop-filters";
 import { shopHeadingForCollection } from "@/lib/collection-label";
 import { listProducts } from "@/lib/catalog";
+import { filterSearchProducts } from "@/lib/search-catalog";
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -29,6 +30,7 @@ export default async function ShopPage({
 }) {
   const sp = await searchParams;
   const collection = param(sp, "collection");
+  const search = param(sp, "q")?.trim() ?? "";
   const query = {
     texture: param(sp, "texture"),
     colour: param(sp, "colour"),
@@ -49,21 +51,25 @@ export default async function ShopPage({
   let products: Awaited<ReturnType<typeof listProducts>> = [];
   let failed = false;
   try {
-    products = await listProducts(filters);
+    products = filterSearchProducts(await listProducts(filters), search);
   } catch {
     failed = true;
   }
 
-  const { title, subtitle } = shopHeadingForCollection(collection);
+  const { title, subtitle } = search
+    ? { title: `Results for “${search}”`, subtitle: "Matching wigs and lace units." }
+    : shopHeadingForCollection(collection);
   const hasFilters =
     Boolean(query.texture) ||
     Boolean(query.colour) ||
     Boolean(query.lace) ||
     Boolean(collection) ||
     Boolean(query.availability) ||
+    Boolean(search) ||
     query.sort !== "newest";
 
-  const emptyTitle = collection
+  const rangeOnly = collection && !search;
+  const emptyTitle = rangeOnly
     ? "Nothing in this range yet"
     : hasFilters
       ? "No pieces match"
@@ -71,10 +77,10 @@ export default async function ShopPage({
 
   const emptyDescription = failed
     ? "Something went wrong on our side. Please try again."
-    : collection
+    : rangeOnly
       ? "We are still adding units to this range."
       : hasFilters
-        ? "Try another texture, colour, or cap size — or clear your filters."
+        ? "Try another texture, colour, or lace size — or clear your filters."
         : "We are updating the catalogue. New lace units land here first.";
 
   const emptyAction = hasFilters
@@ -86,7 +92,7 @@ export default async function ShopPage({
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <CatalogOfflineBanner live={!failed} />
-      <h1 className="font-serif text-3xl text-stone-900">{title}</h1>
+      <h1 className="break-words font-serif text-3xl text-stone-900">{title}</h1>
       <p className="mt-2 text-sm text-stone-600">{subtitle}</p>
       <Suspense fallback={<div className="mt-8 h-20" />}>
         <ShopFilters pieceCount={products.length} />

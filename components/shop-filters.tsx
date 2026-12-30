@@ -18,6 +18,7 @@ import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 
 type FilterState = {
+  q: string;
   texture: string;
   lace: string;
   colour: string;
@@ -27,6 +28,7 @@ type FilterState = {
 };
 
 const emptyFilters: FilterState = {
+  q: "",
   texture: "",
   lace: "",
   colour: "",
@@ -37,6 +39,7 @@ const emptyFilters: FilterState = {
 
 function readFilters(params: URLSearchParams): FilterState {
   return {
+    q: params.get("q") ?? "",
     texture: params.get("texture") ?? "",
     lace: params.get("lace") ?? "",
     colour: params.get("colour") ?? "",
@@ -48,6 +51,7 @@ function readFilters(params: URLSearchParams): FilterState {
 
 function filtersToParams(state: FilterState) {
   const next = new URLSearchParams();
+  if (state.q) next.set("q", state.q);
   if (state.collection) next.set("collection", state.collection);
   if (state.texture) next.set("texture", state.texture);
   if (state.lace) next.set("lace", state.lace);
@@ -396,6 +400,7 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
   }
 
   const hasActiveFilters =
+    Boolean(active.q) ||
     Boolean(active.texture) ||
     Boolean(active.lace) ||
     Boolean(active.colour) ||
