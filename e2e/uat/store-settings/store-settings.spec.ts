@@ -103,15 +103,15 @@ uatJourney(
       title: "Chooses how many wrong delivery codes a rider may enter",
       run: async ({ page }) => {
         const allowed = page.getByLabel("Wrong delivery codes allowed");
-        await expect(allowed).toHaveValue("12");
+        await expect(allowed).toHaveValue("5");
         await allowed.fill("2");
         await page.getByRole("button", { name: "Save settings" }).click();
         await expect(page.getByText("Wrong delivery codes allowed must be from 3 to 20")).toBeVisible();
-        await allowed.fill("5");
+        await allowed.fill("7");
         await page.getByRole("button", { name: "Save settings" }).click();
         await expect(page.getByText("Settings saved")).toBeVisible();
         await page.reload();
-        await expect(allowed).toHaveValue("5");
+        await expect(allowed).toHaveValue("7");
       },
     },
     {

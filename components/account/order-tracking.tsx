@@ -21,6 +21,11 @@ export function OrderTracking({ tracking }: { tracking: Tracking | null }) {
             Give this to the rider once you have your parcel.
           </p>
         </div>
+      ) : tracking.status === "out_for_delivery" ? (
+        <p className="text-stone-700">
+          Your delivery code is in the email we sent you. Give it to the rider
+          once you have your parcel.
+        </p>
       ) : null}
       {courier?.riderName || courier?.riderPhone ? (
         <div>

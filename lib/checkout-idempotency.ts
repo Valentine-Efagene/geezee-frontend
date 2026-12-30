@@ -1,4 +1,5 @@
 import type { CartLine } from "@/lib/cart";
+import { isExpiredLinkKey } from "@/lib/order-link";
 
 const PREFIX = "geezee_checkout_idem_";
 const PENDING_KEY = "geezee_checkout_pending";
@@ -80,6 +81,7 @@ export function rememberResumedCheckout(orderId: string, token: string) {
 }
 
 const LINK_KEY = "geezee_order_key_";
+const PHONE_KEY = "geezee_order_phone_";
 const shortNumber = (orderNumber: string) =>
   orderNumber.trim().replace(/^#/, "").toUpperCase();
 
@@ -98,14 +100,40 @@ export function keepLinkToken(orderNumber: string) {
 const linkToken = () =>
   new URLSearchParams(window.location.hash.slice(1)).get("key") ?? "";
 
-/** The token for an order placed in this tab or opened from its email, by its short number. */
+/** What the confirmation page was opened with, so tracking opens the same order without asking again. */
+export function rememberOrderAccess(
+  orderNumber: string,
+  { trackingKey, phone }: { trackingKey?: string | null; phone?: string },
+) {
+  if (trackingKey) {
+    sessionStorage.setItem(LINK_KEY + shortNumber(orderNumber), trackingKey);
+  } else if (phone) {
+    sessionStorage.setItem(PHONE_KEY + shortNumber(orderNumber), phone);
+  }
+}
+
+export const orderPhoneFor = (orderNumber: string) =>
+  sessionStorage.getItem(PHONE_KEY + shortNumber(orderNumber)) ?? "";
+
+const linkKeyFor = (orderNumber: string) =>
+  linkToken() ||
+  (sessionStorage.getItem(LINK_KEY + shortNumber(orderNumber)) ?? "");
+
+export const hasExpiredLink = (orderNumber: string) =>
+  isExpiredLinkKey(linkKeyFor(orderNumber));
+
+/**
+ * What opens an order placed in this tab or opened from its email, by its short number. The link key comes first: only
+ * it shows the delivery code.
+ */
 export function checkoutTokenFor(orderNumber: string): string {
+  const key = linkKeyFor(orderNumber);
+  if (key && !isExpiredLinkKey(key)) return key;
   const pending = readPendingCheckout();
-  const number = orderNumber.trim().replace(/^#/, "").toLowerCase();
+  const number = shortNumber(orderNumber).toLowerCase();
   return number.length === 8 && pending?.orderId.startsWith(number)
     ? (pending.paymentAccessToken ?? "")
-    : linkToken() ||
-        (sessionStorage.getItem(LINK_KEY + shortNumber(orderNumber)) ?? "");
+    : "";
 }
 
 /**

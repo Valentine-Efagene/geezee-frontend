@@ -84,7 +84,7 @@ export function normalizeAdminShopSettings(raw: unknown): AdminShopSettings {
 
   return {
     defaultDeliveryFeeKobo,
-    deliveryCodeMaxAttempts: Number(o.deliveryCodeMaxAttempts ?? 12),
+    deliveryCodeMaxAttempts: Number(o.deliveryCodeMaxAttempts ?? 5),
     stateDeliveryFees: Array.isArray(o.stateDeliveryFees)
       ? (o.stateDeliveryFees as StateDeliveryFee[])
       : [],

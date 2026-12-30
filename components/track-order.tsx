@@ -12,7 +12,12 @@ import { PlainLink } from "@/components/ui/plain-link";
 import { TrackedOrderSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { ApiHttpError } from "@/lib/api";
-import { checkoutTokenFor, keepLinkToken } from "@/lib/checkout-idempotency";
+import {
+  checkoutTokenFor,
+  hasExpiredLink,
+  keepLinkToken,
+  orderPhoneFor,
+} from "@/lib/checkout-idempotency";
 import { trackOrder, type TrackedOrder } from "@/lib/delivery";
 import { formatEstimate } from "@/lib/delivery-times";
 import { isCancelled } from "@/lib/order-status";
@@ -28,6 +33,16 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
     () => checkoutTokenFor(orderNumber),
     () => "",
   );
+  const knownPhone = useSyncExternalStore(
+    noSubscription,
+    () => orderPhoneFor(orderNumber),
+    () => "",
+  );
+  const linkExpired = useSyncExternalStore(
+    noSubscription,
+    () => hasExpiredLink(orderNumber),
+    () => false,
+  );
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -37,12 +52,15 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
   useEffect(() => keepLinkToken(orderNumber), [orderNumber]);
 
   // The buyer's own browser or account can open the order. Everyone else gives the phone.
-  const canOpen = Boolean(orderNumber && (token || signedIn));
+  const canOpen = Boolean(orderNumber && (token || knownPhone || signedIn));
 
   useEffect(() => {
     if (!authReady || !canOpen) return;
     let stale = false;
-    trackOrder(orderNumber, { paymentAccessToken: token || undefined })
+    trackOrder(orderNumber, {
+      paymentAccessToken: token || undefined,
+      phone: knownPhone || undefined,
+    })
       .then((found) => {
         if (!stale) setOrder(found);
       })
@@ -52,7 +70,7 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
     return () => {
       stale = true;
     };
-  }, [authReady, canOpen, orderNumber, token]);
+  }, [authReady, canOpen, orderNumber, token, knownPhone]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -86,6 +104,12 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
     <div className="mx-auto max-w-2xl px-4 py-16">
       <h1 className="font-serif text-3xl text-stone-900">Track order</h1>
       {opening ? <TrackedOrderSkeleton /> : null}
+      {showForm && linkExpired && !order ? (
+        <p className="mt-6 text-sm text-stone-700" role="status">
+          This link has expired. Enter the phone used at checkout to see where
+          your order is.
+        </p>
+      ) : null}
       {showForm ? (
         <form className="mt-6 grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
           <div>

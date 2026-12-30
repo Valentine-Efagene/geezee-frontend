@@ -5,10 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { ApiHttpError } from "@/lib/api";
 import { removePurchased } from "@/lib/cart";
+import { trackingPath } from "@/lib/order-link";
 import { viewOrder, type CustomerOrder } from "@/lib/orders";
 import {
   pendingCheckoutPhone,
   pendingCheckoutToken,
+  rememberOrderAccess,
   settlePendingCheckout,
 } from "@/lib/checkout-idempotency";
 import { OrderActions } from "@/components/account/order-actions";
@@ -72,6 +74,10 @@ function CheckoutCompleteContent() {
           // Cancelled keeps the bag: the shopper can order it again.
           const lines = settlePendingCheckout(order.id);
           if (order.status === "paid" && lines.length) removePurchased(lines);
+          rememberOrderAccess(order.orderNumber, {
+            trackingKey: order.trackingKey,
+            phone,
+          });
           setLookup({ order });
           return;
         }
@@ -191,6 +197,13 @@ function CheckoutCompleteContent() {
               ) : null}
               . Delivery updates will follow by email.
             </p>
+            {order.pickup ? null : (
+              <p className="mt-2 text-sm text-stone-800">
+                You will need a delivery code. We will email it when your order
+                is out for delivery. Give it to the rider once you have your
+                parcel.
+              </p>
+            )}
           </div>
           <div className="my-6 border-y border-stone-200 py-6">
             <OrderDetails order={order} />
@@ -203,7 +216,7 @@ function CheckoutCompleteContent() {
             </div>
           </div>
           <PlainLink
-            href={`/track?order=${order.orderNumber}`}
+            href={trackingPath(order.orderNumber, order.trackingKey)}
             tone="default"
             className="mt-2 inline-block"
           >

@@ -49,9 +49,11 @@ export type CustomerOrder = {
   actions?: BuyerActions | null;
   cancellation?: Cancellation | null;
   refundedKobo?: number;
+  /** Opens tracking, delivery code included, until it expires. Null when only the phone was given. */
+  trackingKey?: string | null;
 };
 
-/** What proves an order is yours: the token from checkout, or the phone. A signed-in owner needs neither. */
+/** What proves an order is yours: the token from checkout or the key from a link, or the phone. A signed-in owner needs neither. */
 export type OrderProof = { phone?: string; paymentAccessToken?: string };
 
 export function viewOrder(reference: string, proof: OrderProof) {

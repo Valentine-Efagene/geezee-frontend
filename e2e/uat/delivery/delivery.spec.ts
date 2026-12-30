@@ -41,6 +41,7 @@ uatJourney(
         await payButton(shopper).click();
         await shopper.getByRole("button", { name: "Pay with a good card" }).click();
         await expect(shopper.getByText("Order confirmed")).toBeVisible();
+        await expect(shopper.getByText(/You will need a delivery code/)).toBeVisible();
         await shopper.getByRole("main").getByRole("link", { name: "Track order" }).click();
         await expect(order(shopper).getByText(/Amber Wave/)).toBeVisible();
         await expect(shopper.getByLabel("Phone used at checkout")).toHaveCount(0);
@@ -116,6 +117,23 @@ uatJourney(
         deliveryCode = await order(mail).getByText(/^\d{4}$/).innerText();
         expect(emailed).toBe(deliveryCode);
         await mail.close();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Sees the status but not the code with only the phone, or from a link that was changed or has expired",
+      run: async ({ newVisitor }) => {
+        const other = await newVisitor();
+        for (const key of [`v1.9999999999.${"a".repeat(43)}`, `v1.1700000000.${"a".repeat(43)}`]) {
+          await other.goto("/shop");
+          await other.evaluate(() => sessionStorage.clear());
+          await other.goto(`/track?order=${orderNumber}#key=${key}`);
+          if (key.startsWith("v1.17")) await expect(other.getByText(/This link has expired/)).toBeVisible();
+          await track(other, ADDRESS.phone);
+          await expect(order(other).locator("[aria-current=step]")).toContainText("Out for delivery");
+          await expect(order(other).getByText(/Your delivery code is in the email/)).toBeVisible();
+          await expect(order(other).getByText(deliveryCode, { exact: true })).toHaveCount(0);
+        }
       },
     },
     {
@@ -209,6 +227,7 @@ uatJourney(
         await expect(shopper.getByRole("heading", { name: "Pay ₦90,000" })).toBeVisible();
         await shopper.getByRole("button", { name: "Pay with a good card" }).click();
         await expect(shopper.getByText("Order confirmed")).toBeVisible();
+        await expect(shopper.getByText(/You will need a delivery code/)).toHaveCount(0);
       },
     },
     {
