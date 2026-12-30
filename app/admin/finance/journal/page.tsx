@@ -28,6 +28,7 @@ const KINDS = [
   { value: "order_payment", label: "Payments" },
   { value: "order_refund", label: "Refunds" },
   { value: "paystack_settlement", label: "Paystack payouts" },
+  { value: "ledger_adjustment", label: "Corrections" },
 ] as const;
 
 export default function FinanceJournalPage() {

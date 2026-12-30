@@ -159,6 +159,31 @@ uatJourney(
         await page.goto("/admin/finance");
         await expect(page.getByText("₦23,500", { exact: false }).first()).toBeVisible();
         await expect(page.getByText("₦70,000", { exact: false }).first()).toBeVisible();
+        await expect(page.getByText("−₦20,000", { exact: false })).toBeVisible();
+      },
+    },
+    {
+      actor: "Setup",
+      title: "Paystack pays out, less its fee and the refunds",
+      run: async () => {
+        expect(await (await fetch(`${urls.providers}/payout`)).json()).toEqual({ total: 9_350_000, fees: 140_250, deducted: 2_350_000 });
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Sees refunds come off clearing, syncs the payout, and the bank shows what Paystack paid",
+      run: async ({ page }) => {
+        const account = (code: string) => page.getByRole("row").filter({ hasText: code });
+        await page.goto("/admin/finance/accounts");
+        await expect(account("1100")).toContainText("₦70,000.00");
+        await expect(account("1200")).toContainText("₦0.00");
+        await page.goto("/admin/finance/settlements");
+        await page.getByRole("button", { name: "Sync Paystack settlements" }).click();
+        await expect(page.getByText(/1 posted, 0 already booked, 0 skipped/)).toBeVisible();
+        await expect(page.getByText("Clearing is empty.")).toBeVisible();
+        await page.goto("/admin/finance/accounts");
+        await expect(account("1100")).toContainText("₦0.00");
+        await expect(account("1200")).toContainText("₦68,597.50");
       },
     },
     {

@@ -92,7 +92,7 @@ export default function FinanceSettlementsPage() {
             value={formatKobo(clearing)}
             hint={
               clearing > 0
-                ? "Paid orders still sitting in clearing until payout sync."
+                ? "Paid orders, less Paystack refunds, until the payout is synced."
                 : "Clearing is empty."
             }
           />
@@ -100,7 +100,7 @@ export default function FinanceSettlementsPage() {
             label="Bank and cash · 1200"
             value={formatKobo(bank)}
             negative={bank < 0}
-            hint="Refunds debit bank before the first settlement lands."
+            hint="What Paystack has paid out, less refunds sent by bank transfer."
           />
           <BalanceCard
             label="Awaiting settlement"
@@ -122,8 +122,9 @@ export default function FinanceSettlementsPage() {
           </li>
           <li>They do not touch bank and cash until a settlement is synced.</li>
           <li>
-            Refunds leave 1200 Bank and cash once Paystack confirms them — bank can be
-            negative before the first payout.
+            Paystack takes refunds out of your next payout, so they come off
+            clearing once Paystack confirms them. Only refunds you send by bank
+            transfer leave bank and cash.
           </li>
           <li>Syncing does not issue a Paystack refund.</li>
         </ul>

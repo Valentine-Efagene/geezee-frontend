@@ -19,6 +19,8 @@ export function journalKindLabel(kind: string): string {
       return "Refund";
     case "paystack_settlement":
       return "Paystack payout";
+    case "ledger_adjustment":
+      return "Correction";
     default:
       return kind;
   }
@@ -43,6 +45,9 @@ export function journalActivityTitle(entry: JournalEntry): string {
   if (entry.kind === "paystack_settlement") {
     return "Paystack payout to bank";
   }
+  if (entry.kind === "ledger_adjustment") {
+    return entry.description ?? "Correction";
+  }
   return `${journalKindLabel(entry.kind)} — ${entry.reference}`;
 }
 
@@ -51,8 +56,8 @@ export function journalActivityAmountKobo(entry: JournalEntry): number {
     return entry.lines.reduce((s, l) => s + l.creditKobo, 0);
   }
   if (entry.kind === "order_refund") {
-    const bank = entry.lines.find((l) => l.accountCode === "1200");
-    return bank?.creditKobo ?? 0;
+    // Paystack refunds are credited to clearing (1100), bank transfers to the bank (1200).
+    return entry.lines.reduce((s, l) => s + l.creditKobo, 0);
   }
   return 0;
 }

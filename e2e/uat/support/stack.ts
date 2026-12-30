@@ -100,6 +100,8 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
   const mails: { to: string; subject: string; html: string }[] = [];
   const refunds: Refund[] = [];
   const payouts: object[] = [];
+  /** Payments and refunds that an earlier payout already covered. */
+  const paidOut = new Set<Payment | Refund>();
   const files = new Map<string, { type?: string; body: Buffer }>();
 
   const webhook = (event: string, status: string, payment: Payment) =>
@@ -162,11 +164,18 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
       }
       if (pathname === "/settlement") return json(200, { status: true, data: payouts, meta: { pageCount: 1 } });
       if (pathname === "/payout") {
-        // Paystack pays out everything paid so far, less its fee.
-        const total = [...payments.values()].filter((p) => p.status === "success").reduce((sum, p) => sum + p.amount, 0);
+        // Paystack pays out everything paid since the last payout, less its fee and any refunds.
+        const sales = [...payments.values()].filter((p) => p.status === "success" && !paidOut.has(p));
+        const returned = refunds.filter((r) => r.status !== "failed" && !paidOut.has(r));
+        for (const item of [...sales, ...returned]) paidOut.add(item);
+        const total = sales.reduce((sum, p) => sum + p.amount, 0);
+        const deducted = returned.reduce((sum, r) => sum + r.amount, 0);
         const fees = Math.round(total * 0.015);
-        payouts.push({ id: randomInt(1e9), status: "success", total_processed: total, total_fees: fees, effective_amount: total - fees });
-        return json(200, { total, fees });
+        payouts.unshift({
+          id: randomInt(1e9), status: "success", total_processed: total, total_fees: fees, total_amount: total - fees,
+          effective_amount: total - fees - deducted, deductions: deducted || null,
+        });
+        return json(200, { total, fees, deducted });
       }
       if (pathname === "/refund" && req.method === "POST") {
         const body = JSON.parse(raw.toString());
@@ -200,6 +209,7 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
         refunds.length = 0;
         payments.clear();
         payouts.length = 0;
+        paidOut.clear();
         mails.length = 0;
         return json(200, { ok: true });
       }

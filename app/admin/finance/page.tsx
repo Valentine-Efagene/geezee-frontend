@@ -177,8 +177,8 @@ export default function FinanceOverviewPage() {
               </div>
             </dl>
             <p className="mt-3 text-xs text-stone-500">
-              Awaiting settlement sync moves clearing into bank. Refunds
-              debit bank once Paystack confirms them.
+              Syncing a Paystack payout moves clearing into bank. Paystack
+              refunds come off clearing once Paystack confirms them.
             </p>
           </div>
         </section>
