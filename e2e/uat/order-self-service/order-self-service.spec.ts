@@ -168,7 +168,7 @@ uatJourney(
         await expect(page.getByText("Reason: Ordered the wrong length")).toBeVisible();
         await expect(page.getByRole("heading", { name: "Delivery", exact: true })).toHaveCount(0);
         await page.getByRole("button", { name: "Decline", exact: true }).click();
-        await page.getByLabel("Note to customer (optional)").fill("It is already with the courier");
+        await page.getByRole("dialog").getByLabel("Note to customer (optional)").fill("It is already with the courier");
         await page.getByRole("button", { name: "Decline request" }).click();
         await expect(page.getByText("Cancellation declined")).toBeVisible();
         await expect(page.getByRole("heading", { name: "Delivery", exact: true })).toBeVisible();

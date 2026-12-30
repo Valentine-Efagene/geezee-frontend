@@ -9,6 +9,7 @@ import { formatKobo } from "@/lib/admin-finance";
 import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
 import { formatApiError } from "@/lib/api-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { RefundProgress } from "@/components/admin/finance/refund-progress";
 import {
   CancelOrderButton,
@@ -39,6 +40,16 @@ export default function AdminOrderDetailPage() {
         ),
       );
   }, [id]);
+
+  const changedHere = useLiveRefresh(
+    order ? id : null,
+    () => fetchAdminOrder(id),
+    setOrder,
+  );
+  const change = (changed: AdminOrderDetail) => {
+    changedHere();
+    setOrder(changed);
+  };
 
   if (error) {
     return (
@@ -72,12 +83,12 @@ export default function AdminOrderDetailPage() {
         </p>
         {order.canCancel ? (
           <div className="mt-3">
-            <CancelOrderButton order={order} onCancelled={setOrder} />
+            <CancelOrderButton order={order} onCancelled={change} />
           </div>
         ) : null}
       </div>
 
-      <CancellationPanel order={order} onDecided={setOrder} />
+      <CancellationPanel order={order} onDecided={change} />
 
       <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
         <h2 className="font-medium text-stone-900">Timeline (Lagos)</h2>
@@ -117,15 +128,23 @@ export default function AdminOrderDetailPage() {
         ) : null}
       </section>
 
-      {order.status === "paid" &&
-      (!order.cancellation || order.cancellation.status === "declined") ? (
-        <DeliveryPanel
-          orderId={order.id}
-          pickup={order.pickup}
-          deliveryFeeKobo={order.deliveryFeeKobo}
-          initial={order.tracking}
-          initialChoices={order.deliveryChoices}
-        />
+      {order.status === "paid" ? (
+        // Hidden, not gone, while a cancellation is open: it may hold something half typed.
+        <div
+          hidden={
+            Boolean(order.cancellation) &&
+            order.cancellation?.status !== "declined"
+          }
+        >
+          <DeliveryPanel
+            orderId={order.id}
+            pickup={order.pickup}
+            deliveryFeeKobo={order.deliveryFeeKobo}
+            latest={order.tracking}
+            latestChoices={order.deliveryChoices}
+            onChanging={changedHere}
+          />
+        </div>
       ) : null}
 
       <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">

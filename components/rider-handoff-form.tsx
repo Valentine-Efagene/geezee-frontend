@@ -87,13 +87,14 @@ export function RiderHandoffForm({ token }: { token: string }) {
 
   if (view.state === "loading") {
     return (
-      <AuthScaffold kicker={KICKER} title="Confirm delivery">
+      <AuthScaffold kicker={KICKER}>
         <div
           className="space-y-5"
           role="status"
           aria-busy="true"
           aria-label="Loading delivery"
         >
+          <Skeleton className="h-9 w-56" />
           <SkeletonText width="w-40" />
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-11 w-full" />

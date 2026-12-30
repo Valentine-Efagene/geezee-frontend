@@ -12,7 +12,7 @@ const base = {
 describe("orderSteps", () => {
   it("stops at Placed until the order is paid", () => {
     const steps = orderSteps({ ...base, status: "placed", paidAt: null, tracking: null });
-    assert.deepEqual(steps.filter((s) => s.done).map((s) => s.label), ["Placed"]);
+    assert.deepEqual(steps.filter((s) => s.state === "done").map((s) => s.label), ["Placed"]);
   });
 
   it("gives each step the time it happened, and none to one that was skipped", () => {
@@ -28,16 +28,23 @@ describe("orderSteps", () => {
       },
     });
     assert.deepEqual(
-      steps.map((s) => [s.label, s.done, s.at]),
+      steps.map((s) => [s.label, s.state, s.at]),
       [
-        ["Placed", true, base.createdAt],
-        ["Paid", true, base.paidAt],
-        ["Preparing", true, "2026-12-01T10:00:00Z"],
-        ["Shipped", true, null],
-        ["Out for delivery", true, "2026-12-02T09:00:00Z"],
-        ["Delivered", false, null],
+        ["Placed", "done", base.createdAt],
+        ["Paid", "done", base.paidAt],
+        ["Preparing", "done", "2026-12-01T10:00:00Z"],
+        ["Shipped", "done", null],
+        ["Out for delivery", "current", "2026-12-02T09:00:00Z"],
+        ["Delivered", "pending", null],
       ],
     );
+  });
+
+  it("finishes the last step, and keeps the one before it done", () => {
+    for (const [pickup, status] of [[false, "delivered"], [true, "picked_up"]] as const) {
+      const steps = orderSteps({ ...base, pickup, tracking: { status, courier: null, events: [] } });
+      assert.ok(steps.every((s) => s.state === "done"), status);
+    }
   });
 
   it("uses the pickup steps for pickup", () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { missingFromUpdate } from "./delivery-form.ts";
+import { keepEdits, missingFromUpdate } from "./delivery-form.ts";
 
 const update = {
   status: "delivered" as const,
@@ -33,5 +33,21 @@ describe("missingFromUpdate", () => {
     assert.deepEqual(Object.keys(missingFromUpdate(null, none)), ["riderName", "riderPhone"]);
     assert.deepEqual(missingFromUpdate("out_for_delivery", none), {});
     assert.deepEqual(Object.keys(missingFromUpdate(null, { ...none, status: "shipped" })), ["company"]);
+  });
+});
+
+describe("keepEdits", () => {
+  const before = { ...update, status: "shipped" as const };
+  const after = { ...update, status: "out_for_delivery" as const, riderName: "Sani" };
+
+  it("takes what the server changed and keeps what was typed", () => {
+    assert.deepEqual(keepEdits({ ...before, note: "Half" }, before, after, ["out_for_delivery", "delivered"]), { ...after, note: "Half" });
+    assert.equal(keepEdits({ ...before, riderName: "Bala" }, before, after, ["out_for_delivery"]).riderName, "Bala");
+  });
+
+  it("keeps a chosen status only while it is still possible", () => {
+    const chosen = { ...before, status: "failed" as const };
+    assert.equal(keepEdits(chosen, before, after, ["out_for_delivery", "failed"]).status, "failed");
+    assert.equal(keepEdits(chosen, before, after, ["out_for_delivery"]).status, "out_for_delivery");
   });
 });

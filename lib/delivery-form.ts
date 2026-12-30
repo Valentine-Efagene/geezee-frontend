@@ -1,5 +1,23 @@
 import type { DeliveryStatus, DeliveryUpdate } from "./delivery";
 
+/** Brings a form up to date with the server, keeping what has been typed or chosen but not saved. */
+export function keepEdits(
+  form: DeliveryUpdate,
+  before: DeliveryUpdate,
+  after: DeliveryUpdate,
+  allowed: DeliveryStatus[],
+): DeliveryUpdate {
+  const edits = Object.fromEntries(
+    Object.entries(form).filter(
+      ([name, value]) => value !== before[name as keyof DeliveryUpdate],
+    ),
+  );
+  const merged: DeliveryUpdate = { ...after, ...edits };
+  return allowed.includes(merged.status)
+    ? merged
+    : { ...merged, status: after.status };
+}
+
 /** What the form must ask for before the API will take this status. */
 export function missingFromUpdate(
   before: DeliveryStatus | null,

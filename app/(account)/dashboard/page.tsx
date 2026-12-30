@@ -23,6 +23,7 @@ import { formatNgn } from "@/lib/format";
 import { deliveryLabel, isFulfilled } from "@/lib/delivery";
 import { fetchMyOrders, type CustomerOrder } from "@/lib/orders";
 import { isCancelled } from "@/lib/order-status";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { formatRelativeTime, timeGreeting } from "@/lib/relative-time";
 
 type MeResponse = {
@@ -91,6 +92,12 @@ export default function AccountOverviewPage() {
       )
       .finally(() => setLoading(false));
   }, [authReady, session, router]);
+
+  useLiveRefresh(
+    session && !loading ? session.email : null,
+    fetchMyOrders,
+    setOrders,
+  );
 
   const firstName = displayName(me, session?.name, session?.email);
   const currentOrder = useMemo(

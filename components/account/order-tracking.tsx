@@ -1,5 +1,5 @@
 import { PlainLink } from "@/components/ui/plain-link";
-import { deliveryLabel, type Tracking } from "@/lib/delivery";
+import { deliveryLabel, isFulfilled, type Tracking } from "@/lib/delivery";
 import { formatDay } from "@/lib/delivery-times";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 
@@ -51,6 +51,14 @@ export function OrderTracking({ tracking }: { tracking: Tracking | null }) {
             {[courier.company, courier.trackingNumber].filter(Boolean).join(" · ")}
           </p>
         </div>
+      ) : null}
+      {isFulfilled(tracking) ? (
+        <p className="text-stone-700">
+          Need to send something back?{" "}
+          <PlainLink href="/policies/returns" tone="default">
+            See how returns work
+          </PlainLink>
+        </p>
       ) : null}
       <DeliveryHistory events={events} />
     </div>

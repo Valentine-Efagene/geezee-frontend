@@ -28,7 +28,7 @@ import {
   type SavedDelivery,
   type Tracking,
 } from "@/lib/delivery";
-import { missingFromUpdate } from "@/lib/delivery-form";
+import { keepEdits, missingFromUpdate } from "@/lib/delivery-form";
 import { focusFirstError } from "@/lib/focus-first-error";
 import { formatLagosDateInput } from "@/lib/lagos-time";
 
@@ -53,21 +53,50 @@ export function DeliveryPanel({
   orderId,
   pickup,
   deliveryFeeKobo,
-  initial,
-  initialChoices,
+  latest,
+  latestChoices,
+  onChanging,
 }: {
   orderId: string;
   pickup: boolean;
   deliveryFeeKobo: number;
-  initial: Tracking | null;
-  initialChoices: DeliveryChoices;
+  /** What the server last said. It can change while the form is being filled in. */
+  latest: Tracking | null;
+  latestChoices: DeliveryChoices;
+  /** Called around every save made here. */
+  onChanging: () => void;
 }) {
-  const [delivery, setDelivery] = useState(initial);
-  const [form, setForm] = useState(() => formFor(initial, initialChoices));
-  const [choices, setChoices] = useState(initialChoices);
+  const [delivery, setDelivery] = useState(latest);
+  const [form, setForm] = useState(() => formFor(latest, latestChoices));
+  const [choices, setChoices] = useState(latestChoices);
+  const [seen, setSeen] = useState(latest);
+  const [changedElsewhere, setChangedElsewhere] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [riderHandoffUrl, setRiderHandoffUrl] = useState<string | null>(null);
+
+  if (latest !== seen) {
+    setSeen(latest);
+    if (JSON.stringify(latest) !== JSON.stringify(delivery)) {
+      const before = formFor(delivery, choices);
+      const after = formFor(latest, latestChoices);
+      const merged = keepEdits(form, before, after, [
+        after.status,
+        ...latestChoices.next,
+      ]);
+      setChangedElsewhere(
+        latest?.status !== delivery?.status &&
+          JSON.stringify(merged) !== JSON.stringify(after),
+      );
+      setForm(merged);
+      setDelivery(latest);
+      setChoices(latestChoices);
+      // A link made elsewhere, or no longer in use, is not the one shown here.
+      if (latest?.riderLink?.issuedAt !== delivery?.riderLink?.issuedAt)
+        setRiderHandoffUrl(null);
+    }
+  }
+
   const now = delivery?.status ?? null;
   // The status it already has stays in the list, for changing the rider or adding a note.
   const statuses = now ? [now, ...choices.next] : choices.next;
@@ -92,10 +121,12 @@ export function DeliveryPanel({
   }
 
   async function show(saved: SavedDelivery) {
+    onChanging();
     setDelivery(saved.delivery);
     setChoices(saved.choices);
     setForm(formFor(saved.delivery, saved.choices));
     setErrors({});
+    setChangedElsewhere(false);
     setRiderHandoffUrl((url) =>
       saved.delivery.status === "out_for_delivery"
         ? (saved.riderHandoffUrl ?? url)
@@ -148,6 +179,11 @@ export function DeliveryPanel({
       <h2 className="font-medium text-stone-900">
         {pickup ? "Pickup" : "Delivery"}
       </h2>
+      {changedElsewhere ? (
+        <p role="status" className="mt-3 border-l-2 border-amber-400 pl-3 text-stone-800">
+          The status is now {deliveryLabel(now)}. What you typed is still here.
+        </p>
+      ) : null}
       <form className="mt-3 grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
         <div className="sm:col-span-2">
           <label htmlFor="delivery-status" className="font-medium">
@@ -272,6 +308,7 @@ export function DeliveryPanel({
           url={riderHandoffUrl}
           phone={form.riderPhone}
           onChanged={(changed) => {
+            onChanging();
             setDelivery(changed.delivery);
             setRiderHandoffUrl(changed.riderHandoffUrl);
           }}

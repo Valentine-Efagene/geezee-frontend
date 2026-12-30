@@ -17,6 +17,7 @@ import { ApiHttpError } from "@/lib/api";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 import { isCancelled } from "@/lib/order-status";
 import { viewOrder, type CustomerOrder } from "@/lib/orders";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 
 export default function AccountOrderPage() {
   const { id } = useParams<{ id: string }>();
@@ -47,6 +48,12 @@ export default function AccountOrderPage() {
       stale = true;
     };
   }, [authReady, session, router, id, attempt]);
+
+  const changedHere = useLiveRefresh(
+    order && session ? id : null,
+    () => viewOrder(id, {}),
+    setOrder,
+  );
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -99,7 +106,13 @@ export default function AccountOrderPage() {
             )}
             <OrderDetails order={order} />
             <div className="border-t border-stone-100 pt-6 empty:hidden">
-              <OrderActions order={order} onChange={setOrder} />
+              <OrderActions
+                order={order}
+                onChange={(changed) => {
+                  changedHere();
+                  setOrder(changed);
+                }}
+              />
             </div>
             <OrderReviews order={order} />
           </div>

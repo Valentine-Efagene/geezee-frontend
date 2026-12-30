@@ -22,7 +22,9 @@ import {
 import { trackOrder, type TrackedOrder } from "@/lib/delivery";
 import { formatEstimate } from "@/lib/delivery-times";
 import { isCancelled } from "@/lib/order-status";
+import type { OrderProof } from "@/lib/orders";
 import { plainLinkClassName } from "@/lib/plain-link";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 
 const noSubscription = () => () => {};
 
@@ -45,6 +47,8 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
     () => false,
   );
   const [order, setOrder] = useState<TrackedOrder | null>(null);
+  /** What opened the order on screen, to ask for it again. */
+  const [opened, setOpened] = useState<{ number: string; proof: OrderProof } | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   /** True once the form is needed: we could not open the order by ourselves, or they want another. */
@@ -58,12 +62,15 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
   useEffect(() => {
     if (!authReady || !canOpen) return;
     let stale = false;
-    trackOrder(orderNumber, {
+    const proof = {
       paymentAccessToken: token || undefined,
       phone: knownPhone || undefined,
-    })
+    };
+    trackOrder(orderNumber, proof)
       .then((found) => {
-        if (!stale) setOrder(found);
+        if (stale) return;
+        setOrder(found);
+        setOpened({ number: orderNumber, proof });
       })
       .catch(() => {
         if (!stale) setAsking(true);
@@ -73,17 +80,24 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
     };
   }, [authReady, canOpen, orderNumber, token, knownPhone]);
 
+  const changedHere = useLiveRefresh(
+    order && opened ? opened.number : null,
+    () => trackOrder(opened!.number, opened!.proof),
+    setOrder,
+  );
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     setPending(true);
     setError("");
     try {
-      setOrder(
-        await trackOrder(String(data.get("order")).trim(), {
-          phone: String(data.get("phone")).trim(),
-        }),
-      );
+      const number = String(data.get("order")).trim();
+      const proof = { phone: String(data.get("phone")).trim() };
+      const found = await trackOrder(number, proof);
+      changedHere();
+      setOrder(found);
+      setOpened({ number, proof });
     } catch (err) {
       setOrder(null);
       setError(
@@ -207,14 +221,15 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
             <OrderActions
               order={order}
               token={token}
-              onChange={(changed) =>
+              onChange={(changed) => {
+                changedHere();
                 setOrder({
                   ...order,
                   status: changed.status,
                   actions: changed.actions,
                   cancellation: changed.cancellation,
-                })
-              }
+                });
+              }}
             />
           </div>
           <OrderReviews order={order} token={token} />

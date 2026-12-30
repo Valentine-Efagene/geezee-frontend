@@ -15,7 +15,12 @@ const PICKUP: Step[] = [
   { label: "Picked up", statuses: ["picked_up"] },
 ];
 
-export type OrderStep = { label: string; done: boolean; at: string | null };
+export type OrderStep = {
+  label: string;
+  /** "current" is where the order is now, until it reaches the last step. */
+  state: "done" | "current" | "pending";
+  at: string | null;
+};
 
 /** `at` is null for a step not reached, or one the shop skipped. */
 export function orderSteps(order: {
@@ -31,18 +36,23 @@ export function orderSteps(order: {
     ? steps.findIndex((s) => s.statuses.includes(order.tracking!.status))
     : -1;
   return [
-    { label: "Placed", done: true, at: order.createdAt },
-    { label: "Paid", done: paid, at: paid ? order.paidAt : null },
-    ...steps.map((step, i) => {
-      const done = paid && i <= reached;
+    { label: "Placed", state: "done", at: order.createdAt },
+    {
+      label: "Paid",
+      state: paid ? "done" : "pending",
+      at: paid ? order.paidAt : null,
+    },
+    ...steps.map((step, i): OrderStep => {
+      const started = paid && i <= reached;
+      const current = started && i === reached && i < steps.length - 1;
       // Newest first, so this is the latest time it got here.
       const event = order.tracking?.events.find((e) =>
         step.statuses.includes(e.status),
       );
       return {
         label: step.label,
-        done,
-        at: done ? (event?.createdAt ?? null) : null,
+        state: current ? "current" : started ? "done" : "pending",
+        at: started ? (event?.createdAt ?? null) : null,
       };
     }),
   ];

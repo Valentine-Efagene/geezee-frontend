@@ -10,6 +10,7 @@ import {
   type DeliveryRow,
 } from "@/lib/delivery";
 import { formatLagosDateTime } from "@/lib/lagos-time";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 
 const TABS = [
   { done: false, label: "To do" },
@@ -39,6 +40,12 @@ export default function AdminDeliveriesPage() {
       cancelled = true;
     };
   }, [done]);
+
+  useLiveRefresh(
+    String(done),
+    () => fetchDeliveries(done),
+    (rows) => setLoaded({ done, rows }),
+  );
 
   const current = loaded?.done === done ? loaded : null;
 

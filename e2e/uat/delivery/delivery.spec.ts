@@ -7,6 +7,8 @@ import {
 
 let shopper: Page;
 let rider: Page;
+/** Left open on the tracking page while things change. */
+let waiting: Page;
 let riderLink = "";
 let deliveryCode = "";
 let orderNumber = "";
@@ -16,6 +18,8 @@ const track = async (page: Page, phone: string) => {
   await page.getByLabel("Phone used at checkout").fill(phone);
   await page.getByRole("button", { name: "Track order" }).click();
 };
+/** What the browser says when someone comes back to the page. It then asks for news at once. */
+const comeBack = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("focus")));
 const order = (page: Page) => page.getByRole("region", { name: /^Order / });
 
 uatJourney(
@@ -107,6 +111,13 @@ uatJourney(
       actor: "Shopper",
       title: "Gets the rider's number and the delivery code by email, and the same on the tracking page it links to",
       run: async () => {
+        // The page they left open follows along by itself.
+        await comeBack(shopper);
+        const here = order(shopper).locator("[aria-current=step]");
+        await expect(here).toContainText("Out for delivery");
+        await expect(here).toContainText("In progress");
+        await expect(here.locator("time")).toBeVisible();
+        await expect(order(shopper).getByRole("listitem").filter({ hasText: "Paid" }).first()).not.toContainText("In progress");
         const mail = await openInbox(shopper.context(), ADDRESS.email, /out for delivery/);
         await expect(mail.getByText(/Musa Bello, \+2348029998888/)).toBeVisible();
         const emailed = (await mail.getByText(/^Delivery code: \d{4}/).innerText()).match(/\d{4}/)![0];
@@ -166,6 +177,17 @@ uatJourney(
       title: "Opens the link on a phone and sees the order and area, but not who or where exactly",
       run: async ({ newVisitor }) => {
         rider = await newVisitor();
+        let answer = () => {};
+        const held = new Promise<void>((resolve) => (answer = resolve));
+        await rider.route("**/rider/handoff/*", async (route) => {
+          await held;
+          await route.continue();
+        });
+        await rider.goto(riderLink);
+        await expect(rider.getByRole("status", { name: "Loading delivery" })).toBeVisible();
+        await expect(rider.getByText("Confirm delivery")).toHaveCount(0);
+        answer();
+        await expect(rider.getByRole("heading", { name: "Confirm delivery" })).toBeVisible();
         await expectUsable({ page: rider, errors: watchErrors(rider) }, riderLink);
         await expect(rider.getByText("Lagos, Lekki")).toBeVisible();
         await expect(rider.getByText(ADDRESS.name)).toHaveCount(0);
@@ -174,10 +196,12 @@ uatJourney(
     },
     {
       actor: "Owner",
-      title: "Sees that the rider opened the link",
+      title: "Sees that the rider opened the link, without losing a note being typed",
       run: async ({ page }) => {
-        await page.reload();
+        await page.getByLabel("Note to customer (optional)").fill("Half typed");
+        await comeBack(page);
         await expect(page.getByText(/^Opened on /)).toBeVisible();
+        await expect(page.getByLabel("Note to customer (optional)")).toHaveValue("Half typed");
       },
     },
     {
@@ -206,8 +230,12 @@ uatJourney(
     },
     {
       actor: "Owner",
-      title: "Finds it on the Done list without having to mark it delivered",
+      title: "Sees it turn to delivered with the note still there, and finds it on the Done list",
       run: async ({ page }) => {
+        await comeBack(page);
+        await expect(page.getByText("The status is now Delivered. What you typed is still here.")).toBeVisible();
+        await expect(page.getByLabel("Status", { exact: true })).toContainText("Delivered");
+        await expect(page.getByLabel("Note to customer (optional)")).toHaveValue("Half typed");
         await page.getByRole("link", { name: "Deliveries", exact: true }).click();
         await expect(page.getByText("Nothing to do.")).toBeVisible();
         await page.getByRole("button", { name: "Done", exact: true }).click();
@@ -220,6 +248,8 @@ uatJourney(
       run: async () => {
         await track(shopper, ADDRESS.phone);
         await expect(order(shopper).locator("[aria-current=step]")).toContainText("Delivered");
+        await expect(order(shopper).getByText("In progress")).toHaveCount(0);
+        await expect(order(shopper).getByRole("link", { name: "See how returns work" })).toHaveAttribute("href", "/policies/returns");
         await expect(order(shopper).getByText("+2348029998888")).toHaveCount(0);
         await expect(order(shopper).getByText("Delivery code", { exact: true })).toHaveCount(0);
       },
@@ -343,12 +373,17 @@ uatJourney(
     {
       actor: "Shopper",
       title: "Is told by email and on the tracking page where to collect it",
-      run: async () => {
+      run: async ({ newVisitor }) => {
+        waiting = await newVisitor();
+        await waiting.clock.install();
         const mail = await openInbox(shopper.context(), COLLECTOR.email, /ready for pickup/);
         await expect(mail.getByText("Pick up from: 5 Allen Avenue, Ikeja")).toBeVisible();
         await mail.getByRole("link", { name: "Track your order" }).click();
         await expect(order(mail).locator("[aria-current=step]")).toContainText("Ready for pickup");
         await expect(order(mail).getByText("5 Allen Avenue, Ikeja")).toBeVisible();
+        await waiting.goto(mail.url());
+        await track(waiting, COLLECTOR.phone);
+        await expect(order(waiting).locator("[aria-current=step]")).toContainText("In progress");
         await mail.close();
       },
     },
@@ -362,6 +397,15 @@ uatJourney(
         await expect(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
         await page.getByRole("link", { name: "Deliveries", exact: true }).click();
         await expect(page.getByText("Nothing to do.")).toBeVisible();
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Sees the page they left open change to picked up within half a minute",
+      run: async () => {
+        await waiting.clock.runFor(31_000);
+        await expect(order(waiting).locator("[aria-current=step]")).toContainText("Picked up");
+        await expect(order(waiting).getByRole("link", { name: "See how returns work" })).toBeVisible();
       },
     },
   ],
