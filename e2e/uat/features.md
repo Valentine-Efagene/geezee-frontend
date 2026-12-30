@@ -14,6 +14,7 @@ e-commerce practice. "Covered by" names the UAT journey that proves it.
 | Declined, abandoned, late and changed-price payments | [payment-retry](payment-retry/report.md), [product-admin](product-admin/report.md) |
 | Track an order without an account; pickup or delivery | [delivery](delivery/report.md) |
 | Accounts, order history, password change and reset | [account](account/report.md), [sign-up-help](sign-up-help/report.md) |
+| Two-step sign-in, Google sign-in, new-browser emails, change email, export and delete account | [account-security](account-security/report.md) |
 | Resume payment, cancel, and download a receipt | [order-self-service](order-self-service/report.md) |
 | Coming-soon products with a waitlist | [waitlist](waitlist/report.md) |
 | Email when a sold-out option is back | [stock-alerts](stock-alerts/report.md) |

@@ -10,7 +10,7 @@ _Written by [`stock-alerts.spec.ts`](./stock-alerts.spec.ts) on every run. Do no
 | ----- | ----- |
 | **Result** | ✅ **PASS** (5 of 5 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 2.9 s |
+| **Duration** | 19.9 s |
 | **Command** | `npm run uat -- stock-alerts` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -39,8 +39,8 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put a wig in the shop with one length sold out | ✅ | 0.1 s |
-| 2 | Shopper | Chooses the sold-out length and leaves an email | ✅ | 0.9 s |
-| 3 | Shopper | Can still buy the length that is in stock | ✅ | 0.0 s |
-| 4 | Owner | Sees who is waiting and restocks it | ✅ | 1.2 s |
-| 5 | Shopper | Gets one email, whose link opens that length ready to buy | ✅ | 0.3 s |
+| 1 | Setup | Put a wig in the shop with one length sold out | ✅ | 0.4 s |
+| 2 | Shopper | Chooses the sold-out length and leaves an email | ✅ | 1.6 s |
+| 3 | Shopper | Can still buy the length that is in stock | ✅ | 0.2 s |
+| 4 | Owner | Sees who is waiting and restocks it | ✅ | 12.0 s |
+| 5 | Shopper | Gets one email, whose link opens that length ready to buy | ✅ | 1.0 s |

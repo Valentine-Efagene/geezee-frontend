@@ -1,4 +1,5 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
+import { createHmac } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { actionsLog, sql, stack, urls } from "./stack";
@@ -7,8 +8,20 @@ export { sql, urls };
 export const OWNER = "owner@geezee.test";
 export const PASSWORD = "correct-horse-battery";
 
-const ownerSession = join(dirname(actionsLog), `owner-session-${stack.slot}.json`);
+/** The owner's browser, signed in. */
+export const ownerSessionFile = (slot: number) => join(dirname(actionsLog), `owner-session-${slot}.json`);
+const ownerSession = ownerSessionFile(stack.slot);
 const ownerToken = () => process.env[`UAT_OWNER_TOKEN_${stack.slot}`];
+
+/** The six digits an authenticator app shows for this key. `later` looks ahead, since each code works once. */
+export function appCode(key: string, later = 0) {
+  const bits = [...key].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const secret = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + later));
+  const hash = createHmac("sha1", secret).update(step).digest();
+  return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
 
 // --- Setup: these may use the API or the database ---------------------------------------------------------------
 
@@ -97,6 +110,19 @@ export async function prepareContext(context: BrowserContext) {
     return { status: response.status, contentType: "image/png", body: Buffer.from(await response.arrayBuffer()) };
   };
   await context.route(`${urls.media}/**`, async (route) => route.fulfill(await fromStorage(route.request().url())));
+  // A stand-in for Google's button. It picks the account the test names in localStorage.
+  await context.route("https://accounts.google.com/**", (route) => route.fulfill({
+    contentType: "text/javascript",
+    body: `window.google = { accounts: { id: {
+      initialize(options) { this.callback = options.callback; },
+      renderButton(parent) {
+        const button = Object.assign(document.createElement("button"), { type: "button", textContent: "Continue with Google" });
+        button.style.minHeight = "40px";
+        button.onclick = () => this.callback({ credential: localStorage.getItem("uat_google_token") });
+        parent.replaceChildren(button);
+      },
+    } } };`,
+  }));
   await context.route("**/_next/image?**", async (route) => {
     const source = new URL(route.request().url()).searchParams.get("url") ?? "";
     if (source.startsWith(urls.media)) return route.fulfill(await fromStorage(source));
@@ -155,6 +181,8 @@ export async function signInAsOwner(page: Page) {
     await page.goto("/admin");
   } else {
     await signIn(page, OWNER);
+    await page.getByLabel("Code from your app").fill(appCode(process.env[`UAT_OWNER_KEY_${stack.slot}`]!, 1));
+    await page.getByRole("button", { name: "Sign in" }).click();
   }
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Recent orders" })).toBeVisible();

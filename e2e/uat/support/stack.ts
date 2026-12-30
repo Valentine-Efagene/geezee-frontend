@@ -1,7 +1,7 @@
 // The UAT stack: throwaway Postgres, the real API, a production web build, and stand-ins for Paystack, email and photo storage.
 // Playwright starts it for each run. `npm run uat:stack` keeps one open, and `UAT_REUSE_STACK=1 npm run uat` then uses it.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { createHmac, randomInt } from "node:crypto";
+import { createHmac, createSign, generateKeyPairSync, randomInt } from "node:crypto";
 import { createServer, request, type Server } from "node:http";
 import { dirname, join } from "node:path";
 import { appendFileSync, cpSync, createWriteStream, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -80,6 +80,19 @@ type Payment = {
 };
 
 /** Paystack, Amazon SES and S3, as far as the API and the browser can tell. */
+const google = generateKeyPairSync("rsa", { modulusLength: 2048 });
+export const GOOGLE_CLIENT = "uat.apps.googleusercontent.com";
+
+/** What Google's button hands the browser once someone picks their account. */
+function googleToken(email: string) {
+  const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const body = `${part({ alg: "RS256", kid: "uat" })}.${part({
+    iss: "https://accounts.google.com", aud: GOOGLE_CLIENT, sub: `google-${email}`, email, email_verified: true, name: "Tola Ade",
+    exp: Math.floor(Date.now() / 1000) + 600,
+  })}`;
+  return `${body}.${createSign("RSA-SHA256").update(body).sign(google.privateKey, "base64url")}`;
+}
+
 function startProviders({ ports, urls }: Stack): Promise<Server> {
   const payments = new Map<string, Payment>();
   const mails: { to: string; subject: string; html: string }[] = [];
@@ -236,6 +249,10 @@ function startProviders({ ports, urls }: Stack): Promise<Server> {
         if (req.method !== "GET") return res.writeHead(200, cors).end();
         return file ? res.writeHead(200, { ...cors, "Content-Type": file.type ?? "image/png" }).end(file.body) : res.writeHead(404, cors).end();
       }
+      if (pathname === "/google-keys") {
+        return json(200, { keys: [{ ...google.publicKey.export({ format: "jwk" }), kid: "uat", alg: "RS256", use: "sig" }] });
+      }
+      if (pathname.startsWith("/google-token/")) return html(200, googleToken(decodeURIComponent(pathname.split("/").pop()!)));
       if (pathname === "/health") return json(200, { ok: true });
       return json(404, { message: "Not found" });
     } catch (error) {
@@ -339,6 +356,8 @@ function startApi({ slot, ports, urls }: Stack) {
     AUTH_SCRYPT_LOG_N: "14",
     AUTH_REQUIRE_EMAIL_VERIFICATION: "true",
     ADMIN_EMAILS: "owner@geezee.test",
+    GOOGLE_CLIENT_ID: GOOGLE_CLIENT,
+    GOOGLE_KEYS_URL: `${urls.providers}/google-keys`,
     CORS_ORIGINS: urls.web,
     PAYSTACK_SECRET_KEY: paystackApiSecret,
     PAYSTACK_WEBHOOK_SIGNING_SECRET: paystackWebhookSecret,
@@ -362,6 +381,7 @@ const webEnv = ({ distDir, urls }: Stack) => ({
   NEXT_DIST_DIR: distDir,
   NEXT_PUBLIC_API_URL: urls.api,
   NEXT_PUBLIC_SITE_URL: urls.web,
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: GOOGLE_CLIENT,
   UAT_SOURCE_MAPS: "1",
 });
 

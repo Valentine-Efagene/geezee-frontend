@@ -47,6 +47,7 @@ uatJourney(
       },
     },
     ownerScreen("Account", "/dashboard"),
+    ownerScreen("Security", "/settings/security"),
     ownerScreen("Change password", "/settings/password"),
     ownerScreen("Overview", "/admin"),
     ownerScreen("Deliveries", "/admin/deliveries"),

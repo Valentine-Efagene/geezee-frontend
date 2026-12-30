@@ -300,10 +300,10 @@ export default function AccountOverviewPage() {
             </dd>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-            <dt className="text-stone-500">Password</dt>
+            <dt className="text-stone-500">Security</dt>
             <dd>
-              <PlainLink href="/settings/password" tone="emphasis" size="md">
-                Change
+              <PlainLink href="/settings/security" tone="emphasis" size="md">
+                Manage
               </PlainLink>
             </dd>
           </div>

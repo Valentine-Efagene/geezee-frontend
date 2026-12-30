@@ -9,6 +9,7 @@ Each folder is one journey: the test, and the `report.md` it rewrites on every r
 | [Payment retry](payment-retry/payment-retry.spec.ts) | [report](payment-retry/report.md) |
 | [Resuming, cancelling and receipts](order-self-service/order-self-service.spec.ts) | [report](order-self-service/report.md) |
 | [Customer account](account/account.spec.ts) | [report](account/report.md) |
+| [Account security](account-security/account-security.spec.ts) | [report](account-security/report.md) |
 | [Managing products](product-admin/product-admin.spec.ts) | [report](product-admin/report.md) |
 | [Orders and refunds](orders-refunds/orders-refunds.spec.ts) | [report](orders-refunds/report.md) |
 | [Delivery, pickup and tracking](delivery/delivery.spec.ts) | [report](delivery/report.md) |

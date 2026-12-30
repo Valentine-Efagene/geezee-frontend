@@ -239,11 +239,11 @@ function AdminNav({
         </div>
         <div className="mt-3 flex flex-col gap-2 text-sm">
           <Link
-            href="/settings/password"
+            href="/settings/security"
             className="inline-flex min-h-11 items-center text-stone-600 hover:text-stone-900"
             onClick={() => onNavigate?.()}
           >
-            Change password
+            Security
           </Link>
           <button
             type="button"

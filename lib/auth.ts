@@ -4,6 +4,7 @@ const TOKEN_KEY = "geezee_auth";
 const REFRESH_SKEW_MS = 60_000;
 
 import { fetchWithResumeRetry } from "@/lib/api-resilience";
+import { deviceId } from "@/lib/device-id";
 import { publicApiUrl } from "@/lib/env";
 
 const apiBase = publicApiUrl();
@@ -18,7 +19,7 @@ export interface AuthSession {
   role: "admin" | "user";
 }
 
-type TokenResponse = {
+export type TokenResponse = {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
@@ -90,7 +91,11 @@ export function clearSession() {
 }
 
 export function forceLogout(
-  reason: "session_expired" | "signed_out" | "password_changed" = "session_expired",
+  reason:
+    | "session_expired"
+    | "signed_out_everywhere"
+    | "password_changed"
+    | "account_deleted" = "session_expired",
 ) {
   clearSession();
   if (!isBrowser()) return;
@@ -132,6 +137,27 @@ export class UserNotConfirmedError extends Error {
   }
 }
 
+export class AuthApiError extends Error {
+  readonly code?: string;
+
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = "AuthApiError";
+    this.code = code;
+  }
+}
+
+/** The password was right, and the account also needs a code. */
+export class SecondStepNeededError extends Error {
+  readonly challenge: string;
+
+  constructor(challenge: string) {
+    super("Enter the code from your authenticator app");
+    this.name = "SecondStepNeededError";
+    this.challenge = challenge;
+  }
+}
+
 async function parseApiError(res: Response): Promise<Error> {
   try {
     const data = (await res.json()) as {
@@ -144,7 +170,7 @@ async function parseApiError(res: Response): Promise<Error> {
     if (data.code === "EMAIL_NOT_VERIFIED") {
       return new UserNotConfirmedError("", message);
     }
-    return new Error(message);
+    return new AuthApiError(message, data.code);
   } catch {
     return new Error(res.statusText || "Request failed");
   }
@@ -163,9 +189,19 @@ function sessionFromTokens(tokens: TokenResponse): AuthSession {
   };
 }
 
+/** Starts using a new session the API gave this browser. */
+export function acceptTokens(
+  tokens: TokenResponse | { challenge: string },
+): AuthSession {
+  if ("challenge" in tokens) throw new SecondStepNeededError(tokens.challenge);
+  const session = sessionFromTokens(tokens);
+  saveSession(session);
+  return session;
+}
+
 async function authPost<T>(
   path: string,
-  body: Record<string, string>,
+  body: Record<string, string | undefined>,
   options?: { safeToRepeat?: boolean },
 ): Promise<T> {
   const res = await fetchWithResumeRetry(
@@ -265,7 +301,7 @@ export async function signUp(input: {
   const res = await fetchWithResumeRetry(`${apiBase}/auth/sign-up`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, deviceId: deviceId() }),
   });
   if (!res.ok) throw await parseApiError(res);
 
@@ -285,10 +321,29 @@ export async function confirmSignUp(email: string, code: string) {
   const tokens = await authPost<TokenResponse>("/auth/confirm-email", {
     email,
     code,
+    deviceId: deviceId(),
   });
-  const session = sessionFromTokens(tokens);
-  saveSession(session);
-  return session;
+  return acceptTokens(tokens);
+}
+
+/** The second half of signing in. */
+export async function finishSignIn(challenge: string, code: string) {
+  return acceptTokens(
+    await authPost<TokenResponse>("/auth/token/second-factor", {
+      challenge,
+      code,
+      deviceId: deviceId(),
+    }),
+  );
+}
+
+export async function signInWithGoogle(credential: string) {
+  return acceptTokens(
+    await authPost<TokenResponse>("/auth/google", {
+      credential,
+      deviceId: deviceId(),
+    }),
+  );
 }
 
 export async function resendConfirmationCode(email: string) {
@@ -299,12 +354,10 @@ export async function signIn(email: string, password: string) {
   try {
     const tokens = await authPost<TokenResponse>(
       "/auth/token",
-      { email, password },
+      { email, password, deviceId: deviceId() },
       { safeToRepeat: true },
     );
-    const session = sessionFromTokens(tokens);
-    saveSession(session);
-    return session;
+    return acceptTokens(tokens);
   } catch (err) {
     if (err instanceof UserNotConfirmedError) {
       throw new UserNotConfirmedError(email, err.message);
@@ -367,11 +420,8 @@ export async function changePassword(
   });
   if (!res.ok) throw await parseApiError(res);
 
-  // Changing the password ends every session, this one included.
-  try {
-    await signIn(session.email, proposedPassword);
-  } catch {
-    // The change itself worked, so ask for the new password instead of reporting a failure.
-    forceLogout("password_changed");
-  }
+  // Changing the password ends every session, and this browser gets a new one.
+  const { tokens } = (await res.json()) as { tokens?: TokenResponse };
+  if (tokens) acceptTokens(tokens);
+  else forceLogout("password_changed");
 }

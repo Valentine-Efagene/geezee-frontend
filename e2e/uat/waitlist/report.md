@@ -10,7 +10,7 @@ _Written by [`waitlist.spec.ts`](./waitlist.spec.ts) on every run. Do not edit b
 | ----- | ----- |
 | **Result** | ✅ **PASS** (8 of 8 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 8.2 s |
+| **Duration** | 50.9 s |
 | **Command** | `npm run uat -- waitlist` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -42,11 +42,11 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | List a coming-soon wig | ✅ | 0.1 s |
-| 2 | Shopper | Joins the waitlist from the product page | ✅ | 0.5 s |
-| 3 | Shopper | Joins again and is told they are already on it | ✅ | 0.9 s |
-| 4 | Owner | Sees the sign-up but cannot notify before there is something to buy | ✅ | 1.6 s |
-| 5 | Owner | Exports the list as a spreadsheet | ✅ | 0.1 s |
-| 6 | Owner | Adds a price and stock, and publishes | ✅ | 2.4 s |
-| 7 | Owner | Notifies the waitlist once | ✅ | 1.5 s |
-| 8 | Shopper | Follows the link in the email and can buy it | ✅ | 0.8 s |
+| 1 | Setup | List a coming-soon wig | ✅ | 0.3 s |
+| 2 | Shopper | Joins the waitlist from the product page | ✅ | 2.2 s |
+| 3 | Shopper | Joins again and is told they are already on it | ✅ | 5.4 s |
+| 4 | Owner | Sees the sign-up but cannot notify before there is something to buy | ✅ | 7.8 s |
+| 5 | Owner | Exports the list as a spreadsheet | ✅ | 0.8 s |
+| 6 | Owner | Adds a price and stock, and publishes | ✅ | 9.6 s |
+| 7 | Owner | Notifies the waitlist once | ✅ | 12.1 s |
+| 8 | Shopper | Follows the link in the email and can buy it | ✅ | 8.9 s |

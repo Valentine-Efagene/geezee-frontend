@@ -70,6 +70,8 @@ export async function publicApiFetch<T>(
   return JSON.parse(text) as T;
 }
 
+const SECURITY_PAGE = "/settings/security";
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
@@ -86,6 +88,11 @@ export async function apiFetch<T>(
   const res = await fetchWithResumeRetry(`${apiBase}${path}`, { ...init, headers });
   if (!res.ok) {
     const text = await res.text();
+    if (parseApiErrorCode(text) === "SECOND_FACTOR_REQUIRED") {
+      window.location.replace(SECURITY_PAGE);
+      // Leaves the page on its skeleton while the browser moves on.
+      return new Promise<T>(() => {});
+    }
     throw new ApiHttpError(
       res.status,
       parseApiErrorMessage(text, res.status),

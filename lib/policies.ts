@@ -165,7 +165,7 @@ export const POLICIES: PolicyDoc[] = [
       {
         title: "Your choices",
         paragraphs: [
-          "You can ask us what data we hold about you, correct inaccurate details, or request deletion where we are not required to keep records (for example open orders or tax records). Contact us using the details on this site.",
+          "If you have an account, you can download your data or delete your account from the Security page. You can also ask us what data we hold about you, correct inaccurate details, or request deletion. We keep records we are required to keep (for example open orders or tax records). Contact us using the details on this site.",
         ],
       },
     ],

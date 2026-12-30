@@ -51,8 +51,8 @@ const accountLinks = [
     match: (p: string) => p.startsWith("/addresses"),
   },
   {
-    href: "/settings/password",
-    label: "Settings",
+    href: "/settings/security",
+    label: "Security",
     icon: Settings,
     match: (p: string) => p.startsWith("/settings"),
   },

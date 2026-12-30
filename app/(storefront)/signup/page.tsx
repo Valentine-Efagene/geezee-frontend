@@ -11,6 +11,7 @@ import {
   authPrimaryButtonClass,
   authSecondaryButtonClass,
 } from "@/components/auth/auth-styles";
+import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PhoneField } from "@/components/phone-field";
 import { Input } from "@/components/ui/input";
@@ -19,7 +20,9 @@ import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   confirmSignUp,
   resendConfirmationCode,
+  SecondStepNeededError,
   signIn,
+  signInWithGoogle,
   signUp,
 } from "@/lib/auth";
 import { focusFirstError } from "@/lib/focus-first-error";
@@ -106,6 +109,19 @@ function SignupForm() {
     }
   }
 
+  async function onGoogle(credential: string) {
+    setPending(true);
+    try {
+      router.push(postSignInPath(await signInWithGoogle(credential)));
+    } catch (err) {
+      // They already have an account, and it asks for a code: that happens on the sign-in page.
+      if (err instanceof SecondStepNeededError) router.push("/login");
+      else toast.error(err instanceof Error ? err.message : "Sign up failed");
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function onConfirm(e: React.FormEvent) {
     e.preventDefault();
     const next: Record<string, string> = {};
@@ -156,6 +172,7 @@ function SignupForm() {
     >
       {step === "register" ? (
         <form onSubmit={onRegister} className="space-y-6 sm:space-y-5" noValidate>
+          <GoogleButton onCredential={(credential) => void onGoogle(credential)} />
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
             <AuthField id="givenName" label="First name" error={fieldErrors.givenName}>
               <Input
