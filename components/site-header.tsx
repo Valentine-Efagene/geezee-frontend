@@ -13,6 +13,7 @@ import { StorefrontPrimaryNav } from "@/components/storefront-primary-nav";
 import { ShoppingRegionControl } from "@/components/shopping-region-control";
 import { useSearch } from "@/components/search/search-provider";
 import { useStorefrontChrome } from "@/components/storefront-chrome-context";
+import { bagAriaLabel } from "@/lib/bag-label";
 import { cn } from "@/lib/cn";
 
 function navIconClass(active: boolean, overlay: boolean) {
@@ -46,7 +47,10 @@ export function SiteHeader() {
       pathname.startsWith("/forgot-password")
     : session.role === "admin"
       ? pathname === "/admin" || pathname.startsWith("/admin/")
-      : pathname === "/dashboard" || pathname.startsWith("/settings");
+      : pathname === "/dashboard" ||
+        pathname.startsWith("/settings") ||
+        pathname === "/profile" ||
+        pathname.startsWith("/addresses");
 
   const { open: searchOpen, openSearch } = useSearch();
 
@@ -97,9 +101,7 @@ export function SiteHeader() {
               )}
               aria-haspopup="dialog"
               aria-expanded={bagOpen}
-              aria-label={
-                count > 0 ? `Open bag, ${count} items` : "Open bag"
-              }
+              aria-label={bagAriaLabel(count)}
               onClick={openBag}
             >
               <BagIcon />

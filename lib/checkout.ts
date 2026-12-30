@@ -5,6 +5,11 @@ export type CheckoutDelivery = {
   state: string;
   city: string;
   address: string;
+  landmark?: string;
+  recipientFirstName?: string;
+  recipientLastName?: string;
+  phone?: string;
+  whatsappNumber?: string;
 };
 
 export type CheckoutLine = {
@@ -19,6 +24,10 @@ export type CheckoutBody = {
   pickup: boolean;
   /** Left out for pickup. */
   delivery?: CheckoutDelivery;
+  /** Saved address for a signed-in customer. */
+  addressId?: string;
+  /** When checking out with an inline address, also store it in the address book. */
+  saveAddress?: boolean;
   lines: CheckoutLine[];
   idempotencyKey?: string;
 };

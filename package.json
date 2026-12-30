@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --experimental-strip-types --test lib/*.test.ts",
     "uat": "playwright test",
     "uat:headed": "playwright test --headed",
     "uat:stack": "node e2e/uat/support/open-stack.mjs",

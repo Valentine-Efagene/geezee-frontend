@@ -13,6 +13,16 @@ const accountLinks = [
   { href: "/dashboard", label: "Overview", match: (p: string) => p === "/dashboard" },
   { href: "/dashboard#orders", label: "Orders", match: () => false },
   {
+    href: "/profile",
+    label: "Profile",
+    match: (p: string) => p === "/profile",
+  },
+  {
+    href: "/addresses",
+    label: "Addresses",
+    match: (p: string) => p.startsWith("/addresses"),
+  },
+  {
     href: "/settings/password",
     label: "Settings",
     match: (p: string) => p.startsWith("/settings"),

@@ -16,8 +16,8 @@ import { OrderProgress } from "@/components/account/order-progress";
 import { EmptyState } from "@/components/empty-state";
 import { useAuth } from "@/components/auth-provider";
 import { linkButtonClassName } from "@/components/ui/button";
-import { PageLoader } from "@/components/ui/page-loader";
-import { apiFetch } from "@/lib/api";
+import { AccountFormSkeleton } from "@/components/account/account-skeleton";
+import { fetchCustomerProfile } from "@/lib/customer";
 import { formatNgn } from "@/lib/format";
 import { deliveryLabel, isFulfilled } from "@/lib/delivery";
 import { fetchMyOrders, type CustomerOrder } from "@/lib/orders";
@@ -27,6 +27,7 @@ type MeResponse = {
   id: string;
   email: string;
   name: string | null;
+  phone: string | null;
   role: string;
 };
 
@@ -76,7 +77,7 @@ export default function AccountOverviewPage() {
       router.replace("/login");
       return;
     }
-    Promise.all([apiFetch<MeResponse>("/me"), fetchMyOrders()])
+    Promise.all([fetchCustomerProfile(), fetchMyOrders()])
       .then(([profile, mine]) => {
         setMe(profile);
         setOrders(mine);
@@ -103,12 +104,8 @@ export default function AccountOverviewPage() {
     [pastOrders, orderFilters],
   );
 
-  if (!authReady || !session) {
-    return <PageLoader label="Loading account" />;
-  }
-
-  if (loading) {
-    return <PageLoader label="Loading your orders" className="py-16" />;
+  if (!authReady || !session || loading) {
+    return <AccountFormSkeleton label="Loading account" />;
   }
 
   const primaryLine = currentOrder?.items[0];
@@ -263,6 +260,23 @@ export default function AccountOverviewPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <dt className="text-stone-500">Email</dt>
             <dd className="text-stone-900">{session.email}</dd>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <dt className="text-stone-500">Phone</dt>
+            <dd className="flex items-center gap-3">
+              <span className="text-stone-900">{me?.phone?.trim() || "—"}</span>
+              <PlainLink href="/profile" tone="emphasis" size="md">
+                Edit
+              </PlainLink>
+            </dd>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <dt className="text-stone-500">Addresses</dt>
+            <dd>
+              <PlainLink href="/addresses" tone="emphasis" size="md">
+                Manage
+              </PlainLink>
+            </dd>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <dt className="text-stone-500">Password</dt>

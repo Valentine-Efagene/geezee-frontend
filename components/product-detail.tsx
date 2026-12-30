@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { Disclosure } from "@/components/disclosure";
@@ -37,7 +36,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
   const comingSoon = product.comingSoon ?? product.status === "coming_soon";
   const canAdd = !comingSoon && Boolean(variant && variant.stock > 0);
   const needsVariant =
-    !comingSoon && product.variants.length > 1 && !variantId;
+    !comingSoon && product.variants.length > 0 && !variantId;
 
   function onAdd() {
     if (!variant || variant.stock <= 0) return;
@@ -103,35 +102,56 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               <DisplayPrice kobo={variant.priceKobo} />
             </p>
           ) : null}
-          {!comingSoon && product.variants.length > 1 ? (
+          {!comingSoon && product.variants.length > 0 ? (
             <div className="mt-8">
-              <p className="text-sm font-medium text-stone-800">Choose length</p>
+              <p className="text-sm font-medium text-stone-800">
+                {product.variants.length === 1 ? "Your option" : "Choose an option"}
+              </p>
               {needsVariant ? (
                 <p className="mt-1 text-xs text-stone-500" role="status">
-                  Pick a length to continue.
+                  Pick an option to continue.
+                </p>
+              ) : variant ? (
+                <p className="mt-1 text-xs text-stone-500" role="status">
+                  Selected: {variant.label}
                 </p>
               ) : null}
-              <div className="mt-3 flex flex-wrap gap-2">
-                {product.variants.map((v) => (
-                  <Button
-                    key={v.id}
-                    type="button"
-                    size="sm"
-                    variant={variantId === v.id ? "primary" : "secondary"}
-                    disabled={v.stock <= 0}
-                    onClick={() => {
-                      setVariantId(v.id);
-                      setQuantity((q) => Math.min(q, v.stock));
-                    }}
-                    className={cn(
-                      variantId === v.id && "shadow-sm",
-                      variantId !== v.id && "border-stone-300",
-                      v.stock <= 0 && "opacity-40",
-                    )}
-                  >
-                    {v.length || v.label}
-                  </Button>
-                ))}
+              <div
+                className="mt-3 flex flex-wrap gap-2"
+                role="listbox"
+                aria-label="Product options"
+              >
+                {product.variants.map((v) => {
+                  const selected = variantId === v.id;
+                  const soldOut = v.stock <= 0;
+                  return (
+                    <Button
+                      key={v.id}
+                      type="button"
+                      size="sm"
+                      variant={selected ? "primary" : "secondary"}
+                      disabled={soldOut}
+                      aria-pressed={selected}
+                      aria-label={
+                        soldOut
+                          ? `${v.label}, out of stock`
+                          : v.label
+                      }
+                      onClick={() => {
+                        setVariantId(v.id);
+                        setQuantity((q) => Math.min(q, Math.max(v.stock, 1)));
+                      }}
+                      className={cn(
+                        selected && "shadow-sm",
+                        !selected && "border-stone-300",
+                        soldOut && "opacity-40",
+                      )}
+                    >
+                      {v.label || [v.length, v.density].filter(Boolean).join(" · ")}
+                      {soldOut ? " · Out of stock" : ""}
+                    </Button>
+                  );
+                })}
               </div>
             </div>
           ) : null}

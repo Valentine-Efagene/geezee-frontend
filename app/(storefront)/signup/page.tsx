@@ -12,6 +12,7 @@ import {
   authSecondaryButtonClass,
 } from "@/components/auth/auth-styles";
 import { PasswordInput } from "@/components/auth/password-input";
+import { PhoneField } from "@/components/phone-field";
 import { Input } from "@/components/ui/input";
 import { PageLoader } from "@/components/ui/page-loader";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
@@ -22,6 +23,7 @@ import {
   signUp,
 } from "@/lib/auth";
 import { focusFirstError } from "@/lib/focus-first-error";
+import { ngPhoneError, normalizeNgPhone } from "@/lib/phone";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 import { toast } from "sonner";
 
@@ -67,8 +69,8 @@ function SignupForm() {
     if (!givenName.trim()) next.givenName = "Enter your first name";
     if (!familyName.trim()) next.familyName = "Enter your last name";
     if (!email.trim()) next.email = "Enter your email";
-    if (phone.replace(/\D/g, "").length < 10)
-      next.phone = "Enter a valid phone number";
+    const phoneError = ngPhoneError(phone);
+    if (phoneError) next.phone = phoneError;
     if (!password) next.password = "Choose a password";
     else if (password.length < 12) next.password = "Use at least 12 characters";
     setFieldErrors(next);
@@ -81,10 +83,10 @@ function SignupForm() {
     try {
       const result = await signUp({
         email,
-        phone: phone.trim(),
         password,
         givenName,
         familyName,
+        phone: normalizeNgPhone(phone),
       });
       if (result.needsConfirmation) {
         setStep("confirm");
@@ -178,6 +180,13 @@ function SignupForm() {
               />
             </AuthField>
           </div>
+          <PhoneField
+            id="phone"
+            label="Phone (WhatsApp)"
+            value={phone}
+            error={fieldErrors.phone}
+            onChange={setPhone}
+          />
           <AuthField id="email" label="Email" error={fieldErrors.email}>
             <Input
               id="email"
@@ -190,19 +199,6 @@ function SignupForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-            />
-          </AuthField>
-          <AuthField id="phone" label="Phone (WhatsApp)" error={fieldErrors.phone}>
-            <Input
-              id="phone"
-              edges="line"
-              type="tel"
-              name="phone"
-              autoComplete="tel"
-              maxLength={32}
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
             />
           </AuthField>
           <AuthField id="password" label="Password" error={fieldErrors.password}>

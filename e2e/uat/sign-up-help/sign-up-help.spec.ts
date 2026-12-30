@@ -28,6 +28,7 @@ uatJourney(
       run: async ({ page }) => {
         await page.getByLabel("First name").fill("Bisi");
         await page.getByLabel("Last name").fill("Ade");
+        await page.getByLabel("Phone").fill("08031234567");
         await page.getByLabel("Email").fill(EMAIL);
         await page.getByLabel("Phone (WhatsApp)").fill("0803");
         await page.getByLabel("Password", { exact: true }).fill("short");
@@ -74,6 +75,7 @@ uatJourney(
         await page.goto("/signup");
         await page.getByLabel("First name").fill("Bisi");
         await page.getByLabel("Last name").fill("Ade");
+        await page.getByLabel("Phone").fill("08031234567");
         await page.getByLabel("Email").fill(EMAIL);
         await page.getByLabel("Phone (WhatsApp)").fill("08031112222");
         await page.getByLabel("Password", { exact: true }).fill(PASSWORD);

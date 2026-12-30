@@ -38,7 +38,7 @@ export function PasswordInput({
           tone: "subtle",
           size: "xs",
           className: cn(
-            "absolute inset-y-0 right-0",
+            "absolute inset-y-0 right-0 inline-flex items-center whitespace-nowrap",
             edges === "line" ? "px-0" : "px-3",
           ),
         })}
