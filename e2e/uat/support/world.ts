@@ -17,7 +17,8 @@ export async function resetShop() {
   if (sql("select current_database()") !== "geezee_uat") throw new Error("Refusing to wipe another database");
   sql(`
     truncate orders, order_cancellations, order_items, order_refunds, journal_entries, journal_lines, locations, products, product_variants,
-      product_media, product_collections, product_waitlist, payment_webhook_inbox, shop_settings cascade;
+      product_media, product_collections, product_waitlist, payment_webhook_inbox, shop_settings,
+      product_reviews, wishlist_items cascade;
     delete from users where email <> '${OWNER}';
     insert into shop_settings(id,default_delivery_fee_kobo) values ('default',350000);
   `);

@@ -86,6 +86,17 @@ export function listProducts(params?: Record<string, string>) {
   return catalogGet<ProductListItem[]>(`/products${q ? `?${q}` : ""}`);
 }
 
+/** The lengths, in inches, and prices the shop has. */
+export type CatalogFilters = {
+  lengths: number[];
+  minPriceKobo: number | null;
+  maxPriceKobo: number | null;
+};
+
+export function getCatalogFilters() {
+  return catalogGet<CatalogFilters>("/catalog/filters");
+}
+
 /**
  * Never cached. With a cache, the first visitor after a sale was shown the old stock while the page refreshed behind
  * them, for as long as nobody else had opened it. React still shares one request between the page and its metadata.

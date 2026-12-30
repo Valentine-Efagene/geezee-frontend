@@ -1,10 +1,12 @@
 "use client";
 
+import { Heart } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 import { useAuth } from "@/components/auth-provider";
+import { Icon } from "@/components/icons/icon";
 import { BagIcon } from "@/components/icons/bag-icon";
 import { SearchIcon } from "@/components/icons/search-icon";
 import { UserIcon } from "@/components/icons/user-icon";
@@ -93,6 +95,17 @@ export function SiteHeader() {
             >
               <SearchIcon />
             </button>
+            <Link
+              href="/wishlist"
+              className={cn(
+                navIconClass(pathname === "/wishlist", overlay),
+                "hidden sm:inline-flex",
+              )}
+              aria-label="Wishlist"
+              aria-current={pathname === "/wishlist" ? "page" : undefined}
+            >
+              <Icon icon={Heart} className="size-[22px]" />
+            </Link>
             <button
               type="button"
               className={cn(

@@ -4,7 +4,7 @@ import { apiFetch } from "@/lib/api";
 export type WaitlistEntry = {
   id: string;
   productId: string;
-  name: string;
+  name: string | null;
   email: string;
   phone: string | null;
   preferredLength: string | null;
@@ -12,6 +12,9 @@ export type WaitlistEntry = {
   notifiedAt: string | null;
   notifyStatus: string | null;
   notifyError: string | null;
+  /** Set when they are waiting for one sold-out option. They are emailed by themselves when it returns. */
+  variantId?: string | null;
+  variantLabel?: string | null;
 };
 
 export function listProductWaitlist(productId: string) {

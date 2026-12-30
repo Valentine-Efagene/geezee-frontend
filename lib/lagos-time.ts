@@ -46,6 +46,14 @@ export function formatLagosShort(iso: string): string {
   }).format(new Date(iso));
 }
 
+/** "1 Dec 2026" */
+export function formatLagosDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-NG", {
+    timeZone: "Africa/Lagos",
+    dateStyle: "medium",
+  }).format(new Date(iso));
+}
+
 export function formatLagosDateTime(iso: string | Date): string {
   const date = typeof iso === "string" ? new Date(iso) : iso;
   return new Intl.DateTimeFormat("en-NG", {

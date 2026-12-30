@@ -11,6 +11,12 @@ export function nonEmptyContactValue(
   return trimmed.length > 0 ? trimmed : null;
 }
 
+export type SizeGuide = {
+  length: string | null;
+  density: string | null;
+  capSize: string | null;
+};
+
 export type StoreContact = {
   contactEmail: string | null;
   contactPhone: string | null;
@@ -22,6 +28,8 @@ export type StoreContact = {
   twitterUrl: string | null;
   businessAddress: string | null;
   updatedAt: string;
+  /** The owner's own words. Each part is null until it is written. */
+  sizeGuide: SizeGuide;
   /** Empty while the API cannot be reached: pages then leave the times out. */
   deliveryTimes: DeliveryTime[];
 };
@@ -37,6 +45,7 @@ const EMPTY_STORE_CONTACT: StoreContact = {
   twitterUrl: null,
   businessAddress: null,
   updatedAt: new Date(0).toISOString(),
+  sizeGuide: { length: null, density: null, capSize: null },
   deliveryTimes: [],
 };
 
@@ -55,7 +64,7 @@ async function fetchStoreContact(): Promise<StoreContact> {
 
 export const getStoreContact = unstable_cache(
   fetchStoreContact,
-  ["store-contact-v2"],
+  ["store-contact-v3"],
   { tags: ["store-settings"], revalidate: 60 },
 );
 

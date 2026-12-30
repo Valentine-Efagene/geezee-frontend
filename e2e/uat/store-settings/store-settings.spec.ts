@@ -63,6 +63,25 @@ uatJourney(
     },
     {
       actor: "Owner",
+      title: "Writes a length guide, and shoppers see only the parts that are written",
+      run: async ({ page, newVisitor }) => {
+        const shopper = await newVisitor();
+        await shopper.goto("/products/amber-wave");
+        const guide = shopper.getByText("Length, density and cap size");
+        await expect(shopper.getByRole("button", { name: "Add to bag" }).first()).toBeVisible();
+        await expect(guide).toHaveCount(0);
+        await page.goto("/admin/settings");
+        await page.getByLabel("Length guide").fill("Measured from crown to tip.");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Settings saved")).toBeVisible();
+        await shopper.reload();
+        await guide.click();
+        await expect(shopper.getByText("Measured from crown to tip.")).toBeVisible();
+        await expect(shopper.getByText("Density", { exact: true })).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Owner",
       title: "Changes the delivery fee, and cannot leave it blank",
       run: async ({ page }) => {
         await page.goto("/admin/settings");

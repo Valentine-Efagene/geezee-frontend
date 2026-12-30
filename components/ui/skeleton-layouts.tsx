@@ -463,3 +463,31 @@ export function FinanceJournalListSkeleton() {
     </LoadingSection>
   );
 }
+
+/** Product cards, for lists loaded in the browser. */
+export function ProductGridSkeleton({ label }: { label: string }) {
+  return (
+    <LoadingSection label={label}>
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="space-y-3">
+            <Skeleton className="aspect-square w-full" />
+            <SkeletonText width="w-3/4" />
+            <SkeletonText width="w-1/2" className="h-3" />
+          </div>
+        ))}
+      </div>
+    </LoadingSection>
+  );
+}
+
+export function OrderReviewsSkeleton() {
+  return (
+    <LoadingSection label="Loading your reviews">
+      <div className="mt-3 space-y-3">
+        <SkeletonText width="w-40" />
+        <Skeleton className="h-9 w-32" />
+      </div>
+    </LoadingSection>
+  );
+}

@@ -6,27 +6,45 @@ import { Disclosure } from "@/components/disclosure";
 import { ProductGallery } from "@/components/product-gallery";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { ShareButton } from "@/components/share-button";
+import { Stars } from "@/components/stars";
+import { StockAlertForm } from "@/components/stock-alert-form";
+import { WishlistButton } from "@/components/wishlist-button";
 import { DisplayPrice } from "@/components/display-price";
 import { useShoppingRegion } from "@/components/shopping-region-provider";
 import type { ProductDetail } from "@/lib/catalog";
+import type { ProductReviews } from "@/lib/reviews";
+import type { SizeGuide } from "@/lib/store-settings";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
 import { PlainLink } from "@/components/ui/plain-link";
 import { NumberField } from "@/components/ui/number-field";
 import { ProductWaitlistForm } from "@/components/product-waitlist-form";
 
-export function ProductDetailView({ product }: { product: ProductDetail }) {
+export function ProductDetailView({
+  product,
+  optionId,
+  sizeGuide,
+  reviews,
+}: {
+  product: ProductDetail;
+  /** From a link to one option, such as a back-in-stock email. */
+  optionId?: string;
+  sizeGuide: SizeGuide;
+  reviews: ProductReviews | null;
+}) {
   const { addLine } = useCart();
   const { formatKobo } = useShoppingRegion();
   const rangeLabel = primaryCollectionEyebrow(product.collectionSlugs);
 
   const defaultVariant = useMemo(
     () =>
+      product.variants.find((v) => v.id === optionId) ??
       product.variants.find((v) => v.isDefault && v.stock > 0) ??
       product.variants.find((v) => v.stock > 0) ??
       product.variants.find((v) => v.isDefault) ??
       product.variants[0] ??
       null,
-    [product.variants],
+    [product.variants, optionId],
   );
   const [variantId, setVariantId] = useState(defaultVariant?.id ?? "");
   const [quantity, setQuantity] = useState(1);
@@ -37,6 +55,12 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
   const canAdd = !comingSoon && Boolean(variant && variant.stock > 0);
   const needsVariant =
     !comingSoon && product.variants.length > 0 && !variantId;
+
+  const guide = [
+    ["Length", sizeGuide.length],
+    ["Density", sizeGuide.density],
+    ["Cap size", sizeGuide.capSize],
+  ].filter(([, text]) => text);
 
   function onAdd() {
     if (!variant || variant.stock <= 0) return;
@@ -93,6 +117,15 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
           <p className="mt-2 text-sm text-stone-600">
             {product.texture} · {product.colour} · {product.laceType} lace
           </p>
+          {reviews?.count ? (
+            <a
+              href="#reviews"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-stone-700 hover:text-stone-900"
+            >
+              <Stars rating={reviews.average} />
+              {reviews.count} {reviews.count === 1 ? "review" : "reviews"}
+            </a>
+          ) : null}
           {comingSoon ? (
             <p className="mt-4 text-sm font-medium uppercase tracking-wider text-stone-600">
               Coming soon
@@ -130,7 +163,6 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                       type="button"
                       size="sm"
                       variant={selected ? "primary" : "secondary"}
-                      disabled={soldOut}
                       aria-pressed={selected}
                       aria-label={
                         soldOut
@@ -144,11 +176,10 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                       className={cn(
                         selected && "shadow-sm",
                         !selected && "border-stone-300",
-                        soldOut && "opacity-40",
+                        soldOut && !selected && "text-stone-500 line-through",
                       )}
                     >
                       {v.label || [v.length, v.density].filter(Boolean).join(" · ")}
-                      {soldOut ? " · Out of stock" : ""}
                     </Button>
                   );
                 })}
@@ -161,6 +192,15 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               <ProductWaitlistForm
                 productSlug={product.slug}
                 productName={product.name}
+              />
+            </div>
+          ) : variant && variant.stock <= 0 ? (
+            <div className="mt-8">
+              <StockAlertForm
+                key={variant.id}
+                slug={product.slug}
+                variantId={variant.id}
+                option={variant.label}
               />
             </div>
           ) : (
@@ -197,10 +237,31 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
             </>
           )}
 
-          <div className="mt-10">
+          <div className="mt-6 flex gap-6">
+            <WishlistButton
+              productId={product.id}
+              productName={product.name}
+              showLabel
+            />
+            <ShareButton title={product.name} path={`/products/${product.slug}`} />
+          </div>
+
+          <div className="mt-6">
             {product.description ? (
               <Disclosure title="About this piece" defaultOpen>
                 <p>{product.description}</p>
+              </Disclosure>
+            ) : null}
+            {guide.length ? (
+              <Disclosure title="Length, density and cap size">
+                <dl className="space-y-4">
+                  {guide.map(([label, text]) => (
+                    <div key={label}>
+                      <dt className="font-medium text-stone-900">{label}</dt>
+                      <dd className="mt-1 whitespace-pre-line">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
               </Disclosure>
             ) : null}
             {product.careGuide ? (

@@ -12,6 +12,7 @@ import {
   Menu,
   Package,
   Settings,
+  Star,
   Store,
   Truck,
   Wallet,
@@ -50,6 +51,12 @@ const topNavItems = [
     label: "Catalog",
     icon: Package,
     match: (p: string) => p.startsWith("/admin/catalog"),
+  },
+  {
+    href: "/admin/reviews",
+    label: "Reviews",
+    icon: Star,
+    match: (p: string) => p.startsWith("/admin/reviews"),
   },
   {
     href: "/admin/settings",

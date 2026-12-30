@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { OrderActions } from "@/components/account/order-actions";
 import { OrderProgress } from "@/components/account/order-progress";
+import { OrderReviews } from "@/components/account/order-reviews";
 import { OrderTracking } from "@/components/account/order-tracking";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -188,6 +189,7 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
               }
             />
           </div>
+          <OrderReviews order={order} token={token} />
           <p className="mt-6 border-t border-stone-100 pt-4 text-sm text-stone-600">
             Something not right?{" "}
             <PlainLink href="/contact" tone="default">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ProductDetail } from "@/lib/catalog";
+import type { ProductReviews } from "@/lib/reviews";
 import { DEFAULT_DESCRIPTION, SITE_NAME } from "@/lib/site-metadata";
 import { siteUrl } from "@/lib/site";
 
@@ -40,7 +41,10 @@ export function productPageMetadata(product: ProductDetail): Metadata {
   };
 }
 
-export function productJsonLd(product: ProductDetail) {
+export function productJsonLd(
+  product: ProductDetail,
+  reviews: ProductReviews | null,
+) {
   const url = `${siteUrl()}/products/${product.slug}`;
   const image =
     product.media.find((m) => m.kind === "image")?.url ??
@@ -71,6 +75,14 @@ export function productJsonLd(product: ProductDetail) {
       availability: inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
+    };
+  }
+
+  if (reviews?.count) {
+    data.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: reviews.average,
+      reviewCount: reviews.count,
     };
   }
 

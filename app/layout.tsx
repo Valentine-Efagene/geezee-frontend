@@ -3,6 +3,7 @@ import { AuthProvider } from "@/components/auth-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { ShoppingRegionProvider } from "@/components/shopping-region-provider";
 import { NavigationProgress } from "@/components/navigation-progress";
+import { WishlistProvider } from "@/components/wishlist-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { rootMetadata } from "@/lib/site-metadata";
 import "./globals.css";
@@ -34,8 +35,10 @@ export default function RootLayout({
         <AuthProvider>
           <ShoppingRegionProvider>
             <CartProvider>
-              {children}
-              <Toaster />
+              <WishlistProvider>
+                {children}
+                <Toaster />
+              </WishlistProvider>
             </CartProvider>
           </ShoppingRegionProvider>
         </AuthProvider>

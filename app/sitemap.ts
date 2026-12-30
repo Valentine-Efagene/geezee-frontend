@@ -33,6 +33,7 @@ const STATIC_PATHS = [
   "/contact",
   "/track",
   "/cancellations",
+  "/faq",
   "/policies",
   ...POLICIES.map((policy) => `/policies/${policy.slug}`),
 ];

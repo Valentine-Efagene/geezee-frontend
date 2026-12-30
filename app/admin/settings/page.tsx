@@ -33,6 +33,12 @@ function typedStateFees(settings: AdminShopSettings): Record<string, string> {
   );
 }
 
+const GUIDE_FIELDS = [
+  { key: "length", label: "Length guide" },
+  { key: "density", label: "Density guide" },
+  { key: "capSize", label: "Cap size guide" },
+] as const;
+
 type LoadState = "idle" | "loading" | "ready" | "error";
 
 export default function AdminSettingsPage() {
@@ -111,6 +117,9 @@ export default function AdminSettingsPage() {
           feeKobo,
         })),
         geonamesUsername: settings.geonamesUsername,
+        lengthGuide: settings.sizeGuide.length ?? "",
+        densityGuide: settings.sizeGuide.density ?? "",
+        capSizeGuide: settings.sizeGuide.capSize ?? "",
       });
       setSettings(updated);
       setFeeNaira(String(updated.defaultDeliveryFeeKobo / 100));
@@ -263,6 +272,32 @@ export default function AdminSettingsPage() {
           />
         </label>
       </div>
+      <section className="space-y-4" aria-labelledby="size-guide-heading">
+        <div>
+          <h2 id="size-guide-heading" className="font-serif text-xl text-stone-900">
+            Size guide
+          </h2>
+          <p className="mt-1 text-xs text-stone-500">
+            Shown on every product page. Anything left empty is hidden.
+          </p>
+        </div>
+        {GUIDE_FIELDS.map(({ key, label }) => (
+          <label key={key} className="block text-sm">
+            <span className="text-stone-600">{label}</span>
+            <Textarea
+              className="mt-1"
+              rows={3}
+              maxLength={2000}
+              value={settings.sizeGuide[key] ?? ""}
+              onChange={(e) =>
+                patch({
+                  sizeGuide: { ...settings.sizeGuide, [key]: e.target.value },
+                })
+              }
+            />
+          </label>
+        ))}
+      </section>
       <Button
         type="button"
         onClick={() => void save()}

@@ -7,6 +7,7 @@ import { ChevronLeft } from "lucide-react";
 import { OrderActions } from "@/components/account/order-actions";
 import { OrderDetails } from "@/components/account/order-details";
 import { OrderProgress } from "@/components/account/order-progress";
+import { OrderReviews } from "@/components/account/order-reviews";
 import { OrderTracking } from "@/components/account/order-tracking";
 import { useAuth } from "@/components/auth-provider";
 import { EmptyState } from "@/components/empty-state";
@@ -100,6 +101,7 @@ export default function AccountOrderPage() {
             <div className="border-t border-stone-100 pt-6 empty:hidden">
               <OrderActions order={order} onChange={setOrder} />
             </div>
+            <OrderReviews order={order} />
           </div>
         </>
       )}

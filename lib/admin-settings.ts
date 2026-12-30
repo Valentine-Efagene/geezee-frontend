@@ -1,3 +1,4 @@
+import type { SizeGuide } from "@/lib/store-settings";
 import { apiFetch, publicApiFetch } from "@/lib/api";
 
 /** `feeKobo` is null when the state uses the default fee. */
@@ -23,6 +24,8 @@ export type AdminShopSettings = {
   facebookUrl: string | null;
   twitterUrl: string | null;
   businessAddress: string | null;
+  /** Shown on every product page. Each part is hidden while empty. */
+  sizeGuide: SizeGuide;
   updatedAt: string;
 };
 
@@ -104,6 +107,11 @@ export function normalizeAdminShopSettings(raw: unknown): AdminShopSettings {
       "businessAddress",
       "business_address",
     ),
+    sizeGuide: (o.sizeGuide as SizeGuide | undefined) ?? {
+      length: null,
+      density: null,
+      capSize: null,
+    },
     updatedAt,
   };
 }
@@ -188,8 +196,13 @@ export function updateAdminShopSettings(
   body: Partial<
     Omit<
       AdminShopSettings,
-      "whatsappUrl" | "updatedAt" | "stateDeliveryFees"
-    > & { stateDeliveryFees: Omit<StateDeliveryFee, "name">[] }
+      "whatsappUrl" | "updatedAt" | "stateDeliveryFees" | "sizeGuide"
+    > & {
+      stateDeliveryFees: Omit<StateDeliveryFee, "name">[];
+      lengthGuide: string;
+      densityGuide: string;
+      capSizeGuide: string;
+    }
   >,
 ) {
   return apiFetch<unknown>("/admin/settings", {

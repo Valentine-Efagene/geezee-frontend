@@ -20,6 +20,8 @@ const helpLinks: FooterItem[] = [
   { href: "/login", label: "Sign in" },
   { href: "/dashboard", label: "Your orders" },
   { href: "/track", label: "Track order" },
+  { href: "/wishlist", label: "Wishlist" },
+  { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
   { href: "/about", label: "About" },
 ];

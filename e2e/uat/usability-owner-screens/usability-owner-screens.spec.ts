@@ -51,6 +51,7 @@ uatJourney(
     ownerScreen("Overview", "/admin"),
     ownerScreen("Deliveries", "/admin/deliveries"),
     ownerScreen("Order", () => `/admin/orders/${id("orders")}`),
+    ownerScreen("Reviews", "/admin/reviews"),
     ownerScreen("Catalog", "/admin/catalog"),
     ownerScreen("New product", "/admin/catalog/new"),
     ownerScreen("Edit product", () => `/admin/catalog/${id("products")}/edit`),

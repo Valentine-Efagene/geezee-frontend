@@ -12,6 +12,7 @@ import { deliveryLabel } from "@/lib/delivery";
 import { formatApiError } from "@/lib/api-error";
 import { formatLongDate, formatRelativeTime } from "@/lib/relative-time";
 import { formatNgn } from "@/lib/format";
+import { fetchAdminReviews } from "@/lib/reviews";
 import { cn } from "@/lib/cn";
 
 function statusPill(status: string) {
@@ -35,6 +36,15 @@ function statusPill(status: string) {
 export default function AdminOverviewPage() {
   const [data, setData] = useState<AdminDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [reviews, setReviews] = useState(0);
+
+  useEffect(() => {
+    // Only a nudge: the overview is still useful without it.
+    fetchAdminReviews("pending")
+      .then((rows) => setReviews(rows.length))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetchAdminDashboard()
@@ -235,6 +245,14 @@ export default function AdminOverviewPage() {
                   </li>
                 ))}
               </ul>
+            </Widget>
+          ) : null}
+
+          {reviews ? (
+            <Widget title="Reviews to check">
+              <PlainLink href="/admin/reviews" tone="emphasis" size="sm">
+                {reviews} {reviews === 1 ? "review" : "reviews"}
+              </PlainLink>
             </Widget>
           ) : null}
 

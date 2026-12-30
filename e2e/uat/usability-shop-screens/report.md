@@ -8,9 +8,9 @@ _Written by [`usability-shop-screens.spec.ts`](./usability-shop-screens.spec.ts)
 
 | Field | Value |
 | ----- | ----- |
-| **Result** | ✅ **PASS** (19 of 19 steps) |
+| **Result** | ✅ **PASS** (22 of 22 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 22.1 s |
+| **Duration** | 67.4 s |
 | **Command** | `npm run uat -- usability-shop-screens` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -32,43 +32,49 @@ flowchart TD
     S4["✅ 4 Shopper: Shop: reads well and works on a computer and a phone"]:::pass
     S5["✅ 5 Shopper: Shop with no matches: reads well and works on a computer and a phone"]:::pass
     S6["✅ 6 Shopper: Product: reads well and works on a computer and a phone"]:::pass
-    S7["✅ 7 Shopper: Coming-soon product: reads well and works on a computer and a phone"]:::pass
-    S8["✅ 8 Shopper: Bag: reads well and works on a computer and a phone"]:::pass
-    S9["✅ 9 Shopper: Checkout: reads well and works on a computer and a phone"]:::pass
-    S10["✅ 10 Shopper: Order confirmation: reads well and works on a computer and a phone"]:::pass
-    S11["✅ 11 Shopper: Track order: reads well and works on a computer and a phone"]:::pass
-    S12["✅ 12 Shopper: Sign in: reads well and works on a computer and a phone"]:::pass
-    S13["✅ 13 Shopper: Create account: reads well and works on a computer and a phone"]:::pass
-    S14["✅ 14 Shopper: Forgot password: reads well and works on a computer and a phone"]:::pass
-    S15["✅ 15 Shopper: About: reads well and works on a computer and a phone"]:::pass
-    S16["✅ 16 Shopper: Contact: reads well and works on a computer and a phone"]:::pass
-    S17["✅ 17 Shopper: Cancellations: reads well and works on a computer and a phone"]:::pass
-    S18["✅ 18 Shopper: Policies: reads well and works on a computer and a phone"]:::pass
-    S19["✅ 19 Shopper: Shipping policy: reads well and works on a computer and a phone"]:::pass
+    S7["✅ 7 Shopper: Sold-out option: reads well and works on a computer and a phone"]:::pass
+    S8["✅ 8 Shopper: Coming-soon product: reads well and works on a computer and a phone"]:::pass
+    S9["✅ 9 Shopper: Wishlist: reads well and works on a computer and a phone"]:::pass
+    S10["✅ 10 Shopper: FAQ: reads well and works on a computer and a phone"]:::pass
+    S11["✅ 11 Shopper: Bag: reads well and works on a computer and a phone"]:::pass
+    S12["✅ 12 Shopper: Checkout: reads well and works on a computer and a phone"]:::pass
+    S13["✅ 13 Shopper: Order confirmation: reads well and works on a computer and a phone"]:::pass
+    S14["✅ 14 Shopper: Track order: reads well and works on a computer and a phone"]:::pass
+    S15["✅ 15 Shopper: Sign in: reads well and works on a computer and a phone"]:::pass
+    S16["✅ 16 Shopper: Create account: reads well and works on a computer and a phone"]:::pass
+    S17["✅ 17 Shopper: Forgot password: reads well and works on a computer and a phone"]:::pass
+    S18["✅ 18 Shopper: About: reads well and works on a computer and a phone"]:::pass
+    S19["✅ 19 Shopper: Contact: reads well and works on a computer and a phone"]:::pass
+    S20["✅ 20 Shopper: Cancellations: reads well and works on a computer and a phone"]:::pass
+    S21["✅ 21 Shopper: Policies: reads well and works on a computer and a phone"]:::pass
+    S22["✅ 22 Shopper: Shipping policy: reads well and works on a computer and a phone"]:::pass
 
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11 --> S12 --> S13 --> S14 --> S15 --> S16 --> S17 --> S18 --> S19
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11 --> S12 --> S13 --> S14 --> S15 --> S16 --> S17 --> S18 --> S19 --> S20 --> S21 --> S22
 ```
 
 ## Per-step checklist
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Stock the shop and pay for one order | ✅ | 2.5 s |
-| 2 | Shopper | Opens the shop with something in the bag | ✅ | 0.3 s |
-| 3 | Shopper | Home: reads well and works on a computer and a phone | ✅ | 1.2 s |
-| 4 | Shopper | Shop: reads well and works on a computer and a phone | ✅ | 1.3 s |
-| 5 | Shopper | Shop with no matches: reads well and works on a computer and a phone | ✅ | 1.2 s |
-| 6 | Shopper | Product: reads well and works on a computer and a phone | ✅ | 1.2 s |
-| 7 | Shopper | Coming-soon product: reads well and works on a computer and a phone | ✅ | 1.1 s |
-| 8 | Shopper | Bag: reads well and works on a computer and a phone | ✅ | 1.1 s |
-| 9 | Shopper | Checkout: reads well and works on a computer and a phone | ✅ | 1.3 s |
-| 10 | Shopper | Order confirmation: reads well and works on a computer and a phone | ✅ | 1.1 s |
-| 11 | Shopper | Track order: reads well and works on a computer and a phone | ✅ | 1.1 s |
-| 12 | Shopper | Sign in: reads well and works on a computer and a phone | ✅ | 0.9 s |
-| 13 | Shopper | Create account: reads well and works on a computer and a phone | ✅ | 0.9 s |
-| 14 | Shopper | Forgot password: reads well and works on a computer and a phone | ✅ | 0.8 s |
-| 15 | Shopper | About: reads well and works on a computer and a phone | ✅ | 1.0 s |
-| 16 | Shopper | Contact: reads well and works on a computer and a phone | ✅ | 1.1 s |
-| 17 | Shopper | Cancellations: reads well and works on a computer and a phone | ✅ | 1.0 s |
-| 18 | Shopper | Policies: reads well and works on a computer and a phone | ✅ | 1.2 s |
-| 19 | Shopper | Shipping policy: reads well and works on a computer and a phone | ✅ | 1.2 s |
+| 1 | Setup | Stock the shop and pay for one order | ✅ | 4.3 s |
+| 2 | Shopper | Opens the shop with something in the bag | ✅ | 0.8 s |
+| 3 | Shopper | Home: reads well and works on a computer and a phone | ✅ | 2.4 s |
+| 4 | Shopper | Shop: reads well and works on a computer and a phone | ✅ | 1.6 s |
+| 5 | Shopper | Shop with no matches: reads well and works on a computer and a phone | ✅ | 2.1 s |
+| 6 | Shopper | Product: reads well and works on a computer and a phone | ✅ | 2.1 s |
+| 7 | Shopper | Sold-out option: reads well and works on a computer and a phone | ✅ | 2.2 s |
+| 8 | Shopper | Coming-soon product: reads well and works on a computer and a phone | ✅ | 3.3 s |
+| 9 | Shopper | Wishlist: reads well and works on a computer and a phone | ✅ | 3.2 s |
+| 10 | Shopper | FAQ: reads well and works on a computer and a phone | ✅ | 2.2 s |
+| 11 | Shopper | Bag: reads well and works on a computer and a phone | ✅ | 3.0 s |
+| 12 | Shopper | Checkout: reads well and works on a computer and a phone | ✅ | 8.1 s |
+| 13 | Shopper | Order confirmation: reads well and works on a computer and a phone | ✅ | 11.0 s |
+| 14 | Shopper | Track order: reads well and works on a computer and a phone | ✅ | 7.0 s |
+| 15 | Shopper | Sign in: reads well and works on a computer and a phone | ✅ | 3.8 s |
+| 16 | Shopper | Create account: reads well and works on a computer and a phone | ✅ | 2.0 s |
+| 17 | Shopper | Forgot password: reads well and works on a computer and a phone | ✅ | 1.1 s |
+| 18 | Shopper | About: reads well and works on a computer and a phone | ✅ | 1.4 s |
+| 19 | Shopper | Contact: reads well and works on a computer and a phone | ✅ | 1.3 s |
+| 20 | Shopper | Cancellations: reads well and works on a computer and a phone | ✅ | 1.2 s |
+| 21 | Shopper | Policies: reads well and works on a computer and a phone | ✅ | 1.2 s |
+| 22 | Shopper | Shipping policy: reads well and works on a computer and a phone | ✅ | 1.1 s |

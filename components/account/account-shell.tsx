@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import {
+  Heart,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -29,6 +30,12 @@ const accountLinks = [
     href: "/dashboard#orders",
     label: "Orders",
     icon: Package,
+    match: () => false,
+  },
+  {
+    href: "/wishlist",
+    label: "Wishlist",
+    icon: Heart,
     match: () => false,
   },
   {

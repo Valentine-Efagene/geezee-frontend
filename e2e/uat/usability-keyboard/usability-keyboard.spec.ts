@@ -113,7 +113,7 @@ uatJourney(
         const open = page.getByRole("button", { name: /^Filter/ });
         await tabTo(page, open);
         await page.keyboard.press("Enter");
-        const panel = page.getByRole("dialog", { name: "Filter" });
+        const panel = page.getByRole("dialog", { name: "Filter & sort" });
         await expect(panel).toBeVisible();
         for (let i = 0; i < 40; i++) {
           await page.keyboard.press("Tab");

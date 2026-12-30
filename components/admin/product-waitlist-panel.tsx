@@ -45,7 +45,10 @@ export function ProductWaitlistPanel({
     load();
   }, [load]);
 
-  const pending = rows.filter((r) => !r.notifiedAt).length;
+  // Back-in-stock emails go out by themselves, so only ones that failed need a push.
+  const pending = rows.filter(
+    (r) => !r.notifiedAt && (!r.variantId || r.notifyStatus === "failed"),
+  ).length;
 
   async function confirmNotify() {
     setNotifying(true);
@@ -114,16 +117,20 @@ export function ProductWaitlistPanel({
                 <th className="px-3 py-2 font-medium">Email</th>
                 <th className="px-3 py-2 font-medium">Phone</th>
                 <th className="px-3 py-2 font-medium">Length</th>
+                <th className="px-3 py-2 font-medium">Waiting for</th>
                 <th className="px-3 py-2 font-medium">Notified</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-stone-100">
-                  <td className="px-3 py-2">{r.name}</td>
+                  <td className="px-3 py-2">{r.name ?? "—"}</td>
                   <td className="px-3 py-2">{r.email}</td>
                   <td className="px-3 py-2">{r.phone ?? "—"}</td>
                   <td className="px-3 py-2">{r.preferredLength ?? "—"}</td>
+                  <td className="px-3 py-2">
+                    {r.variantLabel ? `${r.variantLabel} back in stock` : "Launch"}
+                  </td>
                   <td className="px-3 py-2">
                     {r.notifiedAt ? "Yes" : r.notifyStatus === "failed" ? "Failed" : "—"}
                   </td>

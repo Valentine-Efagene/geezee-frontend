@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { DisplayPrice } from "@/components/display-price";
 import { PlainLink } from "@/components/ui/plain-link";
+import { WishlistButton } from "@/components/wishlist-button";
 import type { ProductListItem } from "@/lib/catalog";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
 import { cn } from "@/lib/cn";
@@ -31,7 +32,7 @@ export function ProductCard({
   const soldOut = !product.comingSoon && !product.inStock;
 
   return (
-    <article className="group flex flex-col">
+    <article className="group relative flex flex-col">
       <Link
         href={`/products/${product.slug}`}
         className="relative block"
@@ -69,6 +70,11 @@ export function ProductCard({
           ) : null}
         </div>
       </Link>
+      <WishlistButton
+        productId={product.id}
+        productName={product.name}
+        className="absolute right-0 top-0 bg-white/80"
+      />
       <div className="mt-3 flex flex-1 flex-col">
         <Link
           href={`/products/${product.slug}`}

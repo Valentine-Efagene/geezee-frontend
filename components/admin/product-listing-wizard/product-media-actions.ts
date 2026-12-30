@@ -1,10 +1,13 @@
 import {
   patchProductMedia,
   reorderProductMedia,
-  uploadProductImage,
+  uploadProductMedia,
   type AdminProductDetail,
 } from "@/lib/admin-catalog";
 import type { UploadProgressItem } from "./step-photos";
+
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const VIDEO_TYPES = ["video/mp4", "video/webm"];
 
 export function imageIdsInOrder(media: AdminProductDetail["media"]) {
   return media.filter((m) => m.kind === "image").map((m) => m.id);
@@ -105,13 +108,15 @@ export async function uploadImagesWithProgress(
   for (let i = 0; i < files.length; i++) {
     const file = files[i]!;
     const id = `${file.name}-${i}`;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      throw new Error(`${file.name}: only JPG, PNG or WebP files can be uploaded.`);
+    const video = VIDEO_TYPES.includes(file.type);
+    if (!video && !PHOTO_TYPES.includes(file.type)) {
+      throw new Error(`${file.name}: use a JPG, PNG or WebP photo, or an MP4 or WebM video.`);
     }
-    if (file.size > 8 * 1024 * 1024) {
-      throw new Error(`${file.name}: max size is 8 MB.`);
+    const maxMb = video ? 50 : 8;
+    if (file.size > maxMb * 1024 * 1024) {
+      throw new Error(`${file.name}: max size is ${maxMb} MB.`);
     }
-    latest = await uploadProductImage(productId, file, {
+    latest = await uploadProductMedia(productId, file, {
       sortOrder: sortBase + i,
       productName,
       imageIndex: sortBase + i,

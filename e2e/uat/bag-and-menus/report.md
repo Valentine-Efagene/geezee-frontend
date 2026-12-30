@@ -10,7 +10,7 @@ _Written by [`bag-and-menus.spec.ts`](./bag-and-menus.spec.ts) on every run. Do 
 | ----- | ----- |
 | **Result** | ✅ **PASS** (9 of 9 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 5.5 s |
+| **Duration** | 24.3 s |
 | **Command** | `npm run uat -- bag-and-menus` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -43,12 +43,12 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put two wigs in the shop, one with only two left | ✅ | 0.1 s |
-| 2 | Shopper | Sees the pieces on the home page and opens one | ✅ | 0.5 s |
-| 3 | Shopper | Adds both and cannot ask for more than are in stock | ✅ | 0.5 s |
-| 4 | Shopper | Finds the same bag after closing the tab | ✅ | 0.2 s |
-| 5 | Shopper | Lowers one, removes the other, then empties the bag | ✅ | 0.2 s |
-| 6 | Shopper | Sees prices in another currency, and back in naira | ✅ | 0.1 s |
-| 7 | Shopper | Closes the currency list with Escape, and by clicking elsewhere | ✅ | 0.1 s |
-| 8 | Shopper | Every link in the menu and footer opens a real page | ✅ | 2.3 s |
-| 9 | Shopper | Follows old policy addresses and lands on the right policy | ✅ | 1.3 s |
+| 1 | Setup | Put two wigs in the shop, one with only two left | ✅ | 0.2 s |
+| 2 | Shopper | Sees the pieces on the home page and opens one | ✅ | 2.8 s |
+| 3 | Shopper | Adds both and cannot ask for more than are in stock | ✅ | 1.8 s |
+| 4 | Shopper | Finds the same bag after closing the tab | ✅ | 1.2 s |
+| 5 | Shopper | Lowers one, removes the other, then empties the bag | ✅ | 0.5 s |
+| 6 | Shopper | Sees prices in another currency, and back in naira | ✅ | 0.7 s |
+| 7 | Shopper | Closes the currency list with Escape, and by clicking elsewhere | ✅ | 0.3 s |
+| 8 | Shopper | Every link in the menu and footer opens a real page | ✅ | 10.3 s |
+| 9 | Shopper | Follows old policy addresses and lands on the right policy | ✅ | 5.7 s |

@@ -194,7 +194,8 @@ function uploadFileWithProgress(
   });
 }
 
-export async function uploadProductImage(
+/** A photo or a video. */
+export async function uploadProductMedia(
   productId: string,
   file: File,
   options?: {
@@ -205,14 +206,8 @@ export async function uploadProductImage(
     onProgress?: (pct: number) => void;
   },
 ): Promise<AdminProductDetail> {
-  const contentType = file.type as "image/jpeg" | "image/png" | "image/webp";
-  if (
-    contentType !== "image/jpeg" &&
-    contentType !== "image/png" &&
-    contentType !== "image/webp"
-  ) {
-    throw new Error("Use JPEG, PNG, or WebP");
-  }
+  const contentType = file.type;
+  const video = contentType.startsWith("video/");
   const { uploadUrl, publicUrl } = await requestMediaUploadUrl(
     file.name,
     contentType,
@@ -223,8 +218,9 @@ export async function uploadProductImage(
     contentType,
     options?.onProgress,
   );
-  const defaultAlt =
-    options?.productName && options.imageIndex != null
+  const defaultAlt = video
+    ? `Video of ${options?.productName || "this piece"}`
+    : options?.productName && options.imageIndex != null
       ? `${options.productName} — photo ${options.imageIndex + 1}`
       : options?.productName
         ? options.productName
@@ -234,7 +230,7 @@ export async function uploadProductImage(
     body: JSON.stringify({
       url: publicUrl,
       alt: options?.alt ?? defaultAlt,
-      kind: "image",
+      kind: video ? "video" : "image",
       sortOrder: options?.sortOrder ?? 0,
     }),
   });

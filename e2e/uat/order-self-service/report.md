@@ -10,7 +10,7 @@ _Written by [`order-self-service.spec.ts`](./order-self-service.spec.ts) on ever
 | ----- | ----- |
 | **Result** | ✅ **PASS** (15 of 15 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 29.6 s |
+| **Duration** | 47.0 s |
 | **Command** | `npm run uat -- order-self-service` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -33,10 +33,10 @@ flowchart TD
     S5["✅ 5 Shopper: Downloads the receipt"]:::pass
     S6["✅ 6 Shopper: Opens a past order from the account"]:::pass
     S7["✅ 7 Shopper: The order page reads well and works on a computer and a phone"]:::pass
-    S8["✅ 8 Guest: Orders without an account, changes their mind, and cancels from the tracking page before paying"]:::pass
-    S9["✅ 9 Guest: Buys again and pays, then opens the order from the email on another device and asks to cancel"]:::pass
+    S8["✅ 8 Shopper: Orders without an account, changes their mind, and cancels from the tracking page before paying"]:::pass
+    S9["✅ 9 Shopper: Buys again and pays, then opens the order from the email on another device and asks to cancel"]:::pass
     S10["✅ 10 Owner: Sees the request on the overview and in deliveries, and declines it with a note"]:::pass
-    S11["✅ 11 Guest: Is told why by email"]:::pass
+    S11["✅ 11 Shopper: Is told why by email"]:::pass
     S12["✅ 12 Shopper: Asks to cancel the paid order from the account"]:::pass
     S13["✅ 13 Owner: Approves it, which refunds everything through Paystack"]:::pass
     S14["✅ 14 Shopper: Sees the order cancelled and how much came back"]:::pass
@@ -49,18 +49,18 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put a wig with one piece left and a plentiful one in the shop, and give a shopper an account | ✅ | 0.4 s |
-| 2 | Shopper | Signs in, orders the last piece and leaves Paystack without paying | ✅ | 4.1 s |
-| 3 | Shopper | Adds something else to the bag and checks out again, without being told the last piece is gone | ✅ | 2.1 s |
-| 4 | Shopper | Finds the order in the account later, with a time to pay by, and pays for that same order | ✅ | 2.0 s |
-| 5 | Shopper | Downloads the receipt | ✅ | 0.5 s |
-| 6 | Shopper | Opens a past order from the account | ✅ | 0.6 s |
-| 7 | Shopper | The order page reads well and works on a computer and a phone | ✅ | 2.4 s |
-| 8 | Shopper | Orders without an account, changes their mind, and cancels from the tracking page before paying | ✅ | 5.8 s |
-| 9 | Shopper | Buys again and pays, then opens the order from the email on another device and asks to cancel | ✅ | 4.5 s |
-| 10 | Owner | Sees the request on the overview and in deliveries, and declines it with a note | ✅ | 2.9 s |
-| 11 | Shopper | Is told why by email | ✅ | 0.2 s |
-| 12 | Shopper | Asks to cancel the paid order from the account | ✅ | 0.7 s |
-| 13 | Owner | Approves it, which refunds everything through Paystack | ✅ | 2.2 s |
+| 1 | Setup | Put a wig with one piece left and a plentiful one in the shop, and give a shopper an account | ✅ | 0.3 s |
+| 2 | Shopper | Signs in, orders the last piece and leaves Paystack without paying | ✅ | 7.5 s |
+| 3 | Shopper | Adds something else to the bag and checks out again, without being told the last piece is gone | ✅ | 4.4 s |
+| 4 | Shopper | Finds the order in the account later, with a time to pay by, and pays for that same order | ✅ | 5.5 s |
+| 5 | Shopper | Downloads the receipt | ✅ | 0.9 s |
+| 6 | Shopper | Opens a past order from the account | ✅ | 1.5 s |
+| 7 | Shopper | The order page reads well and works on a computer and a phone | ✅ | 5.2 s |
+| 8 | Shopper | Orders without an account, changes their mind, and cancels from the tracking page before paying | ✅ | 6.2 s |
+| 9 | Shopper | Buys again and pays, then opens the order from the email on another device and asks to cancel | ✅ | 4.9 s |
+| 10 | Owner | Sees the request on the overview and in deliveries, and declines it with a note | ✅ | 4.1 s |
+| 11 | Shopper | Is told why by email | ✅ | 0.3 s |
+| 12 | Shopper | Asks to cancel the paid order from the account | ✅ | 1.6 s |
+| 13 | Owner | Approves it, which refunds everything through Paystack | ✅ | 3.0 s |
 | 14 | Shopper | Sees the order cancelled and how much came back | ✅ | 0.4 s |
-| 15 | Shopper | Reads how cancelling works | ✅ | 0.2 s |
+| 15 | Shopper | Reads how cancelling works | ✅ | 0.5 s |

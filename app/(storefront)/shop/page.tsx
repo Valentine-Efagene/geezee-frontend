@@ -5,8 +5,9 @@ import { EmptyState } from "@/components/empty-state";
 import { ProductCard } from "@/components/product-card";
 import { ShopFilters } from "@/components/shop-filters";
 import { shopHeadingForCollection } from "@/lib/collection-label";
-import { listProducts } from "@/lib/catalog";
+import { getCatalogFilters, listProducts } from "@/lib/catalog";
 import { filterSearchProducts } from "@/lib/search-catalog";
+import { filtersForApi, hasFilters, readFilters } from "@/lib/shop-filters";
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -29,49 +30,31 @@ export default async function ShopPage({
   searchParams: Promise<SearchParams>;
 }) {
   const sp = await searchParams;
-  const collection = param(sp, "collection");
-  const search = param(sp, "q")?.trim() ?? "";
-  const query = {
-    texture: param(sp, "texture"),
-    colour: param(sp, "colour"),
-    lace: param(sp, "lace"),
-    sort: param(sp, "sort") ?? "newest",
-    collection,
-    availability: param(sp, "availability"),
-  };
-
-  const filters: Record<string, string> = {};
-  if (query.texture) filters.texture = query.texture;
-  if (query.colour) filters.colour = query.colour;
-  if (query.lace) filters.lace = query.lace;
-  if (query.sort) filters.sort = query.sort;
-  if (query.collection) filters.collection = query.collection;
-  if (query.availability) filters.availability = query.availability;
+  const filters = readFilters((key) => param(sp, key));
+  const { collection, q: search } = filters;
 
   let products: Awaited<ReturnType<typeof listProducts>> = [];
   let failed = false;
-  try {
-    products = filterSearchProducts(await listProducts(filters), search);
-  } catch {
+  const [found, choices] = await Promise.allSettled([
+    listProducts(filtersForApi(filters)),
+    getCatalogFilters(),
+  ]);
+  if (found.status === "fulfilled") {
+    products = filterSearchProducts(found.value, search);
+  } else {
     failed = true;
   }
+  const lengths = choices.status === "fulfilled" ? choices.value.lengths : [];
 
   const { title, subtitle } = search
     ? { title: `Results for “${search}”`, subtitle: "Matching wigs and lace units." }
     : shopHeadingForCollection(collection);
-  const hasFilters =
-    Boolean(query.texture) ||
-    Boolean(query.colour) ||
-    Boolean(query.lace) ||
-    Boolean(collection) ||
-    Boolean(query.availability) ||
-    Boolean(search) ||
-    query.sort !== "newest";
-
-  const rangeOnly = collection && !search;
+  const filtered = hasFilters(filters);
+  const onlyRange = !hasFilters({ ...filters, collection: "" });
+  const rangeOnly = collection && onlyRange;
   const emptyTitle = rangeOnly
     ? "Nothing in this range yet"
-    : hasFilters
+    : filtered
       ? "No pieces match"
       : "Pieces coming soon";
 
@@ -79,11 +62,11 @@ export default async function ShopPage({
     ? "Something went wrong on our side. Please try again."
     : rangeOnly
       ? "We are still adding units to this range."
-      : hasFilters
-        ? "Try another texture, colour, or lace size — or clear your filters."
+      : filtered
+        ? "Try a wider price range or another length, or clear your filters."
         : "We are updating the catalogue. New lace units land here first.";
 
-  const emptyAction = hasFilters
+  const emptyAction = filtered
     ? ({ label: "Clear filters", href: "/shop" } as const)
     : collection
       ? ({ label: "Shop all", href: "/shop" } as const)
@@ -95,7 +78,7 @@ export default async function ShopPage({
       <h1 className="break-words font-serif text-3xl text-stone-900">{title}</h1>
       <p className="mt-2 text-sm text-stone-600">{subtitle}</p>
       <Suspense fallback={<div className="mt-8 h-20" />}>
-        <ShopFilters pieceCount={products.length} />
+        <ShopFilters pieceCount={products.length} lengths={lengths} />
       </Suspense>
       {products.length > 0 ? (
         <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:mt-8 lg:grid-cols-3 xl:grid-cols-4">
