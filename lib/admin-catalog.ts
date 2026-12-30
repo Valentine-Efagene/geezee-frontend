@@ -196,6 +196,13 @@ function uploadFileWithProgress(
   });
 }
 
+/** Puts a picture in the shop's storage and gives its address. */
+export async function uploadPicture(file: File): Promise<string> {
+  const { uploadUrl, publicUrl } = await requestMediaUploadUrl(file.name, file.type);
+  await uploadFileWithProgress(uploadUrl, file, file.type);
+  return publicUrl;
+}
+
 /** A photo or a video. */
 export async function uploadProductMedia(
   productId: string,

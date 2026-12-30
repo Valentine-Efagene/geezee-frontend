@@ -1,6 +1,8 @@
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import type { DeliveryTime } from "@/lib/delivery-times";
 import { publicApiUrl } from "@/lib/env";
+import type { ShopContent } from "@/lib/shop-pages";
 
 /** Trimmed non-empty string for display; null when blank or whitespace. */
 export function nonEmptyContactValue(
@@ -32,6 +34,8 @@ export type StoreContact = {
   sizeGuide: SizeGuide;
   /** Empty while the API cannot be reached: pages then leave the times out. */
   deliveryTimes: DeliveryTime[];
+  /** Null while the API cannot be reached. */
+  content: ShopContent | null;
 };
 
 const EMPTY_STORE_CONTACT: StoreContact = {
@@ -47,26 +51,33 @@ const EMPTY_STORE_CONTACT: StoreContact = {
   updatedAt: new Date(0).toISOString(),
   sizeGuide: { length: null, density: null, capSize: null },
   deliveryTimes: [],
+  content: null,
 };
 
 async function fetchStoreContact(): Promise<StoreContact> {
-  try {
-    const res = await fetch(`${publicApiUrl()}/settings/store`, {
-      cache: "no-store",
-    });
-    if (!res.ok) return EMPTY_STORE_CONTACT;
-    // An API from before a field was added leaves it out.
-    return { ...EMPTY_STORE_CONTACT, ...(await res.json()) } as StoreContact;
-  } catch {
-    return EMPTY_STORE_CONTACT;
-  }
+  const res = await fetch(`${publicApiUrl()}/settings/store`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Store settings answered ${res.status}`);
+  // An API from before a field was added leaves it out.
+  return { ...EMPTY_STORE_CONTACT, ...(await res.json()) } as StoreContact;
 }
 
-export const getStoreContact = unstable_cache(
+/** A failure is not kept, so the last good answer stays in use while the API is down. */
+const cachedStoreContact = unstable_cache(
   fetchStoreContact,
-  ["store-contact-v3"],
+  ["store-contact-v4"],
   { tags: ["store-settings"], revalidate: 60 },
 );
+
+/** Asked once per page, however many parts of it need this. */
+export const getStoreContact = cache(() =>
+  cachedStoreContact().catch(() => EMPTY_STORE_CONTACT),
+);
+
+export async function getShopContent() {
+  return (await getStoreContact()).content;
+}
 
 /** Returns null when WhatsApp is not configured — never a placeholder number. */
 export async function getWhatsappSupportUrl(): Promise<string | null> {

@@ -3,17 +3,30 @@ import Link from "next/link";
 import { PlainLink } from "@/components/ui/plain-link";
 import type { ProductListItem } from "@/lib/catalog";
 import { textureSpotlights } from "@/lib/home-fallback";
+import type { TextureTile } from "@/lib/shop-pages";
 
 /** Leaves out a texture with nothing in it. `products` is null when the shop did not load: then all are shown. */
 export function HomeTextureStrip({
   products,
+  tiles = [],
 }: {
   products: ProductListItem[] | null;
+  /** The owner's own pictures and words. */
+  tiles?: TextureTile[];
 }) {
-  const textures = textureSpotlights.filter(
-    (item) =>
-      !products || products.some((p) => p.texture === item.label.toLowerCase()),
-  );
+  const textures = textureSpotlights
+    .filter(
+      (item) => !products || products.some((p) => p.texture === item.texture),
+    )
+    .map((item) => {
+      const own = tiles.find((t) => t.texture === item.texture);
+      return {
+        ...item,
+        image: own?.imageUrl ?? item.image,
+        alt: own?.alt ?? item.label,
+        blurb: own?.description ?? item.blurb,
+      };
+    });
   if (textures.length === 0) return null;
 
   return (
@@ -34,13 +47,13 @@ export function HomeTextureStrip({
           {textures.map((item) => (
             <Link
               key={item.label}
-              href={item.href}
+              href={`/shop?texture=${item.texture}`}
               className="group relative overflow-hidden rounded-sm bg-stone-100"
             >
               <div className="relative aspect-[4/5]">
                 <Image
                   src={item.image}
-                  alt={item.label}
+                  alt={item.alt}
                   fill
                   className="object-cover transition duration-500 group-hover:scale-[1.04]"
                   sizes="(max-width: 640px) 100vw, 33vw"

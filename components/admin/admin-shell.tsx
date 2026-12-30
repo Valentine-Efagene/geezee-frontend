@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
+  FileText,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -57,6 +58,12 @@ const topNavItems = [
     label: "Reviews",
     icon: Star,
     match: (p: string) => p.startsWith("/admin/reviews"),
+  },
+  {
+    href: "/admin/content",
+    label: "Shop content",
+    icon: FileText,
+    match: (p: string) => p.startsWith("/admin/content"),
   },
   {
     href: "/admin/settings",

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { fetchPublishedProductSlugs } from "@/lib/catalog";
-import { POLICIES } from "@/lib/policies";
+import { POLICIES } from "@/lib/shop-pages";
 import { assertSiteUrlConfigured, siteUrl } from "@/lib/site";
 
 assertSiteUrlConfigured();

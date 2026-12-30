@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PolicyDocument } from "@/components/policy-document";
-import { getPolicy, POLICIES } from "@/lib/policies";
+import { POLICIES, shopPage } from "@/lib/shop-pages";
+import { getShopContent } from "@/lib/store-settings";
+
+const getPolicy = (slug: string) => POLICIES.find((p) => p.slug === slug);
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return {
     title: policy.title,
-    description: policy.summary,
+    description: shopPage(await getShopContent(), slug)?.summary,
   };
 }
 

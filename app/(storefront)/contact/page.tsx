@@ -3,16 +3,16 @@ import Link from "next/link";
 import { PlainLink } from "@/components/ui/plain-link";
 import { resolveStoreContact } from "@/lib/contact-defaults";
 import { getStoreContact } from "@/lib/store-settings";
-import { STATIC_PAGES } from "@/lib/static-pages";
+
+const LEAD = "Questions before you buy? Reach us directly.";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: STATIC_PAGES.contact!.lead,
+  description: LEAD,
 };
 
 export default async function ContactPage() {
   const store = resolveStoreContact(await getStoreContact());
-  const page = STATIC_PAGES.contact!;
 
   const socials = [
     ["Instagram", store.instagramUrl],
@@ -30,8 +30,8 @@ export default async function ContactPage() {
 
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:py-16">
-      <h1 className="font-serif text-3xl text-stone-900">{page.title}</h1>
-      <p className="mt-3 text-sm text-stone-600">{page.lead}</p>
+      <h1 className="font-serif text-3xl text-stone-900">Contact</h1>
+      <p className="mt-3 text-sm text-stone-600">{LEAD}</p>
 
       {!hasAny ? (
         <p className="mt-10 rounded-none border border-stone-200 bg-stone-50 px-4 py-6 text-sm text-stone-600">

@@ -8,12 +8,14 @@ import { HomeTextureStrip } from "@/components/home-texture-strip";
 import { ProductCard } from "@/components/product-card";
 import { getHomeOptional, listProducts } from "@/lib/catalog";
 import { resolveHome } from "@/lib/home-fallback";
+import { getShopContent } from "@/lib/store-settings";
 import { defaultHeroImage } from "@/lib/placeholder-media";
 
 export default async function HomePage() {
-  const [apiHome, catalogue] = await Promise.all([
+  const [apiHome, catalogue, content] = await Promise.all([
     getHomeOptional(),
     listProducts().catch(() => null),
+    getShopContent(),
   ]);
   const { home, catalogLive } = resolveHome(apiHome);
 
@@ -52,7 +54,7 @@ export default async function HomePage() {
       </section>
       ) : null}
 
-      <HomeTextureStrip products={catalogue} />
+      <HomeTextureStrip products={catalogue} tiles={content?.textureTiles} />
 
       <HomeEditorialSection />
 
