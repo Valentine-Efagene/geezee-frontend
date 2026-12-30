@@ -3,8 +3,16 @@ import type { CartLine } from "@/lib/cart";
 const PREFIX = "geezee_checkout_idem_";
 const PENDING_KEY = "geezee_checkout_pending";
 
-/** What this tab last sent to Paystack. `lines` is dropped once the order is paid. */
-type PendingCheckout = { orderId: string; phone: string; lines?: CartLine[] };
+/**
+ * What this tab last sent to Paystack. `lines` is dropped once the order is settled. The token opens the order without
+ * the phone, so it lives in this tab only and goes when the tab closes.
+ */
+type PendingCheckout = {
+  orderId: string;
+  phone: string;
+  paymentAccessToken: string;
+  lines?: CartLine[];
+};
 
 export function cartFingerprint(lines: CartLine[]): string {
   return lines
@@ -50,6 +58,19 @@ export function pendingCheckoutPhone(): string {
   return readPendingCheckout()?.phone ?? "";
 }
 
+export function pendingCheckoutToken(): string {
+  return readPendingCheckout()?.paymentAccessToken ?? "";
+}
+
+/** The token for an order placed in this tab, by its short number. */
+export function checkoutTokenFor(orderNumber: string): string {
+  const pending = readPendingCheckout();
+  const number = orderNumber.trim().replace(/^#/, "").toLowerCase();
+  return number.length === 8 && pending?.orderId.startsWith(number)
+    ? (pending.paymentAccessToken ?? "")
+    : "";
+}
+
 /**
  * Call when an order is settled. Forgets its checkout key, so the same bag can be ordered again, and returns
  * the lines that were sent for that order (once only).
@@ -58,6 +79,6 @@ export function settlePendingCheckout(orderId: string): CartLine[] {
   const pending = readPendingCheckout();
   if (!pending?.lines || pending.orderId !== orderId) return [];
   clearCheckoutIdempotencyKey(pending.lines);
-  savePendingCheckout({ orderId, phone: pending.phone });
+  savePendingCheckout({ ...pending, lines: undefined });
   return pending.lines;
 }

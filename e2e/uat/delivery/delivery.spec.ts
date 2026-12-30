@@ -9,6 +9,7 @@ let shopper: Page;
 let rider: Page;
 let riderLink = "";
 let deliveryCode = "";
+let orderNumber = "";
 const COLLECTOR = { name: "Bola Ade", email: "bola@example.test", phone: "08035556666" };
 
 const track = async (page: Page, phone: string) => {
@@ -31,7 +32,7 @@ uatJourney(
     },
     {
       actor: "Shopper",
-      title: "Buys it and opens tracking from the confirmation",
+      title: "Buys it and opens tracking from the confirmation without typing the phone again",
       run: async ({ newVisitor }) => {
         shopper = await newVisitor();
         await addToBag(shopper, "amber-wave");
@@ -41,13 +42,21 @@ uatJourney(
         await shopper.getByRole("button", { name: "Pay with a good card" }).click();
         await expect(shopper.getByText("Order confirmed")).toBeVisible();
         await shopper.getByRole("main").getByRole("link", { name: "Track order" }).click();
-        await expect(shopper.getByLabel("Order number")).toHaveValue(/^[0-9A-F]{8}$/);
+        await expect(order(shopper).getByText(/Amber Wave/)).toBeVisible();
+        await expect(shopper.getByLabel("Phone used at checkout")).toHaveCount(0);
+        await expect(order(shopper).locator("[aria-current=step]")).toContainText("Paid");
+        await expect(order(shopper).locator("[aria-current=step] time")).toBeVisible();
+        await expect(order(shopper).getByText("Expected delivery")).toBeVisible();
+        await expect(order(shopper).getByRole("link", { name: "Get help with this order" })).toBeVisible();
+        orderNumber = new URL(shopper.url()).searchParams.get("order")!;
       },
     },
     {
       actor: "Shopper",
-      title: "Is refused with the wrong phone, then sees the order is paid",
+      title: "Looks it up by hand: refused with the wrong phone, found with the right one",
       run: async () => {
+        await shopper.getByRole("button", { name: "Track another order" }).click();
+        await shopper.getByLabel("Order number").fill(orderNumber);
         await track(shopper, "08039999999");
         await expect(shopper.getByText(/could not find this order/)).toBeVisible();
         await track(shopper, ADDRESS.phone);

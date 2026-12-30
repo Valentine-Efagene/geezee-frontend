@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import type { DeliveryTime } from "@/lib/delivery-times";
 import { publicApiUrl } from "@/lib/env";
 
 /** Trimmed non-empty string for display; null when blank or whitespace. */
@@ -21,6 +22,8 @@ export type StoreContact = {
   twitterUrl: string | null;
   businessAddress: string | null;
   updatedAt: string;
+  /** Empty while the API cannot be reached: pages then leave the times out. */
+  deliveryTimes: DeliveryTime[];
 };
 
 const EMPTY_STORE_CONTACT: StoreContact = {
@@ -34,6 +37,7 @@ const EMPTY_STORE_CONTACT: StoreContact = {
   twitterUrl: null,
   businessAddress: null,
   updatedAt: new Date(0).toISOString(),
+  deliveryTimes: [],
 };
 
 async function fetchStoreContact(): Promise<StoreContact> {
@@ -42,7 +46,8 @@ async function fetchStoreContact(): Promise<StoreContact> {
       cache: "no-store",
     });
     if (!res.ok) return EMPTY_STORE_CONTACT;
-    return (await res.json()) as StoreContact;
+    // An API from before a field was added leaves it out.
+    return { ...EMPTY_STORE_CONTACT, ...(await res.json()) } as StoreContact;
   } catch {
     return EMPTY_STORE_CONTACT;
   }
@@ -50,7 +55,7 @@ async function fetchStoreContact(): Promise<StoreContact> {
 
 export const getStoreContact = unstable_cache(
   fetchStoreContact,
-  ["store-contact"],
+  ["store-contact-v2"],
   { tags: ["store-settings"], revalidate: 60 },
 );
 

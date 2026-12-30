@@ -2,6 +2,8 @@ export type PolicySection = {
   title: string;
   paragraphs: string[];
   bullets?: string[];
+  /** Lists the delivery times the API gives, which checkout and emails also use. */
+  showDeliveryTimes?: boolean;
 };
 
 export type PolicyDoc = {
@@ -40,10 +42,7 @@ export const POLICIES: PolicyDoc[] = [
         paragraphs: [
           "These are estimates after payment is confirmed, not including public holidays or events outside our control:",
         ],
-        bullets: [
-          "Lagos: about 2–3 business days",
-          "Other states: about 3–7 business days",
-        ],
+        showDeliveryTimes: true,
       },
       {
         title: "Pickup in Lagos",

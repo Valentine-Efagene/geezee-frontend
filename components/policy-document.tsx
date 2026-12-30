@@ -4,8 +4,15 @@ import {
   type PolicyDoc,
 } from "@/lib/policies";
 import { PlainLink } from "@/components/ui/plain-link";
+import { businessDays } from "@/lib/delivery-times";
+import { getStoreContact } from "@/lib/store-settings";
 
-export function PolicyDocument({ policy }: { policy: PolicyDoc }) {
+export async function PolicyDocument({ policy }: { policy: PolicyDoc }) {
+  const { deliveryTimes } = await getStoreContact();
+  const times = deliveryTimes.length
+    ? deliveryTimes.map((t) => `${t.label}: about ${businessDays(t)}`)
+    : ["The time for your state is shown at checkout"];
+
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
       <header className="border-b border-stone-200 pb-8">
@@ -36,9 +43,9 @@ export function PolicyDocument({ policy }: { policy: PolicyDoc }) {
                 <p key={p}>{p}</p>
               ))}
             </div>
-            {section.bullets?.length ? (
+            {section.bullets?.length || section.showDeliveryTimes ? (
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
-                {section.bullets.map((b) => (
+                {(section.bullets ?? times).map((b) => (
                   <li key={b}>{b}</li>
                 ))}
               </ul>

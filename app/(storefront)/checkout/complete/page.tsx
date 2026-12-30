@@ -5,12 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { ApiHttpError } from "@/lib/api";
 import { removePurchased } from "@/lib/cart";
-import { fetchOrderByReference } from "@/lib/checkout";
+import { viewOrder, type CustomerOrder } from "@/lib/orders";
 import {
   pendingCheckoutPhone,
+  pendingCheckoutToken,
   settlePendingCheckout,
 } from "@/lib/checkout-idempotency";
-import { formatNgn } from "@/lib/format";
+import { OrderDetails } from "@/components/account/order-details";
+import { useAuth } from "@/components/auth-provider";
 import { Button, linkButtonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CheckoutCompleteSkeleton } from "@/components/ui/skeleton-layouts";
@@ -21,7 +23,7 @@ const POLL_MS = 2500;
 const SLOW_AFTER = 8;
 
 type Lookup = {
-  order?: Awaited<ReturnType<typeof fetchOrderByReference>>;
+  order?: CustomerOrder;
   notFound?: boolean;
   slow?: boolean;
 };
@@ -40,18 +42,30 @@ function CheckoutCompleteContent() {
     pendingCheckoutPhone,
     () => "",
   );
+  const token = useSyncExternalStore(
+    noSubscription,
+    pendingCheckoutToken,
+    () => "",
+  );
+  const { authReady, session } = useAuth();
+  const signedIn = Boolean(session);
   const [entered, setEntered] = useState<{ phone: string } | null>(null);
   const [lookup, setLookup] = useState<Lookup>({});
   const phone = entered?.phone ?? storedPhone;
+  /** Something to look the order up with, so there is no need to ask. */
+  const known = Boolean(phone || token || signedIn);
 
   useEffect(() => {
-    if (!reference || !phone) return;
+    if (!reference || !authReady || !known) return;
 
     let cancelled = false;
     let timer: number | undefined;
     const check = async (attempt: number) => {
       try {
-        const order = await fetchOrderByReference(reference, phone);
+        const order = await viewOrder(reference, {
+          phone: phone || undefined,
+          paymentAccessToken: token || undefined,
+        });
         if (cancelled) return;
         if (order.status !== "placed") {
           // Cancelled keeps the bag: the shopper can order it again.
@@ -77,7 +91,7 @@ function CheckoutCompleteContent() {
       window.clearTimeout(timer);
     };
     // `entered` is a new object on every submit, so the same number can be tried again.
-  }, [reference, phone, entered]);
+  }, [reference, phone, token, entered, authReady, known]);
 
   if (!reference) {
     return (
@@ -104,7 +118,7 @@ function CheckoutCompleteContent() {
     <div className="mx-auto max-w-lg px-4 py-16">
       <h1 className="font-serif text-3xl text-stone-900">Order status</h1>
 
-      {!phone || notFound ? (
+      {authReady && (!known || notFound) ? (
         <form className="mt-6" onSubmit={onPhone}>
           <p className="text-sm text-stone-600">
             Enter the phone number you used at checkout to view your order.
@@ -124,10 +138,12 @@ function CheckoutCompleteContent() {
             enterKeyHint="go"
             required
             defaultValue={phone}
-            aria-invalid={Boolean(notFound)}
-            aria-describedby={notFound ? "order-phone-error" : undefined}
+            aria-invalid={Boolean(notFound && phone)}
+            aria-describedby={
+              notFound && phone ? "order-phone-error" : undefined
+            }
           />
-          {notFound ? (
+          {notFound && phone ? (
             <p
               id="order-phone-error"
               className="mt-2 text-sm text-red-700"
@@ -157,17 +173,27 @@ function CheckoutCompleteContent() {
         </>
       ) : order.status === "paid" ? (
         <div
-          className="mt-8 rounded-none border border-stone-200 bg-stone-50 p-6"
-          role="status"
+          className="mt-8 rounded-none border border-stone-200 bg-white p-6"
         >
-          <p className="text-sm text-stone-600">Order confirmed</p>
-          <p className="mt-2 font-serif text-2xl text-stone-900">
-            #{order.orderNumber}
-          </p>
-          <p className="mt-2 text-sm">Total: {formatNgn(order.totalKobo)}</p>
-          <p className="mt-4 text-sm text-stone-600">
-            We sent a confirmation email. Delivery updates will follow by email.
-          </p>
+          <div role="status">
+            <p className="text-sm text-stone-600">Order confirmed</p>
+            <p className="mt-2 font-serif text-2xl text-stone-900">
+              #{order.orderNumber}
+            </p>
+            <p className="mt-2 text-sm text-stone-600">
+              We sent a confirmation email
+              {order.customerEmail ? (
+                <>
+                  {" "}
+                  to <span className="break-all">{order.customerEmail}</span>
+                </>
+              ) : null}
+              . Delivery updates will follow by email.
+            </p>
+          </div>
+          <div className="my-6 border-y border-stone-200 py-6">
+            <OrderDetails order={order} />
+          </div>
           <PlainLink
             href={`/track?order=${order.orderNumber}`}
             tone="default"

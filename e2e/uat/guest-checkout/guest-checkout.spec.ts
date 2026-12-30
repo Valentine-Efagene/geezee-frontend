@@ -42,6 +42,9 @@ uatJourney(
       title: "Sees delivery and the full amount on the pay button",
       run: async ({ page }) => {
         await fillCheckout(page);
+        const summary = page.getByRole("region", { name: "Order summary" });
+        for (const text of ["Amber Wave", "Quantity: 2", "₦180,000"]) await expect(summary).toContainText(text);
+        await expect(page.getByText("2–3 business days after payment")).toBeVisible();
         await expect(page.getByText("₦3,500", { exact: true })).toBeVisible();
         await expect(page.getByRole("button", { name: /Pay ₦183,500/ })).toBeVisible();
       },
@@ -57,6 +60,9 @@ uatJourney(
         orderLink = page.url();
         await expect(page.getByText("Order confirmed")).toBeVisible();
         await expect(page.getByText("₦183,500")).toBeVisible();
+        const main = page.getByRole("main");
+        for (const text of ["Amber Wave", "₦180,000", "₦3,500", ADDRESS.street, ADDRESS.email, "Expected delivery"])
+          await expect(main).toContainText(text);
       },
     },
     {
@@ -72,13 +78,13 @@ uatJourney(
       title: "Gets an email listing what they bought and where it is going",
       run: async ({ context }) => {
         const mail = await openInbox(context, ADDRESS.email, /order/i);
-        for (const text of ["Amber Wave", "× 2", "183,500", ADDRESS.street]) await expect(mail.locator("article")).toContainText(text);
+        for (const text of ["Amber Wave", "× 2", "180,000", "3,500", "183,500", ADDRESS.street, "business days", "Track your order"]) await expect(mail.locator("article")).toContainText(text);
         await mail.close();
       },
     },
     {
       actor: "Shopper",
-      title: "Opens the order on another device and is asked for the phone number",
+      title: "Opens the order on another device, gives the phone number, and sees no personal details",
       run: async ({ newVisitor }) => {
         const other = await newVisitor();
         await other.goto(orderLink);
@@ -88,6 +94,8 @@ uatJourney(
         await other.getByLabel("Phone").fill("+234 803 123 4567");
         await other.getByRole("button", { name: "View order" }).click();
         await expect(other.getByText("Order confirmed")).toBeVisible();
+        // The phone alone does not prove who is asking.
+        for (const text of [ADDRESS.street, ADDRESS.email]) await expect(other.getByRole("main")).not.toContainText(text);
       },
     },
     {

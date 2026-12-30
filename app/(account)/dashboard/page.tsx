@@ -141,11 +141,7 @@ export default function AccountOverviewPage() {
             </div>
           </div>
           <div className="mt-6 border-t border-stone-100 pt-6">
-            <OrderProgress
-              status={currentOrder.status}
-              pickup={currentOrder.pickup}
-              tracking={currentOrder.tracking}
-            />
+            <OrderProgress order={currentOrder} />
             <OrderTracking tracking={currentOrder.tracking} />
           </div>
           <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">

@@ -1,6 +1,7 @@
 import { Logo } from "@/components/logo";
 import { PlainLink } from "@/components/ui/plain-link";
 import { resolveStoreContact } from "@/lib/contact-defaults";
+import { businessDays } from "@/lib/delivery-times";
 import {
   getStoreContact,
   getWhatsappSupportUrl,
@@ -141,8 +142,12 @@ export async function SiteFooter() {
               Nigeria
             </p>
             <p className="mt-4 text-sm leading-relaxed text-stone-400">
-              Nationwide delivery. Lagos 2–3 business days; other states 3–7
-              after payment confirms.
+              Nationwide delivery after payment confirms.
+              {raw.deliveryTimes.map((time) => (
+                <span key={time.label} className="block">
+                  {time.label}: {businessDays(time)}
+                </span>
+              ))}
             </p>
             <PlainLink
               href="/shop"

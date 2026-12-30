@@ -11,11 +11,12 @@ import {
   validateAddressForm,
   type AddressFormValue,
 } from "@/components/address-form";
+import { CheckoutSummary } from "@/components/checkout-summary";
 import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CheckoutSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -51,6 +52,11 @@ import {
   getCheckoutIdempotencyKey,
   savePendingCheckout,
 } from "@/lib/checkout-idempotency";
+import {
+  businessDays,
+  deliveryTimeFor,
+  type DeliveryTime,
+} from "@/lib/delivery-times";
 import { focusFirstError } from "@/lib/focus-first-error";
 import { isValidNgPhone, ngPhoneError, normalizeNgPhone } from "@/lib/phone";
 
@@ -85,6 +91,7 @@ export default function CheckoutPage() {
 
   const [defaultFeeKobo, setDefaultFeeKobo] = useState<number | null>(null);
   const [pickupAddress, setPickupAddress] = useState<string | null>(null);
+  const [deliveryTimes, setDeliveryTimes] = useState<DeliveryTime[]>([]);
   const [wantsPickup, setWantsPickup] = useState(false);
   const [states, setStates] = useState<GeoState[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -151,6 +158,7 @@ export default function CheckoutPage() {
         if (stale) return;
         setDefaultFeeKobo(settings.defaultDeliveryFeeKobo);
         setPickupAddress(settings.pickupAddress);
+        setDeliveryTimes(settings.deliveryTimes ?? []);
         setStates(ng.items);
         setSettingsReady(true);
       })
@@ -262,6 +270,10 @@ export default function CheckoutPage() {
             totalKobo: subtotal + feeKobo,
           };
   const stateName = deliveryState?.name ?? selectedSaved?.state ?? deliveryStateCode;
+  const deliveryTime =
+    !pickup && deliveryStateCode
+      ? deliveryTimeFor(deliveryTimes, stateName)
+      : undefined;
 
   const payDisabled = busy || needsPhone || (signedIn && !addressBookReady);
 
@@ -350,6 +362,7 @@ export default function CheckoutPage() {
     savePendingCheckout({
       orderId: checkout.orderId,
       phone: contactPhone,
+      paymentAccessToken: checkout.paymentAccessToken,
       lines,
     });
     if (totals && checkout.totalKobo !== totals.totalKobo) {
@@ -439,27 +452,16 @@ export default function CheckoutPage() {
   }
 
   if (checkoutLoading || (signedIn && !addressBookReady)) {
-    return (
-      <div
-        className="mx-auto max-w-lg px-4 py-10"
-        role="status"
-        aria-busy="true"
-        aria-label="Loading checkout"
-      >
-        <Skeleton className="h-9 w-40" />
-        <Skeleton className="mt-3 h-4 w-64" />
-        <div className="mt-8 space-y-4">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      </div>
-    );
+    return <CheckoutSkeleton lines={lines.length} />;
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-10">
+    <div className="mx-auto max-w-lg px-4 py-10 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
+      <CheckoutSummary
+        lines={lines}
+        className="mb-8 lg:sticky lg:top-32 lg:order-last lg:mb-0"
+      />
+      <div>
       <h1 className="font-serif text-3xl text-stone-900">Checkout</h1>
       <p className="mt-2 text-sm text-stone-600">
         {signedIn ? (
@@ -772,6 +774,14 @@ export default function CheckoutPage() {
               </span>
             </div>
           ) : null}
+          {deliveryTime ? (
+            <div className="flex justify-between gap-4">
+              <span className="text-stone-600">Expected delivery</span>
+              <span className="text-right">
+                {businessDays(deliveryTime)} after payment
+              </span>
+            </div>
+          ) : null}
           <div className="flex justify-between font-medium text-stone-900">
             <span>Total</span>
             <span>{totals ? formatNgn(totals.totalKobo) : "—"}</span>
@@ -812,6 +822,7 @@ export default function CheckoutPage() {
         </PlainLink>
         .
       </p>
+      </div>
     </div>
   );
 }

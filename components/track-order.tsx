@@ -1,18 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { OrderProgress } from "@/components/account/order-progress";
 import { OrderTracking } from "@/components/account/order-tracking";
+import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PlainLink } from "@/components/ui/plain-link";
+import { TrackedOrderSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { ApiHttpError } from "@/lib/api";
+import { checkoutTokenFor } from "@/lib/checkout-idempotency";
 import { trackOrder, type TrackedOrder } from "@/lib/delivery";
+import { formatEstimate } from "@/lib/delivery-times";
+import { plainLinkClassName } from "@/lib/plain-link";
+
+const noSubscription = () => () => {};
 
 export function TrackOrder({ orderNumber }: { orderNumber: string }) {
+  const { authReady, session } = useAuth();
+  const signedIn = Boolean(session);
+  const token = useSyncExternalStore(
+    noSubscription,
+    () => checkoutTokenFor(orderNumber),
+    () => "",
+  );
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  /** True once the form is needed: we could not open the order by ourselves, or they want another. */
+  const [asking, setAsking] = useState(false);
+
+  // The buyer's own browser or account can open the order. Everyone else gives the phone.
+  const canOpen = Boolean(orderNumber && (token || signedIn));
+
+  useEffect(() => {
+    if (!authReady || !canOpen) return;
+    let stale = false;
+    trackOrder(orderNumber, { paymentAccessToken: token || undefined })
+      .then((found) => {
+        if (!stale) setOrder(found);
+      })
+      .catch(() => {
+        if (!stale) setAsking(true);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [authReady, canOpen, orderNumber, token]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,10 +56,9 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
     setError("");
     try {
       setOrder(
-        await trackOrder(
-          String(data.get("order")).trim(),
-          String(data.get("phone")).trim(),
-        ),
+        await trackOrder(String(data.get("order")).trim(), {
+          phone: String(data.get("phone")).trim(),
+        }),
       );
     } catch (err) {
       setOrder(null);
@@ -40,48 +74,54 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
     }
   }
 
+  const opening = !authReady || (canOpen && !asking && !order);
+  const showForm = !opening && (asking || !canOpen);
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-16">
       <h1 className="font-serif text-3xl text-stone-900">Track order</h1>
-      <form className="mt-6 grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
-        <div>
-          <label htmlFor="track-order" className="block text-sm font-medium">
-            Order number
-          </label>
-          <Input
-            id="track-order"
-            name="order"
-            className="mt-1"
-            defaultValue={orderNumber}
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            maxLength={32}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="track-phone" className="block text-sm font-medium">
-            Phone used at checkout
-          </label>
-          <Input
-            id="track-phone"
-            name="phone"
-            className="mt-1"
-            type="tel"
-            autoComplete="tel"
-            maxLength={32}
-            required
-          />
-        </div>
-        <div className="sm:col-span-2">
-          <Button type="submit" disabled={pending}>
-            <SpinnerButtonContent pending={pending} label="Finding your order">
-              Track order
-            </SpinnerButtonContent>
-          </Button>
-        </div>
-      </form>
+      {opening ? <TrackedOrderSkeleton /> : null}
+      {showForm ? (
+        <form className="mt-6 grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
+          <div>
+            <label htmlFor="track-order" className="block text-sm font-medium">
+              Order number
+            </label>
+            <Input
+              id="track-order"
+              name="order"
+              className="mt-1"
+              defaultValue={order ? "" : orderNumber}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={32}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="track-phone" className="block text-sm font-medium">
+              Phone used at checkout
+            </label>
+            <Input
+              id="track-phone"
+              name="phone"
+              className="mt-1"
+              type="tel"
+              autoComplete="tel"
+              maxLength={32}
+              required
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={pending}>
+              <SpinnerButtonContent pending={pending} label="Finding your order">
+                Track order
+              </SpinnerButtonContent>
+            </Button>
+          </div>
+        </form>
+      ) : null}
 
       {error ? (
         <p className="mt-6 text-sm text-red-700" role="alert">
@@ -110,11 +150,17 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
             </p>
           ) : (
             <div className="mt-6 border-t border-stone-100 pt-6">
-              <OrderProgress
-                status={order.status}
-                pickup={order.pickup}
-                tracking={order.tracking}
-              />
+              <OrderProgress order={order} />
+              {order.deliveryEstimate ? (
+                <div className="mt-6 text-sm">
+                  <p className="text-xs uppercase tracking-wide text-stone-500">
+                    Expected delivery
+                  </p>
+                  <p className="mt-1 text-stone-800">
+                    {formatEstimate(order.deliveryEstimate)}
+                  </p>
+                </div>
+              ) : null}
               {order.pickupAddress ? (
                 <div className="mt-6 text-sm">
                   <p className="text-xs uppercase tracking-wide text-stone-500">
@@ -128,7 +174,26 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
               <OrderTracking tracking={order.tracking} />
             </div>
           )}
+          <p className="mt-6 border-t border-stone-100 pt-4 text-sm text-stone-600">
+            Something not right?{" "}
+            <PlainLink href="/contact" tone="default">
+              Get help with this order
+            </PlainLink>
+          </p>
         </section>
+      ) : null}
+
+      {order && !showForm ? (
+        <button
+          type="button"
+          className={plainLinkClassName({
+            tone: "default",
+            className: "mt-6 min-h-11",
+          })}
+          onClick={() => setAsking(true)}
+        >
+          Track another order
+        </button>
       ) : null}
     </div>
   );

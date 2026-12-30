@@ -1,5 +1,6 @@
 import { apiFetch, publicApiFetch } from "./api";
-import type { CustomerOrder, OrderItem } from "./orders";
+import type { DeliveryEstimate } from "./delivery-times";
+import type { CustomerOrder, OrderItem, OrderProof } from "./orders";
 
 /** In the order they normally happen. */
 export const DELIVERY_STATUSES = [
@@ -45,10 +46,12 @@ export type TrackedOrder = {
   orderNumber: string;
   status: CustomerOrder["status"];
   createdAt: string;
+  paidAt: string | null;
   items: OrderItem[];
   pickup: boolean;
   pickupAddress: string | null;
   tracking: Tracking | null;
+  deliveryEstimate: DeliveryEstimate | null;
 };
 
 export type DeliveryRow = {
@@ -81,10 +84,10 @@ export function deliveryLabel(status: DeliveryStatus | null) {
   );
 }
 
-export function trackOrder(orderNumber: string, phone: string) {
-  return publicApiFetch<TrackedOrder>("/orders/track", {
+export function trackOrder(orderNumber: string, proof: OrderProof) {
+  return apiFetch<TrackedOrder>("/orders/track", {
     method: "POST",
-    body: JSON.stringify({ orderNumber, phone }),
+    body: JSON.stringify({ orderNumber, ...proof }),
   });
 }
 
