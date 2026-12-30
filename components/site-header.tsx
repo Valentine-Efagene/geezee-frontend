@@ -18,14 +18,14 @@ import { cn } from "@/lib/cn";
 
 function navIconClass(active: boolean, overlay: boolean) {
   return cn(
-    "inline-flex h-9 w-9 items-center justify-center rounded-sm transition-colors duration-300",
+    "inline-flex h-11 w-11 items-center justify-center rounded-sm transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:h-10 sm:w-10",
     overlay
       ? active
-        ? "bg-white/15 text-white"
-        : "text-white/90 hover:bg-white/10 hover:text-white"
+        ? "bg-white/15 text-white focus-visible:outline-white"
+        : "text-white/90 hover:bg-white/10 hover:text-white focus-visible:outline-white"
       : active
-        ? "bg-stone-100 text-stone-900"
-        : "text-stone-700 hover:bg-stone-100/80 hover:text-stone-900",
+        ? "bg-stone-100 text-stone-900 focus-visible:outline-stone-900"
+        : "text-stone-700 hover:bg-stone-100/80 hover:text-stone-900 focus-visible:outline-stone-900",
   );
 }
 

@@ -1,4 +1,6 @@
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { Icon } from "@/components/icons/icon";
 import { Button, linkButtonClassName } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -15,6 +17,7 @@ type Props = {
   compact?: boolean;
   /** Bordered panel — use on full-page list surfaces (shop, home rails) */
   framed?: boolean;
+  icon?: LucideIcon;
 };
 
 export function EmptyState({
@@ -24,6 +27,7 @@ export function EmptyState({
   className,
   compact,
   framed,
+  icon,
 }: Props) {
   return (
     <div
@@ -35,6 +39,9 @@ export function EmptyState({
         className,
       )}
     >
+      {icon ? (
+        <Icon icon={icon} className="mb-4 size-8 text-stone-400" />
+      ) : null}
       <p className="font-serif text-2xl text-stone-900">{title}</p>
       {description ? (
         <p className="mt-2 max-w-sm text-sm text-stone-600">{description}</p>

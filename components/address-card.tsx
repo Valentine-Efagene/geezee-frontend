@@ -1,5 +1,7 @@
 "use client";
 
+import { Pencil, Trash2 } from "lucide-react";
+import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import {
   addressDisplayName,
@@ -73,7 +75,8 @@ export function AddressCard({
       {onEdit || onDelete || onSetDefault ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {onEdit ? (
-            <Button type="button" variant="secondary" size="sm" onClick={onEdit}>
+            <Button type="button" variant="secondary" size="sm" className="gap-1.5" onClick={onEdit}>
+              <Icon icon={Pencil} className="size-3.5" />
               Edit
             </Button>
           ) : null}
@@ -88,7 +91,8 @@ export function AddressCard({
             </Button>
           ) : null}
           {onDelete ? (
-            <Button type="button" variant="ghost" size="sm" onClick={onDelete}>
+            <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={onDelete}>
+              <Icon icon={Trash2} className="size-3.5" />
               Delete
             </Button>
           ) : null}

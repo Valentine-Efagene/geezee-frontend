@@ -3,7 +3,22 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import {
+  BookOpen,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Menu,
+  Package,
+  Settings,
+  Store,
+  Truck,
+  Wallet,
+} from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { CloseIcon } from "@/components/icons/close-icon";
+import { Icon } from "@/components/icons/icon";
 import { SkipLink } from "@/components/skip-link";
 import { Logo } from "@/components/logo";
 import { Button, linkButtonClassName } from "@/components/ui/button";
@@ -21,31 +36,37 @@ const topNavItems = [
   {
     href: "/admin",
     label: "Overview",
+    icon: LayoutDashboard,
     match: (p: string) => p === "/admin",
   },
   {
     href: "/admin/deliveries",
     label: "Deliveries",
+    icon: Truck,
     match: (p: string) => p.startsWith("/admin/deliveries"),
   },
   {
     href: "/admin/catalog",
     label: "Catalog",
+    icon: Package,
     match: (p: string) => p.startsWith("/admin/catalog"),
   },
   {
     href: "/admin/settings",
     label: "Settings",
+    icon: Settings,
     match: (p: string) => p.startsWith("/admin/settings"),
   },
   {
     href: "/admin/email-templates",
     label: "Email templates",
+    icon: Mail,
     match: (p: string) => p.startsWith("/admin/email-templates"),
   },
   {
     href: "/admin/document-templates",
     label: "Documents",
+    icon: BookOpen,
     match: (p: string) => p.startsWith("/admin/document-templates"),
   },
 ] as const;
@@ -58,46 +79,6 @@ const financeNavItems = [
   { href: "/admin/finance/journal", label: "Journal" },
 ] as const;
 
-function MenuIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-      <path
-        d="M3 5h14M3 10h14M3 15h14"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-      <path
-        d="M5 5l10 10M15 5L5 15"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function StorefrontIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
-      <path
-        d="M4 3.5h12l1.5 4a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0l1.5-4ZM4 10v6.5h12V10M8 16.5v-4h4v4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 type AdminNavProps = {
   pathname: string;
   sessionEmail: string | null;
@@ -108,22 +89,13 @@ type AdminNavProps = {
 
 function FinanceChevron({ open }: { open: boolean }) {
   return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden
-      className={cn("transition-transform", open ? "rotate-180" : "")}
-    >
-      <path
-        d="m3 4.5 3 3 3-3"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <Icon
+      icon={ChevronDown}
+      className={cn(
+        "size-3 transition-transform motion-reduce:transition-none",
+        open ? "rotate-180" : "",
+      )}
+    />
   );
 }
 
@@ -173,7 +145,7 @@ function AdminNav({
         </div>
       </div>
       <nav className="flex flex-col gap-1 px-3 py-4" aria-label="Admin">
-        {topNavItems.map(({ href, label, match }) => {
+        {topNavItems.map(({ href, label, icon, match }) => {
           const active = match(pathname);
           return (
             <Link
@@ -181,13 +153,14 @@ function AdminNav({
               href={href}
               onClick={() => onNavigate?.()}
               className={cn(
-                "rounded-sm px-3 py-2 text-sm transition-colors",
+                "flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm transition-colors",
                 active
                   ? "bg-stone-900 font-medium text-white"
                   : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
               )}
               aria-current={active ? "page" : undefined}
             >
+              <Icon icon={icon} className="size-4" />
               {label}
             </Link>
           );
@@ -195,11 +168,14 @@ function AdminNav({
         <div className="mt-2 px-3 pt-2">
           <button
             type="button"
-            className="flex w-full items-center justify-between rounded-sm px-3 py-1.5 text-left text-xs font-medium uppercase tracking-wider text-stone-500 hover:text-stone-900"
+            className="flex min-h-11 w-full items-center justify-between rounded-sm px-3 py-1.5 text-left text-xs font-medium uppercase tracking-wider text-stone-500 hover:text-stone-900"
             aria-expanded={financeOpen}
             onClick={() => setFinanceOpen((v) => !v)}
           >
-            Finance
+            <span className="inline-flex items-center gap-2">
+              <Icon icon={Wallet} className="size-3.5" />
+              Finance
+            </span>
             <FinanceChevron open={financeOpen} />
           </button>
           {financeOpen ? (
@@ -215,7 +191,7 @@ function AdminNav({
                     href={href}
                     onClick={() => onNavigate?.()}
                     className={cn(
-                      "rounded-sm px-3 py-1.5 text-sm transition-colors",
+                      "flex min-h-11 items-center rounded-sm px-3 py-1.5 text-sm transition-colors",
                       active
                         ? "bg-stone-900 font-medium text-white"
                         : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
@@ -251,13 +227,13 @@ function AdminNav({
             title="View storefront"
             onClick={() => onNavigate?.()}
           >
-            <StorefrontIcon />
+            <Icon icon={Store} className="size-5" />
           </Link>
         </div>
         <div className="mt-3 flex flex-col gap-2 text-sm">
           <Link
             href="/settings/password"
-            className="text-stone-600 hover:text-stone-900"
+            className="inline-flex min-h-11 items-center text-stone-600 hover:text-stone-900"
             onClick={() => onNavigate?.()}
           >
             Change password
@@ -268,8 +244,9 @@ function AdminNav({
               onSignOut();
               onNavigate?.();
             }}
-            className="text-left text-stone-500 hover:text-stone-800"
+            className="inline-flex min-h-11 items-center gap-2 text-left text-stone-500 hover:text-stone-800"
           >
+            <Icon icon={LogOut} className="size-4" />
             Sign out
           </button>
         </div>
@@ -333,7 +310,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             aria-expanded={navOpen}
             onClick={() => setNavOpen(true)}
           >
-            <MenuIcon />
+            <Icon icon={Menu} className="size-5" />
           </Button>
         </header>
 

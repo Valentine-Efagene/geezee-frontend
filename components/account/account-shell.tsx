@@ -3,28 +3,50 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import {
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Package,
+  Settings,
+  User,
+} from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { Icon } from "@/components/icons/icon";
 import { SkipLink } from "@/components/skip-link";
 import { Logo } from "@/components/logo";
 import { buttonClassName } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
 const accountLinks = [
-  { href: "/dashboard", label: "Overview", match: (p: string) => p === "/dashboard" },
-  { href: "/dashboard#orders", label: "Orders", match: () => false },
+  {
+    href: "/dashboard",
+    label: "Overview",
+    icon: LayoutDashboard,
+    match: (p: string) => p === "/dashboard",
+  },
+  {
+    href: "/dashboard#orders",
+    label: "Orders",
+    icon: Package,
+    match: () => false,
+  },
   {
     href: "/profile",
     label: "Profile",
+    icon: User,
     match: (p: string) => p === "/profile",
   },
   {
     href: "/addresses",
     label: "Addresses",
+    icon: MapPin,
     match: (p: string) => p.startsWith("/addresses"),
   },
   {
     href: "/settings/password",
     label: "Settings",
+    icon: Settings,
     match: (p: string) => p.startsWith("/settings"),
   },
 ] as const;
@@ -67,6 +89,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                   className: "text-stone-600",
                 })}
               >
+                <Icon icon={LogOut} className="mr-1.5 size-4" />
                 Sign out
               </button>
             ) : null}
@@ -80,20 +103,21 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             Your account
           </p>
           <nav className="mt-3 flex gap-2 sm:flex-col sm:gap-0.5" aria-label="Account">
-            {accountLinks.map(({ href, label, match }) => {
+            {accountLinks.map(({ href, label, icon, match }) => {
               const active = match(pathname);
               return (
                 <Link
                   key={href}
                   href={href}
                   className={cn(
-                    "rounded-sm px-3 py-2 text-sm transition-colors",
+                    "inline-flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm transition-colors",
                     active
                       ? "bg-white font-medium text-stone-900 shadow-sm ring-1 ring-stone-200"
                       : "text-stone-600 hover:bg-white/60 hover:text-stone-900",
                   )}
                   aria-current={active ? "page" : undefined}
                 >
+                  <Icon icon={icon} className="size-4" />
                   {label}
                 </Link>
               );

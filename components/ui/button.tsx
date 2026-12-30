@@ -16,12 +16,12 @@ export const buttonVariants = {
 } as const;
 
 export const buttonSizes = {
-  default: "px-4 py-3 text-sm",
-  sm: "px-3 py-1.5 text-sm",
-  xs: "px-3 py-1 text-xs",
+  default: "min-h-11 px-4 py-3 text-sm sm:min-h-0",
+  sm: "min-h-11 px-3 py-1.5 text-sm sm:min-h-9",
+  xs: "min-h-11 px-3 py-1 text-xs sm:min-h-8",
   icon: "p-0",
-  iconSm: "h-7 w-7",
-  iconMd: "h-8 w-8",
+  iconSm: "h-11 w-11 sm:h-8 sm:w-8",
+  iconMd: "h-11 w-11 sm:h-9 sm:w-9",
 } as const;
 
 const focusRing =
