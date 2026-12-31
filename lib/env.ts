@@ -1,6 +1,7 @@
-/** Base URL for the Geezee API (no trailing slash). */
+/** Base URL for the Geezee API (no trailing slash). In a container the server may need another address than the browser. */
 export function publicApiUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const internal = typeof window === "undefined" ? process.env.API_INTERNAL_URL?.trim() : undefined;
+  const raw = internal || process.env.NEXT_PUBLIC_API_URL?.trim();
   return raw?.replace(/\/+$/, "") || "http://localhost:30001";
 }
 

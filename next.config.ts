@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
   // UAT builds go elsewhere so they never replace a normal build.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   outputFileTracingRoot: repoRoot,
+  // Only for the local dev stack: a smaller image, and photos from an address on this computer.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   ...(bakedSiteUrl
     ? { env: { NEXT_PUBLIC_SITE_URL: bakedSiteUrl } }
     : {}),
@@ -72,6 +74,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    unoptimized: process.env.NEXT_IMAGES_UNOPTIMIZED === "1",
     remotePatterns: [
       {
         protocol: "https",
