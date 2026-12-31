@@ -9,8 +9,8 @@ _Written by [`store-settings.spec.ts`](./store-settings.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (14 of 14 steps) |
-| **Date** | 2026-12-30 |
-| **Duration** | 18.6 s |
+| **Date** | 2026-12-31 |
+| **Duration** | 31.4 s |
 | **Command** | `npm run uat -- store-settings` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -48,17 +48,17 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Owner | Enters a WhatsApp number, email and Instagram link | ✅ | 1.0 s |
-| 2 | Shopper | Finds the new details on the contact page and the WhatsApp button | ✅ | 0.2 s |
-| 3 | Owner | Is stopped from saving a bad link, and told which field | ✅ | 0.4 s |
-| 4 | Owner | Is asked for the rest of a contact phone, then enters one from Ghana | ✅ | 1.8 s |
-| 5 | Owner | Removes the WhatsApp number and the button goes away | ✅ | 0.6 s |
-| 6 | Setup | A ₦90,000 wig is on sale | ✅ | 0.1 s |
-| 7 | Owner | Writes a length guide, and shoppers see only the parts that are written | ✅ | 0.9 s |
-| 8 | Owner | Changes the delivery fee, and cannot leave it blank | ✅ | 0.7 s |
-| 9 | Owner | Chooses how many wrong delivery codes a rider may enter | ✅ | 0.5 s |
-| 10 | Shopper | Sees the new fee at checkout | ✅ | 0.7 s |
-| 11 | Owner | Sets ₦2,000 for Lagos and leaves Oyo on the default | ✅ | 1.8 s |
-| 12 | Shopper | Is asked for a state before seeing a total, and each state shows its own fee | ✅ | 2.0 s |
-| 13 | Shopper | Goes to pay for Lagos, comes back, switches to Oyo and pays the Oyo total | ✅ | 5.0 s |
-| 14 | Owner | Makes Lagos free, then puts it back on the default | ✅ | 2.6 s |
+| 1 | Owner | Enters a WhatsApp number, email and Instagram link | ✅ | 1.6 s |
+| 2 | Shopper | Finds the new details on the contact page and the WhatsApp button | ✅ | 0.4 s |
+| 3 | Owner | Is stopped from saving a bad link, and told which field | ✅ | 1.0 s |
+| 4 | Owner | Is asked for the rest of a contact phone, then enters one from Ghana | ✅ | 4.3 s |
+| 5 | Owner | Removes the WhatsApp number and the button goes away | ✅ | 1.5 s |
+| 6 | Setup | A ₦90,000 wig is on sale | ✅ | 0.0 s |
+| 7 | Owner | Writes a length guide, and shoppers see only the parts that are written | ✅ | 1.7 s |
+| 8 | Owner | Changes the delivery fee, and cannot leave it blank | ✅ | 1.6 s |
+| 9 | Owner | Chooses how many wrong delivery codes a rider may enter | ✅ | 1.2 s |
+| 10 | Shopper | Sees the new fee at checkout | ✅ | 1.1 s |
+| 11 | Owner | Sets ₦2,000 for Lagos and leaves Oyo on the default | ✅ | 3.5 s |
+| 12 | Shopper | Is asked for a state before seeing a total, and each state shows its own fee | ✅ | 2.7 s |
+| 13 | Shopper | Goes to pay for Lagos, comes back, switches to Oyo and pays the Oyo total | ✅ | 6.4 s |
+| 14 | Owner | Makes Lagos free, then puts it back on the default | ✅ | 3.6 s |

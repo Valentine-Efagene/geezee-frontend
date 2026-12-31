@@ -188,7 +188,7 @@ uatJourney(
         await expect(page.getByText("Status: Cancelled")).toBeVisible();
         expect(stock()).toBe("2");
         await page.goto("/admin/finance");
-        await expect(page.getByText("Cancellation fees")).toBeVisible();
+        await expect(page.getByText("Cancellation fees", { exact: true })).toBeVisible();
       },
     },
     {

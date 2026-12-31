@@ -9,8 +9,8 @@ _Written by [`payment-retry.spec.ts`](./payment-retry.spec.ts) on every run. Do 
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (12 of 12 steps) |
-| **Date** | 2026-12-30 |
-| **Duration** | 38.0 s |
+| **Date** | 2026-12-31 |
+| **Duration** | 38.1 s |
 | **Command** | `npm run uat -- payment-retry` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -47,14 +47,14 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop with a single piece left | ✅ | 0.0 s |
-| 2 | Shopper | Reaches Paystack, then goes back to the checkout | ✅ | 3.4 s |
-| 3 | Shopper | Corrects the address and phone, and reaches Paystack again | ✅ | 2.1 s |
-| 4 | Shopper | Has one card declined, pays with another and sees the order confirmed | ✅ | 0.3 s |
-| 5 | Shopper | Gets an email with the corrected address | ✅ | 0.1 s |
-| 6 | Setup | Confirm there is one paid order and no stock left | ✅ | 0.4 s |
+| 2 | Shopper | Reaches Paystack, then goes back to the checkout | ✅ | 3.7 s |
+| 3 | Shopper | Corrects the address and phone, and reaches Paystack again | ✅ | 2.2 s |
+| 4 | Shopper | Has one card declined, pays with another and sees the order confirmed | ✅ | 0.8 s |
+| 5 | Shopper | Gets an email with the corrected address | ✅ | 0.2 s |
+| 6 | Setup | Confirm there is one paid order and no stock left | ✅ | 0.9 s |
 | 7 | Setup | Add a second wig | ✅ | 0.0 s |
-| 8 | Shopper | Leaves Paystack without paying and is told no payment has arrived | ✅ | 22.4 s |
-| 9 | Shopper | Gives up after a declined card and is told the order was not paid | ✅ | 2.6 s |
-| 10 | Shopper | Tries again with the same bag and gets a new order | ✅ | 2.2 s |
-| 11 | Setup | Add a third wig | ✅ | 0.1 s |
-| 12 | Shopper | Has one card declined, pays with another, and sees the order confirmed before Paystack tells the shop | ✅ | 3.5 s |
+| 8 | Shopper | Leaves Paystack without paying and is told no payment has arrived | ✅ | 21.3 s |
+| 9 | Shopper | Gives up after a declined card and is told the order was not paid | ✅ | 2.5 s |
+| 10 | Shopper | Tries again with the same bag and gets a new order | ✅ | 1.9 s |
+| 11 | Setup | Add a third wig | ✅ | 0.0 s |
+| 12 | Shopper | Has one card declined, pays with another, and sees the order confirmed before Paystack tells the shop | ✅ | 3.7 s |

@@ -9,8 +9,8 @@ _Written by [`usability-speed.spec.ts`](./usability-speed.spec.ts) on every run.
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (8 of 8 steps) |
-| **Date** | 2026-12-30 |
-| **Duration** | 38.5 s |
+| **Date** | 2026-12-31 |
+| **Duration** | 27.5 s |
 | **Command** | `npm run uat -- usability-speed` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -42,11 +42,11 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put eight wigs in the shop | ✅ | 0.2 s |
-| 2 | Shopper | Home shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.0 s |
-| 3 | Shopper | The shop shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.1 s |
-| 4 | Shopper | A product shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.2 s |
-| 5 | Shopper | Order tracking shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.8 s |
-| 6 | Shopper | Double-taps Pay on a slow phone and only one order is made | ✅ | 5.4 s |
-| 7 | Shopper | Doubles the text size and can still read and buy | ✅ | 16.8 s |
-| 8 | Shopper | Asks their phone for less motion and nothing keeps moving | ✅ | 2.1 s |
+| 1 | Setup | Put eight wigs in the shop | ✅ | 0.1 s |
+| 2 | Shopper | Home shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.6 s |
+| 3 | Shopper | The shop shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.9 s |
+| 4 | Shopper | A product shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.8 s |
+| 5 | Shopper | Order tracking shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 4.9 s |
+| 6 | Shopper | Double-taps Pay on a slow phone and only one order is made | ✅ | 4.9 s |
+| 7 | Shopper | Doubles the text size and can still read and buy | ✅ | 4.8 s |
+| 8 | Shopper | Asks their phone for less motion and nothing keeps moving | ✅ | 0.7 s |

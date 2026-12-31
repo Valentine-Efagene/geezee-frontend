@@ -8,9 +8,9 @@ _Written by [`usability-owner-screens.spec.ts`](./usability-owner-screens.spec.t
 
 | Field | Value |
 | ----- | ----- |
-| **Result** | ✅ **PASS** (24 of 24 steps) |
-| **Date** | 2026-12-30 |
-| **Duration** | 76.3 s |
+| **Result** | ✅ **PASS** (33 of 33 steps) |
+| **Date** | 2026-12-31 |
+| **Duration** | 102.3 s |
 | **Command** | `npm run uat -- usability-owner-screens` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -26,7 +26,7 @@ flowchart TD
     classDef pending fill:#fef3c7,stroke:#d97706,color:#78350f
     classDef setup fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
 
-    S1["✅ 1 Setup: Stock the shop and pay for one order"]:::setup
+    S1["✅ 1 Setup: Stock the shop and pay for one order, and part of another"]:::setup
     S2["✅ 2 Owner: Signs in"]:::pass
     S3["✅ 3 Owner: Account: reads well and works on a computer and a phone"]:::pass
     S4["✅ 4 Owner: Security: reads well and works on a computer and a phone"]:::pass
@@ -34,51 +34,69 @@ flowchart TD
     S6["✅ 6 Owner: Overview: reads well and works on a computer and a phone"]:::pass
     S7["✅ 7 Owner: Deliveries: reads well and works on a computer and a phone"]:::pass
     S8["✅ 8 Owner: Order: reads well and works on a computer and a phone"]:::pass
-    S9["✅ 9 Owner: Reviews: reads well and works on a computer and a phone"]:::pass
-    S10["✅ 10 Owner: Catalog: reads well and works on a computer and a phone"]:::pass
-    S11["✅ 11 Owner: New product: reads well and works on a computer and a phone"]:::pass
-    S12["✅ 12 Owner: Edit product: reads well and works on a computer and a phone"]:::pass
-    S13["✅ 13 Owner: Store settings: reads well and works on a computer and a phone"]:::pass
-    S14["✅ 14 Owner: Shop content: reads well and works on a computer and a phone"]:::pass
-    S15["✅ 15 Owner: Edit a page: reads well and works on a computer and a phone"]:::pass
-    S16["✅ 16 Owner: Texture tiles: reads well and works on a computer and a phone"]:::pass
-    S17["✅ 17 Owner: Email templates: reads well and works on a computer and a phone"]:::pass
-    S18["✅ 18 Owner: Document templates: reads well and works on a computer and a phone"]:::pass
-    S19["✅ 19 Owner: Finance summary: reads well and works on a computer and a phone"]:::pass
-    S20["✅ 20 Owner: Finance orders: reads well and works on a computer and a phone"]:::pass
-    S21["✅ 21 Owner: Refunds: reads well and works on a computer and a phone"]:::pass
-    S22["✅ 22 Owner: Settlements: reads well and works on a computer and a phone"]:::pass
-    S23["✅ 23 Owner: Journal: reads well and works on a computer and a phone"]:::pass
-    S24["✅ 24 Owner: Accounts: reads well and works on a computer and a phone"]:::pass
+    S9["✅ 9 Owner: Part-paid orders: reads well and works on a computer and a phone"]:::pass
+    S10["✅ 10 Owner: Part-paid order: reads well and works on a computer and a phone"]:::pass
+    S11["✅ 11 Owner: To stock: reads well and works on a computer and a phone"]:::pass
+    S12["✅ 12 Owner: Payment plans: reads well and works on a computer and a phone"]:::pass
+    S13["✅ 13 Owner: New payment plan: reads well and works on a computer and a phone"]:::pass
+    S14["✅ 14 Owner: Edit payment plan: reads well and works on a computer and a phone"]:::pass
+    S15["✅ 15 Owner: Sales: reads well and works on a computer and a phone"]:::pass
+    S16["✅ 16 Owner: New sale: reads well and works on a computer and a phone"]:::pass
+    S17["✅ 17 Owner: Edit sale: reads well and works on a computer and a phone"]:::pass
+    S18["✅ 18 Owner: Reviews: reads well and works on a computer and a phone"]:::pass
+    S19["✅ 19 Owner: Catalog: reads well and works on a computer and a phone"]:::pass
+    S20["✅ 20 Owner: New product: reads well and works on a computer and a phone"]:::pass
+    S21["✅ 21 Owner: Edit product: reads well and works on a computer and a phone"]:::pass
+    S22["✅ 22 Owner: Store settings: reads well and works on a computer and a phone"]:::pass
+    S23["✅ 23 Owner: Shop content: reads well and works on a computer and a phone"]:::pass
+    S24["✅ 24 Owner: Edit a page: reads well and works on a computer and a phone"]:::pass
+    S25["✅ 25 Owner: Texture tiles: reads well and works on a computer and a phone"]:::pass
+    S26["✅ 26 Owner: Email templates: reads well and works on a computer and a phone"]:::pass
+    S27["✅ 27 Owner: Document templates: reads well and works on a computer and a phone"]:::pass
+    S28["✅ 28 Owner: Finance summary: reads well and works on a computer and a phone"]:::pass
+    S29["✅ 29 Owner: Finance orders: reads well and works on a computer and a phone"]:::pass
+    S30["✅ 30 Owner: Refunds: reads well and works on a computer and a phone"]:::pass
+    S31["✅ 31 Owner: Settlements: reads well and works on a computer and a phone"]:::pass
+    S32["✅ 32 Owner: Journal: reads well and works on a computer and a phone"]:::pass
+    S33["✅ 33 Owner: Accounts: reads well and works on a computer and a phone"]:::pass
 
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11 --> S12 --> S13 --> S14 --> S15 --> S16 --> S17 --> S18 --> S19 --> S20 --> S21 --> S22 --> S23 --> S24
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11 --> S12 --> S13 --> S14 --> S15 --> S16 --> S17 --> S18 --> S19 --> S20 --> S21 --> S22 --> S23 --> S24 --> S25 --> S26 --> S27 --> S28 --> S29 --> S30 --> S31 --> S32 --> S33
 ```
 
 ## Per-step checklist
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Stock the shop and pay for one order | ✅ | 2.7 s |
-| 2 | Owner | Signs in | ✅ | 0.4 s |
-| 3 | Owner | Account: reads well and works on a computer and a phone | ✅ | 1.6 s |
-| 4 | Owner | Security: reads well and works on a computer and a phone | ✅ | 1.2 s |
-| 5 | Owner | Change password: reads well and works on a computer and a phone | ✅ | 1.1 s |
-| 6 | Owner | Overview: reads well and works on a computer and a phone | ✅ | 1.8 s |
-| 7 | Owner | Deliveries: reads well and works on a computer and a phone | ✅ | 1.5 s |
-| 8 | Owner | Order: reads well and works on a computer and a phone | ✅ | 2.0 s |
-| 9 | Owner | Reviews: reads well and works on a computer and a phone | ✅ | 1.1 s |
-| 10 | Owner | Catalog: reads well and works on a computer and a phone | ✅ | 1.1 s |
-| 11 | Owner | New product: reads well and works on a computer and a phone | ✅ | 1.6 s |
-| 12 | Owner | Edit product: reads well and works on a computer and a phone | ✅ | 2.2 s |
-| 13 | Owner | Store settings: reads well and works on a computer and a phone | ✅ | 2.2 s |
-| 14 | Owner | Shop content: reads well and works on a computer and a phone | ✅ | 1.5 s |
-| 15 | Owner | Edit a page: reads well and works on a computer and a phone | ✅ | 1.7 s |
-| 16 | Owner | Texture tiles: reads well and works on a computer and a phone | ✅ | 1.9 s |
-| 17 | Owner | Email templates: reads well and works on a computer and a phone | ✅ | 2.7 s |
-| 18 | Owner | Document templates: reads well and works on a computer and a phone | ✅ | 3.7 s |
-| 19 | Owner | Finance summary: reads well and works on a computer and a phone | ✅ | 3.4 s |
-| 20 | Owner | Finance orders: reads well and works on a computer and a phone | ✅ | 13.8 s |
-| 21 | Owner | Refunds: reads well and works on a computer and a phone | ✅ | 10.2 s |
-| 22 | Owner | Settlements: reads well and works on a computer and a phone | ✅ | 8.3 s |
-| 23 | Owner | Journal: reads well and works on a computer and a phone | ✅ | 2.6 s |
-| 24 | Owner | Accounts: reads well and works on a computer and a phone | ✅ | 5.1 s |
+| 1 | Setup | Stock the shop and pay for one order, and part of another | ✅ | 6.5 s |
+| 2 | Owner | Signs in | ✅ | 0.9 s |
+| 3 | Owner | Account: reads well and works on a computer and a phone | ✅ | 2.9 s |
+| 4 | Owner | Security: reads well and works on a computer and a phone | ✅ | 2.2 s |
+| 5 | Owner | Change password: reads well and works on a computer and a phone | ✅ | 2.5 s |
+| 6 | Owner | Overview: reads well and works on a computer and a phone | ✅ | 3.1 s |
+| 7 | Owner | Deliveries: reads well and works on a computer and a phone | ✅ | 2.5 s |
+| 8 | Owner | Order: reads well and works on a computer and a phone | ✅ | 4.3 s |
+| 9 | Owner | Part-paid orders: reads well and works on a computer and a phone | ✅ | 2.4 s |
+| 10 | Owner | Part-paid order: reads well and works on a computer and a phone | ✅ | 3.2 s |
+| 11 | Owner | To stock: reads well and works on a computer and a phone | ✅ | 2.4 s |
+| 12 | Owner | Payment plans: reads well and works on a computer and a phone | ✅ | 2.7 s |
+| 13 | Owner | New payment plan: reads well and works on a computer and a phone | ✅ | 3.6 s |
+| 14 | Owner | Edit payment plan: reads well and works on a computer and a phone | ✅ | 5.1 s |
+| 15 | Owner | Sales: reads well and works on a computer and a phone | ✅ | 3.8 s |
+| 16 | Owner | New sale: reads well and works on a computer and a phone | ✅ | 4.9 s |
+| 17 | Owner | Edit sale: reads well and works on a computer and a phone | ✅ | 3.9 s |
+| 18 | Owner | Reviews: reads well and works on a computer and a phone | ✅ | 2.8 s |
+| 19 | Owner | Catalog: reads well and works on a computer and a phone | ✅ | 3.0 s |
+| 20 | Owner | New product: reads well and works on a computer and a phone | ✅ | 3.0 s |
+| 21 | Owner | Edit product: reads well and works on a computer and a phone | ✅ | 3.9 s |
+| 22 | Owner | Store settings: reads well and works on a computer and a phone | ✅ | 3.9 s |
+| 23 | Owner | Shop content: reads well and works on a computer and a phone | ✅ | 2.3 s |
+| 24 | Owner | Edit a page: reads well and works on a computer and a phone | ✅ | 2.5 s |
+| 25 | Owner | Texture tiles: reads well and works on a computer and a phone | ✅ | 2.6 s |
+| 26 | Owner | Email templates: reads well and works on a computer and a phone | ✅ | 2.7 s |
+| 27 | Owner | Document templates: reads well and works on a computer and a phone | ✅ | 2.3 s |
+| 28 | Owner | Finance summary: reads well and works on a computer and a phone | ✅ | 2.7 s |
+| 29 | Owner | Finance orders: reads well and works on a computer and a phone | ✅ | 2.3 s |
+| 30 | Owner | Refunds: reads well and works on a computer and a phone | ✅ | 2.4 s |
+| 31 | Owner | Settlements: reads well and works on a computer and a phone | ✅ | 2.4 s |
+| 32 | Owner | Journal: reads well and works on a computer and a phone | ✅ | 2.9 s |
+| 33 | Owner | Accounts: reads well and works on a computer and a phone | ✅ | 2.8 s |

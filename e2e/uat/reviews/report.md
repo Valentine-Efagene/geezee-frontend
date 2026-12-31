@@ -9,8 +9,8 @@ _Written by [`reviews.spec.ts`](./reviews.spec.ts) on every run. Do not edit by 
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (9 of 9 steps) |
-| **Date** | 2026-12-30 |
-| **Duration** | 12.0 s |
+| **Date** | 2026-12-31 |
+| **Duration** | 18.9 s |
 | **Command** | `npm run uat -- reviews` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -43,12 +43,12 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
-| 2 | Shopper | Sees no reviews yet, buys the wig, and cannot review it before it arrives | ✅ | 2.9 s |
-| 3 | Owner | Marks it delivered | ✅ | 3.0 s |
-| 4 | Shopper | Writes a review with a photo, after being reminded to choose the stars | ✅ | 0.7 s |
-| 5 | Shopper | Does not see it in the shop before the owner has read it | ✅ | 0.3 s |
-| 6 | Owner | Sees one to check on the overview, reads it and publishes it | ✅ | 0.6 s |
-| 7 | Shopper | Reads it on the product page, marked as a verified buyer, without a surname | ✅ | 2.4 s |
+| 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
+| 2 | Shopper | Sees no reviews yet, buys the wig, and cannot review it before it arrives | ✅ | 3.6 s |
+| 3 | Owner | Marks it delivered | ✅ | 4.1 s |
+| 4 | Shopper | Writes a review with a photo, after being reminded to choose the stars | ✅ | 1.6 s |
+| 5 | Shopper | Does not see it in the shop before the owner has read it | ✅ | 0.9 s |
+| 6 | Owner | Sees one to check on the overview, reads it and publishes it | ✅ | 1.4 s |
+| 7 | Shopper | Reads it on the product page, marked as a verified buyer, without a surname | ✅ | 4.8 s |
 | 8 | Owner | Takes it down again | ✅ | 0.6 s |
-| 9 | Shopper | Is told, and changes it, which sends it back to be checked | ✅ | 0.7 s |
+| 9 | Shopper | Is told, and changes it, which sends it back to be checked | ✅ | 1.0 s |
