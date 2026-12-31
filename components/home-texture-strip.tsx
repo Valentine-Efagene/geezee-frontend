@@ -61,7 +61,7 @@ export function HomeTextureStrip({
                 <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-900/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                   <p className="text-xs uppercase tracking-[0.2em] text-stone-200">Texture</p>
-                  <p className="font-serif text-xl font-bold">{item.label}</p>
+                  <p className="font-serif text-xl">{item.label}</p>
                   <p className="mt-1 text-xs text-stone-200">{item.blurb}</p>
                 </div>
               </div>

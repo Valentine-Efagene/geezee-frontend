@@ -64,7 +64,7 @@ function HomeHeroTrustStrip({
             key={item.title}
             className="border-b border-white/10 px-5 py-5 text-center last:border-b-0 sm:border-b-0 sm:px-6 sm:py-6"
           >
-            <p className="font-serif text-base font-bold text-white sm:text-[0.9375rem] lg:text-lg">{item.title}</p>
+            <p className="font-serif text-base text-white sm:text-lg">{item.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-stone-300 sm:text-sm">
               {item.body}
             </p>

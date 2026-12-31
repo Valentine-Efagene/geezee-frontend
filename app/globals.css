@@ -13,7 +13,7 @@
   --color-stone-500: #6f6761;
   --font-sans: var(--font-montserrat, ui-sans-serif), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-serif: var(--font-libre-baskerville, ui-serif), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-marcellus, ui-serif), Georgia, "Times New Roman", serif;
 }
 
 body {
@@ -63,10 +63,11 @@ select:-webkit-autofill {
   transition: background-color 99999s ease-out 0s;
 }
 
-/* Headings are 400. Those of 18px or less, and names on photo tiles, add `font-bold`. In a layer, so that class wins. */
+/* 400 is the only Marcellus weight. Do not add `font-bold` to a heading: the browser would fake it. */
 @layer components {
   .font-serif {
     font-weight: 400;
+    font-synthesis-weight: none;
   }
 }
 

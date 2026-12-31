@@ -87,7 +87,7 @@ export function TextureTilesForm({ initial }: { initial: TextureTile[] }) {
               className="aspect-[4/5] w-40 bg-stone-100 object-cover"
             />
             <div className="space-y-4">
-              <h2 className="font-serif text-lg font-bold text-stone-900">{standard.label}</h2>
+              <h2 className="font-serif text-lg text-stone-900">{standard.label}</h2>
               <AdminField
                 id={`tile-picture-${tile.texture}`}
                 label="New picture"
