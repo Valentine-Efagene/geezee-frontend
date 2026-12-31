@@ -96,7 +96,7 @@ uatJourney(
       actor: "Shopper",
       title: "Opens the emailed link on another device and pays the next part",
       run: async ({ context, newVisitor }) => {
-        const mail = await openInbox(context, ADDRESS.email, /payment/i);
+        const mail = await openInbox(context, ADDRESS.email, /order/i);
         const link = await mail.getByRole("link", { name: /order|pay/i }).first().getAttribute("href");
         await mail.close();
         guest = await newVisitor();
@@ -137,7 +137,7 @@ uatJourney(
       actor: "Shopper",
       title: "Pays the last part, and the order is confirmed",
       run: async ({ context }) => {
-        const mail = await openInbox(context, ADDRESS.email, /payment/i);
+        const mail = await openInbox(context, ADDRESS.email, /order/i);
         const link = await mail.getByRole("link", { name: /order|pay/i }).first().getAttribute("href");
         await mail.close();
         await guest.goto(link!);

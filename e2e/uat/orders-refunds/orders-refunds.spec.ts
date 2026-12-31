@@ -52,7 +52,7 @@ uatJourney(
         await signInAsOwner(page);
         const row = page.getByRole("row").filter({ hasText: ADDRESS.name });
         await expect(row).toContainText("₦93,500");
-        await expect(row).toContainText("paid");
+        await expect(row).toContainText("Paid");
         await row.getByRole("link").click();
         await expect(page.getByText(/Amber Wave/).first()).toBeVisible();
         await expect(page.getByText(ADDRESS.street).first()).toBeVisible();

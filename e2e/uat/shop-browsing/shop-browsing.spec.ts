@@ -251,8 +251,7 @@ uatJourney(
       title: "Reloads and sees at once that it has sold out",
       run: async ({ page }) => {
         await page.reload();
-        await expect(page.getByText(/is out of stock/)).toBeVisible();
-        await expect(page.getByRole("button", { name: "Email me" })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Out of stock", exact: true }).first()).toBeDisabled();
         await expect(page.getByRole("button", { name: "Add to bag" })).toHaveCount(0);
       },
     },

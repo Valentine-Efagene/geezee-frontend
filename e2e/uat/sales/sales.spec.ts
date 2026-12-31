@@ -55,7 +55,7 @@ uatJourney(
         await page.getByRole("option", { name: "Pay in full" }).click();
         await page.getByLabel("Take off Ruby Curl", { exact: true }).fill("10");
         await expect(page.getByText("₦90,000 to ₦108,000")).toBeVisible();
-        await page.getByRole("button", { name: "Show options of Ruby Curl" }).click();
+        await page.getByRole("button", { name: "2 options of Ruby Curl" }).click();
         await page.getByRole("group", { name: /Unit for Ruby Curl, 20/ }).getByRole("button", { name: "Naira" }).click();
         await page.getByLabel(/Take off Ruby Curl, 20/).fill("30,000");
         await page.getByRole("button", { name: "Save and start" }).click();
@@ -99,9 +99,30 @@ uatJourney(
         await expect(page.getByText("Sale, usually ₦100,000")).toBeVisible();
         await page.goto("/admin/sales");
         await page.getByRole("link", { name: "New year" }).click();
+        await page.getByLabel("Last day").fill(sql("select (now() at time zone 'Africa/Lagos')::date + 5"));
+        await page.getByRole("button", { name: "Save sale" }).click();
+        await expect(page.getByText("Sale saved")).toBeVisible();
+        await page.getByRole("link", { name: "New year" }).click();
         await page.getByRole("button", { name: "End sale" }).click();
         await page.getByRole("dialog").getByRole("button", { name: "End sale" }).click();
         await expect(page.getByText("Ended", { exact: true })).toBeVisible();
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Drafts another sale, then deletes it",
+      run: async ({ page }) => {
+        await page.getByRole("link", { name: "New sale" }).click();
+        await page.getByLabel("Name").fill("Easter");
+        await page.getByLabel("Last day").fill(sql("select (now() at time zone 'Africa/Lagos')::date + 9"));
+        await page.getByLabel("Take off all products").fill("5");
+        await page.getByRole("button", { name: "Apply" }).click();
+        await page.getByRole("button", { name: "Save draft" }).click();
+        await page.getByRole("link", { name: "Easter" }).click();
+        await page.getByRole("button", { name: "Delete draft" }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "Delete draft" }).click();
+        await expect(page.getByText("Draft deleted")).toBeVisible();
+        await expect(page.getByRole("link", { name: "Easter" })).toHaveCount(0);
       },
     },
     {

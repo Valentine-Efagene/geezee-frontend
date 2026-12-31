@@ -328,9 +328,9 @@ export function SaleForm({ sale }: { sale?: Sale }) {
                             type="button"
                             variant="link"
                             size="sm"
-                            className="px-0 text-stone-600"
+                            className="-ml-3 text-stone-600"
                             aria-expanded={expanded}
-                            aria-label={`${expanded ? "Hide" : "Show"} options of ${product.name}`}
+                            aria-label={`${expanded ? "Hide" : product.options.length} options of ${product.name}`}
                             onClick={() =>
                               setOpen(
                                 expanded

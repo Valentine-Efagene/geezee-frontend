@@ -53,7 +53,7 @@ uatJourney(
         ada = await newVisitor();
         await ada.goto("/products/ruby-curl");
         await ada.getByRole("button", { name: '20" · 200%, out of stock' }).click();
-        await expect(ada.getByRole("button", { name: "Out of stock" }).first()).toBeDisabled();
+        await expect(ada.getByRole("button", { name: "Out of stock", exact: true }).first()).toBeDisabled();
         await ada.goto("/products/next-drop");
         await expect(ada.getByText("Coming soon").first()).toBeVisible();
         await expect(ada.getByText("₦200,000")).toHaveCount(0);
@@ -98,6 +98,7 @@ uatJourney(
         await expect(page.getByRole("heading", { name: /^(Delivery|Pickup)$/ })).toHaveCount(0);
         await page.goto("/admin");
         await page.getByRole("link", { name: "2 people waiting" }).click();
+        await expect(page.getByRole("heading", { name: "To stock", level: 1 })).toBeVisible();
         const row = page.getByRole("listitem").filter({ hasText: "Ruby Curl" });
         await expect(row).toContainText("2 people waiting");
         await expect(row).toContainText("₦153,500 paid, ₦53,500 left · 1 fully paid");
@@ -168,6 +169,8 @@ uatJourney(
         sql(`insert into product_waitlist(id,product_id,name,email) select 'old-1',id,'Chi','chi@example.test' from products where slug='ruby-curl'`);
         await page.goto(`/admin/catalog/${sql("select id from products where slug='ruby-curl'")}/edit`);
         await expect(page.getByRole("cell", { name: "chi@example.test" })).toBeVisible();
+        const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export CSV" }).click()]);
+        expect(file.suggestedFilename()).toMatch(/\.csv$/);
         await page.getByRole("button", { name: "Notify waitlist" }).click();
         await page.getByRole("dialog").getByRole("button", { name: "Send emails" }).click();
         await expect(page.getByText("Sent 1, failed 0")).toBeVisible();
