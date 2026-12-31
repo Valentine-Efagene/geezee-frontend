@@ -10,9 +10,9 @@ _Written by [`usability-speed.spec.ts`](./usability-speed.spec.ts) on every run.
 | ----- | ----- |
 | **Result** | ✅ **PASS** (8 of 8 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 27.8 s |
+| **Duration** | 38.5 s |
 | **Command** | `npm run uat -- usability-speed` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -42,11 +42,11 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put eight wigs in the shop | ✅ | 0.4 s |
-| 2 | Shopper | Home shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.2 s |
-| 3 | Shopper | The shop shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.2 s |
-| 4 | Shopper | A product shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.3 s |
-| 5 | Shopper | Order tracking shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.7 s |
-| 6 | Shopper | Double-taps Pay on a slow phone and only one order is made | ✅ | 5.9 s |
-| 7 | Shopper | Doubles the text size and can still read and buy | ✅ | 6.2 s |
-| 8 | Shopper | Asks their phone for less motion and nothing keeps moving | ✅ | 1.3 s |
+| 1 | Setup | Put eight wigs in the shop | ✅ | 0.2 s |
+| 2 | Shopper | Home shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.0 s |
+| 3 | Shopper | The shop shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.1 s |
+| 4 | Shopper | A product shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.2 s |
+| 5 | Shopper | Order tracking shows within 2.5 seconds on slow 4G and does not jump about | ✅ | 3.8 s |
+| 6 | Shopper | Double-taps Pay on a slow phone and only one order is made | ✅ | 5.4 s |
+| 7 | Shopper | Doubles the text size and can still read and buy | ✅ | 16.8 s |
+| 8 | Shopper | Asks their phone for less motion and nothing keeps moving | ✅ | 2.1 s |

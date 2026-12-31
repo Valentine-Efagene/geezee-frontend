@@ -7,7 +7,7 @@ _Written by every full `npm run uat`. Do not edit by hand._
 | Screens opened | 48 of 48 (100%) |
 | Screens checked on a phone | 48 of 48 (100%) |
 | API actions done through the site | 97 of 97 (100%) |
-| Browser code run | 91.4% of lines, 84.75% of functions, 76.76% of branches |
+| Browser code run | 91.37% of lines, 84.7% of functions, 76.71% of branches |
 
 Browser code is what runs in the shopper's or owner's browser. Pages built on the server are counted under screens.
 
@@ -181,8 +181,8 @@ Not used by any screen, and tested by the API's own suite instead:
 | ---- | --------- | ------- |
 | `[project]/components/admin/product-listing-wizard/product-listing-wizard.tsx` | 76.61% | 153 |
 | `[project]/components/admin/product-listing-wizard/product-edit-view.tsx` | 78.61% | 132 |
-| `[project]/app/(storefront)/checkout/page.tsx` | 85.65% | 120 |
-| `[project]/app/(account)/addresses/page.tsx` | 77.44% | 60 |
+| `[project]/app/(storefront)/checkout/page.tsx` | 86% | 117 |
+| `[project]/app/(account)/addresses/page.tsx` | 77.07% | 61 |
 | `[project]/lib/auth.ts` | 86.03% | 51 |
 | `[project]/app/(account)/profile/page.tsx` | 73.49% | 44 |
 | `[project]/app/(account)/settings/security/page.tsx` | 87.09% | 43 |
@@ -199,8 +199,8 @@ Not used by any screen, and tested by the API's own suite instead:
 | `[project]/app/(storefront)/signup/page.tsx` | 90.78% | 27 |
 | `[project]/app/admin/reviews/page.tsx` | 82.67% | 26 |
 | `[project]/components/admin/product-listing-wizard/shared.ts` | 86.73% | 26 |
+| `[project]/app/admin/catalog/[id]/edit/page.tsx` | 63.77% | 25 |
 | `[project]/lib/cart.ts` | 78.81% | 25 |
 | `[project]/components/admin/finance/record-refund-form.tsx` | 91.95% | 24 |
 | `[project]/components/product-reviews.tsx` | 74.44% | 23 |
 | `[project]/components/rider-handoff-form.tsx` | 86.23% | 23 |
-| `[project]/components/shop-filters.tsx` | 96.38% | 23 |

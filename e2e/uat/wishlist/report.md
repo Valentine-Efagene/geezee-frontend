@@ -10,9 +10,9 @@ _Written by [`wishlist.spec.ts`](./wishlist.spec.ts) on every run. Do not edit b
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 51.3 s |
+| **Duration** | 5.3 s |
 | **Command** | `npm run uat -- wishlist` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -40,9 +40,9 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put two wigs in the shop and give a shopper an account | ✅ | 12.0 s |
-| 2 | Shopper | Saves both pieces without an account and finds them after reloading | ✅ | 17.8 s |
-| 3 | Shopper | Copies a link to one of them | ✅ | 2.4 s |
-| 4 | Shopper | Signs in and the pieces move to the account | ✅ | 6.7 s |
-| 5 | Shopper | Removes one, and it stays removed | ✅ | 1.1 s |
-| 6 | Shopper | Is told when a change could not be saved | ✅ | 0.2 s |
+| 1 | Setup | Put two wigs in the shop and give a shopper an account | ✅ | 0.5 s |
+| 2 | Shopper | Saves both pieces without an account and finds them after reloading | ✅ | 1.1 s |
+| 3 | Shopper | Copies a link to one of them | ✅ | 0.3 s |
+| 4 | Shopper | Signs in and the pieces move to the account | ✅ | 1.3 s |
+| 5 | Shopper | Removes one, and it stays removed | ✅ | 0.9 s |
+| 6 | Shopper | Is told when a change could not be saved | ✅ | 0.1 s |

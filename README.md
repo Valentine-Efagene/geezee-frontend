@@ -26,7 +26,7 @@ Keep it on `http://localhost:3000`: the API's CORS rejects other local ports. To
 
 ## UAT tests
 
-Browser journeys in [e2e/uat](./e2e/uat/README.md), each in its own folder with a `report.md`. Needs Docker, Java 17+, Maven and the API repo at `../api`.
+Browser journeys in [e2e/uat](./e2e/uat/README.md), each in its own folder with a `report.md`. Needs Docker Desktop with Kubernetes turned on, `kubectl`, `helm` and the API repo at `../api`.
 
 ```bash
 npm run uat

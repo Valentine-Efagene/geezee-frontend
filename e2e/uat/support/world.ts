@@ -27,7 +27,7 @@ export function appCode(key: string, later = 0) {
 
 /** Empties the shop and drops the storefront's cached pages. Keeps the owner, collections and delivery areas. */
 export async function resetShop() {
-  if (sql("select current_database()") !== "geezee_uat") throw new Error("Refusing to wipe another database");
+  if (sql("select current_database()") !== stack.database) throw new Error("Refusing to wipe another database");
   sql(`
     truncate orders, order_cancellations, order_items, order_refunds, journal_entries, journal_lines, locations, products, product_variants,
       product_media, product_collections, product_waitlist, payment_webhook_inbox, shop_settings,

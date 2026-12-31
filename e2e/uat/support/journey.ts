@@ -92,7 +92,7 @@ _Written by [\`${name}.spec.ts\`](./${name}.spec.ts) on every run. Do not edit b
 | **Date** | ${new Date().toISOString().slice(0, 10)} |
 | **Duration** | ${seconds(millis)} |
 | **Command** | \`npm run uat -- ${name}\` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | \`npx playwright show-report\` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance

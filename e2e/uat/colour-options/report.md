@@ -10,9 +10,9 @@ _Written by [`colour-options.spec.ts`](./colour-options.spec.ts) on every run. D
 | ----- | ----- |
 | **Result** | ✅ **PASS** (7 of 7 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 8.1 s |
+| **Duration** | 11.0 s |
 | **Command** | `npm run uat -- colour-options` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -42,9 +42,9 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one jet black wig in the shop, in two lengths | ✅ | 0.1 s |
-| 2 | Owner | Adds mocha brown in the same lengths, with its own price and stock | ✅ | 1.7 s |
-| 3 | Owner | Says which colour each photo shows, and saves | ✅ | 1.3 s |
-| 4 | Shopper | Switches colour on the product page: the photos, price and stock follow, and the length stays | ✅ | 0.3 s |
-| 5 | Shopper | Filters the shop by mocha brown and lands on that colour | ✅ | 0.4 s |
-| 6 | Shopper | Buys it. The bag, checkout and order all name the colour | ✅ | 3.5 s |
-| 7 | Owner | Sees the colour and its photo on the order | ✅ | 0.4 s |
+| 2 | Owner | Adds mocha brown in the same lengths, with its own price and stock | ✅ | 2.6 s |
+| 3 | Owner | Says which colour each photo shows, and saves | ✅ | 1.4 s |
+| 4 | Shopper | Switches colour on the product page: the photos, price and stock follow, and the length stays | ✅ | 0.4 s |
+| 5 | Shopper | Filters the shop by mocha brown and lands on that colour | ✅ | 0.5 s |
+| 6 | Shopper | Buys it. The bag, checkout and order all name the colour | ✅ | 4.2 s |
+| 7 | Owner | Sees the colour and its photo on the order | ✅ | 0.8 s |
