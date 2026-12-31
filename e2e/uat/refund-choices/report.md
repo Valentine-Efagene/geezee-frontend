@@ -9,10 +9,10 @@ _Written by [`refund-choices.spec.ts`](./refund-choices.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
-| **Date** | 2026-12-30 |
-| **Duration** | 18.9 s |
+| **Date** | 2026-12-31 |
+| **Duration** | 20.3 s |
 | **Command** | `npm run uat -- refund-choices` |
-| **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
+| **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
 
 **Legend:** ✅ passed · ❌ failed · ⏳ not run · blue = setup, not part of acceptance
@@ -40,9 +40,9 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
-| 2 | Shopper | Three people each buy it | ✅ | 10.2 s |
-| 3 | Owner | With no restocking fee set, is refused with nothing chosen, then refunds only the delivery | ✅ | 2.5 s |
+| 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
+| 2 | Shopper | Three people each buy it | ✅ | 10.8 s |
+| 3 | Owner | With no restocking fee set, is refused with nothing chosen, then refunds only the delivery | ✅ | 2.8 s |
 | 4 | Owner | With the fee at 0, is refused with nothing chosen, then refunds only the delivery | ✅ | 2.2 s |
-| 5 | Owner | With the fee at 10, is refused with nothing chosen, then refunds only the delivery | ✅ | 2.3 s |
-| 6 | Owner | Chooses the product refund, and the 10% fee is kept back from it | ✅ | 1.1 s |
+| 5 | Owner | With the fee at 10, is refused with nothing chosen, then refunds only the delivery | ✅ | 2.5 s |
+| 6 | Owner | Chooses the product refund, and the 10% fee is kept back from it | ✅ | 1.2 s |
