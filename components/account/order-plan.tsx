@@ -47,6 +47,11 @@ export function OrderPlanSchedule({
           </li>
         ))}
       </ol>
+      {plan.waitingForStock && !cancelled ? (
+        <p className="mt-3 text-stone-700">
+          Not in stock yet. An email goes out when it arrives.
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -9,11 +9,14 @@ import { formatNgn } from "@/lib/format";
 export function CheckoutSummary({
   lines,
   prices,
+  preorder = false,
   className,
 }: {
   lines: CartLine[];
   /** Prices as they are now. The bag remembers the ones it was filled with. */
   prices?: CheckoutQuote["lines"];
+  /** It is bought by itself, not from the bag. */
+  preorder?: boolean;
   className?: string;
 }) {
   return (
@@ -25,8 +28,11 @@ export function CheckoutSummary({
         <h2 id="summary-heading" className="font-medium text-stone-900">
           Order summary
         </h2>
-        <PlainLink href="/cart" tone="muted">
-          Edit bag
+        <PlainLink
+          href={preorder ? `/products/${lines[0]?.slug}` : "/cart"}
+          tone="muted"
+        >
+          {preorder ? "Change" : "Edit bag"}
         </PlainLink>
       </div>
       <ul className="mt-4 space-y-4">

@@ -93,6 +93,8 @@ export function fetchQuote(body: {
   lines: CheckoutLine[];
   pickup?: boolean;
   state?: string;
+  /** For a piece that is sold out or coming soon. Only pre-order plans come back. */
+  preorder?: boolean;
 }) {
   return apiFetch<CheckoutQuote>("/checkout/quote", {
     method: "POST",

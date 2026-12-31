@@ -13,7 +13,7 @@ export const PRODUCT_STATUS_OPTIONS: {
   {
     value: "coming_soon",
     label: "Coming soon",
-    description: "Visible on the shop with a waitlist; not for sale yet.",
+    description: "On the shop, sold only as a pre-order if a payment plan allows it.",
   },
   {
     value: "published",

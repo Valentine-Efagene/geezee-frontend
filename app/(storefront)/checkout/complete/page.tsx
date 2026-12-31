@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { ApiHttpError } from "@/lib/api";
 import { removePurchased } from "@/lib/cart";
 import { focusFirstError } from "@/lib/focus-first-error";
+import { PRE_ORDER_CHECKOUT } from "@/lib/pre-order";
 import { trackingPath } from "@/lib/order-link";
 import { phoneError, toE164 } from "@/lib/phone";
 import { viewOrder, type CustomerOrder } from "@/lib/orders";
@@ -127,6 +128,7 @@ function CheckoutCompleteContent() {
   }
 
   const { order, notFound, slow, waiting } = lookup;
+  const preorder = order?.plan?.kind === "preorder";
   const partPaid = order?.status === "part_paid";
 
   function onPhone(e: React.FormEvent<HTMLFormElement>) {
@@ -217,11 +219,13 @@ function CheckoutCompleteContent() {
                 </>
               ) : null}
               .{" "}
-              {partPaid
+              {order.plan?.waitingForStock
+                ? `Your slot is secured. We will email you when your piece arrives, ${partPaid ? "and send it once it is fully paid" : "then send it"}.`
+                : partPaid
                 ? "We send your order once it is fully paid, and email you before each payment is due."
                 : "Delivery updates will follow by email."}
             </p>
-            {order.pickup || partPaid ? null : (
+            {order.pickup || partPaid || order.plan?.waitingForStock ? null : (
               <p className="mt-2 text-sm text-stone-800">
                 You will need a delivery code. We will email it when your order
                 is out for delivery. Give it to the rider once you have your
@@ -276,10 +280,11 @@ function CheckoutCompleteContent() {
             Payment did not go through
           </p>
           <p className="mt-2 text-sm text-stone-600">
-            Order #{order.orderNumber} was cancelled. Your bag is still here.
+            Order #{order.orderNumber} was cancelled.
+            {preorder ? "" : " Your bag is still here."}
           </p>
           <Link
-            href="/checkout"
+            href={preorder ? PRE_ORDER_CHECKOUT : "/checkout"}
             className={linkButtonClassName({
               variant: "primary",
               className: "mt-6",

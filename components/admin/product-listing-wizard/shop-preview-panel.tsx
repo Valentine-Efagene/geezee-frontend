@@ -75,10 +75,10 @@ export function ShopPreviewPanel({
               {metaParts.length ? metaParts.join(" · ") : "Texture · colour · lace"}
             </p>
             <p className="text-sm font-medium text-stone-900">
-              {status === "coming_soon"
-                ? "Waitlist"
-                : hasRealVariants && minPriceKobo != null && minPriceKobo > 100
-                  ? `From ${formatNgn(minPriceKobo)}`
+              {hasRealVariants && minPriceKobo != null && minPriceKobo > 100
+                ? `From ${formatNgn(minPriceKobo)}`
+                : status === "coming_soon"
+                  ? "Coming soon"
                   : "Add a variant to set price"}
             </p>
           </div>

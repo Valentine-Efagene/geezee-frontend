@@ -11,7 +11,9 @@ import Link from "next/link";
 function terms(plan: PaymentPlan) {
   if (plan.kind === "full") return "Always offered";
   const [first, ...rest] = plan.steps;
-  return `${formatPercent(first.percentBps)} down, then ${rest
+  const preorder = plan.kind === "preorder";
+  if (rest.length === 0) return "Pre-order, paid in full at checkout";
+  return `${preorder ? "Pre-order, " : ""}${formatPercent(first.percentBps)} ${preorder ? "to secure a slot" : "down"}, then ${rest
     .map((s) => `${formatPercent(s.percentBps)} on day ${s.daysAfter}`)
     .join(", ")}`;
 }

@@ -262,6 +262,14 @@ export default function AdminOverviewPage() {
             </Widget>
           ) : null}
 
+          {data.toStock ? (
+            <Widget title="Pre-orders to stock">
+              <PlainLink href="/admin/to-stock" tone="emphasis" size="sm">
+                {data.toStock} {data.toStock === 1 ? "person" : "people"} waiting
+              </PlainLink>
+            </Widget>
+          ) : null}
+
           {reviews ? (
             <Widget title="Reviews to check">
               <PlainLink href="/admin/reviews" tone="emphasis" size="sm">

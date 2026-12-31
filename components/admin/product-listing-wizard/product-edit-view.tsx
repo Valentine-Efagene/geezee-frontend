@@ -396,6 +396,7 @@ export function ProductEditView({
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 overflow-hidden rounded-none border border-stone-200 bg-white">
           <EditSectionNav
+                hasWaitlist={product.waitlistCount > 0}
             activeId={activeSection}
             onNavigate={scrollToSection}
           />
@@ -545,19 +546,21 @@ export function ProductEditView({
               />
             </div>
 
-            <div
-              ref={(el) => {
-                sectionRefs.current.waitlist = el;
-              }}
-              className="scroll-mt-24 py-10"
-            >
-              <ProductWaitlistPanel
-                productId={productId}
-                waitlistCount={product.waitlistCount}
-                canNotifyWaitlist={product.canNotifyWaitlist}
-                onRefresh={onRefresh}
-              />
-            </div>
+            {product.waitlistCount > 0 ? (
+              <div
+                ref={(el) => {
+                  sectionRefs.current.waitlist = el;
+                }}
+                className="scroll-mt-24 py-10"
+              >
+                <ProductWaitlistPanel
+                  productId={productId}
+                  waitlistCount={product.waitlistCount}
+                  canNotifyWaitlist={product.canNotifyWaitlist}
+                  onRefresh={onRefresh}
+                />
+              </div>
+            ) : null}
 
             <div
               ref={(el) => {

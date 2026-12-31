@@ -29,8 +29,8 @@ export function StepPublishing({
       <header>
         <h2 className="font-serif text-xl text-stone-900">Publishing</h2>
         <p className="mt-2 text-sm text-stone-600">
-          Shoppers cannot see a draft. Coming soon appears on the shop with a waitlist.
-          Published is buyable.
+          Shoppers cannot see a draft. Coming soon can only be
+          pre-ordered. Published is buyable.
         </p>
       </header>
 

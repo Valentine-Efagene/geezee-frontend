@@ -74,7 +74,7 @@ export function StepReview({
           </p>
           {status === "coming_soon" ? (
             <p className="mt-1 text-xs text-stone-500">
-              Coming soon products should not have sale prices yet.
+              Add prices to take pre-orders. Shoppers see them only then.
             </p>
           ) : null}
           {outOfStock.length && status === "published" ? (

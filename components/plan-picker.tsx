@@ -49,7 +49,7 @@ export function PlanPicker({
                   </span>
                 </span>
               </label>
-              {chosen && parts ? (
+              {chosen && (parts || plan.kind === "preorder") ? (
                 <div className="border-t border-stone-100 px-3 py-3">
                   <ol className="space-y-1 tabular-nums">
                     {plan.payments.map((payment, i) => (
@@ -64,7 +64,9 @@ export function PlanPicker({
                     ))}
                   </ol>
                   <p className="mt-3 text-xs leading-relaxed text-stone-600">
-                    We send your order once it is fully paid.
+                    {plan.kind === "preorder"
+                      ? "Your first payment secures your slot. We send your order once it has arrived and is fully paid."
+                      : "We send your order once it is fully paid."}
                     {plan.feeBps > 0
                       ? ` If you cancel, or are more than ${plan.graceDays} ${plan.graceDays === 1 ? "day" : "days"} late, we may keep ${formatPercent(plan.feeBps)} of what you have paid and refund the rest.`
                       : " If you cancel, we refund what you have paid."}

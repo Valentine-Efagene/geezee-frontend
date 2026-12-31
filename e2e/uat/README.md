@@ -15,8 +15,7 @@ Each folder is one journey: the test, and the `report.md` it rewrites on every r
 | [Orders and refunds](orders-refunds/orders-refunds.spec.ts) | [report](orders-refunds/report.md) |
 | [Choosing what to refund](refund-choices/refund-choices.spec.ts) | [report](refund-choices/report.md) |
 | [Delivery, pickup and tracking](delivery/delivery.spec.ts) | [report](delivery/report.md) |
-| [Waitlist](waitlist/waitlist.spec.ts) | [report](waitlist/report.md) |
-| [Back-in-stock alerts](stock-alerts/stock-alerts.spec.ts) | [report](stock-alerts/report.md) |
+| [Paid pre-orders](pre-orders/pre-orders.spec.ts) | [report](pre-orders/report.md) |
 | [Customer reviews](reviews/reviews.spec.ts) | [report](reviews/report.md) |
 | [Wishlist and sharing](wishlist/wishlist.spec.ts) | [report](wishlist/report.md) |
 | [Store settings](store-settings/store-settings.spec.ts) | [report](store-settings/report.md) |

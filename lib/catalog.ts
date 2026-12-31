@@ -12,6 +12,8 @@ export type ProductListItem = {
   isNewSeason: boolean;
   status: ProductStatus;
   comingSoon: boolean;
+  /** Its options that are not in stock can be pre-ordered. */
+  preorder?: boolean;
   imageUrl: string | null;
   priceKobo: number;
   maxPriceKobo: number;
@@ -34,6 +36,8 @@ export type ProductDetail = {
   isNewSeason: boolean;
   status: ProductStatus;
   comingSoon: boolean;
+  /** Its options that are not in stock can be pre-ordered. */
+  preorder?: boolean;
   media: { id: string; url: string; alt: string | null; kind: string; colour?: string | null }[];
   variants: {
     id: string;

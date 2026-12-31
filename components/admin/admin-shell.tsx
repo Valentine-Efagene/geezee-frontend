@@ -14,6 +14,7 @@ import {
   Mail,
   Menu,
   Package,
+  PackagePlus,
   Settings,
   Star,
   Store,
@@ -54,6 +55,12 @@ const topNavItems = [
     label: "Part-paid orders",
     icon: CalendarClock,
     match: (p: string) => p === "/admin/orders",
+  },
+  {
+    href: "/admin/to-stock",
+    label: "To stock",
+    icon: PackagePlus,
+    match: (p: string) => p.startsWith("/admin/to-stock"),
   },
   {
     href: "/admin/payment-plans",

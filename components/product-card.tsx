@@ -34,7 +34,8 @@ export function ProductCard({
   const rangeLabel = primaryCollectionEyebrow(product.collectionSlugs ?? []);
   const maxKobo = product.maxPriceKobo ?? product.priceKobo;
   const showFrom = maxKobo > product.priceKobo && product.priceKobo > 0;
-  const soldOut = !product.comingSoon && !product.inStock;
+  const unavailable = !product.comingSoon && !product.inStock;
+  const soldOut = unavailable && !product.preorder;
 
   return (
     <article className="group relative flex flex-col">
@@ -60,9 +61,9 @@ export function ProductCard({
             <span className="absolute left-2 top-2 bg-stone-900/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
               Coming soon
             </span>
-          ) : soldOut ? (
+          ) : unavailable ? (
             <span className="absolute inset-x-0 bottom-0 bg-stone-900/90 px-2 py-2 text-center text-xs font-medium uppercase tracking-wider text-white">
-              Out of stock
+              {soldOut ? "Out of stock" : "Pre-order"}
             </span>
           ) : rangeLabel ? (
             <span className="absolute left-2 top-2 bg-white/95 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone-800">
@@ -92,7 +93,7 @@ export function ProductCard({
           {product.texture} · {colourText(product)}
         </p>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          {product.comingSoon ? (
+          {product.comingSoon && !product.priceKobo ? (
             <p className="text-sm text-stone-600">Coming soon</p>
           ) : Number.isFinite(product.priceKobo) && product.priceKobo > 0 ? (
             <p
@@ -114,7 +115,11 @@ export function ProductCard({
               className="shrink-0"
               onClick={() => onNavigate?.()}
             >
-              {product.comingSoon ? "Notify me" : soldOut ? "View" : "Choose"}
+              {product.preorder && !product.inStock
+                ? "Pre-order"
+                : product.comingSoon || soldOut
+                  ? "View"
+                  : "Choose"}
             </PlainLink>
           ) : null}
         </div>

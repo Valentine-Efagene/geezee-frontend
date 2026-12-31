@@ -54,7 +54,7 @@ export function productJsonLd(
     .map((v) => v.priceKobo)
     .filter((p) => p > 0);
   const lowPrice = prices.length ? Math.min(...prices) : undefined;
-  const inStock = product.variants.some((v) => v.stock > 0 && v.priceKobo > 0);
+  const inStock = !product.comingSoon && product.variants.some((v) => v.stock > 0 && v.priceKobo > 0);
 
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -67,7 +67,8 @@ export function productJsonLd(
     category: product.collectionSlugs?.[0] ?? "Wigs",
   };
 
-  if (!product.comingSoon && lowPrice != null) {
+  // A coming-soon price is only sent when it can be pre-ordered.
+  if (lowPrice != null) {
     data.offers = {
       "@type": "Offer",
       url,
@@ -75,7 +76,9 @@ export function productJsonLd(
       price: (lowPrice / 100).toFixed(2),
       availability: inStock
         ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
+        : product.preorder
+          ? "https://schema.org/PreOrder"
+          : "https://schema.org/OutOfStock",
     };
   }
 

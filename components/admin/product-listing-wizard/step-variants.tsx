@@ -106,7 +106,7 @@ export function StepVariants({
         <p className="mt-2 text-sm text-stone-600">
           {showPricing
             ? "Prices are in naira."
-            : "Add length rows if you want — no prices until you publish."}{" "}
+            : "Add length rows if you want. Prices come when you publish."}{" "}
           For another colour, type it below and create its rows, then choose
           which photos show it in Photos.
         </p>

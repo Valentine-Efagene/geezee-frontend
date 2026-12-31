@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { Disclosure } from "@/components/disclosure";
@@ -8,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { ShareButton } from "@/components/share-button";
 import { Stars } from "@/components/stars";
-import { StockAlertForm } from "@/components/stock-alert-form";
 import { PlanTeaser } from "@/components/plan-teaser";
 import { WishlistButton } from "@/components/wishlist-button";
 import { DisplayPrice } from "@/components/display-price";
@@ -17,10 +17,11 @@ import type { ProductDetail } from "@/lib/catalog";
 import type { ProductReviews } from "@/lib/reviews";
 import type { SizeGuide } from "@/lib/store-settings";
 import { colourText, mediaForColour, optionInColour } from "@/lib/colours";
+import { PRE_ORDER_CHECKOUT, savePreOrder } from "@/lib/pre-order";
+import { usePlans } from "@/lib/use-plans";
 import { primaryCollectionEyebrow } from "@/lib/collection-label";
 import { PlainLink } from "@/components/ui/plain-link";
 import { NumberField } from "@/components/ui/number-field";
-import { ProductWaitlistForm } from "@/components/product-waitlist-form";
 
 export function ProductDetailView({
   product,
@@ -38,6 +39,7 @@ export function ProductDetailView({
   reviews: ProductReviews | null;
 }) {
   const { addLine } = useCart();
+  const router = useRouter();
   const { formatKobo } = useShoppingRegion();
   const rangeLabel = primaryCollectionEyebrow(product.collectionSlugs);
 
@@ -73,6 +75,15 @@ export function ProductDetailView({
 
   const comingSoon = product.comingSoon ?? product.status === "coming_soon";
   const canAdd = !comingSoon && Boolean(variant && variant.stock > 0);
+  /** Options that are not in stock can be paid for ahead. */
+  const takesPreOrders = Boolean(product.preorder);
+  const canPreOrder =
+    takesPreOrders &&
+    Boolean(variant && variant.priceKobo > 0) &&
+    (comingSoon || variant!.stock <= 0);
+  const preOrderPlan = usePlans(canPreOrder ? variant?.id : undefined, true)?.[0];
+  const slotKobo = preOrderPlan?.payments[0].amountKobo;
+  const laterPayments = (preOrderPlan?.payments.length ?? 1) - 1;
   const needsVariant =
     !comingSoon && product.variants.length > 0 && !variantId;
 
@@ -82,23 +93,28 @@ export function ProductDetailView({
     ["Cap size", sizeGuide.capSize],
   ].filter(([, text]) => text);
 
+  function line(chosen: (typeof product.variants)[number]) {
+    return {
+      variantId: chosen.id,
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      variantLabel: optionLabel,
+      priceKobo: chosen.priceKobo,
+      imageUrl:
+        media.find((m) => m.kind === "image")?.url ?? media[0]?.url ?? null,
+    };
+  }
+
   function onAdd() {
     if (!variant || variant.stock <= 0) return;
-    const image =
-      media.find((m) => m.kind === "image")?.url ?? media[0]?.url ?? null;
-    addLine(
-      {
-        variantId: variant.id,
-        productId: product.id,
-        slug: product.slug,
-        name: product.name,
-        variantLabel: optionLabel,
-        priceKobo: variant.priceKobo,
-        imageUrl: image,
-        maxQuantity: variant.stock,
-      },
-      quantity,
-    );
+    addLine({ ...line(variant), maxQuantity: variant.stock }, quantity);
+  }
+
+  function onPreOrder() {
+    if (!variant) return;
+    savePreOrder(line(variant));
+    router.push(PRE_ORDER_CHECKOUT);
   }
 
   const addLabel = needsVariant
@@ -151,12 +167,13 @@ export function ProductDetailView({
             <p className="mt-4 text-sm font-medium uppercase tracking-wider text-stone-600">
               Coming soon
             </p>
-          ) : variant ? (
+          ) : null}
+          {variant && (!comingSoon || canPreOrder) ? (
             <>
               <p className="mt-4 text-xl font-medium text-stone-900">
                 <DisplayPrice kobo={variant.priceKobo} />
               </p>
-              {variant.stock > 0 ? <PlanTeaser variantId={variant.id} /> : null}
+              {canAdd ? <PlanTeaser variantId={variant.id} /> : null}
             </>
           ) : null}
           {severalColours ? (
@@ -166,7 +183,9 @@ export function ProductDetailView({
                 {colours.map((c) => {
                   const selected = c === colour;
                   const soldOut =
-                    !comingSoon && !product.variants.some((v) => v.colour === c && v.stock > 0);
+                    !comingSoon &&
+                    !takesPreOrders &&
+                    !product.variants.some((v) => v.colour === c && v.stock > 0);
                   return (
                     <Button
                       key={c}
@@ -191,7 +210,7 @@ export function ProductDetailView({
               </div>
             </div>
           ) : null}
-          {!comingSoon && product.variants.length > 0 ? (
+          {(!comingSoon || takesPreOrders) && product.variants.length > 0 ? (
             <div className={severalColours ? "mt-6" : "mt-8"}>
               <p className="text-sm font-medium text-stone-800">
                 {options.length === 1 ? "Your option" : "Choose an option"}
@@ -212,7 +231,8 @@ export function ProductDetailView({
               >
                 {options.map((v) => {
                   const selected = variantId === v.id;
-                  const soldOut = v.stock <= 0;
+                  const ahead = takesPreOrders && (comingSoon || v.stock <= 0);
+                  const soldOut = v.stock <= 0 && !ahead;
                   return (
                     <Button
                       key={v.id}
@@ -223,7 +243,9 @@ export function ProductDetailView({
                       aria-label={
                         soldOut
                           ? `${v.label}, out of stock`
-                          : v.label
+                          : ahead && !comingSoon
+                            ? `${v.label}, pre-order`
+                            : v.label
                       }
                       onClick={() => choose(v)}
                       className={cn(
@@ -240,23 +262,32 @@ export function ProductDetailView({
             </div>
           ) : null}
 
-          {comingSoon ? (
-            <div className="mt-8">
-              <ProductWaitlistForm
-                productSlug={product.slug}
-                productName={product.name}
-              />
+          {canPreOrder ? (
+            <div className="mt-8 border border-stone-200 bg-stone-50 p-4 text-sm text-stone-700">
+              <p className="font-medium text-stone-900">
+                {comingSoon ? "Pre-order it now" : "Sold out, but you can pre-order"}
+              </p>
+              {slotKobo ? (
+                <p className="mt-1">
+                  Pay <DisplayPrice kobo={slotKobo} /> to secure your slot
+                  {laterPayments
+                    ? `, then ${laterPayments} ${laterPayments === 1 ? "payment" : "payments"}`
+                    : ""}
+                  . We send it once it has arrived and is fully paid.
+                </p>
+              ) : null}
+              {/* On a phone the button stays at the bottom of the screen. */}
+              <div className="mt-4 hidden lg:block">
+                <Button
+                  type="button"
+                  onClick={onPreOrder}
+                  className="min-w-[220px]"
+                >
+                  Pre-order
+                </Button>
+              </div>
             </div>
-          ) : variant && variant.stock <= 0 ? (
-            <div className="mt-8">
-              <StockAlertForm
-                key={variant.id}
-                slug={product.slug}
-                variantId={variant.id}
-                option={optionLabel}
-              />
-            </div>
-          ) : (
+          ) : comingSoon ? null : (
             <>
               <div className="mt-6 flex flex-wrap items-center gap-6">
                 <div>
@@ -351,16 +382,18 @@ export function ProductDetailView({
         </div>
       </div>
 
-      {!comingSoon ? (
+      {!comingSoon || canPreOrder ? (
         <div className="fixed bottom-0 left-0 right-0 border-t border-stone-200 bg-[#faf8f5]/95 p-4 backdrop-blur lg:hidden">
           <Button
             type="button"
-            disabled={!canAdd || needsVariant}
-            onClick={onAdd}
+            disabled={!canPreOrder && (!canAdd || needsVariant)}
+            onClick={canPreOrder ? onPreOrder : onAdd}
             fullWidth
             className="disabled:opacity-40"
           >
-            {addLabel}
+            {canPreOrder
+              ? `Pre-order${slotKobo ? ` · ${formatKobo(slotKobo)} today` : ""}`
+              : addLabel}
             {variant && canAdd && !needsVariant
               ? ` · ${formatKobo(variant.priceKobo * quantity)}`
               : ""}

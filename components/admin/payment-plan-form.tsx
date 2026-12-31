@@ -25,6 +25,7 @@ import {
   stepErrors,
   toSteps,
   type PaymentPlan,
+  type PlanKind,
   type StepDraft,
 } from "@/lib/payment-plans";
 
@@ -38,9 +39,23 @@ const NEW_STEPS: StepDraft[] = [
   { percent: "30", days: "60" },
 ];
 
+const KINDS: { value: PlanKind; label: string; hint: string }[] = [
+  {
+    value: "installment",
+    label: "Installments",
+    hint: "Pieces in stock. Kept for the customer until paid.",
+  },
+  {
+    value: "preorder",
+    label: "Pre-orders",
+    hint: "Sold out or coming soon. The first payment secures a slot.",
+  },
+];
+
 export function PaymentPlanForm({ plan }: { plan?: PaymentPlan }) {
   const router = useRouter();
   const [name, setName] = useState(plan?.name ?? "");
+  const [kind, setKind] = useState<PlanKind>(plan?.kind ?? "installment");
   const [active, setActive] = useState(plan?.active ?? true);
   const [allProducts, setAllProducts] = useState(plan?.allProducts ?? true);
   const [productIds, setProductIds] = useState(plan?.productIds ?? []);
@@ -68,6 +83,14 @@ export function PaymentPlanForm({ plan }: { plan?: PaymentPlan }) {
 
   const left = leftToAssign(steps);
   const complete = left === 0 && Object.keys(stepErrors(steps)).length === 0;
+
+  const preorder = kind === "preorder";
+
+  function changeKind(next: PlanKind) {
+    setKind(next);
+    // Only a pre-order can be paid for all at once.
+    if (next === "installment" && steps.length < 2) addStep();
+  }
 
   const changeStep = (index: number, change: Partial<StepDraft>) =>
     setSteps((all) => all.map((s, i) => (i === index ? { ...s, ...change } : s)));
@@ -106,7 +129,7 @@ export function PaymentPlanForm({ plan }: { plan?: PaymentPlan }) {
       await savePaymentPlan({
         id: plan?.id,
         name: name.trim(),
-        kind: plan?.kind ?? "installment",
+        kind,
         active,
         allProducts,
         graceDays: grace,
@@ -172,6 +195,30 @@ export function PaymentPlanForm({ plan }: { plan?: PaymentPlan }) {
             onChange={(e) => setName(e.target.value)}
           />
         </AdminField>
+        {/* What a plan is offered for is fixed, so orders on it keep making sense. */}
+        <fieldset className="text-sm" disabled={Boolean(plan)}>
+          <legend className="font-medium">For</legend>
+          <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
+            {KINDS.map((option) => (
+              <label
+                key={option.value}
+                className="flex cursor-pointer items-start gap-2 border border-stone-200 px-3 py-2.5 has-checked:border-stone-900 has-disabled:cursor-default"
+              >
+                <input
+                  type="radio"
+                  name="kind"
+                  className="mt-1 accent-stone-900"
+                  checked={kind === option.value}
+                  onChange={() => changeKind(option.value)}
+                />
+                <span>
+                  <span className="block text-stone-900">{option.label}</span>
+                  <span className="block text-stone-600">{option.hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <SwitchField
           label="Offer this plan"
           checked={active}
@@ -186,7 +233,13 @@ export function PaymentPlanForm({ plan }: { plan?: PaymentPlan }) {
             <li key={i} className="flex flex-wrap items-start gap-3">
               <AdminField
                 id={`plan-percent-${i}`}
-                label={i === 0 ? "Down payment (%)" : `Payment ${i + 1} (%)`}
+                label={
+                  i > 0
+                    ? `Payment ${i + 1} (%)`
+                    : preorder
+                      ? "To secure a slot (%)"
+                      : "Down payment (%)"
+                }
                 error={errors[`percent-${i}`]}
                 className="min-w-32 flex-1"
               >
@@ -204,7 +257,11 @@ export function PaymentPlanForm({ plan }: { plan?: PaymentPlan }) {
               ) : (
                 <AdminField
                   id={`plan-days-${i}`}
-                  label="Days after down payment"
+                  label={
+                    preorder
+                      ? "Days after first payment"
+                      : "Days after down payment"
+                  }
                   error={errors[`days-${i}`]}
                   className="min-w-32 flex-1"
                 >
@@ -220,7 +277,7 @@ export function PaymentPlanForm({ plan }: { plan?: PaymentPlan }) {
                 type="button"
                 variant="icon"
                 size="iconMd"
-                className={i < 1 || steps.length < 3 ? "invisible mt-6" : "mt-6"}
+                className={i < 1 || (steps.length < 3 && !preorder) ? "invisible mt-6" : "mt-6"}
                 aria-label={`Remove payment ${i + 1}`}
                 onClick={() => setSteps(steps.filter((_, at) => at !== i))}
               >

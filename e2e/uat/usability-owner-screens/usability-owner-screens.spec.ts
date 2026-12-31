@@ -62,6 +62,7 @@ uatJourney(
     ownerScreen("Order", () => `/admin/orders/${id("orders")}`),
     ownerScreen("Part-paid orders", "/admin/orders"),
     ownerScreen("Part-paid order", () => `/admin/orders/${sql("select id from orders where status='part_paid'")}`),
+    ownerScreen("To stock", "/admin/to-stock"),
     ownerScreen("Payment plans", "/admin/payment-plans"),
     ownerScreen("New payment plan", "/admin/payment-plans/new"),
     ownerScreen("Edit payment plan", () => `/admin/payment-plans/${sql("select id from payment_plans where kind<>'full'")}`),

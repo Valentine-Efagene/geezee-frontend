@@ -150,7 +150,7 @@ export default function AdminOrderDetailPage() {
         ) : null}
       </section>
 
-      {order.status === "paid" ? (
+      {order.status === "paid" && !order.plan?.waitingForStock ? (
         // Hidden, not gone, while a cancellation is open: it may hold something half typed.
         <div
           hidden={

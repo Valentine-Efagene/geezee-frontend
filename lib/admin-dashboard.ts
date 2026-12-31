@@ -38,6 +38,8 @@ export type AdminDashboard = {
   }[];
   /** Orders late for longer than their plan allows. */
   lapsedPlans?: number;
+  /** People who have paid towards a piece the shop does not have. */
+  toStock?: number;
   cancellationRequests?: {
     orderId: string;
     orderNumber: string;

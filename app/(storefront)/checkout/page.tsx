@@ -2,7 +2,8 @@
 
 import { PlainLink } from "@/components/ui/plain-link";
 import { plainLinkClassName } from "@/lib/plain-link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useCart } from "@/components/cart-provider";
 import { AddressCard } from "@/components/address-card";
 import {
@@ -63,6 +64,11 @@ import {
   type DeliveryTime,
 } from "@/lib/delivery-times";
 import { focusFirstError } from "@/lib/focus-first-error";
+import {
+  getPreOrderLines,
+  getServerPreOrderLines,
+  subscribePreOrder,
+} from "@/lib/pre-order";
 import { isValidNgPhone, phoneError, toE164 } from "@/lib/phone";
 
 type Area = { stateCode: string; items: { name: string }[]; error?: string };
@@ -89,7 +95,22 @@ function addressErrors(errors: Record<string, string>) {
 }
 
 export default function CheckoutPage() {
-  const { lines } = useCart();
+  return (
+    <Suspense fallback={<CheckoutSkeleton lines={1} />}>
+      <Checkout />
+    </Suspense>
+  );
+}
+
+function Checkout() {
+  const preorder = useSearchParams().has("preorder");
+  const { lines: bagLines } = useCart();
+  const preOrderLines = useSyncExternalStore(
+    subscribePreOrder,
+    getPreOrderLines,
+    getServerPreOrderLines,
+  );
+  const lines = preorder ? preOrderLines : bagLines;
   const { session, authReady } = useAuth();
   const signedIn = Boolean(session);
 
@@ -151,7 +172,7 @@ export default function CheckoutPage() {
       ? inlineForm.stateCode
       : stateCode;
 
-  const bag = `${pickup ? "pickup" : `delivery:${deliveryStateCode}`}|${cartFingerprint(lines)}`;
+  const bag = `${preorder ? "preorder|" : ""}${pickup ? "pickup" : `delivery:${deliveryStateCode}`}|${cartFingerprint(lines)}`;
   const name = typedName ?? profileName ?? session?.name ?? "";
   const email = typedEmail ?? session?.email ?? "";
   const cities = area?.stateCode === stateCode ? area.items : [];
@@ -298,20 +319,32 @@ export default function CheckoutPage() {
       lines: lines.map(({ variantId, quantity }) => ({ variantId, quantity })),
       pickup,
       state: quoteState,
+      preorder: preorder || undefined,
     })
       .then((next) => {
-        if (!stale) setQuoted({ bag, quote: next });
+        if (stale) return;
+        setQuoted({ bag, quote: next });
+        if (preorder && next.plans.length === 0)
+          setError("This piece cannot be pre-ordered any more. It may be back in stock.");
       })
-      // Checkout says what is wrong, such as a piece that has gone.
-      .catch(() => {});
+      // Checkout says what is wrong, such as a piece that has gone. A pre-order cannot go on without its plan.
+      .catch((err) => {
+        if (stale || !preorder) return;
+        setError(
+          formatApiError(
+            err instanceof Error ? err.message : "",
+            "Could not load how to pay. Reload the page to try again.",
+          ),
+        );
+      });
     return () => {
       stale = true;
     };
-    // `bag` stands for the lines, pickup and state.
+    // `bag` stands for the lines, pickup, state and whether it is a pre-order.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bag, quoteState, settingsReady, quoteAttempt]);
 
-  const payDisabled = busy || needsPhone || (signedIn && !addressBookReady);
+  const payDisabled = busy || (preorder && !plan) || needsPhone || (signedIn && !addressBookReady);
 
   function clearError(field: string) {
     setFieldErrors((errors) =>
@@ -485,8 +518,12 @@ export default function CheckoutPage() {
         <EmptyState
           framed
           className="min-h-[min(50vh,360px)]"
-          title="Your bag is empty"
-          description="Add a unit before checkout."
+          title={preorder ? "Nothing to pre-order" : "Your bag is empty"}
+          description={
+            preorder
+              ? "Choose the piece again from its page."
+              : "Add a unit before checkout."
+          }
           action={{ label: "Shop now", href: "/shop" }}
         />
       </div>
@@ -502,10 +539,13 @@ export default function CheckoutPage() {
       <CheckoutSummary
         lines={lines}
         prices={quote?.lines}
+        preorder={preorder}
         className="mb-8 lg:sticky lg:top-34 lg:order-last lg:mb-0"
       />
       <div>
-      <h1 className="font-serif text-3xl text-stone-900">Checkout</h1>
+      <h1 className="font-serif text-3xl text-stone-900">
+        {preorder ? "Pre-order" : "Checkout"}
+      </h1>
       <p className="mt-2 text-sm text-stone-600">
         {signedIn ? (
           "Choose a saved address or enter a different one."
@@ -798,7 +838,7 @@ export default function CheckoutPage() {
               </Field>
             </>
           )}
-          {plans.length > 1 && plan ? (
+          {plan && (preorder || plans.length > 1) ? (
             <PlanPicker
               plans={plans}
               value={plan.id}
@@ -835,7 +875,11 @@ export default function CheckoutPage() {
             <div className="flex justify-between gap-4">
               <span className="text-stone-600">Expected delivery</span>
               <span className="text-right">
-                {businessDays(deliveryTime)} after {parts ? "the last payment" : "payment"}
+                {businessDays(deliveryTime)} after {preorder
+                  ? "it arrives and is paid for"
+                  : parts
+                    ? "the last payment"
+                    : "payment"}
               </span>
             </div>
           ) : null}
@@ -851,7 +895,7 @@ export default function CheckoutPage() {
           ) : null}
           {pricesChanged && totals ? (
             <p className="pt-2 text-stone-800">
-              Prices changed since you filled your bag. The total is now{" "}
+              {preorder ? "The price has changed." : "Prices changed since you filled your bag."} The total is now{" "}
               {formatNgn(totals.totalKobo)}.
             </p>
           ) : null}
@@ -871,7 +915,7 @@ export default function CheckoutPage() {
         >
           {busy
             ? "Redirecting to Paystack…"
-            : totals
+            : totals && !(preorder && !plan)
               ? `Pay ${formatNgn(parts ? plan.payments[0].amountKobo : totals.totalKobo)} with Paystack`
               : "Pay with Paystack"}
         </Button>

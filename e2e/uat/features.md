@@ -19,8 +19,7 @@ e-commerce practice. "Covered by" names the UAT journey that proves it.
 | Two-step sign-in, Google sign-in, new-browser emails, change email, export and delete account | [account-security](account-security/report.md) |
 | Resume payment, cancel, and download a receipt | [order-self-service](order-self-service/report.md) |
 | Pay in installments, on plans the owner sets up | [installments](installments/report.md) |
-| Coming-soon products with a waitlist | [waitlist](waitlist/report.md) |
-| Email when a sold-out option is back | [stock-alerts](stock-alerts/report.md) |
+| Paid pre-orders for sold-out and coming-soon wigs, and what to buy in | [pre-orders](pre-orders/report.md) |
 | Reviews from verified buyers, with photos, checked by the owner | [reviews](reviews/report.md) |
 | Wishlist, with or without an account, and a share button | [wishlist](wishlist/report.md) |
 | Length, density and cap-size guide the owner writes | [store-settings](store-settings/report.md) |

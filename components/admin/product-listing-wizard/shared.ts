@@ -156,10 +156,10 @@ export function rowsToVariants(
   });
 }
 
-/** Price and stock columns: needed to publish, and kept in view while any row still has a price. */
+/** Price and stock columns: needed to publish or take pre-orders, and kept in view while any row still has a price. */
 export function showsPricing(rows: VariantRow[], status: ProductStatus) {
   return (
-    status === "published" ||
+    status !== "draft" ||
     rows.some((r) => Number.parseFloat(r.priceNaira) > 0)
   );
 }
@@ -193,8 +193,6 @@ export function validateVariantRows(
       } else if (price === 0) {
         errors[row.key] = "Price must be greater than zero";
       }
-    } else if (status === "coming_soon" && price > 0) {
-      errors[row.key] = "Remove the price for coming soon";
     }
   }
   return errors;
@@ -205,6 +203,7 @@ export const EDIT_SECTIONS = [
   { id: "photos", label: "Photos" },
   { id: "variants", label: "Variants" },
   { id: "details", label: "Details" },
+  // Only while people from before pre-orders are still on it.
   { id: "waitlist", label: "Waitlist" },
   { id: "publishing", label: "Publishing" },
 ] as const;

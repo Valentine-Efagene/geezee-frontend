@@ -37,6 +37,8 @@ export type OrderPlan = {
   graceDays: number;
   /** Set once it is being cancelled. */
   cancellationFeeKobo: number | null;
+  /** A pre-order whose piece has not come in. */
+  waitingForStock?: boolean;
   payments: {
     position: number;
     amountKobo: number;
