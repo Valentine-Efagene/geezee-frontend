@@ -8,6 +8,11 @@ const paystackFinishes = async () => {
 };
 const sendRefund = (page: Page) => page.getByRole("button", { name: "Send refund" }).click();
 
+const typeAmount = async (page: Page, naira: string) => {
+  await page.getByLabel("Refund a set amount").click();
+  await page.getByLabel("Product refund (₦)").fill(naira);
+};
+
 const refundPage = async (page: Page) => {
   await page.goto("/admin/finance/refunds");
   await page.getByText("Select order…").click();
@@ -64,7 +69,7 @@ uatJourney(
     },
     {
       actor: "Owner",
-      title: "Sets a restocking fee, finds it filled in on the refund, and types an amount instead",
+      title: "Sets a restocking fee, finds it filled in on the refund, edits it, and sees each amount before sending",
       run: async ({ page }) => {
         await page.goto("/admin/settings");
         await page.getByLabel(/^Restocking fee/).fill("10");
@@ -75,10 +80,17 @@ uatJourney(
         await expect(page.getByText("Cut lace")).toBeVisible();
         const percent = page.getByLabel(/Product restocking %/);
         await expect(percent).toHaveValue("10");
-        await page.getByPlaceholder("e.g. 1500.00").fill("20000");
-        await expect(percent).toHaveValue("");
+        await expect(page.getByText("Nothing to refund yet.")).toBeVisible();
+        await page.getByLabel(/less the restocking %/).click();
+        await expect(page.getByText("Amount to refund: ₦81,000.00")).toBeVisible();
         await percent.fill("15");
-        await expect(page.getByPlaceholder("e.g. 1500.00")).toHaveValue("");
+        await expect(page.getByText("Amount to refund: ₦76,500.00")).toBeVisible();
+        await expect(page.getByText("Restocking fee kept: ₦13,500.00")).toBeVisible();
+        await typeAmount(page, "20000");
+        await expect(page.getByText("Amount to refund: ₦20,000.00")).toBeVisible();
+        await expect(page.getByText(/Restocking fee kept/)).toHaveCount(0);
+        await page.getByLabel("Refund full remaining product").click();
+        await expect(page.getByText("Amount to refund: ₦90,000.00")).toBeVisible();
       },
     },
     {
@@ -86,7 +98,7 @@ uatJourney(
       title: "Sends back ₦20,000 of the product, which waits for Paystack",
       run: async ({ page }) => {
         await refundPage(page);
-        await page.getByPlaceholder("e.g. 1500.00").fill("20000");
+        await typeAmount(page, "20000");
         await sendRefund(page);
         await expect(page.getByText(/Sent to Paystack/)).toBeVisible();
         await expect(page.getByText("Waiting for Paystack")).toBeVisible();
@@ -98,7 +110,7 @@ uatJourney(
       title: "Cannot send a second refund while the first is waiting",
       run: async ({ page }) => {
         await refundPage(page);
-        await page.getByPlaceholder("e.g. 1500.00").fill("20000");
+        await typeAmount(page, "20000");
         await sendRefund(page);
         await expect(page.getByText(/already has a refund in progress/)).toBeVisible();
       },
@@ -120,9 +132,9 @@ uatJourney(
       title: "Is stopped from refunding more than is left",
       run: async ({ page }) => {
         await refundPage(page);
-        await page.getByPlaceholder("e.g. 1500.00").fill("80000");
+        await typeAmount(page, "80000");
         await sendRefund(page);
-        await expect(page.getByText(/Invalid product refund amount/)).toBeVisible();
+        await expect(page.getByText(/more than what is left of the product price/)).toBeVisible();
         await expect(page.getByText(/Product remaining: ₦70,000/)).toBeVisible();
       },
     },
@@ -147,6 +159,31 @@ uatJourney(
         await page.goto("/admin/finance");
         await expect(page.getByText("₦23,500", { exact: false }).first()).toBeVisible();
         await expect(page.getByText("₦70,000", { exact: false }).first()).toBeVisible();
+        await expect(page.getByText("−₦20,000", { exact: false })).toBeVisible();
+      },
+    },
+    {
+      actor: "Setup",
+      title: "Paystack pays out, less its fee and the refunds",
+      run: async () => {
+        expect(await (await fetch(`${urls.providers}/payout`)).json()).toEqual({ total: 9_350_000, fees: 140_250, deducted: 2_350_000 });
+      },
+    },
+    {
+      actor: "Owner",
+      title: "Sees refunds come off clearing, syncs the payout, and the bank shows what Paystack paid",
+      run: async ({ page }) => {
+        const account = (code: string) => page.getByRole("row").filter({ hasText: code });
+        await page.goto("/admin/finance/accounts");
+        await expect(account("1100")).toContainText("₦68,597.50");
+        await expect(account("1200")).toContainText("₦0.00");
+        await page.goto("/admin/finance/settlements");
+        await page.getByRole("button", { name: "Sync Paystack settlements" }).click();
+        await expect(page.getByText(/1 posted, 0 already booked, 0 skipped/)).toBeVisible();
+        await expect(page.getByText("Paystack has nothing left to pay out.")).toBeVisible();
+        await page.goto("/admin/finance/accounts");
+        await expect(account("1100")).toContainText("₦0.00");
+        await expect(account("1200")).toContainText("₦68,597.50");
       },
     },
     {

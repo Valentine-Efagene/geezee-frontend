@@ -4,12 +4,14 @@ import { formatLagosDateTime } from "@/lib/lagos-time";
 import {
   formatJournalLineAmount,
   journalKindLabel,
-  orderIdFromJournalReference,
+  journalSentence,
+  orderIdOf,
   orderNumberFromUuid,
 } from "@/lib/finance-journal-ui";
+import { accountName, lineDirection } from "@/lib/ledger-accounts";
 
 export function JournalEntryBlock({ entry }: { entry: JournalEntry }) {
-  const orderId = orderIdFromJournalReference(entry.reference);
+  const orderId = orderIdOf(entry);
   const orderNum = orderId ? orderNumberFromUuid(orderId) : null;
 
   return (
@@ -32,7 +34,8 @@ export function JournalEntryBlock({ entry }: { entry: JournalEntry }) {
             <tr key={`${entry.id}-${line.accountCode}`} className="border-t border-stone-100">
               <td className="py-2">
                 <span className="font-mono text-stone-600">{line.accountCode}</span>{" "}
-                {line.accountName.replace(/([A-Z])/g, " $1").trim()}
+                {accountName(line.accountCode, line.accountName)}{" "}
+                <span className="whitespace-nowrap text-stone-500">· goes {lineDirection(line)}</span>
               </td>
               <td className="py-2 text-right font-mono tabular-nums">
                 {formatJournalLineAmount(line.debitKobo)}
@@ -76,12 +79,10 @@ function JournalEntryBlockHeader({
             </>
           ) : null}
         </p>
-        <p className="mt-0.5 break-all font-mono text-xs text-stone-500">
+        <p className="mt-1 text-stone-600">{journalSentence(entry)}</p>
+        <p className="mt-1 break-all font-mono text-xs text-stone-500">
           {entry.reference}
         </p>
-        {entry.description ? (
-          <p className="mt-1 text-stone-600 italic">{entry.description}</p>
-        ) : null}
       </div>
       <time className="shrink-0 text-xs text-stone-500">
         {formatLagosDateTime(entry.postedAt)}

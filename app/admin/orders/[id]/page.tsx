@@ -1,6 +1,7 @@
 "use client";
 
 import { OrderItemPhoto } from "@/components/order-item-photo";
+import { MoneyStatement } from "@/components/admin/finance/money-statement";
 import { JournalEntryBlock } from "@/components/admin/finance/journal-entry-block";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -62,6 +63,13 @@ export default function AdminOrderDetailPage() {
   if (!order) {
     return <AdminOrderDetailSkeleton />;
   }
+
+  const refundedKobo = order.refundCaps
+    ? order.refundCaps.productRefundedKobo + order.refundCaps.shippingRefundedKobo
+    : 0;
+  const keptKobo = order.refunds.reduce((sum, r) => sum + r.restockingKeptKobo, 0);
+  const netKobo = order.totalKobo - refundedKobo;
+  const feeKobo = order.paystackFeeKobo;
 
   return (
     <div className="mx-auto min-w-0 max-w-3xl space-y-8">
@@ -199,12 +207,49 @@ export default function AdminOrderDetailPage() {
         </dl>
       </section>
 
+      {order.status === "paid" ? (
+        <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
+          <h2 className="font-medium text-stone-900">
+            What the shop made on this order
+          </h2>
+          <MoneyStatement
+            rows={[
+              { label: "Customer paid", kobo: order.totalKobo },
+              { label: "Refunded", kobo: refundedKobo, as: "less" },
+              {
+                label: "Net revenue",
+                kobo: netKobo,
+                as: "total",
+                note:
+                  keptKobo > 0
+                    ? `Includes ${formatKobo(keptKobo)} kept as restocking.`
+                    : undefined,
+              },
+              {
+                label: "Paystack fee",
+                kobo: feeKobo ?? 0,
+                as: "less",
+                note:
+                  feeKobo === null
+                    ? "Not known yet. Sync Paystack settlements to get it."
+                    : undefined,
+              },
+              {
+                label: feeKobo === null ? "Left before the fee" : "Left after the fee",
+                kobo: netKobo - (feeKobo ?? 0),
+                as: "total",
+              },
+            ]}
+          />
+        </section>
+      ) : null}
+
       {order.refundCaps || order.refunds.length > 0 ? (
         <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
           <h2 className="font-medium text-stone-900">Refunds</h2>
           {order.refundCaps ? (
             <p className="mt-2 text-stone-600">
-              Remaining: product {formatKobo(order.refundCaps.productRemainingKobo)}
+              Can still be refunded: product {formatKobo(order.refundCaps.productRemainingKobo)}
               , shipping {formatKobo(order.refundCaps.shippingRemainingKobo)}
             </p>
           ) : null}
@@ -214,10 +259,15 @@ export default function AdminOrderDetailPage() {
                 key={r.id}
                 className="rounded border border-stone-100 px-3 py-2 text-stone-700"
               >
-                {formatLagosDateTime(r.createdAt)} — product{" "}
+                {formatLagosDateTime(r.processedAt ?? r.createdAt)} — product{" "}
                 {formatKobo(r.productRefundKobo)}, shipping{" "}
                 {formatKobo(r.shippingRefundKobo)}{" "}
                 <RefundProgress status={r.status} />
+                {r.restockingKeptKobo > 0 ? (
+                  <span className="block">
+                    {formatKobo(r.restockingKeptKobo)} kept as restocking
+                  </span>
+                ) : null}
                 {r.note ? (
                   <span className="block text-stone-500">{r.note}</span>
                 ) : null}

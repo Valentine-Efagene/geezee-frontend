@@ -27,7 +27,7 @@ export function CheckoutSummary({
       </div>
       <ul className="mt-4 space-y-4">
         {lines.map((line) => (
-          <li key={line.variantId} className="flex gap-4 text-sm">
+          <li key={line.variantId} className="flex flex-wrap gap-4 text-sm">
             <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-stone-100">
               {line.imageUrl ? (
                 <Image
@@ -39,12 +39,12 @@ export function CheckoutSummary({
                 />
               ) : null}
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="flex-1">
               <p className="font-medium text-stone-900">{line.name}</p>
               <p className="mt-0.5 text-stone-600">{line.variantLabel}</p>
               <p className="mt-0.5 text-stone-600">Quantity: {line.quantity}</p>
             </div>
-            <p className="shrink-0 tabular-nums text-stone-900">
+            <p className="ml-auto shrink-0 font-medium tabular-nums text-stone-900">
               {formatNgn(line.priceKobo * line.quantity)}
             </p>
           </li>

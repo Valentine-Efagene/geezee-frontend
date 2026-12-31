@@ -1,8 +1,23 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { uatJourney } from "../support/journey";
 import { PHOTO, refreshStorefront, seedProduct, signInAsOwner, sql } from "../support/world";
 
 const today = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" }).format(new Date());
+
+const feeSentence = (percent: string) =>
+  `For change-of-mind returns, we deduct a restocking fee of ${percent}% of the product price. If we sent the wrong item or a defective unit, we will not deduct a restocking fee.`;
+
+/** The Refunds section as the owner rewrote it, with no fee and no placeholder. */
+const EDITED_REFUNDS = `<h2>Refunds</h2>
+<p>Once we receive and inspect an approved return, we will refund the product price for the returned item(s). Delivery fees are non-refundable unless the mistake was ours (wrong item sent, defective unit, or similar).</p>
+<p>Approved refunds are sent through Paystack, or by bank transfer if we agree this with you, and may take a few business days to reach you.</p>`;
+
+async function setRestockingFee(owner: Page, percent: string) {
+  await owner.goto("/admin/settings");
+  await owner.getByLabel(/^Restocking fee/).fill(percent);
+  await owner.getByRole("button", { name: "Save settings" }).click();
+  await expect(owner.getByText("Settings saved")).toBeVisible();
+}
 
 uatJourney(
   {
@@ -140,7 +155,8 @@ uatJourney(
         await expect(main.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:/);
         await expect(main.getByText(/WhatsApp/)).toHaveCount(0);
         await expect(main.getByRole("listitem").filter({ hasText: "Items marked final sale" })).toBeVisible();
-        await expect(main.getByText(/We may deduct a restocking fee to cover/)).toBeVisible();
+        await expect(main.getByText(/Once we receive and inspect an approved return/)).toBeVisible();
+        await expect(main.getByText(/restocking/i)).toHaveCount(0);
         await owner.goto("/admin/settings");
         await owner.getByLabel(/^WhatsApp number/).fill("+2348031234567");
         await owner.getByLabel(/^Restocking fee/).fill("7.5");
@@ -148,8 +164,32 @@ uatJourney(
         await expect(owner.getByText("Settings saved")).toBeVisible();
         await page.goto("/policies/returns");
         await expect(main.getByRole("link", { name: "Message us on WhatsApp" })).toHaveAttribute("href", "https://wa.me/2348031234567");
-        await expect(main.getByText(/restocking fee of 7.5% of the product price/)).toBeVisible();
+        await expect(main.getByText(feeSentence("7.5"), { exact: true })).toHaveCount(1);
+        await expect(main.getByText(/We may deduct/)).toHaveCount(0);
         await expect(main.getByText("{{")).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Stops reading about a restocking fee once the owner sets it to 0, and reads it on a rewritten policy once it is 10",
+      run: async ({ page: owner, newVisitor }) => {
+        const page = await newVisitor();
+        const main = page.locator("#main");
+        await setRestockingFee(owner, "0");
+        await page.goto("/policies/returns");
+        await expect(main.getByText(/Once we receive and inspect an approved return/)).toBeVisible();
+        await expect(main.getByText(/restocking/i)).toHaveCount(0);
+        sql(`update shop_pages set body='${EDITED_REFUNDS}' where slug='returns'`);
+        await refreshStorefront("amber-wave");
+        await page.goto("/policies/returns");
+        await expect(main.getByText(/or by bank transfer if we agree this with you/)).toBeVisible();
+        await expect(main.getByText(/restocking/i)).toHaveCount(0);
+        await setRestockingFee(owner, "10");
+        await page.goto("/policies/returns");
+        await expect(main.getByText(feeSentence("10"), { exact: true })).toHaveCount(1);
+        await expect(main.getByText(/restocking/i)).toHaveCount(1);
+        await owner.goto("/admin/content/returns");
+        await expect(owner.getByText(/a sentence about it is added to the Refunds section for you/)).toBeVisible();
       },
     },
     {

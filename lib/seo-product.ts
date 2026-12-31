@@ -2,7 +2,7 @@ import { colourText } from "@/lib/colours";
 import type { Metadata } from "next";
 import type { ProductDetail } from "@/lib/catalog";
 import type { ProductReviews } from "@/lib/reviews";
-import { DEFAULT_DESCRIPTION, SITE_NAME } from "@/lib/site-metadata";
+import { DEFAULT_DESCRIPTION, DEFAULT_SHARE_IMAGE, SITE_NAME } from "@/lib/site-metadata";
 import { siteUrl } from "@/lib/site";
 
 export function productPageMetadata(product: ProductDetail): Metadata {
@@ -14,7 +14,7 @@ export function productPageMetadata(product: ProductDetail): Metadata {
     product.media[0]?.url;
   const images = cover
     ? [{ url: cover, alt: product.name }]
-    : [{ url: "/og-image.jpg", width: 1200, height: 630, alt: SITE_NAME }];
+    : [DEFAULT_SHARE_IMAGE];
 
   const title = product.comingSoon
     ? `${product.name} (coming soon)`
@@ -34,7 +34,7 @@ export function productPageMetadata(product: ProductDetail): Metadata {
       card: "summary_large_image",
       title,
       description,
-      images: images.map((i) => (typeof i === "string" ? i : i.url)),
+      images,
     },
     alternates: {
       canonical: `/products/${product.slug}`,

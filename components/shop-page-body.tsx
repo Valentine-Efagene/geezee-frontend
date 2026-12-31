@@ -23,7 +23,7 @@ export async function ShopPageBody({
   const store = await getStoreContact();
   const { deliveryTimes, returnRules } = store;
   const { whatsappUrl, contactEmail } = resolveStoreContact(store);
-  const html = fillPage(page.body, {
+  const html = fillPage(page, {
     deliveryTimes: deliveryTimes.length
       ? deliveryTimes.map((t) => `${t.label}: about ${businessDays(t)}`)
       : ["The time for your state is shown at checkout"],

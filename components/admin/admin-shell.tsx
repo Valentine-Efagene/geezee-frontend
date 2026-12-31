@@ -138,7 +138,7 @@ function AdminNav({
               className="block"
               onClick={() => onNavigate?.()}
             >
-              <Logo height={28} className="h-7 w-auto" href={null} />
+              <Logo height={64} className="h-16 w-auto" href={null} />
             </Link>
             <p className="mt-2 text-xs font-medium uppercase tracking-wider text-stone-500">
               Admin
@@ -313,7 +313,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               {activePage}
             </p>
             <Link href="/admin" className="mt-0.5 inline-block">
-              <Logo height={24} className="h-6 w-auto" href={null} />
+              <Logo height={44} className="h-11 w-auto" href={null} />
             </Link>
           </div>
           <Button

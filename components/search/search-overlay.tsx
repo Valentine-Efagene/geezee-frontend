@@ -93,9 +93,9 @@ export function SearchOverlay() {
           </Dialog.Description>
 
           <header className="border-b border-stone-200/80 bg-[#faf8f5]">
-            <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3">
+            <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-1.5 sm:py-2">
               <div />
-              <Logo height={32} className="h-8 w-auto" href="/" onNavigate={close} />
+              <Logo height={64} className="h-14 w-auto sm:h-16" href="/" onNavigate={close} />
               <div className="flex justify-end">
                 <Dialog.Close asChild>
                   <Button

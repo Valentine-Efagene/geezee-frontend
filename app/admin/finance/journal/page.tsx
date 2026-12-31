@@ -21,13 +21,16 @@ import {
   type JournalEntry,
   type LedgerAccountRow,
 } from "@/lib/admin-finance";
+import { accountName } from "@/lib/ledger-accounts";
 import { FinanceJournalListSkeleton } from "@/components/ui/skeleton-layouts";
 
 const KINDS = [
   { value: "", label: "All types" },
   { value: "order_payment", label: "Payments" },
   { value: "order_refund", label: "Refunds" },
+  { value: "paystack_fee", label: "Paystack fees" },
   { value: "paystack_settlement", label: "Paystack payouts" },
+  { value: "ledger_adjustment", label: "Corrections" },
 ] as const;
 
 export default function FinanceJournalPage() {
@@ -76,7 +79,7 @@ export default function FinanceJournalPage() {
       <FinancePageHeader
         section="Journal"
         title="Journal"
-        description="Every money movement, with debit and credit in naira. Filter by account, type or date. Dates use Lagos time. Need account codes? See chart of accounts."
+        description="Every payment, fee, refund and payout, newest first, in Lagos time. Each one touches at least two accounts, and its debits and credits always match."
         action={
           <Link
             href="/admin/finance/accounts"
@@ -132,7 +135,7 @@ export default function FinanceJournalPage() {
               <SelectItem value="__all__">All accounts</SelectItem>
               {accounts.map((a) => (
                 <SelectItem key={a.code} value={a.code}>
-                  {a.code} {a.name}
+                  {a.code} {accountName(a.code, a.name)}
                 </SelectItem>
               ))}
             </SelectContent>

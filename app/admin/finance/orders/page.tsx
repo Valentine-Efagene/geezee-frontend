@@ -29,7 +29,7 @@ export default function FinanceOrdersPage() {
       <FinancePageHeader
         section="Orders"
         title="Orders"
-        description="Paid orders, with refunds already recorded and the amount still refundable. Open an order for the customer, Paystack reference and journal lines."
+        description="Paid orders, what has gone back to the customer, and what can still be refunded. Open an order to see how its money adds up."
       />
       {error ? (
         <p className="text-sm text-red-700">{error}</p>
@@ -52,7 +52,7 @@ export default function FinanceOrdersPage() {
                 <th className="px-4 py-2 font-medium">Paid</th>
                 <th className="px-4 py-2 font-medium">Total</th>
                 <th className="px-4 py-2 font-medium">Refunded</th>
-                <th className="px-4 py-2 font-medium">Remaining</th>
+                <th className="px-4 py-2 font-medium">Can still refund</th>
                 <th className="px-4 py-2 font-medium">Payment</th>
                 <th className="px-4 py-2 font-medium">Delivery</th>
               </tr>
@@ -97,6 +97,11 @@ export default function FinanceOrdersPage() {
                       </td>
                       <td className="px-4 py-3 tabular-nums">
                         {formatKobo(refunded)}
+                        {o.restockingKeptKobo > 0 ? (
+                          <p className="text-xs text-stone-500">
+                            {formatKobo(o.restockingKeptKobo)} kept as restocking
+                          </p>
+                        ) : null}
                       </td>
                       <td className="px-4 py-3 tabular-nums">
                         {formatKobo(o.totalRemainingKobo)}

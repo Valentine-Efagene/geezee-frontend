@@ -13,7 +13,7 @@ export function AuthPageShell({ children }: Props) {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-4 px-6 pt-6 sm:px-8 sm:pt-8 lg:px-10 lg:pt-10">
-        <Logo height={32} className="pointer-events-auto h-8 w-auto" inverted href="/" priority />
+        <Logo height={72} className="pointer-events-auto h-14 w-auto lg:h-18" href="/" priority />
         <PlainLink
           href="/shop"
           tone="chrome"
@@ -23,7 +23,7 @@ export function AuthPageShell({ children }: Props) {
           Continue shopping
         </PlainLink>
       </div>
-      <div className="relative min-h-[11rem] overflow-hidden sm:min-h-[13rem] lg:min-h-0">
+      <div className="relative min-h-[13.5rem] overflow-hidden sm:min-h-[15rem] lg:min-h-0">
         <Image
           src={unsplash.editorialHero}
           alt=""

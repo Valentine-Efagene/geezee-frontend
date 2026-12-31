@@ -199,18 +199,22 @@ export function AdminSettingsFormSkeleton() {
   );
 }
 
-export function FinanceSummarySkeleton() {
+export function FinanceSummarySkeleton({ cards = 4, lines = 1 }: { cards?: number; lines?: number }) {
   return (
     <LoadingSection label="Loading finance summary">
       <section className="grid gap-3 sm:grid-cols-2">
-        {Array.from({ length: 4 }, (_, i) => (
+        {Array.from({ length: cards }, (_, i) => (
           <div
             key={i}
             className="space-y-3 border border-stone-200 bg-white p-4 shadow-sm shadow-stone-900/5"
           >
             <SkeletonText width="w-2/3" className="h-3" />
-            <Skeleton className="h-8 w-32" />
-            <SkeletonText width="w-full" />
+            {Array.from({ length: lines }, (_, line) => (
+              <div key={line} className="space-y-3">
+                <Skeleton className="h-8 w-32" />
+                <SkeletonText width="w-full" />
+              </div>
+            ))}
           </div>
         ))}
       </section>

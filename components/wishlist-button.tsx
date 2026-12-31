@@ -26,7 +26,7 @@ export function WishlistButton({
       aria-label={`Save ${productName} to wishlist`}
       onClick={() => toggle(productId)}
       className={cn(
-        "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm text-stone-800 transition-colors hover:text-stone-950",
+        "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm font-medium text-stone-800 transition-colors hover:text-stone-950",
         className,
       )}
     >

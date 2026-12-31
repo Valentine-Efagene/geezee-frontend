@@ -232,3 +232,7 @@ export async function addToBag(page: Page, slug: string) {
   await page.getByRole("button", { name: "Add to bag" }).first().click();
   await expect(page.getByRole("heading", { name: /Your bag/ })).toBeVisible();
 }
+
+/** A line of a money statement, on the finance summary or an order: its label, amount and note. */
+export const statementLine = (page: Page, label: string) =>
+  page.getByRole("term").filter({ hasText: new RegExp(`^${label}$`) }).locator("..");

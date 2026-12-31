@@ -19,7 +19,7 @@ export function StorefrontMain({ children }: { children: ReactNode }) {
       className={cn(
         "flex-1 focus:outline-none",
         auth && "flex min-h-dvh flex-col",
-        !auth && !onHomeHero && "pt-[7.6rem] sm:pt-[8.35rem]",
+        !auth && !onHomeHero && "pt-[7.6rem] sm:pt-[8.85rem]",
       )}
     >
       {auth || onHomeHero ? null : <CurrencyNotice />}

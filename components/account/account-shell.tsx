@@ -74,12 +74,12 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-[calc(100vh-0px)] flex-col bg-[#faf8f5]">
       <SkipLink />
       <header className="border-b border-stone-200/80 bg-white/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:h-16">
-          <Logo height={32} className="h-8 w-auto" href="/shop" />
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:h-18">
+          <Logo height={56} className="h-12 w-auto sm:h-14" href="/shop" />
           <div className="flex items-center gap-3 text-sm">
             <Link
               href="/shop"
-              className="text-stone-600 hover:text-stone-900"
+              className="font-medium text-stone-600 hover:text-stone-900"
             >
               Shop
             </Link>
@@ -117,9 +117,9 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm transition-colors",
+                    "inline-flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "bg-white font-medium text-stone-900 shadow-sm ring-1 ring-stone-200"
+                      ? "bg-white text-stone-900 shadow-sm ring-1 ring-stone-200"
                       : "text-stone-600 hover:bg-white/60 hover:text-stone-900",
                   )}
                   aria-current={active ? "page" : undefined}

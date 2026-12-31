@@ -65,16 +65,15 @@ export function SiteHeader() {
   return (
     <header className={cn("transition-colors duration-300", !overlay && "bg-white")}>
       <div className="mx-auto max-w-6xl px-4">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3 sm:gap-4 sm:py-4">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-1.5 sm:gap-4 sm:py-2">
           <div className="flex min-w-0 items-center">
             <ShoppingRegionControl className="hidden sm:block" />
           </div>
 
           <div className="flex flex-col items-center justify-self-center">
             <Logo
-              height={34}
-              className="h-[34px] w-auto sm:h-9"
-              inverted={overlay}
+              height={64}
+              className="h-14 w-auto sm:h-16"
               priority
             />
           </div>
