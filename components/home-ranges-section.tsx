@@ -78,7 +78,7 @@ export function HomeRangesSection({
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-400">
                 {range.index} · {range.name}
               </p>
-              <p className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">
+              <p className="mt-2 font-serif text-3xl font-bold sm:text-4xl">
                 {range.name}
               </p>
               <p className="mt-2 text-sm text-stone-300">{range.blurb}</p>

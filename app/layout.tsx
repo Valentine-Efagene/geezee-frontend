@@ -1,4 +1,4 @@
-import { Bodoni_Moda, Montserrat } from "next/font/google";
+import { Libre_Baskerville, Montserrat } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { ShoppingRegionProvider } from "@/components/shopping-region-provider";
@@ -8,20 +8,11 @@ import { Toaster } from "@/components/ui/sonner";
 import { rootMetadata } from "@/lib/site-metadata";
 import "./globals.css";
 
-// next/font only serves the optical size axis with the whole weight range, so globals.css holds headings at 400.
-const bodoniModa = Bodoni_Moda({
-  variable: "--font-bodoni-moda",
+// Headings. 400 is the default and 700 is for small ones: see .font-serif in globals.css.
+const libreBaskerville = Libre_Baskerville({
+  variable: "--font-libre-baskerville",
   subsets: ["latin", "latin-ext"],
-  axes: ["opsz"],
-});
-
-// Same family, so italic text under a heading font finds it. Nothing uses it yet, so it only downloads when needed.
-const bodoniModaItalic = Bodoni_Moda({
-  variable: "--font-bodoni-moda-italic",
-  subsets: ["latin", "latin-ext"],
-  style: "italic",
-  axes: ["opsz"],
-  preload: false,
+  weight: ["400", "700"],
 });
 
 // The naira sign is in latin-ext.
@@ -41,7 +32,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bodoniModa.variable} ${bodoniModaItalic.variable} ${montserrat.variable} h-full antialiased`}
+      className={`${libreBaskerville.variable} ${montserrat.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-[#faf8f5] text-stone-900">
         <NavigationProgress />

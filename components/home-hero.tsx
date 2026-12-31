@@ -21,7 +21,7 @@ export function HomeHero({ tagline, heroImageUrl, trust }: Props) {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_45%,transparent_0%,rgba(28,25,23,0.45)_100%)]" aria-hidden />
 
       <div className="relative flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[10rem] text-center sm:pb-14 sm:pt-[11rem]">
-        <h1 className="max-w-[14ch] font-serif text-[2.35rem] leading-[1.08] sm:max-w-none sm:text-5xl md:text-6xl md:leading-tight">
+        <h1 className="max-w-[14ch] font-serif text-[2.125rem] leading-[1.15] sm:max-w-none sm:text-5xl md:text-6xl md:leading-tight">
           {tagline}
         </h1>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-stone-200/90 sm:text-base">
@@ -64,7 +64,7 @@ function HomeHeroTrustStrip({
             key={item.title}
             className="border-b border-white/10 px-5 py-5 text-center last:border-b-0 sm:border-b-0 sm:px-6 sm:py-6"
           >
-            <p className="font-serif text-base text-white sm:text-lg">{item.title}</p>
+            <p className="font-serif text-base font-bold text-white sm:text-[0.9375rem] lg:text-lg">{item.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-stone-300 sm:text-sm">
               {item.body}
             </p>
