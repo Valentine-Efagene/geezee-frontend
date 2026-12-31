@@ -16,8 +16,6 @@ if (!monogramPath || !sharePath) {
 }
 
 const LOGO_WIDTH = 480;
-const CREAM = "#faf8f5";
-const DARK = "#1c1917";
 
 /** Below this alpha is the faint haze left by background removal. */
 const HAZE_ALPHA = 20;
@@ -69,18 +67,24 @@ function nearestSolid(data, width, height, x, y) {
   return best;
 }
 
-/** The whole monogram centred on a square tile. `fill` is how much of the tile it takes up. */
-async function icon(monogram, size, background, fill, brightness = 1) {
-  const inner = Math.round(size * fill);
-  const mark = await sharp(monogram)
-    .resize(inner, inner, { fit: "inside" })
-    .modulate({ brightness })
-    .toBuffer();
-  return sharp({ create: { width: size, height: size, channels: 4, background } })
-    .composite([{ input: mark }])
-    // Next only accepts an .ico whose pictures have an alpha channel, so this stays even though the tile is solid.
-    .ensureAlpha()
-    .png({ compressionLevel: 9, palette: size > 64, quality: 95, effort: 10 })
+/** The whole monogram in its own colours, centred on a transparent square and touching its top and bottom. */
+async function icon(monogram, size) {
+  const small = size <= 32;
+  const { data, info } = await sharp(monogram)
+    .resize(size, size, {
+      fit: "contain",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+      // The default kernel leaves faint specks around the artwork at these sizes.
+      kernel: small ? "cubic" : "lanczos3",
+    })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  if (small) {
+    // Thin strokes shrink to see-through pixels, so make them more solid. The colours stay as they are.
+    for (let i = 3; i < data.length; i += 4) data[i] = Math.min(255, Math.round(data[i] * 1.4));
+  }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+    .png({ compressionLevel: 9, palette: !small, quality: 95, effort: 10 })
     .toBuffer();
 }
 
@@ -149,10 +153,9 @@ const logo = await sharp(monogram)
   .png({ palette: true, quality: 95, effort: 10, compressionLevel: 9 })
   .toBuffer({ resolveWithObject: true });
 
-// Gold on cream washes out in a browser tab, so every small icon is on the dark tile, a touch brighter at 16px.
-const small = await icon(monogram, 32, DARK, 1, 1.1);
+const small = await icon(monogram, 32);
 const favicon = ico([
-  { size: 16, png: await icon(monogram, 16, DARK, 1, 1.25) },
+  { size: 16, png: await icon(monogram, 16) },
   { size: 32, png: small },
 ]);
 
@@ -160,8 +163,8 @@ const files = {
   "public/logo.png": logo.data,
   "public/icon-light.png": small,
   "public/icon-dark.png": small,
-  "public/icon.png": await icon(monogram, 512, CREAM, 0.86),
-  "public/apple-touch-icon.png": await icon(monogram, 180, CREAM, 0.84),
+  "public/icon.png": await icon(monogram, 512),
+  "public/apple-touch-icon.png": await icon(monogram, 180),
   "public/favicon.ico": favicon,
   "app/favicon.ico": favicon,
   "app/icon.png": small,
