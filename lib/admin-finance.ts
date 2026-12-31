@@ -21,6 +21,10 @@ export type FinanceSummary = {
   /** All time. Their fees are not in the books until a sync gets them from Paystack. */
   paymentsWithoutFeeCount: number;
   refundCount: number;
+  /** Kept from orders cancelled part way through paying. Part of net revenue. */
+  cancellationFeesKobo: number;
+  /** All time. Paid towards orders with payments left, so not a sale yet. */
+  depositsHeldKobo: number;
 };
 
 export type JournalEntry = {

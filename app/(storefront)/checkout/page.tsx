@@ -13,6 +13,7 @@ import {
 } from "@/components/address-form";
 import { CheckoutSummary } from "@/components/checkout-summary";
 import { PhoneField } from "@/components/phone-field";
+import { PlanPicker } from "@/components/plan-picker";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -43,8 +44,10 @@ import {
   fetchCheckoutSettings,
   fetchNgCities,
   fetchNgStates,
+  fetchQuote,
   postCheckout,
   startOrderPayment,
+  type CheckoutQuote,
   type GeoState,
 } from "@/lib/checkout";
 import {
@@ -64,7 +67,6 @@ import { isValidNgPhone, phoneError, toE164 } from "@/lib/phone";
 
 type Area = { stateCode: string; items: { name: string }[]; error?: string };
 type Totals = {
-  bag: string;
   subtotalKobo: number;
   deliveryFeeKobo: number;
   totalKobo: number;
@@ -109,7 +111,11 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [priced, setPriced] = useState<Totals | null>(null);
+  const [quoted, setQuoted] = useState<{ bag: string; quote: CheckoutQuote } | null>(
+    null,
+  );
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  const [planId, setPlanId] = useState("full");
 
   const [profilePhone, setProfilePhone] = useState<string | null>(null);
   const [profileName, setProfileName] = useState<string | null>(null);
@@ -262,21 +268,48 @@ export default function CheckoutPage() {
     : feeNeedsState
       ? null
       : (deliveryState?.deliveryFeeKobo ?? defaultFeeKobo);
-  const totals: Omit<Totals, "bag"> | null =
-    priced?.bag === bag
-      ? priced
-      : feeKobo === null
-        ? null
+  const quote = quoted?.bag === bag ? quoted.quote : null;
+  const plans = quote?.plans ?? [];
+  const plan = plans.find((p) => p.id === planId) ?? plans[0];
+  const parts = Boolean(plan && plan.payments.length > 1);
+  const totals: Totals | null =
+    feeKobo === null
+      ? null
+      : quote && plan
+        ? { ...quote, totalKobo: plan.totalKobo }
         : {
             subtotalKobo: subtotal,
             deliveryFeeKobo: feeKobo,
             totalKobo: subtotal + feeKobo,
           };
+  const pricesChanged = Boolean(quote && quote.subtotalKobo !== subtotal);
   const stateName = deliveryState?.name ?? selectedSaved?.state ?? deliveryStateCode;
   const deliveryTime =
     !pickup && deliveryStateCode
       ? deliveryTimeFor(deliveryTimes, stateName)
       : undefined;
+
+  // A new bag or address can change the price and the plans on offer. Until the answer comes, the bag's own prices show.
+  const quoteState = pickup ? undefined : stateName || undefined;
+  useEffect(() => {
+    if (!settingsReady || !lines.length) return;
+    let stale = false;
+    fetchQuote({
+      lines: lines.map(({ variantId, quantity }) => ({ variantId, quantity })),
+      pickup,
+      state: quoteState,
+    })
+      .then((next) => {
+        if (!stale) setQuoted({ bag, quote: next });
+      })
+      // Checkout says what is wrong, such as a piece that has gone.
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+    // `bag` stands for the lines, pickup and state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bag, quoteState, settingsReady, quoteAttempt]);
 
   const payDisabled = busy || needsPhone || (signedIn && !addressBookReady);
 
@@ -362,6 +395,8 @@ export default function CheckoutPage() {
         quantity: l.quantity,
       })),
       idempotencyKey: getCheckoutIdempotencyKey(lines),
+      planId: plan?.id,
+      expectedTotalKobo: totals?.totalKobo,
       ...unpaidCheckout(),
     });
     savePendingCheckout({
@@ -370,13 +405,6 @@ export default function CheckoutPage() {
       paymentAccessToken: checkout.paymentAccessToken,
       lines,
     });
-    if (totals && checkout.totalKobo !== totals.totalKobo) {
-      setPriced({ ...checkout, bag });
-      setError(
-        `Prices changed since you filled your bag. The total is now ${formatNgn(checkout.totalKobo)}.`,
-      );
-      return false;
-    }
     try {
       const payment = await startOrderPayment(
         checkout.orderId,
@@ -387,7 +415,6 @@ export default function CheckoutPage() {
       if (!(e instanceof Error && e.message === "Order is paid")) throw e;
       window.location.href = `/checkout/complete?orderId=${checkout.orderId}`;
     }
-    return true;
   }
 
   async function onPay(e: React.FormEvent) {
@@ -419,21 +446,26 @@ export default function CheckoutPage() {
 
     setBusy(true);
     try {
-      let leaving: boolean;
       try {
-        leaving = await placeOrder();
+        await placeOrder();
       } catch (err) {
         if (!(err instanceof Error && STALE_ORDER.includes(err.message)))
           throw err;
         clearCheckoutIdempotencyKey(lines);
-        leaving = await placeOrder();
+        await placeOrder();
       }
-      if (!leaving) setBusy(false);
     } catch (err) {
       if (err instanceof ApiHttpError && err.code === "PREVIOUS_ORDER_PAID") {
         // Shows that order, and takes what it bought out of the bag.
         window.location.href = `/checkout/complete?orderId=${unpaidCheckout().previousOrderId}`;
         return;
+      }
+      // The new prices or plans are on screen before they try again.
+      if (
+        err instanceof ApiHttpError &&
+        ["PRICE_CHANGED", "PLAN_UNAVAILABLE"].includes(err.code ?? "")
+      ) {
+        setQuoteAttempt((n) => n + 1);
       }
       setError(
         formatApiError(
@@ -469,6 +501,7 @@ export default function CheckoutPage() {
     <div className="mx-auto max-w-lg px-4 py-10 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
       <CheckoutSummary
         lines={lines}
+        prices={quote?.lines}
         className="mb-8 lg:sticky lg:top-34 lg:order-last lg:mb-0"
       />
       <div>
@@ -765,6 +798,17 @@ export default function CheckoutPage() {
               </Field>
             </>
           )}
+          {plans.length > 1 && plan ? (
+            <PlanPicker
+              plans={plans}
+              value={plan.id}
+              disabled={busy}
+              onChange={(id) => {
+                setPlanId(id);
+                setError(null);
+              }}
+            />
+          ) : null}
         </div>
 
         <div
@@ -791,7 +835,7 @@ export default function CheckoutPage() {
             <div className="flex justify-between gap-4">
               <span className="text-stone-600">Expected delivery</span>
               <span className="text-right">
-                {businessDays(deliveryTime)} after payment
+                {businessDays(deliveryTime)} after {parts ? "the last payment" : "payment"}
               </span>
             </div>
           ) : null}
@@ -799,6 +843,18 @@ export default function CheckoutPage() {
             <span>Total</span>
             <span>{totals ? formatNgn(totals.totalKobo) : "—"}</span>
           </div>
+          {parts && totals ? (
+            <div className="flex justify-between font-medium text-stone-900">
+              <span>To pay today</span>
+              <span>{formatNgn(plan.payments[0].amountKobo)}</span>
+            </div>
+          ) : null}
+          {pricesChanged && totals ? (
+            <p className="pt-2 text-stone-800">
+              Prices changed since you filled your bag. The total is now{" "}
+              {formatNgn(totals.totalKobo)}.
+            </p>
+          ) : null}
         </div>
 
         {error ? (
@@ -816,7 +872,7 @@ export default function CheckoutPage() {
           {busy
             ? "Redirecting to Paystack…"
             : totals
-              ? `Pay ${formatNgn(totals.totalKobo)} with Paystack`
+              ? `Pay ${formatNgn(parts ? plan.payments[0].amountKobo : totals.totalKobo)} with Paystack`
               : "Pay with Paystack"}
         </Button>
       </form>

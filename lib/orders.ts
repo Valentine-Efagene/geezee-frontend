@@ -1,7 +1,8 @@
 import { apiFetch } from "./api";
 import type { Tracking } from "./delivery";
 import type { DeliveryEstimate } from "./delivery-times";
-import type { Cancellation } from "./order-status";
+import type { Cancellation, OrderStatus } from "./order-status";
+import type { OrderPlan } from "./payment-plans";
 
 export type OrderItem = {
   productName: string;
@@ -24,7 +25,7 @@ export type BuyerActions = {
 export type CustomerOrder = {
   id: string;
   orderNumber: string;
-  status: "placed" | "paid" | "cancelled";
+  status: OrderStatus;
   /** Null, with the email and street, when only the phone was given. */
   customerName: string | null;
   customerEmail: string | null;
@@ -50,6 +51,8 @@ export type CustomerOrder = {
   actions?: BuyerActions | null;
   cancellation?: Cancellation | null;
   refundedKobo?: number;
+  /** Null for an order paid in full. */
+  plan?: OrderPlan | null;
   /** Opens tracking, delivery code included, until it expires. Null when only the phone was given. */
   trackingKey?: string | null;
 };

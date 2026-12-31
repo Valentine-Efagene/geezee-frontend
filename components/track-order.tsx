@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { OrderItemPhoto } from "@/components/order-item-photo";
 import { OrderActions } from "@/components/account/order-actions";
+import { OrderPlanSchedule } from "@/components/account/order-plan";
 import { OrderProgress } from "@/components/account/order-progress";
 import { OrderReviews } from "@/components/account/order-reviews";
 import { OrderTracking } from "@/components/account/order-tracking";
@@ -226,6 +227,11 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
               <OrderTracking tracking={order.tracking} />
             </div>
           )}
+          {order.plan ? (
+            <div className="mt-6 border-t border-stone-100 pt-6">
+              <OrderPlanSchedule plan={order.plan} cancelled={order.status === "cancelled"} />
+            </div>
+          ) : null}
           <div className="mt-6">
             <OrderActions
               order={order}
@@ -237,6 +243,7 @@ export function TrackOrder({ orderNumber }: { orderNumber: string }) {
                   status: changed.status,
                   actions: changed.actions,
                   cancellation: changed.cancellation,
+                  plan: changed.plan,
                 });
               }}
             />

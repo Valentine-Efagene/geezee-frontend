@@ -13,6 +13,7 @@ import {
 } from "@/components/account/dashboard-order-filters";
 import { OrderActions } from "@/components/account/order-actions";
 import { OrderTracking } from "@/components/account/order-tracking";
+import { OrderPlanSchedule } from "@/components/account/order-plan";
 import { OrderProgress } from "@/components/account/order-progress";
 import { EmptyState } from "@/components/empty-state";
 import { useAuth } from "@/components/auth-provider";
@@ -22,7 +23,7 @@ import { fetchCustomerProfile } from "@/lib/customer";
 import { formatNgn } from "@/lib/format";
 import { deliveryLabel, isFulfilled } from "@/lib/delivery";
 import { fetchMyOrders, type CustomerOrder } from "@/lib/orders";
-import { isCancelled } from "@/lib/order-status";
+import { isCancelled, orderStatusLabel } from "@/lib/order-status";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { formatRelativeTime, timeGreeting } from "@/lib/relative-time";
 
@@ -61,7 +62,9 @@ function orderHeadline(orders: CustomerOrder[]): string {
   if (active.status === "paid") {
     return "You have an order in progress.";
   }
-  return "You have an order waiting for payment.";
+  return active.status === "part_paid"
+    ? "You have an order with payments left."
+    : "You have an order waiting for payment.";
 }
 
 export default function AccountOverviewPage() {
@@ -169,12 +172,18 @@ export default function AccountOverviewPage() {
                 Payment
               </dt>
               <dd className="mt-1 capitalize text-stone-800">
-                {currentOrder.status === "paid"
-                  ? `Paid · ${formatNgn(currentOrder.totalKobo)}`
-                  : `Pending · ${formatNgn(currentOrder.totalKobo)}`}
+                {currentOrder.status === "placed"
+                  ? "Pending"
+                  : orderStatusLabel(currentOrder.status)}{" "}
+                · {formatNgn(currentOrder.totalKobo)}
               </dd>
             </div>
           </dl>
+          {currentOrder.plan && currentOrder.status !== "paid" ? (
+            <div className="mt-6">
+              <OrderPlanSchedule plan={currentOrder.plan} cancelled={currentOrder.status === "cancelled"} />
+            </div>
+          ) : null}
           <div className="mt-6 space-y-4 border-t border-stone-100 pt-6">
             <OrderActions
               order={currentOrder}
@@ -256,7 +265,7 @@ export default function AccountOverviewPage() {
                           ? "Cancelled"
                           : o.tracking
                             ? deliveryLabel(o.tracking.status)
-                            : o.status}
+                            : orderStatusLabel(o.status)}
                       </span>
                     </p>
                   </div>

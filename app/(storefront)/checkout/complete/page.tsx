@@ -10,6 +10,7 @@ import { trackingPath } from "@/lib/order-link";
 import { phoneError, toE164 } from "@/lib/phone";
 import { viewOrder, type CustomerOrder } from "@/lib/orders";
 import {
+  paidSoFar,
   pendingCheckoutPhone,
   pendingCheckoutToken,
   rememberOrderAccess,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/checkout-idempotency";
 import { OrderActions } from "@/components/account/order-actions";
 import { OrderDetails } from "@/components/account/order-details";
+import { OrderPlanSchedule } from "@/components/account/order-plan";
 import { useAuth } from "@/components/auth-provider";
 import { PhoneField } from "@/components/phone-field";
 import { Button, linkButtonClassName } from "@/components/ui/button";
@@ -31,6 +33,8 @@ type Lookup = {
   order?: CustomerOrder;
   notFound?: boolean;
   slow?: boolean;
+  /** An order with payments left, while its newest payment has not arrived. */
+  waiting?: CustomerOrder;
 };
 
 const noSubscription = () => () => {};
@@ -68,16 +72,23 @@ function CheckoutCompleteContent() {
     let cancelled = false;
     let timer: number | undefined;
     const check = async (attempt: number) => {
+      let waiting: CustomerOrder | undefined;
       try {
         const order = await viewOrder(reference, {
           phone: phone || undefined,
           paymentAccessToken: token || undefined,
         });
         if (cancelled) return;
-        if (order.status !== "placed") {
+        // It was part paid before they left for Paystack too, so wait for the amount to move.
+        if (
+          order.status === "part_paid" &&
+          (order.plan?.paidKobo ?? 0) <= paidSoFar(order.id)
+        ) {
+          waiting = order;
+        } else if (order.status !== "placed") {
           // Cancelled keeps the bag: the shopper can order it again.
           const lines = settlePendingCheckout(order.id);
-          if (order.status === "paid" && lines.length) removePurchased(lines);
+          if (order.status !== "cancelled" && lines.length) removePurchased(lines);
           rememberOrderAccess(order.orderNumber, {
             trackingKey: order.trackingKey,
             phone,
@@ -93,7 +104,7 @@ function CheckoutCompleteContent() {
         }
         // Offline, busy or a server fault: keep checking.
       }
-      if (attempt >= SLOW_AFTER) setLookup({ slow: true });
+      if (attempt >= SLOW_AFTER) setLookup({ slow: true, waiting });
       timer = window.setTimeout(() => void check(attempt + 1), POLL_MS);
     };
     void check(1);
@@ -115,7 +126,8 @@ function CheckoutCompleteContent() {
     );
   }
 
-  const { order, notFound, slow } = lookup;
+  const { order, notFound, slow, waiting } = lookup;
+  const partPaid = order?.status === "part_paid";
 
   function onPhone(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -168,20 +180,31 @@ function CheckoutCompleteContent() {
             <p className="mt-6 text-sm text-stone-600" role="status">
               We have not received your payment yet. This page updates by
               itself. If you did not pay,{" "}
-              <PlainLink href="/checkout" tone="default">
-                go back to checkout
-              </PlainLink>
+              {waiting ? (
+                <PlainLink
+                  href={trackingPath(waiting.orderNumber, waiting.trackingKey)}
+                  tone="default"
+                >
+                  go back to your order
+                </PlainLink>
+              ) : (
+                <PlainLink href="/checkout" tone="default">
+                  go back to checkout
+                </PlainLink>
+              )}
               .
             </p>
           ) : null}
           <CheckoutCompleteSkeleton />
         </>
-      ) : order.status === "paid" ? (
+      ) : order.status === "paid" || partPaid ? (
         <div
           className="mt-8 rounded-none border border-stone-200 bg-white p-6"
         >
           <div role="status">
-            <p className="text-sm text-stone-600">Order confirmed</p>
+            <p className="text-sm text-stone-600">
+              {partPaid ? "Payment received" : "Order confirmed"}
+            </p>
             <p className="mt-2 font-serif text-2xl text-stone-900">
               #{order.orderNumber}
             </p>
@@ -193,9 +216,12 @@ function CheckoutCompleteContent() {
                   to <span className="break-all">{order.customerEmail}</span>
                 </>
               ) : null}
-              . Delivery updates will follow by email.
+              .{" "}
+              {partPaid
+                ? "We send your order once it is fully paid, and email you before each payment is due."
+                : "Delivery updates will follow by email."}
             </p>
-            {order.pickup ? null : (
+            {order.pickup || partPaid ? null : (
               <p className="mt-2 text-sm text-stone-800">
                 You will need a delivery code. We will email it when your order
                 is out for delivery. Give it to the rider once you have your
@@ -205,6 +231,11 @@ function CheckoutCompleteContent() {
           </div>
           <div className="my-6 border-y border-stone-200 py-6">
             <OrderDetails order={order} />
+            {order.plan ? (
+              <div className="mt-6">
+                <OrderPlanSchedule plan={order.plan} cancelled={order.status === "cancelled"} />
+              </div>
+            ) : null}
             <div className="mt-6">
               <OrderActions
                 order={order}
@@ -231,6 +262,11 @@ function CheckoutCompleteContent() {
             Continue shopping
           </Link>
         </div>
+      ) : order.plan?.paidKobo ? (
+        <p className="mt-8 border border-stone-200 bg-stone-50 p-6 text-sm text-stone-800" role="status">
+          Order #{order.orderNumber} was already cancelled. We will send this
+          payment back to you.
+        </p>
       ) : (
         <div
           className="mt-8 rounded-none border border-stone-200 bg-stone-50 p-6"

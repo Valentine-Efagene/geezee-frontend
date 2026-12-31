@@ -89,6 +89,7 @@ export type TrackedOrder = {
   actions?: BuyerActions | null;
   cancellation?: Cancellation | null;
   refundedKobo?: number;
+  plan?: CustomerOrder["plan"];
 };
 
 export type DeliveryRow = {

@@ -1,5 +1,5 @@
 import { apiFetch } from "./api";
-import { rememberResumedCheckout } from "./checkout-idempotency";
+import { rememberPaidSoFar, rememberResumedCheckout } from "./checkout-idempotency";
 import type { CustomerOrder } from "./orders";
 
 const post = <T>(orderId: string, action: string, body: object) =>
@@ -8,13 +8,18 @@ const post = <T>(orderId: string, action: string, body: object) =>
     body: JSON.stringify(body),
   });
 
-/** Sends the buyer to Paystack for an order they already placed. */
-export async function resumePayment(orderId: string, token: string) {
+/** Sends the buyer to Paystack for an order they already placed. `payAll` pays everything left instead of the next part. */
+export async function resumePayment(
+  orderId: string,
+  token: string,
+  { payAll = false, paidKobo = 0 }: { payAll?: boolean; paidKobo?: number } = {},
+) {
   const { checkoutUrl } = await post<{ checkoutUrl: string }>(
     orderId,
     "payment",
-    { paymentAccessToken: token || undefined },
+    { paymentAccessToken: token || undefined, payAll: payAll || undefined },
   );
+  rememberPaidSoFar(orderId, paidKobo);
   if (token) rememberResumedCheckout(orderId, token);
   window.location.href = checkoutUrl;
 }

@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { ShareButton } from "@/components/share-button";
 import { Stars } from "@/components/stars";
 import { StockAlertForm } from "@/components/stock-alert-form";
+import { PlanTeaser } from "@/components/plan-teaser";
 import { WishlistButton } from "@/components/wishlist-button";
 import { DisplayPrice } from "@/components/display-price";
 import { useShoppingRegion } from "@/components/shopping-region-provider";
@@ -151,9 +152,12 @@ export function ProductDetailView({
               Coming soon
             </p>
           ) : variant ? (
-            <p className="mt-4 text-xl font-medium text-stone-900">
-              <DisplayPrice kobo={variant.priceKobo} />
-            </p>
+            <>
+              <p className="mt-4 text-xl font-medium text-stone-900">
+                <DisplayPrice kobo={variant.priceKobo} />
+              </p>
+              {variant.stock > 0 ? <PlanTeaser variantId={variant.id} /> : null}
+            </>
           ) : null}
           {severalColours ? (
             <div className="mt-8">

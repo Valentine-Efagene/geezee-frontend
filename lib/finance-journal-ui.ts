@@ -4,7 +4,7 @@ import { formatKobo } from "./format.ts";
 /** The order an entry is about, or null for a payout, which covers several. */
 export function orderIdOf(entry: Pick<JournalEntry, "reference" | "metadata">): string | null {
   if (entry.metadata?.orderId) return entry.metadata.orderId;
-  return entry.reference.match(/^(?:order-payment|payment-fee):([0-9a-f-]{36})$/i)?.[1] ?? null;
+  return entry.reference.match(/^(?:order-payment|payment-fee|deposit-release|cancellation-fee):([0-9a-f-]{36})$/i)?.[1] ?? null;
 }
 
 export function orderNumberFromUuid(id: string): string {
@@ -21,6 +21,10 @@ export function journalKindLabel(kind: string): string {
       return "Paystack fee";
     case "paystack_settlement":
       return "Paystack payout";
+    case "deposit_release":
+      return "Paid in full";
+    case "cancellation_fee":
+      return "Cancellation fee";
     case "ledger_adjustment":
       return "Correction";
     default:
@@ -59,6 +63,9 @@ export function journalActivityAmountKobo(entry: JournalEntry): number {
       return moved(entry, "5100", "debitKobo");
     case "paystack_settlement":
       return moved(entry, "1200", "debitKobo");
+    case "deposit_release":
+    case "cancellation_fee":
+      return moved(entry, "2100", "debitKobo");
     default:
       return 0;
   }
@@ -69,6 +76,9 @@ export function journalSentence(entry: JournalEntry): string {
   const amount = formatKobo(journalActivityAmountKobo(entry));
   switch (entry.kind) {
     case "order_payment":
+      if (moved(entry, "2100", "creditKobo") > 0) {
+        return `The customer paid ${amount} towards this order. It counts as a sale once all of it is paid.`;
+      }
       return `The customer paid ${amount}. Paystack holds it until it pays you.`;
     case "order_refund":
       return moved(entry, "1200", "creditKobo") > 0
@@ -78,6 +88,10 @@ export function journalSentence(entry: JournalEntry): string {
       return `Paystack kept ${amount} for taking this payment.`;
     case "paystack_settlement":
       return payoutSentence(entry, amount);
+    case "deposit_release":
+      return `All of this order is paid, so the ${amount} paid in parts is now a sale.`;
+    case "cancellation_fee":
+      return `The shop kept ${amount} when this order was cancelled.`;
     case "ledger_adjustment": {
       const toBank = moved(entry, "1200", "debitKobo");
       if (entry.reference.startsWith("refund-correction:") && toBank > 0) {

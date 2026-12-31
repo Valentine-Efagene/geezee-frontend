@@ -31,6 +31,7 @@ const STATUS_OPTIONS: { value: DashboardOrderFilterState["status"]; label: strin
   [
     { value: "", label: "All statuses" },
     { value: "paid", label: "Paid" },
+    { value: "part_paid", label: "Part paid" },
     { value: "placed", label: "Pending payment" },
     { value: "cancelled", label: "Cancelled" },
   ];

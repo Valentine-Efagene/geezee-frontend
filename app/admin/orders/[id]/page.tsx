@@ -10,12 +10,14 @@ import { formatKobo } from "@/lib/admin-finance";
 import { fetchAdminOrder, type AdminOrderDetail } from "@/lib/admin-orders";
 import { formatApiError } from "@/lib/api-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
+import { orderStatusLabel } from "@/lib/order-status";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { RefundProgress } from "@/components/admin/finance/refund-progress";
 import {
   CancelOrderButton,
   CancellationPanel,
 } from "@/components/admin/cancellation-panel";
+import { OrderPlanSchedule } from "@/components/account/order-plan";
 import { DeliveryPanel } from "@/components/admin/delivery-panel";
 import { AdminOrderDetailSkeleton } from "@/components/ui/skeleton-layouts";
 import { ChevronLeft } from "lucide-react";
@@ -84,8 +86,8 @@ export default function AdminOrderDetailPage() {
         <h1 className="mt-2 font-serif text-2xl text-stone-900">
           Order {order.orderNumber}
         </h1>
-        <p className="mt-1 text-sm capitalize text-stone-600">
-          Status: {order.status}
+        <p className="mt-1 text-sm text-stone-600">
+          Status: {orderStatusLabel(order.status)}
           {order.refundStatus === "refunded" ? " · Refunded" : null}
           {order.refundStatus === "partial_refund" ? " · Partial refund" : null}
         </p>
@@ -97,6 +99,18 @@ export default function AdminOrderDetailPage() {
       </div>
 
       <CancellationPanel order={order} onDecided={change} />
+
+      {order.plan ? (
+        <section className="rounded-none border border-stone-200 bg-white p-4">
+          <OrderPlanSchedule plan={order.plan} cancelled={order.status === "cancelled"} />
+          {order.plan.lapsed ? (
+            <p className="mt-3 text-sm text-red-700">
+              Late for longer than the {order.plan.graceDays} days this plan
+              allows. You can cancel it, or give the customer more time.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="rounded-none border border-stone-200 bg-white p-4 text-sm">
         <h2 className="font-medium text-stone-900">Timeline (Lagos)</h2>
@@ -196,10 +210,12 @@ export default function AdminOrderDetailPage() {
             <dt className="font-sans text-stone-500">Reference</dt>
             <dd className="break-all">{order.paystackReference}</dd>
           </div>
-          <div>
-            <dt className="font-sans text-stone-500">Transaction ID</dt>
-            <dd>{order.paystackTransactionId ?? "—"}</dd>
-          </div>
+          {order.paystackTransactionId || !order.plan ? (
+            <div>
+              <dt className="font-sans text-stone-500">Transaction ID</dt>
+              <dd>{order.paystackTransactionId ?? "—"}</dd>
+            </div>
+          ) : null}
           <div>
             <dt className="font-sans text-stone-500">Order ID</dt>
             <dd className="break-all">{order.id}</dd>

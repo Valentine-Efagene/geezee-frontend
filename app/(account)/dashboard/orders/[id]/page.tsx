@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { OrderActions } from "@/components/account/order-actions";
 import { OrderDetails } from "@/components/account/order-details";
+import { OrderPlanSchedule } from "@/components/account/order-plan";
 import { OrderProgress } from "@/components/account/order-progress";
 import { OrderReviews } from "@/components/account/order-reviews";
 import { OrderTracking } from "@/components/account/order-tracking";
@@ -105,6 +106,7 @@ export default function AccountOrderPage() {
               </div>
             )}
             <OrderDetails order={order} />
+            {order.plan ? <OrderPlanSchedule plan={order.plan} cancelled={order.status === "cancelled"} /> : null}
             <div className="border-t border-stone-100 pt-6 empty:hidden">
               <OrderActions
                 order={order}

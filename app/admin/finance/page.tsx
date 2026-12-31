@@ -120,6 +120,15 @@ export default function FinanceOverviewPage() {
                       ? `${summary.refundCount} refund${summary.refundCount === 1 ? "" : "s"} back to customers.`
                       : "No refunds in this period.",
                 },
+                ...(summary.cancellationFeesKobo
+                  ? [
+                      {
+                        label: "Cancellation fees",
+                        kobo: summary.cancellationFeesKobo,
+                        note: "Kept from orders cancelled part way through paying.",
+                      },
+                    ]
+                  : []),
                 {
                   label: "Net revenue",
                   kobo: summary.netTotalKobo,
@@ -127,7 +136,9 @@ export default function FinanceOverviewPage() {
                   note:
                     summary.restockingKeptKobo > 0
                       ? `Includes ${formatKobo(summary.restockingKeptKobo)} kept as restocking when customers returned items.`
-                      : "Money collected less refunds.",
+                      : summary.cancellationFeesKobo > 0
+                        ? "Money collected less refunds, plus cancellation fees."
+                        : "Money collected less refunds.",
                 },
                 {
                   label: "Paystack fees",
@@ -172,8 +183,9 @@ export default function FinanceOverviewPage() {
                     summary.paystackClearingBalanceKobo +
                     summary.bankAndCashBalanceKobo,
                   as: "total",
-                  note:
-                    rangeCtl.rangePreset === "all"
+                  note: summary.depositsHeldKobo
+                    ? `Includes ${formatKobo(summary.depositsHeldKobo)} from part-paid orders. It is not revenue: it becomes a sale once an order is fully paid, or goes back if the order is cancelled.`
+                    : rangeCtl.rangePreset === "all"
                       ? "The same as revenue after fees."
                       : "The same as revenue after fees for all time. The dates above do not change these three.",
                 },
@@ -190,7 +202,7 @@ export default function FinanceOverviewPage() {
             Net revenue · last 7 days
           </h2>
           <p className="text-xs text-stone-500">
-            Money collected less refunds, before fees. Each counts on the day it
+            Money collected less refunds, before Paystack fees. Each counts on the day it
             went through, Lagos time.
           </p>
           {daily ? (

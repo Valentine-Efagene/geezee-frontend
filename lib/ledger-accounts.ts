@@ -10,8 +10,13 @@ const ACCOUNTS: Record<string, AccountInfo> = {
     name: "In your bank",
     meaning: "Paystack payouts synced so far, less any refunds paid from the bank. Not your full bank balance.",
   },
+  "2100": {
+    name: "Customer deposits",
+    meaning: "Paid towards orders with payments left. It becomes a sale on the last payment.",
+  },
   "4000": { name: "Product sales", meaning: "What customers paid for products, before refunds." },
   "4100": { name: "Delivery charges", meaning: "What customers paid for delivery, before refunds." },
+  "4200": { name: "Cancellation fees", meaning: "What the shop kept from orders cancelled part way through paying." },
   "4900": { name: "Product refunds", meaning: "Product money given back to customers." },
   "4910": { name: "Delivery refunds", meaning: "Delivery money given back to customers." },
   "5100": { name: "Paystack fees", meaning: "What Paystack kept for taking payments. Refunds do not return it." },
@@ -19,6 +24,7 @@ const ACCOUNTS: Record<string, AccountInfo> = {
 
 const TYPES: Record<string, string> = {
   asset: "Money you have",
+  liability: "Money held for customers",
   revenue: "Money collected",
   contra_revenue: "Money taken off",
 };
@@ -37,7 +43,7 @@ export function accountTypeLabel(type: string): string {
 
 /** Whether a journal line makes the account's balance, as the chart of accounts shows it, go up or down. */
 export function lineDirection(line: { accountCode: string; debitKobo: number; creditKobo: number }): "up" | "down" {
-  const collected = line.accountCode === "4000" || line.accountCode === "4100";
+  const collected = ["2100", "4000", "4100", "4200"].includes(line.accountCode);
   return collected === line.creditKobo > line.debitKobo ? "up" : "down";
 }
 

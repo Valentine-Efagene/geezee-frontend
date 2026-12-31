@@ -36,6 +36,8 @@ export type AdminDashboard = {
     unitsSold: number;
     revenueKobo: number;
   }[];
+  /** Orders late for longer than their plan allows. */
+  lapsedPlans?: number;
   cancellationRequests?: {
     orderId: string;
     orderNumber: string;

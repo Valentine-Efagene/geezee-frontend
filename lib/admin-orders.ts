@@ -6,6 +6,7 @@ import type {
 } from "./admin-finance";
 import type { DeliveryChoices, Tracking } from "./delivery";
 import type { Cancellation } from "./order-status";
+import type { OrderPlan, PlanKind } from "./payment-plans";
 
 export type AdminOrderDetail = {
   id: string;
@@ -66,7 +67,36 @@ export type AdminOrderDetail = {
   cancellation: Cancellation | null;
   /** Not sent out yet, and nothing else is cancelling it. */
   canCancel: boolean;
+  /** Null for an order paid in full. */
+  plan?: OrderPlan | null;
+  /** What cancelling now would keep and give back. Null unless it is part paid. */
+  cancellationTerms?: { feeKobo: number; refundKobo: number } | null;
 };
+
+/** An order with payments left. */
+export type PartPaidOrder = {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  itemsSummary: string;
+  planName: string;
+  planKind: PlanKind;
+  totalKobo: number;
+  paidKobo: number;
+  outstandingKobo: number;
+  nextAmountKobo: number | null;
+  nextDueOn: string | null;
+  late: boolean;
+  /** Late for longer than the plan allows. */
+  lapsed: boolean;
+  createdAt: string;
+  cancelling: boolean;
+};
+
+export const fetchPartPaidOrders = () =>
+  apiFetch<PartPaidOrder[]>("/admin/orders/part-paid");
 
 /** Lets go of an unpaid order's pieces, or refunds a paid one. The note is emailed to the customer. */
 export function cancelAsShop(orderId: string, reason: string, note: string) {

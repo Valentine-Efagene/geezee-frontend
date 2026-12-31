@@ -97,8 +97,6 @@ uatJourney(
       run: async () => {
         await shopper.goto("/checkout");
         await fillCheckout(shopper);
-        await expect(payButton(shopper)).toContainText("₦123,500");
-        await payButton(shopper).click();
         await expect(shopper.getByText(/Prices changed since you filled your bag/)).toBeVisible();
         await expect(payButton(shopper)).toContainText("₦133,500");
         await payButton(shopper).click();

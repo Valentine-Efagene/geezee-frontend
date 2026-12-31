@@ -13,22 +13,24 @@ import { formatApiError } from "@/lib/api-error";
 import { formatLongDate, formatRelativeTime } from "@/lib/relative-time";
 import { formatKobo, formatNgn } from "@/lib/format";
 import { fetchAdminReviews } from "@/lib/reviews";
+import { orderStatusLabel } from "@/lib/order-status";
 import { cn } from "@/lib/cn";
 
 function statusPill(status: string) {
   const styles: Record<string, string> = {
     paid: "bg-emerald-50 text-emerald-800",
     placed: "bg-amber-50 text-amber-900",
+    part_paid: "bg-sky-50 text-sky-900",
     cancelled: "bg-stone-100 text-stone-600",
   };
   return (
     <span
       className={cn(
-        "inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize",
+        "inline-flex rounded-full px-2 py-0.5 whitespace-nowrap text-xs font-medium",
         styles[status] ?? "bg-stone-100 text-stone-700",
       )}
     >
-      {status}
+      {orderStatusLabel(status)}
     </span>
   );
 }
@@ -248,6 +250,15 @@ export default function AdminOverviewPage() {
                   </li>
                 ))}
               </ul>
+            </Widget>
+          ) : null}
+
+          {data.lapsedPlans ? (
+            <Widget title="Overdue payments">
+              <PlainLink href="/admin/orders" tone="emphasis" size="sm">
+                {data.lapsedPlans} {data.lapsedPlans === 1 ? "order" : "orders"} to
+                chase or cancel
+              </PlainLink>
             </Widget>
           ) : null}
 

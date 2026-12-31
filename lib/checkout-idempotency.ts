@@ -80,6 +80,15 @@ export function rememberResumedCheckout(orderId: string, token: string) {
   savePendingCheckout({ orderId, phone: "", paymentAccessToken: token });
 }
 
+const PAID_KEY = "geezee_paid_so_far_";
+
+/** Kept while the buyer is at Paystack, so the page they come back to can tell when their new payment arrives. */
+export const rememberPaidSoFar = (orderId: string, paidKobo: number) =>
+  sessionStorage.setItem(PAID_KEY + orderId, String(paidKobo));
+
+export const paidSoFar = (orderId: string) =>
+  Number(sessionStorage.getItem(PAID_KEY + orderId) ?? 0);
+
 const LINK_KEY = "geezee_order_key_";
 const PHONE_KEY = "geezee_order_phone_";
 const shortNumber = (orderNumber: string) =>

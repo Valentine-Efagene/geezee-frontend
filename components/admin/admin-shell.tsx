@@ -5,9 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
+  CalendarClock,
   FileText,
   ChevronDown,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   Mail,
   Menu,
@@ -46,6 +48,18 @@ const topNavItems = [
     label: "Deliveries",
     icon: Truck,
     match: (p: string) => p.startsWith("/admin/deliveries"),
+  },
+  {
+    href: "/admin/orders",
+    label: "Part-paid orders",
+    icon: CalendarClock,
+    match: (p: string) => p === "/admin/orders",
+  },
+  {
+    href: "/admin/payment-plans",
+    label: "Payment plans",
+    icon: ListChecks,
+    match: (p: string) => p.startsWith("/admin/payment-plans"),
   },
   {
     href: "/admin/catalog",

@@ -1,5 +1,6 @@
 import { apiFetch } from "./api";
 import type { DeliveryTime } from "./delivery-times";
+import type { QuotePlan } from "./payment-plans";
 
 export type CheckoutDelivery = {
   country: string;
@@ -31,6 +32,10 @@ export type CheckoutBody = {
   saveAddress?: boolean;
   lines: CheckoutLine[];
   idempotencyKey?: string;
+  /** Left out to pay in full. */
+  planId?: string;
+  /** The total on screen. The API refuses the order when it comes to anything else. */
+  expectedTotalKobo?: number;
   /** See `unpaidCheckout`. */
   previousOrderId?: string;
   previousPaymentAccessToken?: string;
@@ -73,6 +78,26 @@ export async function fetchNgCities(stateCode: string) {
   return apiFetch<{ items: GeoCity[] }>(
     `/geo/NG/${encodeURIComponent(stateCode)}/cities`,
   );
+}
+
+export type CheckoutQuote = {
+  subtotalKobo: number;
+  deliveryFeeKobo: number;
+  lines: (CheckoutLine & { unitPriceKobo: number })[];
+  /** Paying in full comes first. */
+  plans: QuotePlan[];
+};
+
+/** What a bag costs now, and the ways to pay for it. */
+export function fetchQuote(body: {
+  lines: CheckoutLine[];
+  pickup?: boolean;
+  state?: string;
+}) {
+  return apiFetch<CheckoutQuote>("/checkout/quote", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 export async function postCheckout(body: CheckoutBody) {

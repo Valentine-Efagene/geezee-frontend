@@ -2,14 +2,18 @@ import Image from "next/image";
 import { PlainLink } from "@/components/ui/plain-link";
 import type { CartLine } from "@/lib/cart";
 import { cn } from "@/lib/cn";
+import type { CheckoutQuote } from "@/lib/checkout";
 import { formatNgn } from "@/lib/format";
 
 /** What is being paid for, in naira whatever currency the shopper browses in. */
 export function CheckoutSummary({
   lines,
+  prices,
   className,
 }: {
   lines: CartLine[];
+  /** Prices as they are now. The bag remembers the ones it was filled with. */
+  prices?: CheckoutQuote["lines"];
   className?: string;
 }) {
   return (
@@ -45,7 +49,10 @@ export function CheckoutSummary({
               <p className="mt-0.5 text-stone-600">Quantity: {line.quantity}</p>
             </div>
             <p className="ml-auto shrink-0 font-medium tabular-nums text-stone-900">
-              {formatNgn(line.priceKobo * line.quantity)}
+              {formatNgn(
+                (prices?.find((p) => p.variantId === line.variantId)
+                  ?.unitPriceKobo ?? line.priceKobo) * line.quantity,
+              )}
             </p>
           </li>
         ))}

@@ -33,6 +33,7 @@ export async function resetShop() {
       product_media, product_collections, product_waitlist, payment_webhook_inbox, shop_settings,
       product_reviews, wishlist_items cascade;
     delete from users where email <> '${OWNER}';
+    delete from payment_plans where kind <> 'full';
     insert into shop_settings(id,default_delivery_fee_kobo) values ('default',350000);
   `);
   await fetch(`${urls.providers}/reset`);
@@ -53,6 +54,19 @@ export async function refreshStorefront(slug?: string) {
 }
 
 type SeedVariant = { length: string; naira: number; stock: number; isDefault?: boolean };
+
+/** 40% today, 30% after 30 days and 30% after 60, with 7 days' grace and a 10% cancellation fee. */
+export async function seedPlan(name = "Pay over 2 months") {
+  const response = await fetch(`${urls.apiDirect}/admin/payment-plans`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken()}` },
+    body: JSON.stringify({
+      name, kind: "installment", active: true, allProducts: true, graceDays: 7, cancellationFeeBps: 1000, productIds: [],
+      steps: [{ percentBps: 4000, daysAfter: 0 }, { percentBps: 3000, daysAfter: 30 }, { percentBps: 3000, daysAfter: 60 }],
+    }),
+  });
+  if (!response.ok) throw new Error(`Could not add the plan: ${await response.text()}`);
+}
 
 /** Puts a product in the shop without going through the dashboard (which has its own journey). */
 export async function seedProduct(

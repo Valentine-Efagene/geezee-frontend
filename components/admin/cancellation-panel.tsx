@@ -16,10 +16,21 @@ import { focusFirstError } from "@/lib/focus-first-error";
 import { formatLagosDateTime } from "@/lib/lagos-time";
 
 /** What goes back to the customer when a paid order is cancelled. */
-const leftToRefund = ({ refundCaps }: AdminOrderDetail) =>
-  refundCaps
-    ? refundCaps.productRemainingKobo + refundCaps.shippingRemainingKobo
-    : 0;
+const leftToRefund = ({ refundCaps, cancellationTerms }: AdminOrderDetail) =>
+  cancellationTerms
+    ? cancellationTerms.refundKobo
+    : refundCaps
+      ? refundCaps.productRemainingKobo + refundCaps.shippingRemainingKobo
+      : 0;
+
+function whatHappens(order: AdminOrderDetail) {
+  const left = leftToRefund(order);
+  const fee = order.cancellationTerms?.feeKobo ?? 0;
+  const kept = fee > 0 ? `The shop keeps a ${formatKobo(fee)} cancellation fee. ` : "";
+  return left > 0
+    ? `${kept}${formatKobo(left)} goes back to the customer, and the pieces go back on sale.`
+    : `${kept || "It is already refunded. "}The pieces go back on sale.`;
+}
 
 /** Cancels an order that has not been sent out, without waiting for the customer to ask. */
 export function CancelOrderButton({
@@ -35,7 +46,7 @@ export function CancelOrderButton({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   if (!order.canCancel) return null;
-  const paid = order.status === "paid";
+  const paid = order.status !== "placed";
   const left = leftToRefund(order);
 
   async function cancel() {
@@ -71,9 +82,7 @@ export function CancelOrderButton({
         description={
           !paid
             ? "It is not paid for. Its pieces go back on sale."
-            : left > 0
-              ? `${formatKobo(left)} goes back to the customer, and the pieces go back on sale.`
-              : "It is already refunded. The pieces go back on sale."
+            : whatHappens(order)
         }
         confirmLabel={paid && left > 0 ? "Cancel and refund" : "Cancel order"}
         cancelLabel="Back"
@@ -124,7 +133,6 @@ export function CancellationPanel({
   const approving = asking === "approve";
   const { byShop } = cancellation;
   const open = cancellation.status === "requested";
-  const left = leftToRefund(order);
 
   async function decide() {
     setSaving(true);
@@ -199,7 +207,7 @@ export function CancellationPanel({
         }
         description={
           approving
-            ? `${formatKobo(left)} goes back to the customer, and the pieces go back on sale.`
+            ? whatHappens(order)
             : "The order goes ahead."
         }
         confirmLabel={

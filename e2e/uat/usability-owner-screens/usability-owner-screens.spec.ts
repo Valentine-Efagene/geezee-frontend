@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { uatJourney, type JourneyStep } from "../support/journey";
-import { addToBag, fillCheckout, payButton, seedProduct, signInAsOwner, sql } from "../support/world";
+import { addToBag, fillCheckout, payButton, seedPlan, seedProduct, signInAsOwner, sql } from "../support/world";
 import { expectUsable, watchErrors, type Visitor } from "../support/usability";
 
 let owner: Visitor;
@@ -23,8 +23,9 @@ uatJourney(
   [
     {
       actor: "Setup",
-      title: "Stock the shop and pay for one order",
+      title: "Stock the shop and pay for one order, and part of another",
       run: async ({ page }) => {
+        await seedPlan();
         await seedProduct("amber-wave", "Amber Wave", {
           variants: [{ length: "18", naira: 90_000, stock: 5 }, { length: "20", naira: 120_000, stock: 0 }],
         });
@@ -35,6 +36,13 @@ uatJourney(
         await payButton(page).click();
         await page.getByRole("button", { name: "Pay with a good card" }).click();
         await expect(page.getByText(/confirmed/i).first()).toBeVisible();
+        await addToBag(page, "amber-wave");
+        await page.goto("/checkout");
+        await fillCheckout(page);
+        await page.getByRole("radio", { name: /Pay over 2 months/ }).check();
+        await payButton(page).click();
+        await page.getByRole("button", { name: "Pay with a good card" }).click();
+        await expect(page.getByText("Payment received")).toBeVisible();
       },
     },
     {
@@ -52,6 +60,11 @@ uatJourney(
     ownerScreen("Overview", "/admin"),
     ownerScreen("Deliveries", "/admin/deliveries"),
     ownerScreen("Order", () => `/admin/orders/${id("orders")}`),
+    ownerScreen("Part-paid orders", "/admin/orders"),
+    ownerScreen("Part-paid order", () => `/admin/orders/${sql("select id from orders where status='part_paid'")}`),
+    ownerScreen("Payment plans", "/admin/payment-plans"),
+    ownerScreen("New payment plan", "/admin/payment-plans/new"),
+    ownerScreen("Edit payment plan", () => `/admin/payment-plans/${sql("select id from payment_plans where kind<>'full'")}`),
     ownerScreen("Reviews", "/admin/reviews"),
     ownerScreen("Catalog", "/admin/catalog"),
     ownerScreen("New product", "/admin/catalog/new"),

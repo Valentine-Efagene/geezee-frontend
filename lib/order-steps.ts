@@ -1,4 +1,5 @@
 import type { DeliveryStatus, Tracking } from "./delivery";
+import type { OrderStatus } from "./order-status";
 
 type Step = { label: string; statuses: DeliveryStatus[] };
 
@@ -24,7 +25,7 @@ export type OrderStep = {
 
 /** `at` is null for a step not reached, or one the shop skipped. */
 export function orderSteps(order: {
-  status: "placed" | "paid" | "cancelled";
+  status: OrderStatus;
   createdAt: string;
   paidAt: string | null;
   pickup: boolean;
@@ -39,7 +40,11 @@ export function orderSteps(order: {
     { label: "Placed", state: "done", at: order.createdAt },
     {
       label: "Paid",
-      state: paid ? "done" : "pending",
+      state: paid
+        ? "done"
+        : order.status === "part_paid"
+          ? "current"
+          : "pending",
       at: paid ? order.paidAt : null,
     },
     ...steps.map((step, i): OrderStep => {
