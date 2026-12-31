@@ -3,7 +3,13 @@ import type { DeliveryStatus } from "./delivery";
 
 export type AdminDashboard = {
   generatedAt: string;
-  today: { netRevenueKobo: number; paidOrderCount: number };
+  today: {
+    /** Collected less refunds, as on the finance summary. */
+    netRevenueKobo: number;
+    collectedKobo: number;
+    refundsKobo: number;
+    paidOrderCount: number;
+  };
   awaitingPayment: { count: number; totalKobo: number };
   toFulfil: number;
   lowStock: {
@@ -29,6 +35,14 @@ export type AdminDashboard = {
     productName: string;
     unitsSold: number;
     revenueKobo: number;
+  }[];
+  cancellationRequests?: {
+    orderId: string;
+    orderNumber: string;
+    customerName: string;
+    totalKobo: number;
+    reason: string | null;
+    requestedAt: string;
   }[];
 };
 

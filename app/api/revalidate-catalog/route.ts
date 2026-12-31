@@ -43,11 +43,9 @@ export async function POST(request: Request) {
   revalidatePath("/products", layout);
 
   if (body.slug) {
-    revalidateTag(`product-${body.slug}`, profile);
     revalidatePath(`/products/${body.slug}`);
   }
   if (body.previousSlug && body.previousSlug !== body.slug) {
-    revalidateTag(`product-${body.previousSlug}`, profile);
     revalidatePath(`/products/${body.previousSlug}`);
   }
 

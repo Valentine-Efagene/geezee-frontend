@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { POLICIES } from "@/lib/policies";
+import { POLICIES, shopPage } from "@/lib/shop-pages";
+import { getShopContent } from "@/lib/store-settings";
 import { plainLinkClassName } from "@/lib/plain-link";
 
 export const metadata: Metadata = {
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
     "Shipping, returns, privacy, and terms for shopping Geezee Hairs in Nigeria.",
 };
 
-export default function PoliciesIndexPage() {
+export default async function PoliciesIndexPage() {
+  const content = await getShopContent();
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
       <header>
@@ -32,8 +34,8 @@ export default function PoliciesIndexPage() {
               href={`/policies/${policy.slug}`}
               className="block py-6 transition-colors hover:bg-stone-50/80"
             >
-              <h2 className="font-serif text-lg text-stone-900">{policy.title}</h2>
-              <p className="mt-1 text-sm text-stone-600">{policy.summary}</p>
+              <h2 className="font-serif text-lg font-bold text-stone-900">{policy.title}</h2>
+              <p className="mt-1 text-sm text-stone-600">{shopPage(content, policy.slug)?.summary}</p>
               <span
                 className={plainLinkClassName({
                   tone: "default",

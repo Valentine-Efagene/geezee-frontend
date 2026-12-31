@@ -1,7 +1,9 @@
 import { publicApiFetch } from "@/lib/api";
 
+/** With `variantId` it asks to hear when that sold-out option is back, and needs only the email. */
 export type JoinWaitlistInput = {
-  name: string;
+  name?: string;
+  variantId?: string;
   email: string;
   phone?: string;
   preferredLength?: string;

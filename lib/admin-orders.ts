@@ -4,7 +4,8 @@ import type {
   OrderRefundStatus,
   RefundProgress,
 } from "./admin-finance";
-import type { Tracking } from "./delivery";
+import type { DeliveryChoices, Tracking } from "./delivery";
+import type { Cancellation } from "./order-status";
 
 export type AdminOrderDetail = {
   id: string;
@@ -27,6 +28,7 @@ export type AdminOrderDetail = {
     quantity: number;
     unitPriceKobo: number;
     lineTotalKobo: number;
+    imageUrl?: string | null;
   }[];
   subtotalKobo: number;
   deliveryFeeKobo: number;
@@ -38,9 +40,13 @@ export type AdminOrderDetail = {
     productRefundKobo: number;
     shippingRefundKobo: number;
     withheldProductKobo: number;
+    /** What is still kept of it. */
+    restockingKeptKobo: number;
     status: RefundProgress;
     note: string | null;
     createdAt: string;
+    /** When it reached the books. Null until then. */
+    processedAt: string | null;
   }[];
   refundCaps: {
     productRefundedKobo: number;
@@ -51,10 +57,42 @@ export type AdminOrderDetail = {
   /** Null until the order is paid. */
   refundStatus: OrderRefundStatus | null;
   journal: JournalEntry[];
+  /** Null until Paystack has said what it charged. */
+  paystackFeeKobo: number | null;
   /** Chosen at checkout: there is no address to deliver to. */
   pickup: boolean;
   tracking: Tracking | null;
+  deliveryChoices: DeliveryChoices;
+  cancellation: Cancellation | null;
+  /** Not sent out yet, and nothing else is cancelling it. */
+  canCancel: boolean;
 };
+
+/** Lets go of an unpaid order's pieces, or refunds a paid one. The note is emailed to the customer. */
+export function cancelAsShop(orderId: string, reason: string, note: string) {
+  return apiFetch<AdminOrderDetail>(
+    `/admin/orders/${encodeURIComponent(orderId)}/cancel`,
+    {
+      method: "POST",
+      body: JSON.stringify({ reason, note: note.trim() || undefined }),
+    },
+  );
+}
+
+/** Approving refunds what is left on the order and puts its pieces back on sale. */
+export function decideCancellation(
+  orderId: string,
+  approve: boolean,
+  note: string,
+) {
+  return apiFetch<AdminOrderDetail>(
+    `/admin/orders/${encodeURIComponent(orderId)}/cancellation`,
+    {
+      method: "POST",
+      body: JSON.stringify({ approve, note: note.trim() || undefined }),
+    },
+  );
+}
 
 export function fetchAdminOrder(orderId: string) {
   return apiFetch<AdminOrderDetail>(

@@ -134,7 +134,7 @@ export function FinanceOrdersTableSkeleton() {
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-3 w-16" />
         </div>
-        <TableBodySkeleton rows={10} cols={7} />
+        <TableBodySkeleton rows={10} cols={8} />
       </div>
     </LoadingSection>
   );
@@ -199,18 +199,22 @@ export function AdminSettingsFormSkeleton() {
   );
 }
 
-export function FinanceSummarySkeleton() {
+export function FinanceSummarySkeleton({ cards = 4, lines = 1 }: { cards?: number; lines?: number }) {
   return (
     <LoadingSection label="Loading finance summary">
       <section className="grid gap-3 sm:grid-cols-2">
-        {Array.from({ length: 4 }, (_, i) => (
+        {Array.from({ length: cards }, (_, i) => (
           <div
             key={i}
             className="space-y-3 border border-stone-200 bg-white p-4 shadow-sm shadow-stone-900/5"
           >
             <SkeletonText width="w-2/3" className="h-3" />
-            <Skeleton className="h-8 w-32" />
-            <SkeletonText width="w-full" />
+            {Array.from({ length: lines }, (_, line) => (
+              <div key={line} className="space-y-3">
+                <Skeleton className="h-8 w-32" />
+                <SkeletonText width="w-full" />
+              </div>
+            ))}
           </div>
         ))}
       </section>
@@ -375,19 +379,73 @@ export function ShopPageSkeleton() {
   );
 }
 
+export function CheckoutSkeleton({ lines }: { lines: number }) {
+  return (
+    <LoadingSection label="Loading checkout">
+      <div className="mx-auto max-w-lg px-4 py-10 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
+        <div className="mb-8 space-y-4 border border-stone-200 bg-white p-5 lg:order-last lg:mb-0">
+          <Skeleton className="h-5 w-32" />
+          {Array.from({ length: lines }, (_, i) => (
+            <div key={i} className="flex gap-4">
+              <Skeleton className="h-20 w-16 shrink-0" />
+              <div className="flex-1 space-y-2">
+                <SkeletonText width="w-3/4" />
+                <SkeletonText width="w-1/2" />
+              </div>
+              <SkeletonText width="w-16" />
+            </div>
+          ))}
+        </div>
+        <div>
+          <Skeleton className="h-9 w-40" />
+          <SkeletonText width="w-64" className="mt-3" />
+          <div className="mt-8 space-y-4">
+            {Array.from({ length: 5 }, (_, i) => (
+              <FormFieldSkeleton key={i} />
+            ))}
+            <FormFieldSkeleton tall />
+          </div>
+          <Skeleton className="mt-8 h-11 w-full" />
+        </div>
+      </div>
+    </LoadingSection>
+  );
+}
+
+/** The order's number, steps, items and address, in the shape they load in. */
+function OrderCardSkeleton() {
+  return (
+    <div className="mt-8 space-y-6 border border-stone-200 bg-white p-6">
+      <div className="space-y-3">
+        <SkeletonText width="w-28" />
+        <Skeleton className="h-8 w-36" />
+      </div>
+      {Array.from({ length: 2 }, (_, i) => (
+        <div key={i} className="flex justify-between gap-4">
+          <SkeletonText width="w-1/2" />
+          <SkeletonText width="w-16" />
+        </div>
+      ))}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </div>
+    </div>
+  );
+}
+
+export function TrackedOrderSkeleton() {
+  return (
+    <LoadingSection label="Loading your order">
+      <OrderCardSkeleton />
+    </LoadingSection>
+  );
+}
+
 export function CheckoutCompleteSkeleton() {
   return (
     <LoadingSection label="Confirming order">
-      <div className="mx-auto max-w-lg px-4 py-16">
-        <Skeleton className="h-9 w-44" />
-        <div className="mt-8 space-y-3 border border-stone-200 bg-stone-50 p-6">
-          <SkeletonText width="w-28" className="h-4" />
-          <Skeleton className="h-8 w-36" />
-          <SkeletonText width="w-24" />
-          <SkeletonText width="w-full" />
-          <Skeleton className="mt-4 h-10 w-40" />
-        </div>
-      </div>
+      <OrderCardSkeleton />
     </LoadingSection>
   );
 }
@@ -406,6 +464,34 @@ export function FinanceJournalListSkeleton() {
           </li>
         ))}
       </ul>
+    </LoadingSection>
+  );
+}
+
+/** Product cards, for lists loaded in the browser. */
+export function ProductGridSkeleton({ label }: { label: string }) {
+  return (
+    <LoadingSection label={label}>
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="space-y-3">
+            <Skeleton className="aspect-square w-full" />
+            <SkeletonText width="w-3/4" />
+            <SkeletonText width="w-1/2" className="h-3" />
+          </div>
+        ))}
+      </div>
+    </LoadingSection>
+  );
+}
+
+export function OrderReviewsSkeleton() {
+  return (
+    <LoadingSection label="Loading your reviews">
+      <div className="mt-3 space-y-3">
+        <SkeletonText width="w-40" />
+        <Skeleton className="h-9 w-32" />
+      </div>
     </LoadingSection>
   );
 }

@@ -25,22 +25,23 @@ export const offlineHomeShell: HomePayload = {
   trust: defaultTrust,
 };
 
+/** Used until the owner's own pictures and words load. */
 export const textureSpotlights = [
   {
+    texture: "straight",
     label: "Straight",
-    href: "/shop?texture=straight",
     image: unsplash.editorialHero,
     blurb: "Silky red-carpet lengths and sharp bobs.",
   },
   {
+    texture: "wavy",
     label: "Wavy",
-    href: "/shop?texture=wavy",
     image: unsplash.glamStyling,
     blurb: "Soft glam from lob to mid-chest.",
   },
   {
+    texture: "curly",
     label: "Curly",
-    href: "/shop?texture=curly",
     image: unsplash.beautyFlatlay,
     blurb: "Volume and bounce with HD lace.",
   },

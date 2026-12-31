@@ -1,20 +1,25 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Libre_Baskerville, Montserrat } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { CartProvider } from "@/components/cart-provider";
 import { ShoppingRegionProvider } from "@/components/shopping-region-provider";
 import { NavigationProgress } from "@/components/navigation-progress";
+import { WishlistProvider } from "@/components/wishlist-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { rootMetadata } from "@/lib/site-metadata";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Headings. 400 is the default and 700 is for small ones: see .font-serif in globals.css.
+const libreBaskerville = Libre_Baskerville({
+  variable: "--font-libre-baskerville",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// The naira sign is in latin-ext.
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500"],
 });
 
 export const metadata = rootMetadata;
@@ -27,15 +32,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${libreBaskerville.variable} ${montserrat.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-[#faf8f5] text-stone-900">
         <NavigationProgress />
         <AuthProvider>
           <ShoppingRegionProvider>
             <CartProvider>
-              {children}
-              <Toaster />
+              <WishlistProvider>
+                {children}
+                <Toaster />
+              </WishlistProvider>
             </CartProvider>
           </ShoppingRegionProvider>
         </AuthProvider>

@@ -45,6 +45,30 @@ uatJourney(
     },
     {
       actor: "Owner",
+      title: "Is asked for the rest of a contact phone, then enters one from Ghana",
+      run: async ({ page }) => {
+        await page.goto("/admin/settings");
+        const phone = page.getByLabel("Contact phone");
+        await phone.fill("0803");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Enter a complete phone number")).toBeVisible();
+        await expect(phone).toBeFocused();
+        await phone.fill("");
+        await page.getByRole("combobox", { name: "Country code" }).last().selectOption({ label: "Ghana (+233)" });
+        await phone.pressSequentially("0241234567");
+        await expect(phone).toHaveValue("241 234 567");
+        await expectAccessible(page);
+        await expectFitsWidth(page);
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Settings saved")).toBeVisible();
+        expect(sql("select contact_phone from shop_settings")).toBe("+233241234567");
+        await page.reload();
+        await expect(phone).toHaveValue("241 234 567");
+        await expect(phone).toHaveAccessibleDescription("+233");
+      },
+    },
+    {
+      actor: "Owner",
       title: "Removes the WhatsApp number and the button goes away",
       run: async ({ page, newVisitor }) => {
         await page.goto("/admin/settings");
@@ -60,6 +84,25 @@ uatJourney(
       actor: "Setup",
       title: "A ₦90,000 wig is on sale",
       run: () => seedProduct("amber-wave", "Amber Wave", { variants: [{ length: "18", naira: 90_000, stock: 2, isDefault: true }] }),
+    },
+    {
+      actor: "Owner",
+      title: "Writes a length guide, and shoppers see only the parts that are written",
+      run: async ({ page, newVisitor }) => {
+        const shopper = await newVisitor();
+        await shopper.goto("/products/amber-wave");
+        const guide = shopper.getByText("Length, density and cap size");
+        await expect(shopper.getByRole("button", { name: "Add to bag" }).first()).toBeVisible();
+        await expect(guide).toHaveCount(0);
+        await page.goto("/admin/settings");
+        await page.getByLabel("Length guide").fill("Measured from crown to tip.");
+        await page.getByRole("button", { name: "Save settings" }).click();
+        await expect(page.getByText("Settings saved")).toBeVisible();
+        await shopper.reload();
+        await guide.click();
+        await expect(shopper.getByText("Measured from crown to tip.")).toBeVisible();
+        await expect(shopper.getByText("Density", { exact: true })).toHaveCount(0);
+      },
     },
     {
       actor: "Owner",
@@ -84,15 +127,15 @@ uatJourney(
       title: "Chooses how many wrong delivery codes a rider may enter",
       run: async ({ page }) => {
         const allowed = page.getByLabel("Wrong delivery codes allowed");
-        await expect(allowed).toHaveValue("12");
+        await expect(allowed).toHaveValue("5");
         await allowed.fill("2");
         await page.getByRole("button", { name: "Save settings" }).click();
         await expect(page.getByText("Wrong delivery codes allowed must be from 3 to 20")).toBeVisible();
-        await allowed.fill("5");
+        await allowed.fill("7");
         await page.getByRole("button", { name: "Save settings" }).click();
         await expect(page.getByText("Settings saved")).toBeVisible();
         await page.reload();
-        await expect(allowed).toHaveValue("5");
+        await expect(allowed).toHaveValue("7");
       },
     },
     {

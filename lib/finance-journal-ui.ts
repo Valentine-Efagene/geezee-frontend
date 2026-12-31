@@ -1,10 +1,10 @@
 import type { JournalEntry } from "./admin-finance";
-import { formatKobo } from "./admin-finance";
+import { formatKobo } from "./format.ts";
 
-export function orderIdFromJournalReference(reference: string): string | null {
-  const pay = reference.match(/^order-payment:([0-9a-f-]{36})$/i);
-  if (pay) return pay[1];
-  return null;
+/** The order an entry is about, or null for a payout, which covers several. */
+export function orderIdOf(entry: Pick<JournalEntry, "reference" | "metadata">): string | null {
+  if (entry.metadata?.orderId) return entry.metadata.orderId;
+  return entry.reference.match(/^(?:order-payment|payment-fee):([0-9a-f-]{36})$/i)?.[1] ?? null;
 }
 
 export function orderNumberFromUuid(id: string): string {
@@ -17,10 +17,14 @@ export function journalKindLabel(kind: string): string {
       return "Payment";
     case "order_refund":
       return "Refund";
+    case "paystack_fee":
+      return "Paystack fee";
     case "paystack_settlement":
       return "Paystack payout";
+    case "ledger_adjustment":
+      return "Correction";
     default:
-      return kind;
+      return kind.replaceAll("_", " ");
   }
 }
 
@@ -30,29 +34,71 @@ export function formatJournalLineAmount(kobo: number): string {
 }
 
 export function journalActivityTitle(entry: JournalEntry): string {
-  const orderId = orderIdFromJournalReference(entry.reference);
-  if (entry.kind === "order_payment" && orderId) {
-    return `Payment received — ${orderNumberFromUuid(orderId)}`;
-  }
-  if (entry.kind === "order_refund") {
-    const metaOrder = entry.description?.match(/order\s+([0-9a-f]{8})/i);
-    return metaOrder
-      ? `Refund on ${metaOrder[1].toUpperCase()}`
-      : "Refund";
-  }
-  if (entry.kind === "paystack_settlement") {
-    return "Paystack payout to bank";
-  }
-  return `${journalKindLabel(entry.kind)} — ${entry.reference}`;
+  const orderId = orderIdOf(entry);
+  const label =
+    entry.kind === "order_payment"
+      ? "Payment received"
+      : entry.kind === "paystack_settlement"
+        ? "Paystack payout to your bank"
+        : journalKindLabel(entry.kind);
+  return orderId ? `${label} — ${orderNumberFromUuid(orderId)}` : label;
 }
 
+const moved = (entry: JournalEntry, code: string, side: "debitKobo" | "creditKobo") =>
+  entry.lines.filter((l) => l.accountCode === code).reduce((sum, l) => sum + l[side], 0);
+
+/** What moved. 0 for a correction, because no money did. */
 export function journalActivityAmountKobo(entry: JournalEntry): number {
-  if (entry.kind === "order_payment") {
-    return entry.lines.reduce((s, l) => s + l.creditKobo, 0);
+  switch (entry.kind) {
+    case "order_payment":
+      return moved(entry, "1100", "debitKobo");
+    case "order_refund":
+      // Paystack refunds are credited to clearing (1100), bank transfers to the bank (1200).
+      return entry.lines.reduce((sum, l) => sum + l.creditKobo, 0);
+    case "paystack_fee":
+      return moved(entry, "5100", "debitKobo");
+    case "paystack_settlement":
+      return moved(entry, "1200", "debitKobo");
+    default:
+      return 0;
   }
-  if (entry.kind === "order_refund") {
-    const bank = entry.lines.find((l) => l.accountCode === "1200");
-    return bank?.creditKobo ?? 0;
+}
+
+/** What happened, in a sentence. The entry itself is never rewritten, so older ones read the same as new ones. */
+export function journalSentence(entry: JournalEntry): string {
+  const amount = formatKobo(journalActivityAmountKobo(entry));
+  switch (entry.kind) {
+    case "order_payment":
+      return `The customer paid ${amount}. Paystack holds it until it pays you.`;
+    case "order_refund":
+      return moved(entry, "1200", "creditKobo") > 0
+        ? `${amount} went back to the customer, recorded as paid from your bank.`
+        : `${amount} went back to the customer, out of the money Paystack holds for you.`;
+    case "paystack_fee":
+      return `Paystack kept ${amount} for taking this payment.`;
+    case "paystack_settlement":
+      return payoutSentence(entry, amount);
+    case "ledger_adjustment": {
+      const toBank = moved(entry, "1200", "debitKobo");
+      if (entry.reference.startsWith("refund-correction:") && toBank > 0) {
+        return `This refund of ${formatKobo(toBank)} was first recorded as paid from your bank, but Paystack took it from the money it holds. This puts the record right. No money moved.`;
+      }
+      return entry.description ?? "";
+    }
+    default:
+      return entry.description ?? "";
   }
-  return 0;
+}
+
+function payoutSentence(entry: JournalEntry, amount: string): string {
+  const deducted = entry.metadata?.deductionKobo ?? 0;
+  const fees = moved(entry, "5100", "debitKobo");
+  const paid = moved(entry, "1200", "debitKobo") > 0 ? `Paystack paid ${amount} into your bank` : "Paystack paid nothing into your bank";
+  const why =
+    deducted > 0
+      ? `, after taking back ${formatKobo(deducted)} for refunds`
+      : deducted < 0
+        ? `, including ${formatKobo(-deducted)} returned from a refund that failed`
+        : "";
+  return `${paid}${why}.${fees > 0 ? ` It also kept ${formatKobo(fees)} in fees that were not recorded with their payments.` : ""}`;
 }

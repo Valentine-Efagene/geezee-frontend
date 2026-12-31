@@ -1,84 +1,62 @@
 import { cn } from "@/lib/cn";
-import type { DeliveryStatus, Tracking } from "@/lib/delivery";
-
-const DELIVERY_STEPS = [
-  "Placed",
-  "Paid",
-  "Preparing",
-  "Shipped",
-  "Out for delivery",
-  "Delivered",
-];
-const PICKUP_STEPS = [
-  "Placed",
-  "Paid",
-  "Preparing",
-  "Ready for pickup",
-  "Picked up",
-];
-
-/** How far along its own list each status is. */
-const STEP: Record<DeliveryStatus, number> = {
-  preparing: 2,
-  shipped: 3,
-  // The rider still has it, so it goes back to waiting for another try.
-  failed: 3,
-  out_for_delivery: 4,
-  delivered: 5,
-  ready_for_pickup: 3,
-  picked_up: 4,
-};
+import { formatLagosShort } from "@/lib/lagos-time";
+import { orderSteps } from "@/lib/order-steps";
 
 export function OrderProgress({
-  status,
-  pickup,
-  tracking,
+  order,
 }: {
-  status: "placed" | "paid" | "cancelled";
-  pickup: boolean;
-  tracking: Tracking | null;
+  order: Parameters<typeof orderSteps>[0];
 }) {
-  const steps = pickup ? PICKUP_STEPS : DELIVERY_STEPS;
-  const doneThrough =
-    status !== "paid" ? 0 : tracking ? STEP[tracking.status] : 1;
+  const steps = orderSteps(order);
+  const here = steps.findLastIndex((step) => step.state !== "pending");
 
   return (
     <ol className="flex flex-wrap gap-x-2 gap-y-3 sm:gap-x-0">
-      {steps.map((label, i) => {
-        const done = i <= doneThrough;
-        return (
-          <li
-            key={label}
+      {steps.map(({ label, state, at }, i) => (
+        <li
+          key={label}
+          className={cn(
+            "flex min-w-[4.5rem] flex-1 flex-col items-start sm:items-center",
+            i < steps.length - 1 && "sm:border-r sm:border-stone-200",
+          )}
+          aria-current={i === here ? "step" : undefined}
+        >
+          <span
             className={cn(
-              "flex min-w-[4.5rem] flex-1 flex-col items-start sm:items-center",
-              i < steps.length - 1 && "sm:border-r sm:border-stone-200",
+              "text-[10px] font-medium uppercase tracking-wide sm:text-center",
+              state !== "pending"
+                ? "text-stone-900"
+                : i === here + 1
+                  ? "text-stone-700"
+                  : "text-stone-500",
             )}
-            aria-current={i === doneThrough ? "step" : undefined}
           >
-            <span
-              className={cn(
-                "text-[10px] font-medium uppercase tracking-wide sm:text-center",
-                done
-                  ? "text-stone-900"
-                  : i === doneThrough + 1
-                    ? "text-stone-700"
-                    : "text-stone-500",
-              )}
-            >
-              {label}
-            </span>
-            <span
-              className={cn(
-                "mt-1 h-1.5 w-full max-w-[4rem] rounded-full",
-                done ? "bg-stone-900" : "bg-stone-200",
-              )}
-            />
-            <span className="mt-1 text-[10px] text-stone-500">
-              {done ? "Done" : "Pending"}
-            </span>
-          </li>
-        );
-      })}
+            {label}
+          </span>
+          <span
+            className={cn(
+              "mt-1 h-1.5 w-full max-w-[4rem] rounded-full",
+              state === "done"
+                ? "bg-stone-900"
+                : state === "current"
+                  ? "bg-stone-500"
+                  : "bg-stone-200",
+            )}
+          />
+          <span className="mt-1 text-[10px] text-stone-500 sm:px-1 sm:text-center">
+            {state === "current" ? (
+              <span className="block font-medium text-stone-900">In progress</span>
+            ) : null}
+            {at ? (
+              <time dateTime={at}>{formatLagosShort(at)}</time>
+            ) : state === "done" ? (
+              "Done"
+            ) : state === "pending" ? (
+              "Pending"
+            ) : null}
+          </span>
+        </li>
+      ))}
     </ol>
   );
 }

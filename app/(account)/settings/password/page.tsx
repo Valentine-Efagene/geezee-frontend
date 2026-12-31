@@ -7,14 +7,17 @@ import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { AccountFormSkeleton } from "@/components/account/account-skeleton";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
+import { AuthField } from "@/components/auth/auth-field";
 import { PasswordInput } from "@/components/auth/password-input";
-import { changePassword } from "@/lib/auth";
+import { changePassword, newPasswordError } from "@/lib/auth";
+import { focusFirstError } from "@/lib/focus-first-error";
 
 export default function ChangePasswordPage() {
   const { authReady, session } = useAuth();
   const router = useRouter();
   const [previousPassword, setPreviousPassword] = useState("");
   const [proposedPassword, setProposedPassword] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
@@ -30,6 +33,14 @@ export default function ChangePasswordPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const next: Record<string, string> = {};
+    if (!previousPassword) next["current-password"] = "Enter your current password";
+    if (proposedPassword.length < 12) next["new-password"] = "Use at least 12 characters";
+    setErrors(next);
+    if (Object.keys(next).length) {
+      focusFirstError(next);
+      return;
+    }
     setPending(true);
     try {
       await changePassword(previousPassword, proposedPassword);
@@ -37,9 +48,14 @@ export default function ChangePasswordPage() {
       setPreviousPassword("");
       setProposedPassword("");
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not change password",
-      );
+      const badPassword = newPasswordError(err);
+      if (badPassword) {
+        setErrors({ "new-password": badPassword });
+        focusFirstError({ "new-password": badPassword });
+      } else
+        toast.error(
+          err instanceof Error ? err.message : "Could not change password",
+        );
     } finally {
       setPending(false);
     }
@@ -51,7 +67,7 @@ export default function ChangePasswordPage() {
       <p className="mt-2 text-sm text-stone-600">
         Use at least 12 characters for your new password.
       </p>
-      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+      <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
         {/* Tells password managers which account the new password is for. */}
         <input
           type="email"
@@ -61,25 +77,22 @@ export default function ChangePasswordPage() {
           readOnly
           hidden
         />
-        <div>
-          <label htmlFor="current-password" className="text-sm font-medium">
-            Current password
-          </label>
+        <AuthField
+          id="current-password"
+          label="Current password"
+          error={errors["current-password"]}
+        >
           <PasswordInput
             id="current-password"
             name="current-password"
             edges="soft"
             autoComplete="current-password"
             required
-            className="mt-1"
             value={previousPassword}
             onChange={(e) => setPreviousPassword(e.target.value)}
           />
-        </div>
-        <div>
-          <label htmlFor="new-password" className="text-sm font-medium">
-            New password
-          </label>
+        </AuthField>
+        <AuthField id="new-password" label="New password" error={errors["new-password"]}>
           <PasswordInput
             id="new-password"
             name="new-password"
@@ -87,11 +100,10 @@ export default function ChangePasswordPage() {
             autoComplete="new-password"
             required
             minLength={12}
-            className="mt-1"
             value={proposedPassword}
             onChange={(e) => setProposedPassword(e.target.value)}
           />
-        </div>
+        </AuthField>
         <Button type="submit" disabled={pending} fullWidth>
           <SpinnerButtonContent pending={pending} label="Updating password">
             Update password

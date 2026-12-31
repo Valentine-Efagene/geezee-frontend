@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import type { DeliveryTime } from "./delivery-times";
 
 export type CheckoutDelivery = {
   country: string;
@@ -30,6 +31,9 @@ export type CheckoutBody = {
   saveAddress?: boolean;
   lines: CheckoutLine[];
   idempotencyKey?: string;
+  /** See `unpaidCheckout`. */
+  previousOrderId?: string;
+  previousPaymentAccessToken?: string;
 };
 
 export type CheckoutResult = {
@@ -57,6 +61,7 @@ export async function fetchCheckoutSettings() {
     defaultDeliveryFeeKobo: number;
     /** Null when the shop does not offer pickup. */
     pickupAddress: string | null;
+    deliveryTimes: DeliveryTime[];
   }>("/settings/checkout");
 }
 
@@ -85,14 +90,4 @@ export async function startOrderPayment(
     method: "POST",
     body: JSON.stringify({ paymentAccessToken }),
   });
-}
-
-export async function fetchOrderByReference(reference: string, phone: string) {
-  const q = new URLSearchParams({ phone });
-  return apiFetch<{
-    id: string;
-    orderNumber: string;
-    status: string;
-    totalKobo: number;
-  }>(`/orders/by-reference/${encodeURIComponent(reference)}?${q}`);
 }

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 type Props = {
-  title: string;
+  /** Left out while it is not known yet. */
+  title?: string;
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -23,11 +24,13 @@ export function AuthScaffold({
           {kicker}
         </p>
       ) : null}
-      <h1
-        className={`font-serif text-3xl tracking-tight text-stone-900 sm:text-[2.125rem] ${kicker ? "mt-3" : ""}`}
-      >
-        {title}
-      </h1>
+      {title ? (
+        <h1
+          className={`font-serif text-3xl tracking-tight text-stone-900 sm:text-[2.125rem] ${kicker ? "mt-3" : ""}`}
+        >
+          {title}
+        </h1>
+      ) : null}
       {subtitle ? (
         <p className="mt-2 text-sm leading-relaxed text-stone-600">{subtitle}</p>
       ) : null}

@@ -14,7 +14,13 @@ import {
 import { PasswordInput } from "@/components/auth/password-input";
 import { Input } from "@/components/ui/input";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
-import { confirmForgotPassword, forgotPassword, signIn } from "@/lib/auth";
+import {
+  confirmForgotPassword,
+  forgotPassword,
+  newPasswordError,
+  SecondStepNeededError,
+  signIn,
+} from "@/lib/auth";
 import { focusFirstError } from "@/lib/focus-first-error";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 
@@ -71,7 +77,16 @@ export default function ForgotPasswordPage() {
       const session = await signIn(email, newPassword);
       router.push(postSignInPath(session));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not reset password");
+      if (err instanceof SecondStepNeededError) {
+        // The new password works. The sign-in page asks for the code too.
+        router.push("/login?reason=password_changed");
+        return;
+      }
+      const badPassword = newPasswordError(err);
+      if (badPassword) {
+        setFieldErrors({ newPassword: badPassword });
+        focusFirstError({ newPassword: badPassword });
+      } else setError(err instanceof Error ? err.message : "Could not reset password");
     } finally {
       setPending(false);
     }

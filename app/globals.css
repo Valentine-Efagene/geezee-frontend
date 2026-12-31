@@ -11,15 +11,15 @@
   --color-foreground: var(--foreground);
   /* One step darker than Tailwind's, so small grey text is readable (4.5:1) on every light background we use. */
   --color-stone-500: #6f6761;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: var(--font-montserrat, ui-sans-serif), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: var(--font-libre-baskerville, ui-serif), Georgia, "Times New Roman", serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-montserrat, ui-sans-serif), system-ui, sans-serif;
   overflow-x: clip;
 }
 
@@ -63,8 +63,19 @@ select:-webkit-autofill {
   transition: background-color 99999s ease-out 0s;
 }
 
-.font-serif {
-  font-family: var(--font-serif);
+/* Headings are 400. Those of 18px or less, and names on photo tiles, add `font-bold`. In a layer, so that class wins. */
+@layer components {
+  .font-serif {
+    font-weight: 400;
+  }
+}
+
+/* 500 is the heaviest Montserrat we load. Anything bolder would be faked by the browser. */
+@layer base {
+  b,
+  strong {
+    font-weight: 500;
+  }
 }
 
 @keyframes hero-ken-burns {

@@ -11,11 +11,12 @@ import {
   validateAddressForm,
   type AddressFormValue,
 } from "@/components/address-form";
+import { CheckoutSummary } from "@/components/checkout-summary";
 import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CheckoutSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -29,6 +30,7 @@ import { useAuth } from "@/components/auth-provider";
 import { EmptyState } from "@/components/empty-state";
 import { cartSubtotalKobo } from "@/lib/cart";
 import { formatNgn } from "@/lib/format";
+import { ApiHttpError } from "@/lib/api";
 import { formatApiError } from "@/lib/api-error";
 import {
   fetchCustomerProfile,
@@ -50,9 +52,15 @@ import {
   clearCheckoutIdempotencyKey,
   getCheckoutIdempotencyKey,
   savePendingCheckout,
+  unpaidCheckout,
 } from "@/lib/checkout-idempotency";
+import {
+  businessDays,
+  deliveryTimeFor,
+  type DeliveryTime,
+} from "@/lib/delivery-times";
 import { focusFirstError } from "@/lib/focus-first-error";
-import { isValidNgPhone, ngPhoneError, normalizeNgPhone } from "@/lib/phone";
+import { isValidNgPhone, phoneError, toE164 } from "@/lib/phone";
 
 type Area = { stateCode: string; items: { name: string }[]; error?: string };
 type Totals = {
@@ -85,6 +93,7 @@ export default function CheckoutPage() {
 
   const [defaultFeeKobo, setDefaultFeeKobo] = useState<number | null>(null);
   const [pickupAddress, setPickupAddress] = useState<string | null>(null);
+  const [deliveryTimes, setDeliveryTimes] = useState<DeliveryTime[]>([]);
   const [wantsPickup, setWantsPickup] = useState(false);
   const [states, setStates] = useState<GeoState[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -96,7 +105,7 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState("");
   const [typedName, setName] = useState<string | null>(null);
   const [typedEmail, setEmail] = useState<string | null>(null);
-  const [phone, setPhone] = useState("");
+  const [typedPhone, setPhone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -141,8 +150,10 @@ export default function CheckoutPage() {
   const email = typedEmail ?? session?.email ?? "";
   const cities = area?.stateCode === stateCode ? area.items : [];
   const citiesError = area?.stateCode === stateCode ? area.error : undefined;
-  const contactPhone = phone || profilePhone || "";
-  const needsPhone = signedIn && !isValidNgPhone(contactPhone);
+  const contactPhone = typedPhone ?? profilePhone ?? "";
+  /** Their account has no number we can use. One being changed below is checked when they pay. */
+  const needsPhone =
+    signedIn && !isValidNgPhone(profilePhone ?? "") && !isValidNgPhone(contactPhone);
 
   useEffect(() => {
     let stale = false;
@@ -151,6 +162,7 @@ export default function CheckoutPage() {
         if (stale) return;
         setDefaultFeeKobo(settings.defaultDeliveryFeeKobo);
         setPickupAddress(settings.pickupAddress);
+        setDeliveryTimes(settings.deliveryTimes ?? []);
         setStates(ng.items);
         setSettingsReady(true);
       })
@@ -175,7 +187,6 @@ export default function CheckoutPage() {
       if (profile) {
         setProfilePhone(profile.phone);
         setProfileName(profile.name);
-        if (profile.phone) setPhone(profile.phone);
         const names = splitProfileName(profile.name ?? session.name);
         setInlineForm(
           emptyAddressForm({
@@ -262,6 +273,10 @@ export default function CheckoutPage() {
             totalKobo: subtotal + feeKobo,
           };
   const stateName = deliveryState?.name ?? selectedSaved?.state ?? deliveryStateCode;
+  const deliveryTime =
+    !pickup && deliveryStateCode
+      ? deliveryTimeFor(deliveryTimes, stateName)
+      : undefined;
 
   const payDisabled = busy || needsPhone || (signedIn && !addressBookReady);
 
@@ -274,17 +289,18 @@ export default function CheckoutPage() {
   }
 
   async function saveMissingPhone() {
-    const err = ngPhoneError(phoneDraft);
+    const err = phoneError(phoneDraft);
     if (err) {
-      setFieldErrors({ phone: err });
+      setFieldErrors({ "missing-phone": err });
+      focusFirstError({ "missing-phone": err }, "checkout-");
       return;
     }
     setPhoneSaveBusy(true);
     try {
       const saved = await updateCustomerProfile({
-        phone: normalizeNgPhone(phoneDraft),
+        phone: toE164(phoneDraft),
       });
-      const next = saved.phone ?? normalizeNgPhone(phoneDraft);
+      const next = saved.phone ?? toE164(phoneDraft);
       setProfilePhone(next);
       setPhone(next);
       setAddingPhone(false);
@@ -315,9 +331,9 @@ export default function CheckoutPage() {
             landmark: inlineForm.landmark.trim() || undefined,
             recipientFirstName: inlineForm.firstName.trim(),
             recipientLastName: inlineForm.lastName.trim(),
-            phone: normalizeNgPhone(inlineForm.phone),
+            phone: toE164(inlineForm.phone),
             whatsappNumber: inlineForm.whatsapp.trim()
-              ? normalizeNgPhone(inlineForm.whatsapp)
+              ? toE164(inlineForm.whatsapp)
               : undefined,
           }
         : {
@@ -327,12 +343,12 @@ export default function CheckoutPage() {
             address: address.trim().replace(/\s*\n\s*/g, ", "),
             recipientFirstName: names.firstName,
             recipientLastName: names.lastName,
-            phone: normalizeNgPhone(contactPhone),
+            phone: toE164(contactPhone),
           };
 
     const checkout = await postCheckout({
       customerName: name.trim(),
-      customerPhone: normalizeNgPhone(contactPhone),
+      customerPhone: toE164(contactPhone),
       customerEmail: email.trim(),
       pickup,
       delivery,
@@ -346,10 +362,12 @@ export default function CheckoutPage() {
         quantity: l.quantity,
       })),
       idempotencyKey: getCheckoutIdempotencyKey(lines),
+      ...unpaidCheckout(),
     });
     savePendingCheckout({
       orderId: checkout.orderId,
       phone: contactPhone,
+      paymentAccessToken: checkout.paymentAccessToken,
       lines,
     });
     if (totals && checkout.totalKobo !== totals.totalKobo) {
@@ -379,8 +397,8 @@ export default function CheckoutPage() {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "Enter your full name";
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "Enter a valid email";
-    const phoneError = ngPhoneError(contactPhone);
-    if (phoneError) next.phone = phoneError;
+    const badPhone = phoneError(contactPhone);
+    if (badPhone) next.phone = badPhone;
     if (!pickup) {
       if (useSaved) {
         if (!selectedSaved) next.address = "Choose a delivery address";
@@ -412,6 +430,11 @@ export default function CheckoutPage() {
       }
       if (!leaving) setBusy(false);
     } catch (err) {
+      if (err instanceof ApiHttpError && err.code === "PREVIOUS_ORDER_PAID") {
+        // Shows that order, and takes what it bought out of the bag.
+        window.location.href = `/checkout/complete?orderId=${unpaidCheckout().previousOrderId}`;
+        return;
+      }
       setError(
         formatApiError(
           err instanceof Error ? err.message : "",
@@ -439,27 +462,16 @@ export default function CheckoutPage() {
   }
 
   if (checkoutLoading || (signedIn && !addressBookReady)) {
-    return (
-      <div
-        className="mx-auto max-w-lg px-4 py-10"
-        role="status"
-        aria-busy="true"
-        aria-label="Loading checkout"
-      >
-        <Skeleton className="h-9 w-40" />
-        <Skeleton className="mt-3 h-4 w-64" />
-        <div className="mt-8 space-y-4">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      </div>
-    );
+    return <CheckoutSkeleton lines={lines.length} />;
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-10">
+    <div className="mx-auto max-w-lg px-4 py-10 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
+      <CheckoutSummary
+        lines={lines}
+        className="mb-8 lg:sticky lg:top-34 lg:order-last lg:mb-0"
+      />
+      <div>
       <h1 className="font-serif text-3xl text-stone-900">Checkout</h1>
       <p className="mt-2 text-sm text-stone-600">
         {signedIn ? (
@@ -506,8 +518,11 @@ export default function CheckoutPage() {
               <PhoneField
                 id="checkout-missing-phone"
                 value={phoneDraft}
-                error={fieldErrors.phone}
-                onChange={setPhoneDraft}
+                error={fieldErrors["missing-phone"]}
+                onChange={(value) => {
+                  setPhoneDraft(value);
+                  clearError("missing-phone");
+                }}
               />
               <Button
                 type="button"
@@ -758,17 +773,25 @@ export default function CheckoutPage() {
         >
           <div className="flex justify-between">
             <span className="text-stone-600">Subtotal</span>
-            <span>{formatNgn(totals?.subtotalKobo ?? subtotal)}</span>
+            <span className="font-medium">{formatNgn(totals?.subtotalKobo ?? subtotal)}</span>
           </div>
           {!pickup && (totals || feeNeedsState) ? (
             <div className="flex justify-between">
               <span className="text-stone-600">Delivery</span>
-              <span>
+              <span className={totals ? "font-medium" : undefined}>
                 {!totals
                   ? "Choose a state"
                   : totals.deliveryFeeKobo > 0
                     ? formatNgn(totals.deliveryFeeKobo)
                     : "Free"}
+              </span>
+            </div>
+          ) : null}
+          {deliveryTime ? (
+            <div className="flex justify-between gap-4">
+              <span className="text-stone-600">Expected delivery</span>
+              <span className="text-right">
+                {businessDays(deliveryTime)} after payment
               </span>
             </div>
           ) : null}
@@ -812,6 +835,7 @@ export default function CheckoutPage() {
         </PlainLink>
         .
       </p>
+      </div>
     </div>
   );
 }

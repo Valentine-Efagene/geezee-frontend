@@ -2,15 +2,19 @@
 
 import Link from "next/link";
 import { PlainLink } from "@/components/ui/plain-link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FinanceDateRange } from "@/components/admin/finance/finance-date-range";
 import { FinancePageHeader } from "@/components/admin/finance/finance-page-header";
+import { MoneyStatement } from "@/components/admin/finance/money-statement";
+import { RevenueChart } from "@/components/admin/finance/revenue-chart";
 import { useFinanceRange } from "@/components/admin/finance/use-finance-range";
 import {
+  fetchDailyRevenue,
   fetchFinanceSummary,
   fetchJournal,
   fetchPaidOrders,
   formatKobo,
+  type DailyRevenue,
   type FinanceSummary,
   type JournalEntry,
   type PaidOrderRow,
@@ -19,14 +23,11 @@ import { formatApiError } from "@/lib/api-error";
 import {
   journalActivityAmountKobo,
   journalActivityTitle,
-  orderIdFromJournalReference,
+  journalSentence,
+  orderIdOf,
 } from "@/lib/finance-journal-ui";
-import {
-  endOfLagosDay,
-  formatLagosDateInput,
-  parseLagosDateInput,
-  startOfLagosDay,
-} from "@/lib/lagos-time";
+import { accountName, belowZeroNote } from "@/lib/ledger-accounts";
+import { missingFeesNote } from "@/lib/missing-fees";
 import { cn } from "@/lib/cn";
 import { FinanceSummarySkeleton } from "@/components/ui/skeleton-layouts";
 
@@ -39,16 +40,9 @@ export default function FinanceOverviewPage() {
   const [summary, setSummary] = useState<FinanceSummary | null>(null);
   const [activity, setActivity] = useState<JournalEntry[]>([]);
   const [orders, setOrders] = useState<PaidOrderRow[]>([]);
+  const [daily, setDaily] = useState<DailyRevenue[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const chartRange = useMemo(() => {
-    const to = endOfLagosDay();
-    const from = startOfLagosDay(
-      new Date(to.getTime() - 6 * 86_400_000),
-    );
-    return { from: from.toISOString(), to: to.toISOString(), journalLimit: 200 };
-  }, []);
 
   const load = useCallback(async () => {
     const [summaryRes, journalRes, ordersRes, chartRes] =
@@ -56,7 +50,7 @@ export default function FinanceOverviewPage() {
         fetchFinanceSummary(rangeCtl.range),
         fetchJournal({ ...rangeCtl.range, journalLimit: 15 }),
         fetchPaidOrders(),
-        fetchJournal(chartRange),
+        fetchDailyRevenue(),
       ]);
     const errors: string[] = [];
     if (summaryRes.status === "fulfilled") setSummary(summaryRes.value);
@@ -64,37 +58,16 @@ export default function FinanceOverviewPage() {
     if (journalRes.status === "fulfilled") setActivity(journalRes.value);
     else errors.push("Activity failed");
     if (ordersRes.status === "fulfilled") setOrders(ordersRes.value);
-    if (chartRes.status === "fulfilled") setChartJournal(chartRes.value);
+    if (chartRes.status === "fulfilled") setDaily(chartRes.value);
+    else errors.push("Chart failed");
     setError(errors.length ? errors.join(" · ") : null);
     setLoading(false);
-  }, [rangeCtl.range, chartRange]);
-
-  const [chartJournal, setChartJournal] = useState<JournalEntry[]>([]);
+  }, [rangeCtl.range]);
 
   useEffect(() => {
     setLoading(true);
     void load();
   }, [load]);
-
-  const chartDays = useMemo(() => {
-    const buckets = new Map<string, number>();
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 86_400_000);
-      buckets.set(formatLagosDateInput(d), 0);
-    }
-    for (const entry of chartJournal) {
-      if (entry.kind !== "order_payment") continue;
-      const day = formatLagosDateInput(new Date(entry.postedAt));
-      if (!buckets.has(day)) continue;
-      const revenue = entry.lines
-        .filter((l) => l.accountCode === "4000" || l.accountCode === "4100")
-        .reduce((s, l) => s + l.creditKobo, 0);
-      buckets.set(day, (buckets.get(day) ?? 0) + revenue);
-    }
-    return [...buckets.entries()];
-  }, [chartJournal]);
-
-  const maxChart = Math.max(...chartDays.map(([, v]) => v), 1);
 
   const partialOrder = orders.find((o) => o.refundStatus === "partial_refund");
 
@@ -103,7 +76,7 @@ export default function FinanceOverviewPage() {
       <FinancePageHeader
         section="Summary"
         title="Summary"
-        description="Revenue, refunds, and ledger balances. Filter by period; clearing and bank balances are all-time."
+        description="What customers paid, what went back to them, what Paystack kept, and where the rest is now."
       />
       <FinanceDateRange
         rangePreset={rangeCtl.rangePreset}
@@ -121,67 +94,93 @@ export default function FinanceOverviewPage() {
           {formatApiError(error, error)}
         </p>
       ) : null}
-      {loading && summary == null ? <FinanceSummarySkeleton /> : null}
+      {loading && summary == null ? <FinanceSummarySkeleton cards={2} lines={5} /> : null}
       {summary ? (
-        <section className="grid gap-3 sm:grid-cols-2">
-          <MetricCard
-            label={`Net revenue · ${rangeCtl.periodLabel}`}
-            value={formatKobo(summary.netTotalKobo)}
-            hint={`Gross ${formatKobo(grossKobo(summary))} less ${formatKobo(summary.cashOutRefundsKobo)} in refunds. Shipping ${formatKobo(summary.netShippingKobo)}.`}
-          />
-          <MetricCard
-            label={`Paid orders · ${rangeCtl.periodLabel}`}
-            value={String(summary.paidOrderCount)}
-            hint={
-              summary.paidOrderCount > 0
-                ? `${formatKobo(Math.round(grossKobo(summary) / summary.paidOrderCount))} on average, delivery included.`
-                : "No paid orders in this period."
-            }
-          />
-          <MetricCard
-            label={`Refunds · ${rangeCtl.periodLabel}`}
-            value={formatKobo(summary.cashOutRefundsKobo)}
-            hint={
-              summary.refundCount > 0
-                ? `${summary.refundCount} refund${summary.refundCount === 1 ? "" : "s"}.${
-                    partialOrder
-                      ? ` ${formatKobo(partialOrder.totalRemainingKobo)} still refundable on ${partialOrder.orderNumber}.`
-                      : ""
-                  }`
-                : "No refunds recorded in this period."
-            }
-          />
-          <div className="rounded-none border border-stone-200 bg-white p-4">
-            <p className="text-xs uppercase tracking-wide text-stone-500">
-              Balances · all time
-            </p>
-            <dl className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-stone-600">Paystack clearing</dt>
-                <dd className="font-medium tabular-nums text-stone-900">
-                  {formatKobo(summary.paystackClearingBalanceKobo)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-stone-600">Bank and cash</dt>
-                <dd
-                  className={cn(
-                    "font-medium tabular-nums",
-                    summary.bankAndCashBalanceKobo < 0
-                      ? "text-red-800"
-                      : "text-stone-900",
-                  )}
-                >
-                  {formatKobo(summary.bankAndCashBalanceKobo)}
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-3 text-xs text-stone-500">
-              Awaiting settlement sync moves clearing into bank. Refunds
-              debit bank once Paystack confirms them.
-            </p>
-          </div>
-        </section>
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <section className="border border-stone-200 bg-white p-4">
+            <h2 className="text-sm font-medium text-stone-900">
+              What the shop made · {rangeCtl.periodLabel}
+            </h2>
+            <MoneyStatement
+              rows={[
+                {
+                  label: "Money collected",
+                  kobo: grossKobo(summary),
+                  note:
+                    summary.paidOrderCount > 0
+                      ? `${summary.paidOrderCount} paid order${summary.paidOrderCount === 1 ? "" : "s"}, ${formatKobo(Math.round(grossKobo(summary) / summary.paidOrderCount))} on average, delivery included.`
+                      : "No paid orders in this period.",
+                },
+                {
+                  label: "Refunds",
+                  kobo: summary.cashOutRefundsKobo,
+                  as: "less",
+                  note:
+                    summary.refundCount > 0
+                      ? `${summary.refundCount} refund${summary.refundCount === 1 ? "" : "s"} back to customers.`
+                      : "No refunds in this period.",
+                },
+                {
+                  label: "Net revenue",
+                  kobo: summary.netTotalKobo,
+                  as: "total",
+                  note:
+                    summary.restockingKeptKobo > 0
+                      ? `Includes ${formatKobo(summary.restockingKeptKobo)} kept as restocking when customers returned items.`
+                      : "Money collected less refunds.",
+                },
+                {
+                  label: "Paystack fees",
+                  kobo: summary.paystackFeesKobo,
+                  as: "less",
+                  note:
+                    missingFeesNote(summary.paymentsWithoutFeeCount) ||
+                    "What Paystack kept from each payment. Refunds do not return it.",
+                },
+                {
+                  label: "Revenue after fees",
+                  kobo: summary.netAfterFeesKobo,
+                  as: "total",
+                  note: "What is left for the shop.",
+                },
+              ]}
+            />
+          </section>
+          <section className="border border-stone-200 bg-white p-4">
+            <h2 className="text-sm font-medium text-stone-900">
+              Where the money is now · all time
+            </h2>
+            <MoneyStatement
+              rows={[
+                {
+                  label: accountName("1100", ""),
+                  kobo: summary.paystackClearingBalanceKobo,
+                  note:
+                    belowZeroNote("1100", summary.paystackClearingBalanceKobo) ||
+                    "Not paid into your bank yet. Fees and refunds are already taken off.",
+                },
+                {
+                  label: accountName("1200", ""),
+                  kobo: summary.bankAndCashBalanceKobo,
+                  note:
+                    belowZeroNote("1200", summary.bankAndCashBalanceKobo) ||
+                    "Paystack payouts synced so far. Not your full bank balance.",
+                },
+                {
+                  label: "Together",
+                  kobo:
+                    summary.paystackClearingBalanceKobo +
+                    summary.bankAndCashBalanceKobo,
+                  as: "total",
+                  note:
+                    rangeCtl.rangePreset === "all"
+                      ? "The same as revenue after fees."
+                      : "The same as revenue after fees for all time. The dates above do not change these three.",
+                },
+              ]}
+            />
+          </section>
+        </div>
       ) : null}
 
       {loading && summary == null ? null : (
@@ -190,37 +189,27 @@ export default function FinanceOverviewPage() {
           <h2 className="text-sm font-medium text-stone-900">
             Net revenue · last 7 days
           </h2>
-          <p className="text-xs text-stone-500">Lagos calendar days</p>
-          <ul className="mt-6 flex items-end justify-between gap-2">
-            {chartDays.map(([day, kobo]) => {
-              const label = parseLagosDateInput(day);
-              const short = label.toLocaleDateString("en-GB", {
-                timeZone: "Africa/Lagos",
-                day: "numeric",
-                month: "short",
-              });
-              return (
-                <li
-                  key={day}
-                  className="flex min-w-0 flex-1 flex-col items-center gap-2"
-                >
-                  <div
-                    className="w-full max-w-12 rounded-sm bg-stone-900"
-                    style={{
-                      height: `${Math.max(8, Math.round((kobo / maxChart) * 96))}px`,
-                    }}
-                    title={formatKobo(kobo)}
-                  />
-                  <span className="text-[10px] text-stone-500">{short}</span>
-                  {kobo > 0 ? (
-                    <span className="text-[10px] font-medium text-stone-700">
-                      ₦{Math.round(kobo / 100_000)}k
-                    </span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+          <p className="text-xs text-stone-500">
+            Money collected less refunds, before fees. Each counts on the day it
+            went through, Lagos time.
+          </p>
+          {daily ? (
+            <>
+              <RevenueChart days={daily} />
+              <p className="mt-4 flex justify-between gap-4 border-t border-stone-100 pt-3 text-sm">
+                <span className="text-stone-700">7 days together</span>
+                <span className="font-medium tabular-nums text-stone-900">
+                  {formatKobo(
+                    daily.reduce((sum, d) => sum + d.netRevenueKobo, 0),
+                  )}
+                </span>
+              </p>
+            </>
+          ) : (
+            <p className="mt-6 text-sm text-stone-500">
+              The chart could not be loaded.
+            </p>
+          )}
         </section>
         <section className="rounded-none border border-stone-200 bg-white p-4">
           <h2 className="text-sm font-medium text-stone-900">Recent activity</h2>
@@ -230,7 +219,7 @@ export default function FinanceOverviewPage() {
             ) : (
               activity.map((entry) => {
                 const amount = journalActivityAmountKobo(entry);
-                const orderId = orderIdFromJournalReference(entry.reference);
+                const orderId = orderIdOf(entry);
                 const title = journalActivityTitle(entry);
                 return (
                   <li
@@ -238,7 +227,7 @@ export default function FinanceOverviewPage() {
                     className="flex items-start justify-between gap-3 py-3 text-sm"
                   >
                     <div>
-                      {orderId && entry.kind !== "paystack_settlement" ? (
+                      {orderId ? (
                         <PlainLink
                           href={`/admin/orders/${orderId}`}
                           tone="emphasis"
@@ -249,11 +238,9 @@ export default function FinanceOverviewPage() {
                       ) : (
                         <p className="font-medium text-stone-900">{title}</p>
                       )}
-                      {entry.description ? (
-                        <p className="text-xs text-stone-500 italic">
-                          {entry.description}
-                        </p>
-                      ) : null}
+                      <p className="mt-0.5 text-xs text-stone-500">
+                        {journalSentence(entry)}
+                      </p>
                     </div>
                     {amount > 0 ? (
                       <span
@@ -264,7 +251,10 @@ export default function FinanceOverviewPage() {
                             : "text-stone-900",
                         )}
                       >
-                        {entry.kind === "order_refund" ? "−" : ""}
+                        {entry.kind === "order_refund" ||
+                        entry.kind === "paystack_fee"
+                          ? "−"
+                          : ""}
                         {formatKobo(amount)}
                       </span>
                     ) : null}
@@ -292,44 +282,28 @@ export default function FinanceOverviewPage() {
           <GoToCard
             href="/admin/finance/refunds"
             title="Refunds"
-            body="Send a refund through Paystack, or check on earlier ones."
+            body={
+              partialOrder
+                ? `${formatKobo(partialOrder.totalRemainingKobo)} can still be refunded on ${partialOrder.orderNumber}.`
+                : "Send a refund through Paystack, or check on earlier ones."
+            }
           />
           <GoToCard
             href="/admin/finance/settlements"
             title="Settlements"
             body={
               summary
-                ? `${formatKobo(summary.paystackClearingBalanceKobo)} still in Paystack clearing until synced.`
-                : "Sync Paystack payouts into the ledger."
+                ? `${formatKobo(summary.paystackClearingBalanceKobo)} held by Paystack. Sync its payouts here.`
+                : "Bring Paystack payouts into the books."
             }
           />
           <GoToCard
             href="/admin/finance/journal"
             title="Journal"
-            body="Filter by account, type, or date."
+            body="Every payment, fee, refund and payout, one by one."
           />
         </div>
       </section>
-    </div>
-  );
-}
-
-function MetricCard({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-}) {
-  return (
-    <div className="rounded-none border border-stone-200 bg-white p-4">
-      <p className="text-xs uppercase tracking-wide text-stone-500">{label}</p>
-      <p className="mt-2 text-2xl font-medium tabular-nums text-stone-900">
-        {value}
-      </p>
-      <p className="mt-2 text-xs leading-relaxed text-stone-500">{hint}</p>
     </div>
   );
 }

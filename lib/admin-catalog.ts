@@ -33,7 +33,7 @@ export type AdminProductDetail = {
   featuredSortOrder: number | null;
   waitlistCount: number;
   canNotifyWaitlist: boolean;
-  media: { id: string; url: string; alt: string | null; kind: string }[];
+  media: { id: string; url: string; alt: string | null; kind: string; colour: string | null }[];
   variants: {
     id: string;
     sku: string;
@@ -43,6 +43,7 @@ export type AdminProductDetail = {
     priceKobo: number;
     stock: number;
     isDefault: boolean;
+    colour: string;
   }[];
   collectionSlugs: string[];
 };
@@ -71,6 +72,7 @@ export type CreateProductInput = {
     stock?: number;
     expectedStock?: number;
     isDefault?: boolean;
+    colour?: string;
   }[];
 };
 
@@ -153,7 +155,7 @@ export function deleteProductMedia(productId: string, mediaId: string) {
 export function patchProductMedia(
   productId: string,
   mediaId: string,
-  body: { alt?: string; sortOrder?: number },
+  body: { alt?: string; sortOrder?: number; colour?: string | null },
 ) {
   return apiFetch<AdminProductDetail>(
     `/admin/products/${productId}/media/${mediaId}`,
@@ -194,7 +196,15 @@ function uploadFileWithProgress(
   });
 }
 
-export async function uploadProductImage(
+/** Puts a picture in the shop's storage and gives its address. */
+export async function uploadPicture(file: File): Promise<string> {
+  const { uploadUrl, publicUrl } = await requestMediaUploadUrl(file.name, file.type);
+  await uploadFileWithProgress(uploadUrl, file, file.type);
+  return publicUrl;
+}
+
+/** A photo or a video. */
+export async function uploadProductMedia(
   productId: string,
   file: File,
   options?: {
@@ -205,14 +215,8 @@ export async function uploadProductImage(
     onProgress?: (pct: number) => void;
   },
 ): Promise<AdminProductDetail> {
-  const contentType = file.type as "image/jpeg" | "image/png" | "image/webp";
-  if (
-    contentType !== "image/jpeg" &&
-    contentType !== "image/png" &&
-    contentType !== "image/webp"
-  ) {
-    throw new Error("Use JPEG, PNG, or WebP");
-  }
+  const contentType = file.type;
+  const video = contentType.startsWith("video/");
   const { uploadUrl, publicUrl } = await requestMediaUploadUrl(
     file.name,
     contentType,
@@ -223,8 +227,9 @@ export async function uploadProductImage(
     contentType,
     options?.onProgress,
   );
-  const defaultAlt =
-    options?.productName && options.imageIndex != null
+  const defaultAlt = video
+    ? `Video of ${options?.productName || "this piece"}`
+    : options?.productName && options.imageIndex != null
       ? `${options.productName} — photo ${options.imageIndex + 1}`
       : options?.productName
         ? options.productName
@@ -234,7 +239,7 @@ export async function uploadProductImage(
     body: JSON.stringify({
       url: publicUrl,
       alt: options?.alt ?? defaultAlt,
-      kind: "image",
+      kind: video ? "video" : "image",
       sortOrder: options?.sortOrder ?? 0,
     }),
   });

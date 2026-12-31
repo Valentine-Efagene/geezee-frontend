@@ -97,6 +97,7 @@ const NO_SCREEN: Record<string, string> = {
   "PATCH /admin/products/{id}/variants/{variantId}": "the product form saves all variants together",
   "DELETE /admin/products/{id}/variants/{variantId}": "the product form saves all variants together",
   "POST /admin/products/{id}/collections": "the product form saves collections with the product",
+  "GET /orders/by-reference/{reference}": "the order page asks with POST /orders/view, which keeps the phone out of the address",
   "GET /collections": "the shop menu lists its two ranges, Classic and Elite, itself",
 };
 

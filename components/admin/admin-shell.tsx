@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
+  FileText,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -12,6 +13,7 @@ import {
   Menu,
   Package,
   Settings,
+  Star,
   Store,
   Truck,
   Wallet,
@@ -50,6 +52,18 @@ const topNavItems = [
     label: "Catalog",
     icon: Package,
     match: (p: string) => p.startsWith("/admin/catalog"),
+  },
+  {
+    href: "/admin/reviews",
+    label: "Reviews",
+    icon: Star,
+    match: (p: string) => p.startsWith("/admin/reviews"),
+  },
+  {
+    href: "/admin/content",
+    label: "Shop content",
+    icon: FileText,
+    match: (p: string) => p.startsWith("/admin/content"),
   },
   {
     href: "/admin/settings",
@@ -124,7 +138,7 @@ function AdminNav({
               className="block"
               onClick={() => onNavigate?.()}
             >
-              <Logo height={28} className="h-7 w-auto" href={null} />
+              <Logo height={64} className="h-16 w-auto" href={null} />
             </Link>
             <p className="mt-2 text-xs font-medium uppercase tracking-wider text-stone-500">
               Admin
@@ -232,11 +246,11 @@ function AdminNav({
         </div>
         <div className="mt-3 flex flex-col gap-2 text-sm">
           <Link
-            href="/settings/password"
+            href="/settings/security"
             className="inline-flex min-h-11 items-center text-stone-600 hover:text-stone-900"
             onClick={() => onNavigate?.()}
           >
-            Change password
+            Security
           </Link>
           <button
             type="button"
@@ -299,7 +313,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               {activePage}
             </p>
             <Link href="/admin" className="mt-0.5 inline-block">
-              <Logo height={24} className="h-6 w-auto" href={null} />
+              <Logo height={44} className="h-11 w-auto" href={null} />
             </Link>
           </div>
           <Button

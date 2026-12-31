@@ -12,15 +12,17 @@ npm run dev
 
 Default API: `http://localhost:30002` (`npm run dev:java`) or your deployed `NEXT_PUBLIC_API_URL`.
 
-### Local UI + deployed dev API
+### Local UI + production API
 
-No local API required — CORS on the `dev` stage already allows `http://localhost:3000`.
+Runs the local UI against the production API at `https://api.geezeehairs.com`. No local API required.
+
+> **This reads and writes production data.** Orders, accounts and admin changes made from a local run are real.
 
 ```bash
 npm run dev:live
 ```
 
-Uses the dev API URL from `.env.development.live.example` (refresh after deploy: `cd ../api && npm run sls:info`).
+Keep it on `http://localhost:3000`: the API's CORS rejects other local ports. To use another API, set `NEXT_PUBLIC_API_URL` in the environment or in `.env.development.live` (copy `.env.development.live.example`); the file wins if both are set.
 
 ## UAT tests
 

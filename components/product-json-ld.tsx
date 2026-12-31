@@ -1,8 +1,15 @@
 import { productJsonLd } from "@/lib/seo-product";
 import type { ProductDetail } from "@/lib/catalog";
+import type { ProductReviews } from "@/lib/reviews";
 
-export function ProductJsonLd({ product }: { product: ProductDetail }) {
-  const json = productJsonLd(product);
+export function ProductJsonLd({
+  product,
+  reviews,
+}: {
+  product: ProductDetail;
+  reviews: ProductReviews | null;
+}) {
+  const json = productJsonLd(product, reviews);
   return (
     <script
       type="application/ld+json"

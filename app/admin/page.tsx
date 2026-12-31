@@ -11,7 +11,8 @@ import {
 import { deliveryLabel } from "@/lib/delivery";
 import { formatApiError } from "@/lib/api-error";
 import { formatLongDate, formatRelativeTime } from "@/lib/relative-time";
-import { formatNgn } from "@/lib/format";
+import { formatKobo, formatNgn } from "@/lib/format";
+import { fetchAdminReviews } from "@/lib/reviews";
 import { cn } from "@/lib/cn";
 
 function statusPill(status: string) {
@@ -35,6 +36,15 @@ function statusPill(status: string) {
 export default function AdminOverviewPage() {
   const [data, setData] = useState<AdminDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [reviews, setReviews] = useState(0);
+
+  useEffect(() => {
+    // Only a nudge: the overview is still useful without it.
+    fetchAdminReviews("pending")
+      .then((rows) => setReviews(rows.length))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetchAdminDashboard()
@@ -86,8 +96,8 @@ export default function AdminOverviewPage() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Net revenue today"
-          value={formatNgn(data.today.netRevenueKobo)}
-          hint={`from ${data.today.paidOrderCount} paid order${data.today.paidOrderCount === 1 ? "" : "s"}`}
+          value={formatKobo(data.today.netRevenueKobo)}
+          hint={`${formatKobo(data.today.collectedKobo)} from ${data.today.paidOrderCount} paid order${data.today.paidOrderCount === 1 ? "" : "s"}, less ${formatKobo(data.today.refundsKobo)} refunded. Before Paystack fees.`}
         />
         <MetricCard
           label="To fulfil"
@@ -106,8 +116,8 @@ export default function AdminOverviewPage() {
         />
       </div>
 
-      <div className="grid gap-8 xl:grid-cols-[1fr_280px]">
-        <div className="space-y-8">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0 space-y-8">
           <section
             id="orders"
             className="overflow-hidden rounded-none border border-stone-200 bg-white"
@@ -183,6 +193,9 @@ export default function AdminOverviewPage() {
             <h2 className="text-sm font-medium text-stone-900">
               Top products this month
             </h2>
+            <p className="text-xs text-stone-500">
+              Sales before refunds and Paystack fees. Delivery is not included.
+            </p>
             <ul className="mt-4 space-y-4">
               {data.topProductsMonth.length === 0 ? (
                 <li className="text-sm text-stone-500">No paid orders yet.</li>
@@ -217,6 +230,35 @@ export default function AdminOverviewPage() {
         </div>
 
         <aside className="space-y-4">
+          {data.cancellationRequests?.length ? (
+            <Widget title="Cancellation requests">
+              <ul className="space-y-3 text-sm">
+                {data.cancellationRequests.map((c) => (
+                  <li key={c.orderId}>
+                    <PlainLink
+                      href={`/admin/orders/${c.orderId}`}
+                      tone="emphasis"
+                    >
+                      {c.orderNumber}
+                    </PlainLink>
+                    <p className="text-xs text-stone-600">
+                      {formatNgn(c.totalKobo)} · {c.customerName} ·{" "}
+                      {formatRelativeTime(c.requestedAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Widget>
+          ) : null}
+
+          {reviews ? (
+            <Widget title="Reviews to check">
+              <PlainLink href="/admin/reviews" tone="emphasis" size="sm">
+                {reviews} {reviews === 1 ? "review" : "reviews"}
+              </PlainLink>
+            </Widget>
+          ) : null}
+
           <Widget title="Low stock">
             <ul className="space-y-3 text-sm">
               {data.lowStock.length === 0 ? (
@@ -322,7 +364,7 @@ function MetricCard({
       <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
         {label}
       </p>
-      <p className="mt-2 font-serif text-2xl text-stone-900">{value}</p>
+      <p className="mt-2 text-2xl font-medium text-stone-900">{value}</p>
       <p className="mt-1 text-xs text-stone-600">{hint}</p>
     </div>
   );

@@ -35,6 +35,25 @@ export function parseLagosDateInput(value: string): Date {
   return new Date(Date.UTC(y, m - 1, d) - LAGOS_OFFSET_MS);
 }
 
+/** "1 Dec, 9:05 am", for tight spaces. */
+export function formatLagosShort(iso: string): string {
+  return new Intl.DateTimeFormat("en-NG", {
+    timeZone: "Africa/Lagos",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+/** "1 Dec 2026" */
+export function formatLagosDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-NG", {
+    timeZone: "Africa/Lagos",
+    dateStyle: "medium",
+  }).format(new Date(iso));
+}
+
 export function formatLagosDateTime(iso: string | Date): string {
   const date = typeof iso === "string" ? new Date(iso) : iso;
   return new Intl.DateTimeFormat("en-NG", {

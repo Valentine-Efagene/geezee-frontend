@@ -23,6 +23,8 @@ uatJourney(
       run: async ({ page }) => {
         const headers = (await page.goto("/"))!.headers();
         expect(headers["content-security-policy"]).toContain("frame-ancestors 'self'");
+        const stricter = headers["content-security-policy-report-only"];
+        for (const rule of ["default-src 'self'", "object-src 'none'", "report-uri /api/csp-report"]) expect(stricter).toContain(rule);
         expect(headers["strict-transport-security"]).toContain("max-age=");
         expect(headers["x-content-type-options"]).toBe("nosniff");
         expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");

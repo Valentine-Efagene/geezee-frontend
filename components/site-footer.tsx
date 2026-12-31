@@ -1,6 +1,7 @@
 import { Logo } from "@/components/logo";
 import { PlainLink } from "@/components/ui/plain-link";
 import { resolveStoreContact } from "@/lib/contact-defaults";
+import { businessDays } from "@/lib/delivery-times";
 import {
   getStoreContact,
   getWhatsappSupportUrl,
@@ -19,6 +20,8 @@ const helpLinks: FooterItem[] = [
   { href: "/login", label: "Sign in" },
   { href: "/dashboard", label: "Your orders" },
   { href: "/track", label: "Track order" },
+  { href: "/wishlist", label: "Wishlist" },
+  { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
   { href: "/about", label: "About" },
 ];
@@ -45,7 +48,7 @@ function FooterLink({
     <PlainLink
       href={href}
       tone="onDark"
-      size="sm"
+      size="md"
       {...(external ? { external: true as const } : {})}
     >
       {label}
@@ -75,8 +78,8 @@ export async function SiteFooter() {
           <div className="sm:col-span-2 lg:col-span-1">
             <Logo
               href="/"
-              height={34}
-              className="h-[34px] w-auto brightness-0 invert"
+              height={80}
+              className="h-20 w-auto"
             />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-400">
               Premium wigs and lace units from Nigeria.
@@ -141,8 +144,12 @@ export async function SiteFooter() {
               Nigeria
             </p>
             <p className="mt-4 text-sm leading-relaxed text-stone-400">
-              Nationwide delivery. Lagos 2–3 business days; other states 3–7
-              after payment confirms.
+              Nationwide delivery after payment confirms.
+              {raw.deliveryTimes.map((time) => (
+                <span key={time.label} className="block">
+                  {time.label}: {businessDays(time)}
+                </span>
+              ))}
             </p>
             <PlainLink
               href="/shop"

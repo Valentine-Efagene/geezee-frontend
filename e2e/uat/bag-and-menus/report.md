@@ -8,9 +8,9 @@ _Written by [`bag-and-menus.spec.ts`](./bag-and-menus.spec.ts) on every run. Do 
 
 | Field | Value |
 | ----- | ----- |
-| **Result** | ✅ **PASS** (8 of 8 steps) |
+| **Result** | ✅ **PASS** (9 of 9 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 9.7 s |
+| **Duration** | 33.4 s |
 | **Command** | `npm run uat -- bag-and-menus` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -32,21 +32,23 @@ flowchart TD
     S4["✅ 4 Shopper: Finds the same bag after closing the tab"]:::pass
     S5["✅ 5 Shopper: Lowers one, removes the other, then empties the bag"]:::pass
     S6["✅ 6 Shopper: Sees prices in another currency, and back in naira"]:::pass
-    S7["✅ 7 Shopper: Every link in the menu and footer opens a real page"]:::pass
-    S8["✅ 8 Shopper: Follows old policy addresses and lands on the right policy"]:::pass
+    S7["✅ 7 Shopper: Closes the currency list with Escape, and by clicking elsewhere"]:::pass
+    S8["✅ 8 Shopper: Every link in the menu and footer opens a real page"]:::pass
+    S9["✅ 9 Shopper: Follows old policy addresses and lands on the right policy"]:::pass
 
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
 ```
 
 ## Per-step checklist
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put two wigs in the shop, one with only two left | ✅ | 0.1 s |
-| 2 | Shopper | Sees the pieces on the home page and opens one | ✅ | 1.6 s |
-| 3 | Shopper | Adds both and cannot ask for more than are in stock | ✅ | 0.5 s |
-| 4 | Shopper | Finds the same bag after closing the tab | ✅ | 0.5 s |
-| 5 | Shopper | Lowers one, removes the other, then empties the bag | ✅ | 0.2 s |
-| 6 | Shopper | Sees prices in another currency, and back in naira | ✅ | 0.2 s |
-| 7 | Shopper | Every link in the menu and footer opens a real page | ✅ | 3.6 s |
-| 8 | Shopper | Follows old policy addresses and lands on the right policy | ✅ | 2.3 s |
+| 1 | Setup | Put two wigs in the shop, one with only two left | ✅ | 0.2 s |
+| 2 | Shopper | Sees the pieces on the home page and opens one | ✅ | 3.8 s |
+| 3 | Shopper | Adds both and cannot ask for more than are in stock | ✅ | 3.0 s |
+| 4 | Shopper | Finds the same bag after closing the tab | ✅ | 0.7 s |
+| 5 | Shopper | Lowers one, removes the other, then empties the bag | ✅ | 0.8 s |
+| 6 | Shopper | Sees prices in another currency, and back in naira | ✅ | 1.2 s |
+| 7 | Shopper | Closes the currency list with Escape, and by clicking elsewhere | ✅ | 1.2 s |
+| 8 | Shopper | Every link in the menu and footer opens a real page | ✅ | 16.7 s |
+| 9 | Shopper | Follows old policy addresses and lands on the right policy | ✅ | 4.3 s |

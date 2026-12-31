@@ -11,7 +11,13 @@ import {
   type FinanceSummary,
   type JournalEntry,
 } from "@/lib/admin-finance";
+import {
+  journalActivityAmountKobo,
+  journalSentence,
+} from "@/lib/finance-journal-ui";
+import { belowZeroNote } from "@/lib/ledger-accounts";
 import { formatLagosDateTime } from "@/lib/lagos-time";
+import { missingFeesNote } from "@/lib/missing-fees";
 import { cn } from "@/lib/cn";
 import { FinanceSummarySkeleton } from "@/components/ui/skeleton-layouts";
 
@@ -51,7 +57,11 @@ export default function FinanceSettlementsPage() {
     try {
       const result = await syncPaystackSettlements();
       setMessage(
-        `Synced ${result.scanned} settlement(s): ${result.posted} posted, ${result.duplicate} already booked, ${result.skipped} skipped.`,
+        `Synced ${result.scanned} settlement(s): ${result.posted} posted, ${result.duplicate} already booked, ${result.skipped} skipped.${
+          result.feesRecorded > 0
+            ? ` Added Paystack fees for ${result.feesRecorded} earlier payment${result.feesRecorded === 1 ? "" : "s"}.`
+            : ""
+        }`,
       );
       await load();
     } catch (e) {
@@ -63,14 +73,13 @@ export default function FinanceSettlementsPage() {
 
   const clearing = summary?.paystackClearingBalanceKobo ?? 0;
   const bank = summary?.bankAndCashBalanceKobo ?? 0;
-  const awaiting = clearing;
 
   return (
     <div className="mx-auto min-w-0 max-w-5xl space-y-6">
       <FinancePageHeader
         section="Settlements"
         title="Settlements"
-        description="When Paystack pays out, sync brings that settlement into the books: money leaves 1100 Paystack clearing and lands in 1200 Bank and cash."
+        description="A settlement is a payout from Paystack to your bank. Sync brings new payouts into the books, so the money moves from “Held by Paystack” to “In your bank”."
         action={
           <Button
             type="button"
@@ -88,28 +97,35 @@ export default function FinanceSettlementsPage() {
       {summary ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <BalanceCard
-            label="Paystack clearing · 1100"
+            label="Held by Paystack · 1100"
             value={formatKobo(clearing)}
+            negative={clearing < 0}
             hint={
               clearing > 0
-                ? "Paid orders still sitting in clearing until payout sync."
-                : "Clearing is empty."
+                ? "Customers' payments, less Paystack fees and refunds, until the payout is synced."
+                : belowZeroNote("1100", clearing) ||
+                  "Paystack has nothing left to pay out."
             }
           />
           <BalanceCard
-            label="Bank and cash · 1200"
+            label="In your bank · 1200"
             value={formatKobo(bank)}
             negative={bank < 0}
-            hint="Refunds debit bank before the first settlement lands."
+            hint={
+              belowZeroNote("1200", bank) ||
+              "Paystack payouts synced so far, less refunds paid from the bank. Not your full bank balance."
+            }
           />
           <BalanceCard
-            label="Awaiting settlement"
-            value={formatKobo(awaiting)}
-            hint={
-              settlements.length === 0
-                ? `Once synced, bank and cash would read ${formatKobo(bank + awaiting)}.`
-                : `${settlements.length} settlement(s) already synced.`
-            }
+            label="After the next payouts"
+            value={formatKobo(bank + clearing)}
+            negative={bank + clearing < 0}
+            hint={[
+              "What “In your bank” becomes once Paystack pays out what it holds and you sync.",
+              missingFeesNote(summary.paymentsWithoutFeeCount),
+            ]
+              .filter(Boolean)
+              .join(" ")}
           />
         </div>
       ) : null}
@@ -117,13 +133,18 @@ export default function FinanceSettlementsPage() {
         <h2 className="font-medium text-stone-900">How this works</h2>
         <ul className="mt-2 list-inside list-disc space-y-1 text-stone-600">
           <li>
-            Paid orders credit revenue (4000/4100) and debit Paystack clearing
-            (1100).
+            When a customer pays, Paystack holds the money first. It counts as
+            revenue straight away.
           </li>
-          <li>They do not touch bank and cash until a settlement is synced.</li>
           <li>
-            Refunds leave 1200 Bank and cash once Paystack confirms them — bank can be
-            negative before the first payout.
+            Paystack&apos;s fee comes off what it holds with each payment, so a
+            payout does not count it again. Syncing also looks up any fee that is
+            missing.
+          </li>
+          <li>Payments reach “In your bank” only when their payout is synced.</li>
+          <li>
+            Paystack takes refunds out of your next payout, so they come off what
+            it holds once it confirms them. They do not come out of your bank.
           </li>
           <li>Syncing does not issue a Paystack refund.</li>
         </ul>
@@ -144,11 +165,16 @@ export default function FinanceSettlementsPage() {
           <ul className="divide-y divide-stone-100">
             {settlements.map((s) => (
               <li key={s.id} className="px-4 py-3 text-sm">
-                <p className="font-mono text-xs text-stone-600">{s.reference}</p>
-                <p className="mt-1 text-stone-800">{s.description}</p>
+                <div className="flex items-baseline justify-between gap-4">
+                  <p className="text-stone-800">{journalSentence(s)}</p>
+                  <p className="shrink-0 font-medium tabular-nums text-stone-900">
+                    {formatKobo(journalActivityAmountKobo(s))}
+                  </p>
+                </div>
                 <p className="mt-1 text-xs text-stone-500">
-                  {formatLagosDateTime(s.postedAt)}
+                  Synced {formatLagosDateTime(s.postedAt)}
                 </p>
+                <p className="mt-1 break-all font-mono text-xs text-stone-500">{s.reference}</p>
               </li>
             ))}
           </ul>

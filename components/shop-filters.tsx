@@ -3,7 +3,7 @@
 import { useReturnFocus } from "@/lib/use-return-focus";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
   AVAILABILITY_OPTIONS,
   COLOUR_OPTIONS,
@@ -12,50 +12,20 @@ import {
   SORT_OPTIONS,
   TEXTURE_OPTIONS,
 } from "@/lib/shop-filter-options";
+import {
+  emptyFilters,
+  filtersToParams,
+  hasFilters,
+  priceLabel,
+  readFilters,
+  wholeNaira,
+  type FilterState,
+} from "@/lib/shop-filters";
 import { ChevronDown as ChevronDownIcon, SlidersHorizontal } from "lucide-react";
 import { CloseIcon } from "@/components/icons/close-icon";
 import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
-
-type FilterState = {
-  texture: string;
-  lace: string;
-  colour: string;
-  sort: string;
-  collection: string;
-  availability: string;
-};
-
-const emptyFilters: FilterState = {
-  texture: "",
-  lace: "",
-  colour: "",
-  sort: "newest",
-  collection: "",
-  availability: "",
-};
-
-function readFilters(params: URLSearchParams): FilterState {
-  return {
-    texture: params.get("texture") ?? "",
-    lace: params.get("lace") ?? "",
-    colour: params.get("colour") ?? "",
-    sort: params.get("sort") ?? "newest",
-    collection: params.get("collection") ?? "",
-    availability: params.get("availability") ?? "",
-  };
-}
-
-function filtersToParams(state: FilterState) {
-  const next = new URLSearchParams();
-  if (state.collection) next.set("collection", state.collection);
-  if (state.texture) next.set("texture", state.texture);
-  if (state.lace) next.set("lace", state.lace);
-  if (state.colour) next.set("colour", state.colour);
-  if (state.availability) next.set("availability", state.availability);
-  if (state.sort && state.sort !== "newest") next.set("sort", state.sort);
-  return next;
-}
+import { Input } from "@/components/ui/input";
 
 function ChevronDown({ className }: { className?: string }) {
   return <Icon icon={ChevronDownIcon} className={className ?? "size-3"} />;
@@ -70,21 +40,35 @@ function segmentButtonClass(active: boolean) {
   ].join(" ");
 }
 
+function GroupLabel({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
+      {children}
+    </p>
+  );
+}
+
 function FilterSegment({
+  label,
   options,
   value,
   onChange,
 }: {
+  label: string;
   options: readonly { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <ul
+      role="group"
+      aria-label={label}
+      className="flex flex-wrap items-center gap-x-4 gap-y-1"
+    >
       {options.map((opt) => {
         const active = value === opt.value;
         return (
-          <li key={opt.value || "all"}>
+          <li key={opt.value || "all"} role="presentation">
             <button
               type="button"
               className={segmentButtonClass(active)}
@@ -104,8 +88,10 @@ function FilterMenu({
   label,
   children,
   align = "right",
+  role = "menu",
 }: {
   label: ReactNode;
+  role?: "menu" | "group";
   children: (close: () => void) => ReactNode;
   align?: "left" | "right";
 }) {
@@ -144,7 +130,7 @@ function FilterMenu({
           className={`absolute top-full z-30 mt-2 min-w-[11rem] border border-stone-200/80 bg-background py-1 ${
             align === "right" ? "right-0" : "left-0"
           }`}
-          role="menu"
+          role={role}
         >
           {children(() => setOpen(false))}
         </div>
@@ -176,6 +162,90 @@ function MenuOption({
   );
 }
 
+/** Prices are in naira, whatever currency the shopper browses in: that is what they pay. */
+function PriceFields({
+  min,
+  max,
+  onChange,
+}: {
+  min: string;
+  max: string;
+  onChange: (price: { min: string; max: string }) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <div>
+        <label htmlFor={`${id}-min`} className="text-xs text-stone-600">
+          From (₦)
+        </label>
+        <Input
+          id={`${id}-min`}
+          className="mt-1"
+          inputMode="numeric"
+          autoComplete="off"
+          value={min}
+          onChange={(e) => onChange({ min: wholeNaira(e.target.value), max })}
+        />
+      </div>
+      <div>
+        <label htmlFor={`${id}-max`} className="text-xs text-stone-600">
+          To (₦)
+        </label>
+        <Input
+          id={`${id}-max`}
+          className="mt-1"
+          inputMode="numeric"
+          autoComplete="off"
+          value={max}
+          onChange={(e) => onChange({ min, max: wholeNaira(e.target.value) })}
+        />
+      </div>
+    </div>
+  );
+}
+
+function PriceForm({
+  min,
+  max,
+  onApply,
+}: {
+  min: string;
+  max: string;
+  onApply: (price: { min: string; max: string }) => void;
+}) {
+  const [price, setPrice] = useState({ min, max });
+  return (
+    <form
+      className="w-64 space-y-3 p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onApply(price);
+      }}
+    >
+      <PriceFields {...price} onChange={setPrice} />
+      <Button type="submit" size="sm" fullWidth>
+        Show prices
+      </Button>
+    </form>
+  );
+}
+
+function SheetSection({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <section>
+      <GroupLabel>{label}</GroupLabel>
+      <div className="mt-3 border-b border-stone-200 pb-4">{children}</div>
+    </section>
+  );
+}
+
 function ColourSwatch({
   swatch,
   hollow,
@@ -203,6 +273,7 @@ function ColourSwatch({
 function FilterSheet({
   open,
   draft,
+  lengths,
   onDraftChange,
   onClose,
   onApply,
@@ -210,6 +281,7 @@ function FilterSheet({
 }: {
   open: boolean;
   draft: FilterState;
+  lengths: LengthOption[];
   onDraftChange: (next: FilterState) => void;
   onClose: () => void;
   onApply: () => void;
@@ -230,7 +302,7 @@ function FilterSheet({
         >
         <div className="flex items-center justify-between">
           <Dialog.Title className="font-serif text-2xl text-stone-900">
-            Filter
+            Filter &amp; sort
           </Dialog.Title>
           <Button
             type="button"
@@ -244,62 +316,62 @@ function FilterSheet({
         </div>
 
         <div className="mt-8 flex-1 space-y-8 overflow-y-auto">
-          <section>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
-              Range
-            </p>
-            <div className="mt-3 border-b border-stone-200 pb-4">
+          <SheetSection label="Sort">
+            <FilterSegment
+              label="Sort"
+              options={SORT_OPTIONS}
+              value={draft.sort}
+              onChange={(sort) => set({ sort })}
+            />
+          </SheetSection>
+          <SheetSection label="Range">
+            <FilterSegment
+              label="Range"
+              options={RANGE_OPTIONS}
+              value={draft.collection}
+              onChange={(collection) => set({ collection })}
+            />
+          </SheetSection>
+          <SheetSection label="Texture">
+            <FilterSegment
+              label="Texture"
+              options={TEXTURE_OPTIONS}
+              value={draft.texture}
+              onChange={(texture) => set({ texture })}
+            />
+          </SheetSection>
+          {lengths.length > 1 ? (
+            <SheetSection label="Length">
               <FilterSegment
-                options={RANGE_OPTIONS}
-                value={draft.collection}
-                onChange={(collection) => set({ collection })}
+                label="Length"
+                options={lengths}
+                value={draft.length}
+                onChange={(length) => set({ length })}
               />
-            </div>
-          </section>
+            </SheetSection>
+          ) : null}
+          <SheetSection label="Price">
+            <PriceFields min={draft.min} max={draft.max} onChange={set} />
+          </SheetSection>
+          <SheetSection label="Lace">
+            <FilterSegment
+              label="Lace"
+              options={LACE_OPTIONS}
+              value={draft.lace}
+              onChange={(lace) => set({ lace })}
+            />
+          </SheetSection>
+          <SheetSection label="Availability">
+            <FilterSegment
+              label="Availability"
+              options={AVAILABILITY_OPTIONS}
+              value={draft.availability}
+              onChange={(availability) => set({ availability })}
+            />
+          </SheetSection>
           <section>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
-              Texture
-            </p>
-            <div className="mt-3 border-b border-stone-200 pb-4">
-              <FilterSegment
-                options={TEXTURE_OPTIONS}
-                value={draft.texture}
-                onChange={(texture) => set({ texture })}
-              />
-            </div>
-          </section>
-
-          <section>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
-              Lace
-            </p>
-            <div className="mt-3 border-b border-stone-200 pb-4">
-              <FilterSegment
-                options={LACE_OPTIONS}
-                value={draft.lace}
-                onChange={(lace) => set({ lace })}
-              />
-            </div>
-          </section>
-
-          <section>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
-              Availability
-            </p>
-            <div className="mt-3 border-b border-stone-200 pb-4">
-              <FilterSegment
-                options={AVAILABILITY_OPTIONS}
-                value={draft.availability}
-                onChange={(availability) => set({ availability })}
-              />
-            </div>
-          </section>
-
-          <section>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
-              Colour
-            </p>
-            <ul className="mt-3 space-y-3">
+            <GroupLabel>Colour</GroupLabel>
+            <ul className="mt-3 space-y-3" aria-label="Colour">
               {COLOUR_OPTIONS.map((opt) => {
                 const active = draft.colour === opt.value;
                 return (
@@ -307,6 +379,7 @@ function FilterSheet({
                     <button
                       type="button"
                       className="flex w-full items-center gap-3 rounded-sm px-1 py-1 text-left text-sm text-stone-800 transition-colors hover:bg-stone-100/80"
+                      aria-pressed={active}
                       onClick={() => set({ colour: opt.value })}
                     >
                       <ColourSwatch
@@ -355,17 +428,28 @@ function FilterSheet({
   );
 }
 
+type LengthOption = { value: string; label: string };
+
 type ShopFiltersProps = {
   pieceCount: number;
+  /** In inches. Empty when the API could not say. */
+  lengths: number[];
 };
 
-export function ShopFilters({ pieceCount }: ShopFiltersProps) {
+export function ShopFilters({ pieceCount, lengths }: ShopFiltersProps) {
   const router = useRouter();
   const params = useSearchParams();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [draft, setDraft] = useState<FilterState>(() => readFilters(params));
+  const [draft, setDraft] = useState<FilterState>(emptyFilters);
 
-  const active = readFilters(params);
+  const active = readFilters((key) => params.get(key));
+  const lengthOptions: LengthOption[] = [
+    { value: "", label: "All" },
+    ...lengths.map((inches) => ({ value: String(inches), label: `${inches}"` })),
+  ];
+  const lengthLabel =
+    lengthOptions.find((l) => l.value === active.length)?.label ??
+    `${active.length}"`;
   const rangeLabel =
     RANGE_OPTIONS.find((r) => r.value === active.collection)?.label ?? "All";
   const colourLabel =
@@ -382,7 +466,7 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
   }
 
   function openSheet() {
-    setDraft(readFilters(params));
+    setDraft(active);
     setSheetOpen(true);
   }
 
@@ -395,49 +479,98 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
     setDraft(emptyFilters);
   }
 
-  const hasActiveFilters =
-    Boolean(active.texture) ||
-    Boolean(active.lace) ||
-    Boolean(active.colour) ||
-    Boolean(active.collection) ||
-    Boolean(active.availability) ||
-    active.sort !== "newest";
+  const hasActiveFilters = hasFilters(active);
 
   return (
     <>
       <div className="mt-8 border-y border-stone-200 py-4">
-        <div className="hidden flex-col gap-4 lg:flex lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 xl:gap-x-8">
+        <div className="hidden flex-col gap-4 lg:flex">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">
-                Range
-              </span>
+              <GroupLabel>Range</GroupLabel>
               <FilterSegment
+                label="Range"
                 options={RANGE_OPTIONS}
                 value={active.collection}
                 onChange={(collection) => patch({ collection })}
               />
             </div>
-            <span className="hidden h-4 w-px bg-stone-200 lg:block" aria-hidden />
-            <FilterSegment
-              options={TEXTURE_OPTIONS}
-              value={active.texture}
-              onChange={(texture) => patch({ texture })}
-            />
-            <span className="hidden h-4 w-px bg-stone-200 xl:block" aria-hidden />
-            <FilterSegment
-              options={LACE_OPTIONS}
-              value={active.lace}
-              onChange={(lace) => patch({ lace })}
-            />
-            <span className="hidden h-4 w-px bg-stone-200 xl:block" aria-hidden />
-            <FilterSegment
-              options={AVAILABILITY_OPTIONS}
-              value={active.availability}
-              onChange={(availability) => patch({ availability })}
-            />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <GroupLabel>Texture</GroupLabel>
+              <FilterSegment
+                label="Texture"
+                options={TEXTURE_OPTIONS}
+                value={active.texture}
+                onChange={(texture) => patch({ texture })}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <GroupLabel>Lace</GroupLabel>
+              <FilterSegment
+                label="Lace"
+                options={LACE_OPTIONS}
+                value={active.lace}
+                onChange={(lace) => patch({ lace })}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <GroupLabel>Availability</GroupLabel>
+              <FilterSegment
+                label="Availability"
+                options={AVAILABILITY_OPTIONS}
+                value={active.availability}
+                onChange={(availability) => patch({ availability })}
+              />
+            </div>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {lengths.length > 1 ? (
+              <FilterMenu
+                align="left"
+                label={
+                  <span>
+                    <span className="text-stone-500">Length</span>{" "}
+                    <span>{lengthLabel}</span>
+                  </span>
+                }
+              >
+                {(close) =>
+                  lengthOptions.map((opt) => (
+                    <MenuOption
+                      key={opt.value || "all"}
+                      active={active.length === opt.value}
+                      onClick={() => {
+                        patch({ length: opt.value });
+                        close();
+                      }}
+                    >
+                      {opt.label}
+                    </MenuOption>
+                  ))
+                }
+              </FilterMenu>
+            ) : null}
+            <FilterMenu
+              align="left"
+              role="group"
+              label={
+                <span>
+                  <span className="text-stone-500">Price</span>{" "}
+                  <span>{priceLabel(active)}</span>
+                </span>
+              }
+            >
+              {(close) => (
+                <PriceForm
+                  min={active.min}
+                  max={active.max}
+                  onApply={(price) => {
+                    patch(price);
+                    close();
+                  }}
+                />
+              )}
+            </FilterMenu>
             <FilterMenu
               label={
                 <span>
@@ -501,7 +634,7 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
             onClick={openSheet}
           >
             <Icon icon={SlidersHorizontal} className="mr-1.5 inline size-4" />
-            Filter
+            Filter &amp; sort
             {active.collection ? (
               <span className="ml-1 text-stone-500">· {rangeLabel}</span>
             ) : hasActiveFilters ? (
@@ -523,6 +656,7 @@ export function ShopFilters({ pieceCount }: ShopFiltersProps) {
       <FilterSheet
         open={sheetOpen}
         draft={draft}
+        lengths={lengthOptions}
         onDraftChange={setDraft}
         onClose={() => setSheetOpen(false)}
         onApply={applySheet}

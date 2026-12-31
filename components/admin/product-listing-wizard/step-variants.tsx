@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/cn";
 import { plainLinkClassName } from "@/lib/plain-link";
-import { DENSITY_OPTIONS, LENGTH_CHIPS } from "./constants";
+import { COLOUR_CHIPS, DENSITY_OPTIONS, LENGTH_CHIPS } from "./constants";
 import { sanitizeNairaInput } from "./shared";
 
 export type VariantRow = {
@@ -24,6 +24,8 @@ export type VariantRow = {
   label: string;
   length: string;
   density: string;
+  /** Empty means the product's main colour, so renaming that carries over. */
+  colour: string;
   priceNaira: string;
   stock: string;
   /** Stock when the row was loaded, so a save never undoes sales made since. */
@@ -35,6 +37,10 @@ type Props = {
   rows: VariantRow[];
   selectedLengths: string[];
   density: string;
+  mainColour: string;
+  /** For the rows about to be created. Empty means the main colour. */
+  colour: string;
+  onColour: (v: string) => void;
   bulkPrice: string;
   bulkStock: string;
   skuErrors: Record<string, string>;
@@ -56,6 +62,9 @@ export function StepVariants({
   rows,
   selectedLengths,
   density,
+  mainColour,
+  colour,
+  onColour,
   bulkPrice,
   bulkStock,
   skuErrors,
@@ -97,8 +106,15 @@ export function StepVariants({
         <p className="mt-2 text-sm text-stone-600">
           {showPricing
             ? "Prices are in naira."
-            : "Add length rows if you want — no prices until you publish."}
+            : "Add length rows if you want — no prices until you publish."}{" "}
+          For another colour, type it below and create its rows, then choose
+          which photos show it in Photos.
         </p>
+        <datalist id="variant-colours">
+          {COLOUR_CHIPS.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
       </header>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -140,6 +156,19 @@ export function StepVariants({
               ))}
             </SelectContent>
           </Select>
+        </label>
+        <label className="text-sm">
+          <span className="text-xs font-medium uppercase tracking-wider text-stone-500">
+            Colour
+          </span>
+          <Input
+            className="mt-2 w-44"
+            list="variant-colours"
+            maxLength={120}
+            value={colour}
+            placeholder={mainColour || "Main colour"}
+            onChange={(e) => onColour(e.target.value)}
+          />
         </label>
         <Button type="button" variant="secondary" onClick={onCreateRows}>
           Create rows
@@ -187,11 +216,12 @@ export function StepVariants({
 
       {rows.length > 0 ? (
       <div className="relative max-w-full overflow-x-auto rounded-none border border-stone-200" role="region" aria-label="Variants" tabIndex={0}>
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500">
             <tr>
               <th className="px-3 py-2 font-medium">SKU</th>
               <th className="px-3 py-2 font-medium">Label</th>
+              <th className="px-3 py-2 font-medium">Colour</th>
               <th className="px-3 py-2 font-medium">Length</th>
               <th className="px-3 py-2 font-medium">Density</th>
               {showPricing ? (
@@ -234,6 +264,19 @@ export function StepVariants({
                       aria-label="Label shoppers see"
                       onChange={(e) =>
                         onRowChange(row.key, { label: e.target.value })
+                      }
+                    />
+                  </td>
+                  <td className="px-3 py-2 align-top">
+                    <Input
+                      className="min-w-28 md:text-xs"
+                      list="variant-colours"
+                      maxLength={120}
+                      value={row.colour}
+                      placeholder={mainColour}
+                      aria-label={`Colour for ${row.label || "new variant"}`}
+                      onChange={(e) =>
+                        onRowChange(row.key, { colour: e.target.value })
                       }
                     />
                   </td>

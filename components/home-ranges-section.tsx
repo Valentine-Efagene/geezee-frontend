@@ -2,6 +2,8 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icons/icon";
+import type { ProductListItem } from "@/lib/catalog";
+import { cn } from "@/lib/cn";
 import { unsplash } from "@/lib/placeholder-media";
 
 const RANGES = [
@@ -27,20 +29,38 @@ function ArrowUpRightIcon({ className }: { className?: string }) {
   return <Icon icon={ArrowUpRight} className={className ?? "size-3.5"} />;
 }
 
-export function HomeRangesSection() {
+/** Leaves out a range with nothing in it. `products` is null when the shop did not load: then both are shown. */
+export function HomeRangesSection({
+  products,
+}: {
+  products: ProductListItem[] | null;
+}) {
+  const ranges = RANGES.filter(
+    (range) =>
+      !products || products.some((p) => p.collectionSlugs.includes(range.slug)),
+  );
+  if (ranges.length === 0) return null;
+
   return (
     <section className="border-t border-stone-200 bg-white" id="ranges">
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-16 sm:pb-10">
         <h2 className="font-serif text-2xl text-stone-900 sm:text-[1.75rem]">
-          Classic &amp; Elite
+          {ranges.map((range) => range.name).join(" & ")}
         </h2>
-        <p className="mt-1 text-sm text-stone-600">
-          Same standard. Different intent.
-        </p>
+        {ranges.length > 1 ? (
+          <p className="mt-1 text-sm text-stone-600">
+            Same standard. Different intent.
+          </p>
+        ) : null}
       </div>
 
-      <div className="grid gap-px bg-stone-200 sm:grid-cols-2">
-        {RANGES.map((range) => (
+      <div
+        className={cn(
+          "grid gap-px bg-stone-200",
+          ranges.length > 1 && "sm:grid-cols-2",
+        )}
+      >
+        {ranges.map((range) => (
           <Link
             key={range.slug}
             href={range.href}
@@ -58,7 +78,7 @@ export function HomeRangesSection() {
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-400">
                 {range.index} · {range.name}
               </p>
-              <p className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">
+              <p className="mt-2 font-serif text-3xl font-bold sm:text-4xl">
                 {range.name}
               </p>
               <p className="mt-2 text-sm text-stone-300">{range.blurb}</p>

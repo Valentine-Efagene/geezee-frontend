@@ -7,11 +7,14 @@ const apiBase = publicApiUrl();
 
 export class ApiHttpError extends Error {
   readonly status: number;
+  /** Set by the API on the few errors a page handles in its own way. */
+  readonly code?: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "ApiHttpError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -27,6 +30,14 @@ function parseApiErrorMessage(text: string, status: number): string {
     // plain text body
   }
   return text;
+}
+
+function parseApiErrorCode(text: string): string | undefined {
+  try {
+    return (JSON.parse(text) as { code?: string }).code;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Unauthenticated API calls (storefront); no session refresh or auth headers. */
@@ -48,6 +59,7 @@ export async function publicApiFetch<T>(
     throw new ApiHttpError(
       res.status,
       parseApiErrorMessage(text, res.status),
+      parseApiErrorCode(text),
     );
   }
   if (res.status === 204 || res.headers.get("content-length") === "0") {
@@ -57,6 +69,8 @@ export async function publicApiFetch<T>(
   if (!text) return undefined as T;
   return JSON.parse(text) as T;
 }
+
+const SECURITY_PAGE = "/settings/security";
 
 export async function apiFetch<T>(
   path: string,
@@ -74,9 +88,15 @@ export async function apiFetch<T>(
   const res = await fetchWithResumeRetry(`${apiBase}${path}`, { ...init, headers });
   if (!res.ok) {
     const text = await res.text();
+    if (parseApiErrorCode(text) === "SECOND_FACTOR_REQUIRED") {
+      window.location.replace(SECURITY_PAGE);
+      // Leaves the page on its skeleton while the browser moves on.
+      return new Promise<T>(() => {});
+    }
     throw new ApiHttpError(
       res.status,
       parseApiErrorMessage(text, res.status),
+      parseApiErrorCode(text),
     );
   }
   if (res.status === 204 || res.headers.get("content-length") === "0") {

@@ -48,7 +48,7 @@ export function StepPublishing({
       />
 
       <section className="border-t border-red-200 pt-8">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-red-700">
+        <h3 className="text-xs font-medium uppercase tracking-wider text-red-700">
           Danger zone
         </h3>
         <p className="mt-2 text-sm text-stone-600">

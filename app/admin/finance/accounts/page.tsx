@@ -8,22 +8,14 @@ import {
   formatKobo,
   type LedgerAccountRow,
 } from "@/lib/admin-finance";
+import {
+  accountMeaning,
+  accountName,
+  accountTypeLabel,
+  belowZeroNote,
+} from "@/lib/ledger-accounts";
 import { cn } from "@/lib/cn";
 import { FinanceOrdersTableSkeleton } from "@/components/ui/skeleton-layouts";
-
-const TYPE_LABEL: Record<string, string> = {
-  asset: "Asset",
-  revenue: "Revenue",
-  contra_revenue: "Contra revenue",
-};
-
-function accountTypeLabel(type: string): string {
-  return TYPE_LABEL[type] ?? type.replaceAll("_", " ");
-}
-
-function formatAccountName(name: string): string {
-  return name.replace(/([a-z])([A-Z])/g, "$1 $2");
-}
 
 export default function FinanceAccountsPage() {
   const [accounts, setAccounts] = useState<LedgerAccountRow[]>([]);
@@ -40,12 +32,19 @@ export default function FinanceAccountsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const total = (type: string) =>
+    formatKobo(
+      accounts
+        .filter((a) => a.type === type)
+        .reduce((sum, a) => sum + (a.balanceKobo ?? 0), 0),
+    );
+
   return (
     <div className="mx-auto min-w-0 max-w-5xl space-y-6">
       <FinancePageHeader
         section="Accounts"
         title="Chart of accounts"
-        description="Fixed ledger accounts used in journal entries. Balances are all-time (debit − credit for assets and contra revenue; credit − debit for revenue)."
+        description="Every naira is recorded in one of these accounts. Balances are for all time."
       />
       {error ? (
         <p className="rounded-sm bg-red-50 px-3 py-2 text-sm text-red-800">
@@ -90,7 +89,13 @@ export default function FinanceAccountsPage() {
                       {a.code}
                     </td>
                     <td className="px-4 py-3 text-stone-900">
-                      {formatAccountName(a.name)}
+                      {accountName(a.code, a.name)}
+                      <p className="mt-0.5 max-w-sm text-xs leading-relaxed text-stone-500">
+                        {accountMeaning(a.code)}
+                        {a.code === "1100" || a.code === "1200"
+                          ? ` ${belowZeroNote(a.code, a.balanceKobo ?? 0)}`
+                          : null}
+                      </p>
                     </td>
                     <td className="px-4 py-3 text-stone-600">
                       {accountTypeLabel(a.type)}
@@ -120,6 +125,13 @@ export default function FinanceAccountsPage() {
             </tbody>
           </table>
         </div>
+        {accounts.length > 0 ? (
+          <p className="border-t border-stone-100 px-4 py-3 text-xs leading-relaxed text-stone-600">
+            How they fit together: money you have ({total("asset")}) = money
+            collected ({total("revenue")}) less money taken off (
+            {total("contra_revenue")}).
+          </p>
+        ) : null}
       </div>
       )}
     </div>

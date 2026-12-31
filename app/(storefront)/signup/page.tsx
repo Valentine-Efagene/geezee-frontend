@@ -11,6 +11,7 @@ import {
   authPrimaryButtonClass,
   authSecondaryButtonClass,
 } from "@/components/auth/auth-styles";
+import { GoogleButton } from "@/components/auth/google-button";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PhoneField } from "@/components/phone-field";
 import { Input } from "@/components/ui/input";
@@ -18,12 +19,15 @@ import { AuthFormSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   confirmSignUp,
+  newPasswordError,
   resendConfirmationCode,
+  SecondStepNeededError,
   signIn,
+  signInWithGoogle,
   signUp,
 } from "@/lib/auth";
 import { focusFirstError } from "@/lib/focus-first-error";
-import { ngPhoneError, normalizeNgPhone } from "@/lib/phone";
+import { phoneError, toE164 } from "@/lib/phone";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 import { toast } from "sonner";
 
@@ -69,8 +73,8 @@ function SignupForm() {
     if (!givenName.trim()) next.givenName = "Enter your first name";
     if (!familyName.trim()) next.familyName = "Enter your last name";
     if (!email.trim()) next.email = "Enter your email";
-    const phoneError = ngPhoneError(phone);
-    if (phoneError) next.phone = phoneError;
+    const badPhone = phoneError(phone);
+    if (badPhone) next.phone = badPhone;
     if (!password) next.password = "Choose a password";
     else if (password.length < 12) next.password = "Use at least 12 characters";
     setFieldErrors(next);
@@ -86,7 +90,7 @@ function SignupForm() {
         password,
         givenName,
         familyName,
-        phone: normalizeNgPhone(phone),
+        phone: toE164(phone),
       });
       if (result.needsConfirmation) {
         setStep("confirm");
@@ -100,7 +104,24 @@ function SignupForm() {
         router.push(postSignInPath(session));
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Sign up failed");
+      const badPassword = newPasswordError(err);
+      if (badPassword) {
+        setFieldErrors({ password: badPassword });
+        focusFirstError({ password: badPassword });
+      } else toast.error(err instanceof Error ? err.message : "Sign up failed");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function onGoogle(credential: string) {
+    setPending(true);
+    try {
+      router.push(postSignInPath(await signInWithGoogle(credential)));
+    } catch (err) {
+      // They already have an account, and it asks for a code: that happens on the sign-in page.
+      if (err instanceof SecondStepNeededError) router.push("/login");
+      else toast.error(err instanceof Error ? err.message : "Sign up failed");
     } finally {
       setPending(false);
     }
@@ -156,6 +177,7 @@ function SignupForm() {
     >
       {step === "register" ? (
         <form onSubmit={onRegister} className="space-y-6 sm:space-y-5" noValidate>
+          <GoogleButton onCredential={(credential) => void onGoogle(credential)} />
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
             <AuthField id="givenName" label="First name" error={fieldErrors.givenName}>
               <Input
@@ -202,7 +224,12 @@ function SignupForm() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </AuthField>
-          <AuthField id="password" label="Password" error={fieldErrors.password}>
+          <AuthField
+            id="password"
+            label="Password"
+            hint="At least 12 characters."
+            error={fieldErrors.password}
+          >
             <PasswordInput
               id="password"
               name="new-password"
@@ -218,6 +245,17 @@ function SignupForm() {
               Create account
             </SpinnerButtonContent>
           </button>
+          <p className="text-xs leading-relaxed text-stone-500">
+            By creating an account, you agree to our{" "}
+            <Link href="/policies/terms" className={authLinkClass}>
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/policies/privacy" className={authLinkClass}>
+              Privacy policy
+            </Link>
+            .
+          </p>
         </form>
       ) : (
         <form onSubmit={onConfirm} className="space-y-5" noValidate>

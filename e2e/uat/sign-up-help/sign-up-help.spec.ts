@@ -17,6 +17,10 @@ uatJourney(
       title: "Submits an empty form and is taken to the first field to fix",
       run: async ({ page }) => {
         await page.goto("/signup");
+        await expect(page.getByText("At least 12 characters.")).toBeVisible();
+        await expect(page.getByText("+234", { exact: true })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/policies/terms");
+        await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/policies/privacy");
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByLabel("First name")).toBeFocused();
         await expect(page).toHaveURL(/\/signup$/);
@@ -33,7 +37,7 @@ uatJourney(
         await page.getByLabel("Password", { exact: true }).fill("short");
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByText(/12 characters/).first()).toBeVisible();
-        await expect(page.getByText("Enter a Nigerian phone number, for example 0803 123 4567")).toBeVisible();
+        await expect(page.getByText("Enter a complete phone number")).toBeVisible();
         await expect(page.getByLabel("Phone (WhatsApp)")).toBeFocused();
         await expect(page.getByLabel("Confirmation code")).toHaveCount(0);
       },
@@ -43,7 +47,18 @@ uatJourney(
       title: "Fixes it, then types the wrong code",
       run: async ({ page, context }) => {
         await page.clock.install();
-        await page.getByLabel("Phone (WhatsApp)").fill("0803 111 2222");
+        const phone = page.getByLabel("Phone (WhatsApp)");
+        await phone.clear();
+        await phone.pressSequentially("803x111");
+        await expect(phone).toHaveValue("803 111");
+        await phone.pressSequentially("2222");
+        await expect(phone).toHaveValue("803 111 2222");
+        // Correcting a digit in the middle leaves the caret there.
+        for (let i = 0; i < 6; i++) await phone.press("ArrowLeft");
+        await phone.press("Backspace");
+        await phone.press("Backspace");
+        await phone.pressSequentially("11");
+        await expect(phone).toHaveValue("803 111 2222");
         await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
         await page.getByRole("button", { name: "Create account" }).click();
         await expect(page.getByLabel("Confirmation code")).toBeVisible();

@@ -23,6 +23,9 @@ uatJourney(
       title: "Sees the pieces on the home page and opens one",
       run: async ({ page }) => {
         await page.goto("/");
+        // Nothing is featured and nothing is curly, so neither gets an empty section.
+        await expect(page.getByRole("heading", { name: "Featured edits" })).toHaveCount(0);
+        await expect(page.getByRole("main").getByRole("link", { name: /Curly/ })).toHaveCount(0);
         await page.getByRole("link", { name: "Silk Bob" }).last().click();
         await expect(page.getByRole("heading", { name: "Silk Bob", level: 1 })).toBeVisible();
       },
@@ -77,11 +80,29 @@ uatJourney(
         await control.click();
         const other = page.getByRole("option").filter({ hasNotText: "Nigeria" }).first();
         await other.click();
+        await expect(page.getByRole("note")).toContainText("You pay in naira");
+        await expect(page.getByRole("note")).toContainText("within Nigeria only");
         const card = page.getByRole("article").filter({ hasText: "Silk Bob" });
         await expect(card).not.toContainText("₦150,000");
         await page.locator("header button[aria-haspopup=listbox]:visible").click();
         await page.getByRole("option", { name: /Nigeria/ }).click();
         await expect(card).toContainText("₦150,000");
+        await expect(page.getByRole("note")).toHaveCount(0);
+      },
+    },
+    {
+      actor: "Shopper",
+      title: "Closes the currency list with Escape, and by clicking elsewhere",
+      run: async ({ page }) => {
+        const control = page.locator("header button[aria-haspopup=listbox]:visible");
+        await control.click();
+        await expect(page.getByRole("listbox")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("listbox")).toHaveCount(0);
+        await expect(control).toBeFocused();
+        await control.click();
+        await page.getByRole("heading", { level: 1 }).click();
+        await expect(page.getByRole("listbox")).toHaveCount(0);
       },
     },
     {

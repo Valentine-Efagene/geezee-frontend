@@ -11,12 +11,19 @@ import {
   authNoticeClass,
   authPrimaryButtonClass,
 } from "@/components/auth/auth-styles";
+import { GoogleButton } from "@/components/auth/google-button";
+import { SecondStepForm } from "@/components/auth/second-step-form";
 import { PasswordInput } from "@/components/auth/password-input";
 import { useAuth } from "@/components/auth-provider";
 import { Input } from "@/components/ui/input";
 import { AuthFormSkeleton } from "@/components/ui/skeleton-layouts";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
-import { UserNotConfirmedError } from "@/lib/auth";
+import {
+  SecondStepNeededError,
+  signInWithGoogle,
+  UserNotConfirmedError,
+  type AuthSession,
+} from "@/lib/auth";
 import { focusFirstError } from "@/lib/focus-first-error";
 import { postSignInPath } from "@/lib/post-sign-in-path";
 
@@ -32,7 +39,11 @@ function LoginForm() {
       ? "Your session expired. Please sign in again."
       : reason === "password_changed"
         ? "Password updated. Sign in with your new password."
-        : null,
+        : reason === "signed_out_everywhere"
+          ? "You are signed out on all devices."
+          : reason === "account_deleted"
+            ? "Your account is deleted."
+            : null,
   );
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
@@ -40,6 +51,25 @@ function LoginForm() {
     password?: string;
   }>({});
   const [pending, setPending] = useState(false);
+  const [challenge, setChallenge] = useState<string | null>(null);
+
+  function enter(session: AuthSession) {
+    router.push(postSignInPath(session, searchParams.get("from")));
+  }
+
+  async function onGoogle(credential: string) {
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    try {
+      enter(await signInWithGoogle(credential));
+    } catch (err) {
+      if (err instanceof SecondStepNeededError) setChallenge(err.challenge);
+      else setError(err instanceof Error ? err.message : "Sign in failed");
+    } finally {
+      setPending(false);
+    }
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -56,9 +86,13 @@ function LoginForm() {
 
     setPending(true);
     try {
-      const session = await signIn(email, password);
-      router.push(postSignInPath(session, searchParams.get("from")));
+      enter(await signIn(email, password));
     } catch (err) {
+      if (err instanceof SecondStepNeededError) {
+        setPassword("");
+        setChallenge(err.challenge);
+        return;
+      }
       if (err instanceof UserNotConfirmedError) {
         const params = new URLSearchParams({
           confirm: "1",
@@ -71,6 +105,21 @@ function LoginForm() {
     } finally {
       setPending(false);
     }
+  }
+
+  if (challenge) {
+    return (
+      <AuthScaffold title="Enter your code" kicker="Two-step sign-in">
+        <SecondStepForm
+          challenge={challenge}
+          onDone={enter}
+          onRestart={(reason) => {
+            setChallenge(null);
+            setNotice(reason ?? null);
+          }}
+        />
+      </AuthScaffold>
+    );
   }
 
   return (
@@ -86,6 +135,7 @@ function LoginForm() {
         </>
       }
     >
+      <GoogleButton onCredential={(credential) => void onGoogle(credential)} />
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {notice ? (
           <p className={authNoticeClass} role="status">

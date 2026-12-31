@@ -1,11 +1,16 @@
 import {
   formatPolicyDate,
   POLICIES,
-  type PolicyDoc,
-} from "@/lib/policies";
+  shopPage,
+  type Policy,
+} from "@/lib/shop-pages";
+import { ShopPageBody } from "@/components/shop-page-body";
 import { PlainLink } from "@/components/ui/plain-link";
+import { getShopContent } from "@/lib/store-settings";
 
-export function PolicyDocument({ policy }: { policy: PolicyDoc }) {
+export async function PolicyDocument({ policy }: { policy: Policy }) {
+  const page = shopPage(await getShopContent(), policy.slug);
+
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
       <header className="border-b border-stone-200 pb-8">
@@ -19,33 +24,22 @@ export function PolicyDocument({ policy }: { policy: PolicyDoc }) {
         <h1 className="mt-3 font-serif text-3xl text-stone-900 sm:text-4xl">
           {policy.title}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-stone-600">
-          {policy.summary}
-        </p>
-        <p className="mt-4 text-xs text-stone-500">
-          Last updated {formatPolicyDate(policy.updated)}
-        </p>
+        {page ? (
+          <>
+            <p className="mt-3 text-sm leading-relaxed text-stone-600">
+              {page.summary}
+            </p>
+            <p className="mt-4 text-xs text-stone-500">
+              Last updated {formatPolicyDate(page.updatedOn)}
+            </p>
+          </>
+        ) : null}
       </header>
 
-      <div className="mt-10 space-y-10">
-        {policy.sections.map((section) => (
-          <section key={section.title}>
-            <h2 className="font-serif text-xl text-stone-900">{section.title}</h2>
-            <div className="mt-3 space-y-3 text-sm leading-relaxed text-stone-700">
-              {section.paragraphs.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-            {section.bullets?.length ? (
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
-                {section.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
-        ))}
-      </div>
+      <ShopPageBody
+        page={page}
+        className="mt-10 [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:text-stone-900 [&_p]:mt-3"
+      />
 
       <PolicyCrossLinks currentSlug={policy.slug} />
     </article>

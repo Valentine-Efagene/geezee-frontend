@@ -10,7 +10,7 @@ _Written by [`templates.spec.ts`](./templates.spec.ts) on every run. Do not edit
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
 | **Date** | 2026-12-30 |
-| **Duration** | 5.4 s |
+| **Duration** | 27.4 s |
 | **Command** | `npm run uat -- templates` |
 | **Stack** | Chromium, production web build, real API, throwaway Postgres 16, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -40,9 +40,9 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put one wig in the shop | ✅ | 0.1 s |
-| 2 | Owner | Opens the order confirmation email | ✅ | 0.8 s |
-| 3 | Owner | Saves a new subject and sees it in the preview | ✅ | 0.3 s |
-| 4 | Shopper | Buys the wig and gets the new wording | ✅ | 2.7 s |
-| 5 | Owner | Puts the old subject back | ✅ | 0.1 s |
-| 6 | Owner | Previews the receipt, renames it and changes it back | ✅ | 0.9 s |
+| 1 | Setup | Put one wig in the shop | ✅ | 0.3 s |
+| 2 | Owner | Opens the order confirmation email | ✅ | 3.6 s |
+| 3 | Owner | Saves a new subject and sees it in the preview | ✅ | 3.5 s |
+| 4 | Shopper | Buys the wig and gets the new wording | ✅ | 12.8 s |
+| 5 | Owner | Puts the old subject back | ✅ | 1.7 s |
+| 6 | Owner | Previews the receipt, renames it and changes it back | ✅ | 4.0 s |

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons/icon";
+import { CurrencyNotice } from "@/components/currency-notice";
 import { DisplayPrice } from "@/components/display-price";
 import { PlainLink } from "@/components/ui/plain-link";
 import { plainLinkClassName } from "@/lib/plain-link";
@@ -81,13 +82,13 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
               ) : null}
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-x-3">
                 <Link
                   href={`/products/${line.slug}`}
                   className={
                     variant === "drawer"
-                      ? "text-base font-medium leading-snug text-stone-900"
-                      : "text-sm font-medium text-stone-900"
+                      ? "flex-1 text-base font-medium leading-snug text-stone-900"
+                      : "flex-1 text-sm font-medium text-stone-900"
                   }
                   onClick={() => onClose?.()}
                 >
@@ -96,8 +97,8 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
                 <p
                   className={
                     variant === "drawer"
-                      ? "shrink-0 text-base font-semibold tabular-nums text-stone-900"
-                      : "shrink-0 text-sm font-medium tabular-nums text-stone-900"
+                      ? "ml-auto shrink-0 text-base font-medium text-stone-900"
+                      : "ml-auto shrink-0 text-sm font-medium text-stone-900"
                   }
                 >
                   <DisplayPrice kobo={line.priceKobo * line.quantity} />
@@ -166,13 +167,14 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
           <span
             className={
               variant === "drawer"
-                ? "text-lg font-semibold text-stone-900"
+                ? "text-lg font-medium text-stone-900"
                 : "font-medium text-stone-900"
             }
           >
             <DisplayPrice kobo={subtotal} />
           </span>
         </div>
+        {variant === "drawer" ? <CurrencyNotice className="mt-3" /> : null}
         <Button
           type="button"
           fullWidth

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Old address. The policy itself is in `lib/policies.ts`. */
+/** Old address. The owner edits the policy itself under Shop content. */
 export default function ReturnsPage() {
   redirect("/policies/returns");
 }

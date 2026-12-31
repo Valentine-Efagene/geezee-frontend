@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { DeliveryHistory } from "@/components/account/order-tracking";
+import { AdminField } from "@/components/admin/admin-field";
+import { DeliveryCorrection } from "@/components/admin/delivery-correction";
+import { RiderLinkPanel } from "@/components/admin/rider-link-panel";
+import { PhoneField } from "@/components/phone-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,23 +20,34 @@ import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatKobo } from "@/lib/admin-finance";
 import {
-  DELIVERY_STATUSES,
+  deliveryLabel,
   isPickupStatus,
-  riderHandoffWhatsAppUrl,
   saveDelivery,
+  type DeliveryChoices,
   type DeliveryStatus,
   type DeliveryUpdate,
+  type SavedDelivery,
   type Tracking,
 } from "@/lib/delivery";
+import { keepEdits, missingFromUpdate } from "@/lib/delivery-form";
+import { focusFirstError } from "@/lib/focus-first-error";
+import { formatLagosDateInput } from "@/lib/lagos-time";
+import { toE164 } from "@/lib/phone";
 
-function formFor(delivery: Tracking | null): DeliveryUpdate {
+function formFor(
+  delivery: Tracking | null,
+  choices: DeliveryChoices,
+): DeliveryUpdate {
   return {
-    status: delivery?.status ?? "preparing",
+    status: delivery?.status ?? choices.next[0] ?? "preparing",
     riderName: delivery?.courier?.riderName ?? "",
     riderPhone: delivery?.courier?.riderPhone ?? "",
     company: delivery?.courier?.company ?? "",
     trackingNumber: delivery?.courier?.trackingNumber ?? "",
     note: "",
+    reason: "",
+    deliveryCode: "",
+    retryOn: "",
   };
 }
 
@@ -40,28 +55,63 @@ export function DeliveryPanel({
   orderId,
   pickup,
   deliveryFeeKobo,
-  initial,
+  latest,
+  latestChoices,
+  onChanging,
 }: {
   orderId: string;
   pickup: boolean;
   deliveryFeeKobo: number;
-  initial: Tracking | null;
+  /** What the server last said. It can change while the form is being filled in. */
+  latest: Tracking | null;
+  latestChoices: DeliveryChoices;
+  /** Called around every save made here. */
+  onChanging: () => void;
 }) {
-  const [delivery, setDelivery] = useState(initial);
-  const [form, setForm] = useState(() => formFor(initial));
+  const [delivery, setDelivery] = useState(latest);
+  const [form, setForm] = useState(() => formFor(latest, latestChoices));
+  const [choices, setChoices] = useState(latestChoices);
+  const [seen, setSeen] = useState(latest);
+  const [changedElsewhere, setChangedElsewhere] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [riderHandoffUrl, setRiderHandoffUrl] = useState<string | null>(null);
-  // Someone who paid for delivery may still collect, but a pickup order has no address to send it to.
-  const statuses = DELIVERY_STATUSES.filter(
-    (s) => !pickup || s.value === "preparing" || isPickupStatus(s.value),
-  );
+
+  if (latest !== seen) {
+    setSeen(latest);
+    if (JSON.stringify(latest) !== JSON.stringify(delivery)) {
+      const before = formFor(delivery, choices);
+      const after = formFor(latest, latestChoices);
+      const merged = keepEdits(form, before, after, [
+        after.status,
+        ...latestChoices.next,
+      ]);
+      setChangedElsewhere(
+        latest?.status !== delivery?.status &&
+          JSON.stringify(merged) !== JSON.stringify(after),
+      );
+      setForm(merged);
+      setDelivery(latest);
+      setChoices(latestChoices);
+      // A link made elsewhere, or no longer in use, is not the one shown here.
+      if (latest?.riderLink?.issuedAt !== delivery?.riderLink?.issuedAt)
+        setRiderHandoffUrl(null);
+    }
+  }
+
+  const now = delivery?.status ?? null;
+  // The status it already has stays in the list, for changing the rider or adding a note.
+  const statuses = now ? [now, ...choices.next] : choices.next;
+  const changing = form.status !== now;
+  const canEnterCode = now === "out_for_delivery" && form.status === "delivered";
+  const needsReason =
+    changing &&
+    ["delivered", "failed", "returned_to_store"].includes(form.status);
   const collecting = pickup || isPickupStatus(form.status);
-  const willEmail =
-    form.status !== delivery?.status || form.note.trim() !== "";
+  const willEmail = changing || form.note.trim() !== "";
 
   function field(name: Exclude<keyof DeliveryUpdate, "status">) {
     return {
-      id: `delivery-${name}`,
       value: form[name],
       onChange: (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -72,26 +122,53 @@ export function DeliveryPanel({
     };
   }
 
+  async function show(saved: SavedDelivery) {
+    onChanging();
+    setDelivery(saved.delivery);
+    setChoices(saved.choices);
+    setForm(formFor(saved.delivery, saved.choices));
+    setErrors({});
+    setChangedElsewhere(false);
+    setRiderHandoffUrl((url) =>
+      saved.delivery.status === "out_for_delivery"
+        ? (saved.riderHandoffUrl ?? url)
+        : null,
+    );
+    if (saved.emailed === false) {
+      toast.warning("Saved, but the customer email was not sent");
+    }
+    const done = saved.emailed ? "Saved and customer emailed" : "Saved";
+    if (saved.riderHandoffUrl) {
+      try {
+        await navigator.clipboard.writeText(saved.riderHandoffUrl);
+        toast.success(`${done}. Rider link copied, send it to the rider.`);
+      } catch {
+        toast.success(`${done}. Copy the rider link and send it.`);
+      }
+    } else if (saved.emailed !== false) {
+      toast.success(done);
+    }
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const missing = missingFromUpdate(now, form, delivery?.courier?.riderPhone);
+    setErrors(missing);
+    if (Object.keys(missing).length) {
+      focusFirstError(missing, "delivery-");
+      return;
+    }
     setSaving(true);
     try {
-      const saved = await saveDelivery(orderId, form);
-      setDelivery(saved.delivery);
-      setForm(formFor(saved.delivery));
-      if (saved.riderHandoffUrl) {
-        setRiderHandoffUrl(saved.riderHandoffUrl);
-        try {
-          await navigator.clipboard.writeText(saved.riderHandoffUrl);
-          toast.success("Saved — rider link copied. Send it to the rider on WhatsApp or any channel.");
-        } catch {
-          toast.success("Saved — copy the rider link below and send it off-platform.");
-        }
-      } else if (saved.emailed === false) {
-        toast.warning("Saved, but the customer email was not sent");
-      } else {
-        toast.success(saved.emailed ? "Saved and customer emailed" : "Saved");
-      }
+      await show(
+        await saveDelivery(orderId, {
+          ...form,
+          riderPhone: toE164(form.riderPhone),
+          reason: needsReason ? form.reason : "",
+          deliveryCode: canEnterCode ? form.deliveryCode : "",
+          retryOn: form.status === "failed" ? form.retryOn : "",
+        }),
+      );
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not save",
@@ -106,6 +183,24 @@ export function DeliveryPanel({
       <h2 className="font-medium text-stone-900">
         {pickup ? "Pickup" : "Delivery"}
       </h2>
+      {now === "out_for_delivery" || delivery?.riderLink?.confirmedAt ? (
+        <RiderLinkPanel
+          orderId={orderId}
+          link={delivery?.riderLink ?? null}
+          url={riderHandoffUrl}
+          phone={form.riderPhone}
+          onChanged={(changed) => {
+            onChanging();
+            setDelivery(changed.delivery);
+            setRiderHandoffUrl(changed.riderHandoffUrl);
+          }}
+        />
+      ) : null}
+      {changedElsewhere ? (
+        <p role="status" className="mt-3 border-l-2 border-amber-400 pl-3 text-stone-800">
+          The status is now {deliveryLabel(now)}. What you typed is still here.
+        </p>
+      ) : null}
       <form className="mt-3 grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
         <div className="sm:col-span-2">
           <label htmlFor="delivery-status" className="font-medium">
@@ -122,8 +217,8 @@ export function DeliveryPanel({
             </SelectTrigger>
             <SelectContent>
               {statuses.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
+                <SelectItem key={s} value={s}>
+                  {deliveryLabel(s)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -137,100 +232,95 @@ export function DeliveryPanel({
         </div>
         {collecting ? null : (
           <>
-            <div>
-              <label htmlFor="delivery-riderName" className="font-medium">
-                Rider name
-              </label>
-              <Input {...field("riderName")} className="mt-1" maxLength={200} />
-            </div>
-            <div>
-              <label htmlFor="delivery-riderPhone" className="font-medium">
-                Rider phone
-              </label>
-              <Input
-                {...field("riderPhone")}
-                className="mt-1"
-                type="tel"
-                maxLength={32}
-              />
-            </div>
-            <div>
-              <label htmlFor="delivery-company" className="font-medium">
-                Delivery company (optional)
-              </label>
-              <Input {...field("company")} className="mt-1" maxLength={200} />
-            </div>
-            <div>
-              <label htmlFor="delivery-trackingNumber" className="font-medium">
-                Tracking number (optional)
-              </label>
-              <Input {...field("trackingNumber")} className="mt-1" maxLength={100} />
-            </div>
+            <AdminField id="delivery-riderName" label="Rider name" error={errors.riderName}>
+              <Input {...field("riderName")} maxLength={200} />
+            </AdminField>
+            <PhoneField
+              id="delivery-riderPhone"
+              label="Rider phone"
+              appearance="compact"
+              required={false}
+              anyCountry
+              value={form.riderPhone}
+              error={errors.riderPhone}
+              onChange={(riderPhone) => setForm((f) => ({ ...f, riderPhone }))}
+            />
+            <AdminField
+              id="delivery-company"
+              label="Delivery company (optional)"
+              error={errors.company}
+            >
+              <Input {...field("company")} maxLength={200} />
+            </AdminField>
+            <AdminField id="delivery-trackingNumber" label="Tracking number (optional)">
+              <Input {...field("trackingNumber")} maxLength={100} />
+            </AdminField>
           </>
         )}
-        <div className="sm:col-span-2">
-          <label htmlFor="delivery-note" className="font-medium">
-            Note to customer (optional)
-          </label>
-          <Textarea
-            {...field("note")}
-            className="mt-1 min-h-[72px]"
-            maxLength={500}
-          />
-        </div>
-        <div className="sm:col-span-2">
+        {canEnterCode ? (
+          <AdminField
+            id="delivery-deliveryCode"
+            label="Customer's delivery code"
+            hint="Leave empty if they cannot give it."
+            error={errors.deliveryCode}
+          >
+            <Input
+              {...field("deliveryCode")}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+            />
+          </AdminField>
+        ) : null}
+        {form.status === "failed" && changing ? (
+          <AdminField id="delivery-retryOn" label="Next try (optional)">
+            <Input
+              {...field("retryOn")}
+              type="date"
+              min={formatLagosDateInput()}
+            />
+          </AdminField>
+        ) : null}
+        {needsReason && !(canEnterCode && form.deliveryCode.trim()) ? (
+          <AdminField
+            id="delivery-reason"
+            label={
+              form.status === "delivered"
+                ? "Reason there is no code"
+                : form.status === "returned_to_store" && now === "failed"
+                  ? "Reason (optional)"
+                  : "Reason"
+            }
+            hint="Only the shop sees this."
+            error={errors.reason}
+            className="sm:col-span-2"
+          >
+            <Textarea {...field("reason")} className="min-h-[72px]" maxLength={500} />
+          </AdminField>
+        ) : null}
+        <AdminField
+          id="delivery-note"
+          label="Note to customer (optional)"
+          className="sm:col-span-2"
+        >
+          <Textarea {...field("note")} className="min-h-[72px]" maxLength={500} />
+        </AdminField>
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
           <Button type="submit" disabled={saving}>
             <SpinnerButtonContent pending={saving} label="Saving">
               {willEmail ? "Save and email customer" : "Save"}
             </SpinnerButtonContent>
           </Button>
+          {choices.corrections.length ? (
+            <DeliveryCorrection
+              orderId={orderId}
+              statuses={choices.corrections}
+              courier={delivery?.courier}
+              onSaved={(saved) => void show(saved)}
+            />
+          ) : null}
         </div>
       </form>
-      {riderHandoffUrl ? (
-        <div className="mt-4 rounded-none border border-dashed border-stone-300 bg-stone-50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-stone-600">
-            Rider confirmation link
-          </p>
-          <p className="mt-1 text-sm text-stone-700">
-            Geezee does not text the rider. Send this link yourself (WhatsApp, SMS,
-            call, etc.). They open it on any phone and enter the customer&apos;s
-            delivery code.
-          </p>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Input
-              readOnly
-              aria-label="Rider confirmation link"
-              value={riderHandoffUrl}
-              className="font-mono text-xs"
-              onFocus={(e) => e.target.select()}
-            />
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                void navigator.clipboard.writeText(riderHandoffUrl);
-                toast.success("Link copied");
-              }}
-            >
-              Copy link
-            </Button>
-            {riderHandoffWhatsAppUrl(form.riderPhone, riderHandoffUrl) ? (
-              <a
-                className="inline-flex h-9 items-center justify-center rounded-none border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 hover:bg-stone-50"
-                href={
-                  riderHandoffWhatsAppUrl(form.riderPhone, riderHandoffUrl) ??
-                  riderHandoffUrl
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open WhatsApp
-              </a>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
       {delivery?.events.length ? (
         <div className="mt-6 border-t border-stone-100 pt-4">
           <h3 className="mb-3 text-xs font-medium uppercase tracking-wide text-stone-500">

@@ -1,5 +1,6 @@
 "use client";
 
+import { rowColours } from "@/lib/colours";
 import { SwitchField } from "@/components/ui/switch-field";
 import { ProductStatusField } from "@/components/admin/product-status-field";
 import { formatNgn } from "@/lib/format";
@@ -53,7 +54,7 @@ export function StepReview({
           <p className="font-medium text-stone-900">{basics.name}</p>
           <p className="text-sm text-stone-500">
             {formatTextureLabel(basics.texture)}
-            {basics.colour ? ` · ${basics.colour}` : ""}
+            {` · ${rowColours(basics.colour, variants).join(", ")}`}
             {lace ? ` · ${lace}` : ""}
           </p>
         </SummaryRow>

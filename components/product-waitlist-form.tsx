@@ -4,7 +4,10 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneField } from "@/components/phone-field";
 import { ApiHttpError } from "@/lib/api";
+import { focusFirstError } from "@/lib/focus-first-error";
+import { phoneError, toE164 } from "@/lib/phone";
 import { joinProductWaitlist } from "@/lib/waitlist";
 
 type Props = {
@@ -17,6 +20,7 @@ export function ProductWaitlistForm({ productSlug, productName }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [badPhone, setBadPhone] = useState<string | null>(null);
   const [preferredLength, setPreferredLength] = useState("");
   const [done, setDone] = useState(false);
   const [alreadyJoined, setAlreadyJoined] = useState(false);
@@ -24,12 +28,18 @@ export function ProductWaitlistForm({ productSlug, productName }: Props) {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const problem = phoneError(phone, { required: false, anyCountry: true });
+    setBadPhone(problem);
+    if (problem) {
+      focusFirstError({ phone: problem }, `${baseId}-`);
+      return;
+    }
     setBusy(true);
     try {
       const result = await joinProductWaitlist(productSlug, {
         name: name.trim(),
         email: email.trim(),
-        phone: phone.trim() || undefined,
+        phone: toE164(phone) || undefined,
         preferredLength: preferredLength.trim() || undefined,
       });
       setAlreadyJoined(Boolean(result.alreadyJoined));
@@ -114,21 +124,19 @@ export function ProductWaitlistForm({ productSlug, productName }: Props) {
           onChange={(e) => setEmail(e.target.value)}
         />
       </div>
-      <div className="block text-sm">
-        <label htmlFor={`${baseId}-phone`} className="text-stone-600">
-          WhatsApp (optional)
-        </label>
-        <Input
-          id={`${baseId}-phone`}
-          className="mt-1"
-          type="tel"
-          inputMode="tel"
-          name="phone"
-          autoComplete="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-      </div>
+      <PhoneField
+        id={`${baseId}-phone`}
+        label="WhatsApp (optional)"
+        appearance="quiet"
+        required={false}
+        anyCountry
+        value={phone}
+        error={badPhone ?? undefined}
+        onChange={(value) => {
+          setPhone(value);
+          setBadPhone(null);
+        }}
+      />
       <div className="block text-sm">
         <label htmlFor={`${baseId}-length`} className="text-stone-600">
           Preferred length (optional)

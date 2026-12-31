@@ -41,12 +41,14 @@ export default function FinanceRefundsPage() {
     .filter((r) => r.status === "processed")
     .reduce((s, r) => s + r.productRefundKobo + r.shippingRefundKobo, 0);
 
+  const totalKept = refunds.reduce((s, r) => s + r.restockingKeptKobo, 0);
+
   return (
     <div className="mx-auto min-w-0 max-w-6xl space-y-6">
       <FinancePageHeader
         section="Refunds"
         title="Refunds"
-        description="Refunds are sent through Paystack. One reaches the books only when Paystack confirms the money has gone back to the customer."
+        description="Refunds are sent through Paystack. One reaches the books only when Paystack confirms the money has gone back to the customer. It then comes out of the money Paystack holds for you, not your bank."
       />
       <FinanceDateRange
         rangePreset={rangeCtl.rangePreset}
@@ -73,10 +75,13 @@ export default function FinanceRefundsPage() {
             <span className="text-xs text-stone-500">
               {refunds.length} refund{refunds.length === 1 ? "" : "s"} ·{" "}
               {formatKobo(totalRefunded)} refunded
+              {totalKept > 0
+                ? ` · ${formatKobo(totalKept)} kept as restocking`
+                : null}
             </span>
           </div>
           <div className="relative overflow-x-auto" role="region" aria-label="Refunds" tabIndex={0}>
-            <table className="w-full min-w-[680px] text-left text-sm">
+            <table className="w-full min-w-[620px] text-left text-sm">
               <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
                 <tr>
                   <th className="px-4 py-2 font-medium">Date</th>
@@ -101,7 +106,7 @@ export default function FinanceRefundsPage() {
                   refunds.map((r) => (
                     <tr key={r.id}>
                       <td className="whitespace-nowrap px-4 py-3 text-xs text-stone-600">
-                        {formatLagosDateTime(r.createdAt)}
+                        {formatLagosDateTime(r.processedAt ?? r.createdAt)}
                       </td>
                       <td className="px-4 py-3">
                         <PlainLink
@@ -118,6 +123,11 @@ export default function FinanceRefundsPage() {
                       </td>
                       <td className="px-4 py-3 tabular-nums">
                         {formatKobo(r.productRefundKobo)}
+                        {r.restockingKeptKobo > 0 ? (
+                          <p className="max-w-24 text-xs text-stone-500">
+                            {formatKobo(r.restockingKeptKobo)} kept as restocking
+                          </p>
+                        ) : null}
                       </td>
                       <td className="px-4 py-3 tabular-nums">
                         {formatKobo(r.shippingRefundKobo)}

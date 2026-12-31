@@ -11,10 +11,12 @@ import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import {
   createAdminProduct,
   deleteProductMedia,
+  patchProductMedia,
   updateAdminProduct,
   type AdminProductDetail,
   type CreateProductInput,
 } from "@/lib/admin-catalog";
+import { rowColours } from "@/lib/colours";
 import { revalidateStorefrontCatalog } from "@/lib/revalidate-catalog-client";
 import { plainLinkClassName } from "@/lib/plain-link";
 import { slugifyProductName } from "@/lib/slugify";
@@ -32,6 +34,7 @@ import {
 } from "@/lib/product-status";
 import {
   productToBasics,
+  newVariantRows,
   randomKey,
   showsPricing,
   validateVariantRows,
@@ -87,6 +90,7 @@ export function ProductListingWizard({
   );
   const [selectedLengths, setSelectedLengths] = useState<string[]>([]);
   const [density, setDensity] = useState("200%");
+  const [newColour, setNewColour] = useState("");
   const [bulkPrice, setBulkPrice] = useState("");
   const [bulkStock, setBulkStock] = useState("");
   const [status, setStatus] = useState<ProductStatus>(
@@ -180,9 +184,9 @@ export function ProductListingWizard({
       isNewSeason: basics.isNewSeason,
       status: saveAs,
       collectionSlugs: collectionSlug ? [collectionSlug] : [],
-      variants: variantsForSave(variantRows, effectiveSlug, saveAs),
+      variants: variantsForSave(variantRows, saveAs, basics.colour, product?.colour),
     }),
-    [basics, collectionSlug, effectiveSlug, variantRows],
+    [basics, collectionSlug, effectiveSlug, product?.colour, variantRows],
   );
 
   /** Stays a draft until the last step: the API only publishes products that have priced variants. */
@@ -335,18 +339,21 @@ export function ProductListingWizard({
       toast.message("Select at least one length");
       return;
     }
-    const slug = effectiveSlug || "product";
-    const created: VariantRow[] = selectedLengths.map((length, i) => ({
-      key: randomKey(),
-      sku: `${slug}-${length.replace(/"/g, "")}-${density.replace("%", "")}`.toLowerCase(),
-      label: `${length} · ${density}`,
-      length,
+    const created = newVariantRows({
+      slug: effectiveSlug,
+      lengths: selectedLengths,
       density,
-      priceNaira: showsPricing(variantRows, status) ? bulkPrice || "" : "",
-      stock: bulkStock || "0",
-      isDefault: i === 0,
-    }));
-    setVariantRows(created);
+      colour: newColour,
+      mainColour: basics.colour,
+      price: showsPricing(variantRows, status) ? bulkPrice : "",
+      stock: bulkStock,
+    });
+    // Creating a colour again replaces its rows and leaves the others.
+    const kept = variantRows.filter(
+      (r) => r.colour.trim().toLowerCase() !== created[0]!.colour.toLowerCase(),
+    );
+    if (!kept.some((r) => r.isDefault)) created[0]!.isDefault = true;
+    setVariantRows([...kept, ...created]);
   }
 
   function applyBulk() {
@@ -390,6 +397,15 @@ export function ProductListingWizard({
       setProduct(updated);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save alt text");
+    }
+  }
+
+  async function handleColourChange(mediaId: string, colour: string | null) {
+    if (!productId) return;
+    try {
+      setProduct(await patchProductMedia(productId, mediaId, { colour }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save the colour");
     }
   }
 
@@ -532,6 +548,8 @@ export function ProductListingWizard({
                 onUploadFiles={handleUpload}
                 onRemove={handleRemoveMedia}
                 onAltChange={handleAltChange}
+                colours={rowColours(basics.colour, variantRows)}
+                onColourChange={handleColourChange}
                 onMove={handleMoveMedia}
                 onSetCover={handleSetCover}
               />
@@ -542,6 +560,9 @@ export function ProductListingWizard({
               rows={variantRows}
               selectedLengths={selectedLengths}
               density={density}
+              mainColour={basics.colour.trim()}
+              colour={newColour}
+              onColour={setNewColour}
               bulkPrice={bulkPrice}
               bulkStock={bulkStock}
               skuErrors={skuErrors}
@@ -572,6 +593,7 @@ export function ProductListingWizard({
                     label: "",
                     length: "",
                     density: density,
+                    colour: "",
                     priceNaira: "",
                     stock: "0",
                     isDefault: rows.length === 0,
@@ -606,7 +628,7 @@ export function ProductListingWizard({
         <ShopPreviewPanel
           name={basics.name}
           texture={basics.texture}
-          colour={basics.colour}
+          colour={rowColours(basics.colour, variantRows).join(", ")}
           laceType={basics.laceType}
           coverUrl={coverUrl}
           status={status}
