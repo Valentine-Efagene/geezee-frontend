@@ -469,7 +469,7 @@ export default function CheckoutPage() {
     <div className="mx-auto max-w-lg px-4 py-10 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
       <CheckoutSummary
         lines={lines}
-        className="mb-8 lg:sticky lg:top-32 lg:order-last lg:mb-0"
+        className="mb-8 lg:sticky lg:top-34 lg:order-last lg:mb-0"
       />
       <div>
       <h1 className="font-serif text-3xl text-stone-900">Checkout</h1>

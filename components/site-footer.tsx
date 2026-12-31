@@ -78,8 +78,8 @@ export async function SiteFooter() {
           <div className="sm:col-span-2 lg:col-span-1">
             <Logo
               href="/"
-              height={34}
-              className="h-[34px] w-auto brightness-0 invert"
+              height={80}
+              className="h-20 w-auto"
             />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-400">
               Premium wigs and lace units from Nigeria.
