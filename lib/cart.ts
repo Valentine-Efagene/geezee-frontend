@@ -7,6 +7,8 @@ export type CartLine = {
   name: string;
   variantLabel: string;
   priceKobo: number;
+  /** The usual price, when it was added in a sale. */
+  wasPriceKobo?: number | null;
   quantity: number;
   /** Stock when it was added. The API has the final say at checkout. */
   maxQuantity?: number;

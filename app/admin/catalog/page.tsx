@@ -127,9 +127,7 @@ export default function AdminCatalogPage() {
                 <p className="truncate font-medium text-stone-900">{p.name}</p>
                 <p className="truncate text-xs text-stone-500">
                   {p.slug}
-                  {p.status === "coming_soon"
-                    ? " · Coming soon · No price"
-                    : p.priceKobo > 0
+                  {p.priceKobo > 0
                       ? ` · ${formatNaira(p.priceKobo)}`
                       : " · No price"}
                   {p.status === "published" ? ` · stock ${p.stockTotal}` : ""}

@@ -33,6 +33,7 @@ export async function resetShop() {
       product_media, product_collections, product_waitlist, payment_webhook_inbox, shop_settings,
       product_reviews, wishlist_items cascade;
     delete from users where email <> '${OWNER}';
+    delete from sales;
     delete from payment_plans where kind <> 'full';
     insert into shop_settings(id,default_delivery_fee_kobo) values ('default',350000);
   `);

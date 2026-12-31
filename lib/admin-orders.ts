@@ -28,6 +28,8 @@ export type AdminOrderDetail = {
     variantLabel: string;
     quantity: number;
     unitPriceKobo: number;
+    /** The usual price, when it was bought in a sale. */
+    wasPriceKobo?: number | null;
     lineTotalKobo: number;
     imageUrl?: string | null;
   }[];

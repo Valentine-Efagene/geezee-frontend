@@ -101,6 +101,7 @@ export function ProductDetailView({
       name: product.name,
       variantLabel: optionLabel,
       priceKobo: chosen.priceKobo,
+      wasPriceKobo: chosen.wasPriceKobo,
       imageUrl:
         media.find((m) => m.kind === "image")?.url ?? media[0]?.url ?? null,
     };
@@ -171,9 +172,9 @@ export function ProductDetailView({
           {variant && (!comingSoon || canPreOrder) ? (
             <>
               <p className="mt-4 text-xl font-medium text-stone-900">
-                <DisplayPrice kobo={variant.priceKobo} />
+                <DisplayPrice kobo={variant.priceKobo} was={variant.wasPriceKobo} />
               </p>
-              {canAdd ? <PlanTeaser variantId={variant.id} /> : null}
+              {canAdd ? <PlanTeaser variantId={variant.id} priceKobo={variant.priceKobo} /> : null}
             </>
           ) : null}
           {severalColours ? (

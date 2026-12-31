@@ -297,13 +297,20 @@ function Checkout() {
     feeKobo === null
       ? null
       : quote && plan
-        ? { ...quote, totalKobo: plan.totalKobo }
+        ? {
+            subtotalKobo: plan.subtotalKobo,
+            deliveryFeeKobo: quote.deliveryFeeKobo,
+            totalKobo: plan.totalKobo,
+          }
         : {
             subtotalKobo: subtotal,
             deliveryFeeKobo: feeKobo,
             totalKobo: subtotal + feeKobo,
           };
-  const pricesChanged = Boolean(quote && quote.subtotalKobo !== subtotal);
+  // The bag has the prices for paying in full, and a pre-order the one for its cheapest plan.
+  const pricesChanged = preorder
+    ? plans.length > 0 && plans.every((p) => p.subtotalKobo !== subtotal)
+    : Boolean(quote && quote.subtotalKobo !== subtotal);
   const stateName = deliveryState?.name ?? selectedSaved?.state ?? deliveryStateCode;
   const deliveryTime =
     !pickup && deliveryStateCode
@@ -538,7 +545,7 @@ function Checkout() {
     <div className="mx-auto max-w-lg px-4 py-10 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-12">
       <CheckoutSummary
         lines={lines}
-        prices={quote?.lines}
+        prices={plan?.lines ?? quote?.lines}
         preorder={preorder}
         className="mb-8 lg:sticky lg:top-34 lg:order-last lg:mb-0"
       />

@@ -102,7 +102,7 @@ export function ProductCard({
                 soldOut ? "text-stone-500" : "text-stone-900",
               )}
             >
-              <DisplayPrice kobo={product.priceKobo} from={showFrom} />
+              <DisplayPrice kobo={product.priceKobo} from={showFrom} was={product.wasPriceKobo} />
             </p>
           ) : (
             <p className="text-sm text-stone-600">No price</p>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  BadgePercent,
   BookOpen,
   CalendarClock,
   FileText,
@@ -67,6 +68,12 @@ const topNavItems = [
     label: "Payment plans",
     icon: ListChecks,
     match: (p: string) => p.startsWith("/admin/payment-plans"),
+  },
+  {
+    href: "/admin/sales",
+    label: "Sales",
+    icon: BadgePercent,
+    match: (p: string) => p.startsWith("/admin/sales"),
   },
   {
     href: "/admin/catalog",

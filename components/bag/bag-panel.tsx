@@ -101,7 +101,10 @@ export function BagPanel({ variant = "drawer", onClose }: Props) {
                       : "ml-auto shrink-0 text-sm font-medium text-stone-900"
                   }
                 >
-                  <DisplayPrice kobo={line.priceKobo * line.quantity} />
+                  <DisplayPrice
+                    kobo={line.priceKobo * line.quantity}
+                    was={line.wasPriceKobo ? line.wasPriceKobo * line.quantity : null}
+                  />
                 </p>
               </div>
               <p

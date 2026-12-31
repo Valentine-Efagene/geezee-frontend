@@ -183,7 +183,14 @@ export default function AdminOrderDetailPage() {
                   {item.productName} — {item.variantLabel} × {item.quantity}
                 </span>
               </span>
-              <span className="shrink-0">{formatKobo(item.lineTotalKobo)}</span>
+              <span className="shrink-0 text-right">
+                {formatKobo(item.lineTotalKobo)}
+                {item.wasPriceKobo ? (
+                  <span className="block text-xs text-stone-500">
+                    Sale, usually {formatKobo(item.wasPriceKobo * item.quantity)}
+                  </span>
+                ) : null}
+              </span>
             </li>
           ))}
         </ul>

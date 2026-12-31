@@ -17,6 +17,8 @@ export type ProductListItem = {
   imageUrl: string | null;
   priceKobo: number;
   maxPriceKobo: number;
+  /** What the cheapest option usually costs, while it is in a sale. */
+  wasPriceKobo?: number | null;
   collectionSlugs: string[];
   inStock: boolean;
 };
@@ -46,6 +48,8 @@ export type ProductDetail = {
     length: string | null;
     density: string | null;
     priceKobo: number;
+    /** The usual price, while it is in a sale. */
+    wasPriceKobo?: number | null;
     stock: number;
     isDefault: boolean;
     colour?: string;

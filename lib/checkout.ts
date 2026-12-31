@@ -1,6 +1,6 @@
 import { apiFetch } from "./api";
 import type { DeliveryTime } from "./delivery-times";
-import type { QuotePlan } from "./payment-plans";
+import type { QuoteLine, QuotePlan } from "./payment-plans";
 
 export type CheckoutDelivery = {
   country: string;
@@ -80,10 +80,11 @@ export async function fetchNgCities(stateCode: string) {
   );
 }
 
+/** The prices are for paying in full. Each plan has its own. */
 export type CheckoutQuote = {
   subtotalKobo: number;
   deliveryFeeKobo: number;
-  lines: (CheckoutLine & { unitPriceKobo: number })[];
+  lines: QuoteLine[];
   /** Paying in full comes first. */
   plans: QuotePlan[];
 };

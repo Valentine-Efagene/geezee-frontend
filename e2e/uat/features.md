@@ -20,6 +20,7 @@ e-commerce practice. "Covered by" names the UAT journey that proves it.
 | Resume payment, cancel, and download a receipt | [order-self-service](order-self-service/report.md) |
 | Pay in installments, on plans the owner sets up | [installments](installments/report.md) |
 | Paid pre-orders for sold-out and coming-soon wigs, and what to buy in | [pre-orders](pre-orders/report.md) |
+| Sales on chosen wigs, for every way to pay or only one | [sales](sales/report.md) |
 | Reviews from verified buyers, with photos, checked by the owner | [reviews](reviews/report.md) |
 | Wishlist, with or without an account, and a share button | [wishlist](wishlist/report.md) |
 | Length, density and cap-size guide the owner writes | [store-settings](store-settings/report.md) |

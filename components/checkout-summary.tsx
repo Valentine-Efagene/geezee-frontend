@@ -36,32 +36,43 @@ export function CheckoutSummary({
         </PlainLink>
       </div>
       <ul className="mt-4 space-y-4">
-        {lines.map((line) => (
-          <li key={line.variantId} className="flex flex-wrap gap-4 text-sm">
-            <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-stone-100">
-              {line.imageUrl ? (
-                <Image
-                  src={line.imageUrl}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="64px"
-                />
-              ) : null}
-            </div>
-            <div className="flex-1">
-              <p className="font-medium text-stone-900">{line.name}</p>
-              <p className="mt-0.5 text-stone-600">{line.variantLabel}</p>
-              <p className="mt-0.5 text-stone-600">Quantity: {line.quantity}</p>
-            </div>
-            <p className="ml-auto shrink-0 font-medium tabular-nums text-stone-900">
-              {formatNgn(
-                (prices?.find((p) => p.variantId === line.variantId)
-                  ?.unitPriceKobo ?? line.priceKobo) * line.quantity,
-              )}
-            </p>
-          </li>
-        ))}
+        {lines.map((line) => {
+          const now = prices?.find((p) => p.variantId === line.variantId);
+          const was = now ? now.wasPriceKobo : line.wasPriceKobo;
+          return (
+            <li key={line.variantId} className="flex flex-wrap gap-4 text-sm">
+              <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-stone-100">
+                {line.imageUrl ? (
+                  <Image
+                    src={line.imageUrl}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="64px"
+                  />
+                ) : null}
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-stone-900">{line.name}</p>
+                <p className="mt-0.5 text-stone-600">{line.variantLabel}</p>
+                <p className="mt-0.5 text-stone-600">Quantity: {line.quantity}</p>
+              </div>
+              <p className="ml-auto shrink-0 font-medium tabular-nums text-stone-900">
+                {was ? (
+                  <>
+                    <span className="sr-only">Usually</span>{" "}
+                    <s className="font-normal text-stone-500">
+                      {formatNgn(was * line.quantity)}
+                    </s>{" "}
+                  </>
+                ) : null}
+                {formatNgn(
+                  (now?.unitPriceKobo ?? line.priceKobo) * line.quantity,
+                )}
+              </p>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

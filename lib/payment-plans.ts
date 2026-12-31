@@ -48,10 +48,21 @@ export type OrderPlan = {
   }[];
 };
 
+export type QuoteLine = {
+  variantId: string;
+  quantity: number;
+  unitPriceKobo: number;
+  /** The usual price, while it is in a sale. */
+  wasPriceKobo: number | null;
+};
+
 export type QuotePlan = {
   id: string;
   name: string;
   kind: PlanKind;
+  /** A sale can make one way of paying cheaper than another. */
+  subtotalKobo: number;
+  lines: QuoteLine[];
   totalKobo: number;
   feeBps: number;
   graceDays: number;

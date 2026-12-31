@@ -43,6 +43,8 @@ uatJourney(
         await payButton(page).click();
         await page.getByRole("button", { name: "Pay with a good card" }).click();
         await expect(page.getByText("Payment received")).toBeVisible();
+        sql(`with s as (insert into sales(id,name,starts_on,ends_on) values ('sale','New year',current_date,current_date + 3) returning id)
+          insert into sale_rules(sale_id,product_id,percent_bps) select s.id,p.id,1000 from s, products p where p.slug='amber-wave'`);
       },
     },
     {
@@ -66,6 +68,9 @@ uatJourney(
     ownerScreen("Payment plans", "/admin/payment-plans"),
     ownerScreen("New payment plan", "/admin/payment-plans/new"),
     ownerScreen("Edit payment plan", () => `/admin/payment-plans/${sql("select id from payment_plans where kind<>'full'")}`),
+    ownerScreen("Sales", "/admin/sales"),
+    ownerScreen("New sale", "/admin/sales/new"),
+    ownerScreen("Edit sale", () => `/admin/sales/${sql("select id from sales")}`),
     ownerScreen("Reviews", "/admin/reviews"),
     ownerScreen("Catalog", "/admin/catalog"),
     ownerScreen("New product", "/admin/catalog/new"),
