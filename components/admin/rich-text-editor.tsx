@@ -146,7 +146,7 @@ export function RichTextEditor({
             e.preventDefault();
             run("insertText", e.clipboardData.getData("text/plain"));
           }}
-          className="max-h-[60vh] min-h-64 overflow-y-auto px-4 py-3 text-base leading-relaxed text-stone-800 outline-none focus-visible:ring-2 focus-visible:ring-stone-900 md:text-sm [&_a]:underline [&_h2]:mt-5 [&_h2]:font-serif [&_h2]:text-lg [&_h2]:font-bold [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-2 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&>:first-child]:mt-0"
+          className="max-h-[60vh] min-h-64 overflow-y-auto px-4 py-3 text-base leading-relaxed text-stone-800 outline-none focus-visible:ring-2 focus-visible:ring-stone-900 md:text-sm [&_a]:underline [&_h2]:mt-5 [&_h2]:font-serif [&_h2]:text-lg [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-2 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&>:first-child]:mt-0"
         />
       </div>
       {error || hint ? (

@@ -23,7 +23,7 @@ const meta = {
       <div className="flex min-h-[36rem] flex-col border border-stone-200 bg-white">
         <div className="relative h-36 shrink-0 bg-stone-800">
           <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 to-stone-700/40" />
-          <p className="absolute bottom-4 left-4 max-w-xs font-serif text-lg font-bold text-white">
+          <p className="absolute bottom-4 left-4 max-w-xs font-serif text-lg text-white">
             Editorial panel (see AuthPageShell in app)
           </p>
         </div>

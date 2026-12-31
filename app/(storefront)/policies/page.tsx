@@ -34,7 +34,7 @@ export default async function PoliciesIndexPage() {
               href={`/policies/${policy.slug}`}
               className="block py-6 transition-colors hover:bg-stone-50/80"
             >
-              <h2 className="font-serif text-lg font-bold text-stone-900">{policy.title}</h2>
+              <h2 className="font-serif text-lg text-stone-900">{policy.title}</h2>
               <p className="mt-1 text-sm text-stone-600">{shopPage(content, policy.slug)?.summary}</p>
               <span
                 className={plainLinkClassName({

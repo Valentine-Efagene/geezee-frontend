@@ -73,12 +73,12 @@ export function HomeRangesSection({
               className="object-cover opacity-85 transition duration-700 group-hover:scale-[1.02] group-hover:opacity-90"
               sizes="(max-width: 640px) 100vw, 50vw"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/92 via-stone-900/25 to-stone-900/10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/92 via-stone-950/65 to-stone-900/20 sm:via-stone-950/45" />
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-400">
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-200">
                 {range.index} · {range.name}
               </p>
-              <p className="mt-2 font-serif text-3xl font-bold sm:text-4xl">
+              <p className="mt-2 font-serif text-3xl sm:text-4xl">
                 {range.name}
               </p>
               <p className="mt-2 text-sm text-stone-300">{range.blurb}</p>
