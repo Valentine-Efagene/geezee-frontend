@@ -17,6 +17,7 @@ Each folder is one journey: the test, and the `report.md` it rewrites on every r
 | [Delivery, pickup and tracking](delivery/delivery.spec.ts) | [report](delivery/report.md) |
 | [Paid pre-orders](pre-orders/pre-orders.spec.ts) | [report](pre-orders/report.md) |
 | [Sales](sales/sales.spec.ts) | [report](sales/report.md) |
+| [Claude](claude/claude.spec.ts) | [report](claude/report.md) |
 | [Customer reviews](reviews/reviews.spec.ts) | [report](reviews/report.md) |
 | [Wishlist and sharing](wishlist/wishlist.spec.ts) | [report](wishlist/report.md) |
 | [Store settings](store-settings/store-settings.spec.ts) | [report](store-settings/report.md) |

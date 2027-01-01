@@ -68,6 +68,7 @@ uatJourney(
     ownerScreen("Payment plans", "/admin/payment-plans"),
     ownerScreen("New payment plan", "/admin/payment-plans/new"),
     ownerScreen("Edit payment plan", () => `/admin/payment-plans/${sql("select id from payment_plans where kind<>'full'")}`),
+    ownerScreen("Claude", "/admin/claude"),
     ownerScreen("Sales", "/admin/sales"),
     ownerScreen("New sale", "/admin/sales/new"),
     ownerScreen("Edit sale", () => `/admin/sales/${sql("select id from sales")}`),

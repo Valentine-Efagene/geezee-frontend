@@ -17,6 +17,7 @@ import {
   Package,
   PackagePlus,
   Settings,
+  Sparkles,
   Star,
   Store,
   Truck,
@@ -98,6 +99,12 @@ const topNavItems = [
     label: "Settings",
     icon: Settings,
     match: (p: string) => p.startsWith("/admin/settings"),
+  },
+  {
+    href: "/admin/claude",
+    label: "Claude",
+    icon: Sparkles,
+    match: (p: string) => p.startsWith("/admin/claude"),
   },
   {
     href: "/admin/email-templates",

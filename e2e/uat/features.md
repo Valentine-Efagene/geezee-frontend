@@ -33,6 +33,7 @@ e-commerce practice. "Covered by" names the UAT journey that proves it.
 | Owner: refunds, payouts and books | [orders-refunds](orders-refunds/report.md), [finance](finance/report.md) |
 | Owner: email and receipt wording, contact details | [templates](templates/report.md), [store-settings](store-settings/report.md) |
 | Delivery fee for each state, with a default for the rest | [store-settings](store-settings/report.md) |
+| Owner asks Claude about the shop; Claude can read and not change anything | [claude](claude/report.md) |
 | Clear messages when the server is down | [outage](outage/report.md) |
 
 ## In the PRD, but missing or partial

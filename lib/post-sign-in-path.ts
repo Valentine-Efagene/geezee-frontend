@@ -11,6 +11,7 @@ export function postSignInPath(
   if (session.role === "admin") {
     if (safeFrom?.startsWith("/admin")) return safeFrom;
     if (safeFrom?.startsWith("/settings")) return safeFrom;
+    if (safeFrom?.startsWith("/connect/")) return safeFrom;
     return "/admin";
   }
 
