@@ -9,8 +9,8 @@ _Written by [`account-security.spec.ts`](./account-security.spec.ts) on every ru
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (12 of 12 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 22.1 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 21.7 s |
 | **Command** | `npm run uat -- account-security` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -47,14 +47,14 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put a wig in the shop and give a shopper an account | ✅ | 0.2 s |
-| 2 | Shopper | Signs in from a new browser and gets an email about it | ✅ | 1.7 s |
-| 3 | Shopper | Turns on two-step sign-in, after a wrong password and a wrong code | ✅ | 1.5 s |
-| 4 | Shopper | Signs in with the password and a code from the app | ✅ | 2.1 s |
-| 5 | Shopper | Loses the phone, signs in with a recovery code, and makes new ones | ✅ | 3.3 s |
-| 6 | Shopper | Turns it off again | ✅ | 1.3 s |
-| 7 | Shopper | Moves the account to a new email, and the old address is told | ✅ | 1.1 s |
+| 2 | Shopper | Signs in from a new browser and gets an email about it | ✅ | 1.8 s |
+| 3 | Shopper | Turns on two-step sign-in, after a wrong password and a wrong code | ✅ | 1.6 s |
+| 4 | Shopper | Signs in with the password and a code from the app | ✅ | 2.3 s |
+| 5 | Shopper | Loses the phone, signs in with a recovery code, and makes new ones | ✅ | 3.0 s |
+| 6 | Shopper | Turns it off again | ✅ | 1.1 s |
+| 7 | Shopper | Moves the account to a new email, and the old address is told | ✅ | 1.0 s |
 | 8 | Shopper | Downloads a copy of their data | ✅ | 0.1 s |
 | 9 | Shopper | The security page reads well and works on a computer and a phone | ✅ | 2.6 s |
-| 10 | Shopper | Signs out of all devices, and the phone is signed out too | ✅ | 2.2 s |
-| 11 | Shopper | Deletes the account and can no longer sign in | ✅ | 2.8 s |
-| 12 | Shopper | Signs in with Google, and is asked for a phone number before paying | ✅ | 2.4 s |
+| 10 | Shopper | Signs out of all devices, and the phone is signed out too | ✅ | 2.0 s |
+| 11 | Shopper | Deletes the account and can no longer sign in | ✅ | 2.6 s |
+| 12 | Shopper | Signs in with Google, and is asked for a phone number before paying | ✅ | 2.5 s |

@@ -9,8 +9,8 @@ _Written by [`owner-mistakes.spec.ts`](./owner-mistakes.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (9 of 9 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 19.6 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 18.3 s |
 | **Command** | `npm run uat -- owner-mistakes` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -44,11 +44,11 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop with five in stock | ✅ | 0.0 s |
-| 2 | Owner | Tries to skip the name, collection and colour of a new product | ✅ | 2.1 s |
-| 3 | Owner | Types a web address with spaces and is told what is allowed | ✅ | 1.1 s |
-| 4 | Owner | Cannot publish without a photo, lengths or a price | ✅ | 1.0 s |
-| 5 | Owner | Goes back to change the name, then keeps it as a draft no shopper can see | ✅ | 2.0 s |
-| 6 | Owner | Opens the wig on sale to edit it, and a shopper buys one meanwhile | ✅ | 5.3 s |
+| 2 | Owner | Tries to skip the name, collection and colour of a new product | ✅ | 1.8 s |
+| 3 | Owner | Types a web address with spaces and is told what is allowed | ✅ | 0.8 s |
+| 4 | Owner | Cannot publish without a photo, lengths or a price | ✅ | 0.7 s |
+| 5 | Owner | Goes back to change the name, then keeps it as a draft no shopper can see | ✅ | 1.6 s |
+| 6 | Owner | Opens the wig on sale to edit it, and a shopper buys one meanwhile | ✅ | 4.5 s |
 | 7 | Owner | Saves a new description, and the sale still counts | ✅ | 0.8 s |
-| 8 | Owner | Changes the stock after another sale and is asked to look again first | ✅ | 3.1 s |
-| 9 | Owner | Submits a refund with no amount, then keeps back 10% for restocking | ✅ | 3.4 s |
+| 8 | Owner | Changes the stock after another sale and is asked to look again first | ✅ | 3.6 s |
+| 9 | Owner | Submits a refund with no amount, then keeps back 10% for restocking | ✅ | 3.6 s |

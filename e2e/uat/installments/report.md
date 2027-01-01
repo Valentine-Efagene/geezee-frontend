@@ -9,8 +9,8 @@ _Written by [`installments.spec.ts`](./installments.spec.ts) on every run. Do no
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (13 of 13 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 23.8 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 28.3 s |
 | **Command** | `npm run uat -- installments` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -47,16 +47,16 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put a ₦100,000 wig in the shop | ✅ | 0.1 s |
-| 2 | Owner | Sets up a plan, and cannot save it until the payments add up to 100% | ✅ | 1.9 s |
-| 3 | Shopper | Sees the plan on the wig, and what each way of paying costs at checkout | ✅ | 2.6 s |
+| 1 | Setup | Put a ₦100,000 wig in the shop | ✅ | 0.0 s |
+| 2 | Owner | Sets up a plan, and cannot save it until the payments add up to 100% | ✅ | 1.7 s |
+| 3 | Shopper | Sees the plan on the wig, and what each way of paying costs at checkout | ✅ | 2.9 s |
 | 4 | Shopper | Changes their mind at Paystack, comes back, and still pays only the first part | ✅ | 4.2 s |
-| 5 | Shopper | Opens the emailed link on another device and pays the next part | ✅ | 1.2 s |
-| 6 | Shopper | Has a card declined for the last part, and does not lose the wig | ✅ | 0.9 s |
-| 7 | Owner | Sees who is late, and cannot send the wig yet | ✅ | 0.9 s |
-| 8 | Shopper | Pays the last part, and the order is confirmed | ✅ | 1.5 s |
-| 9 | Owner | Can now send it, and the books show one ₦103,500 sale | ✅ | 0.7 s |
-| 10 | Shopper | Buys another in parts, then stops paying | ✅ | 4.1 s |
-| 11 | Owner | Is told, cancels it, and keeps the ₦4,000 fee | ✅ | 1.6 s |
-| 12 | Owner | Limits the plan to chosen wigs, then deletes it | ✅ | 1.1 s |
-| 13 | Shopper | Can read the order on a phone | ✅ | 2.4 s |
+| 5 | Shopper | Opens the emailed link on another device and pays the next part | ✅ | 1.8 s |
+| 6 | Shopper | Has a card declined for the last part, and does not lose the wig | ✅ | 1.3 s |
+| 7 | Owner | Sees who is late, and cannot send the wig yet | ✅ | 1.5 s |
+| 8 | Shopper | Pays the last part, and the order is confirmed | ✅ | 1.9 s |
+| 9 | Owner | Can now send it, and the books show one ₦103,500 sale | ✅ | 0.9 s |
+| 10 | Shopper | Buys another in parts, then stops paying | ✅ | 3.9 s |
+| 11 | Owner | Is told, cancels it, and keeps the ₦4,000 fee | ✅ | 2.8 s |
+| 12 | Owner | Limits the plan to chosen wigs, then deletes it | ✅ | 1.5 s |
+| 13 | Shopper | Can read the order on a phone | ✅ | 3.1 s |

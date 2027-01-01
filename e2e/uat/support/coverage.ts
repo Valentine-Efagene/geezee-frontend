@@ -73,7 +73,7 @@ function screens() {
 function endpoints() {
   const api = join(process.env.UAT_API_DIR ?? "../api", "src/main/java/com/geezee/api");
   const found: { method: string; path: string }[] = [];
-  for (const file of files(api, (name) => name.endsWith("Controller.java"))) {
+  for (const file of files(api, (name) => name.endsWith("Controller.java") && !CALLED_BY_CLAUDE.includes(name))) {
     const source = readFileSync(file, "utf8");
     const [head] = source.split(/\bclass\s/, 1);
     const base = head.match(/@RequestMapping\("([^"]*)"\)/)?.[1] ?? "";
@@ -87,6 +87,9 @@ function endpoints() {
 
 /** Called by Paystack, AWS or developers, never by a screen. The API's own e2e suite covers them. */
 const NOT_FOR_THE_SITE = ["/webhooks", "/health", "/docs", "/swagger-ui"];
+
+/** Claude calls these itself. The API's own e2e suite and the Claude journey cover them. */
+const CALLED_BY_CLAUDE = ["ClaudeMcpController.java", "ClaudeOAuthController.java"];
 
 /**
  * Working endpoints that no screen uses, each with why. The dashboard saves a product in one request, so it has no need

@@ -9,8 +9,8 @@ _Written by [`guest-checkout.spec.ts`](./guest-checkout.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (12 of 12 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 14.5 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 13.0 s |
 | **Command** | `npm run uat -- guest-checkout` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -47,14 +47,14 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop with five in stock | ✅ | 0.0 s |
-| 2 | Shopper | Adds two to the bag and sees the subtotal | ✅ | 1.4 s |
-| 3 | Shopper | Tries to pay with an empty form and is taken to the first missing field | ✅ | 0.2 s |
-| 4 | Shopper | Sees delivery and the full amount on the pay button | ✅ | 1.3 s |
-| 5 | Shopper | Pays on Paystack and sees the order confirmed | ✅ | 1.1 s |
+| 2 | Shopper | Adds two to the bag and sees the subtotal | ✅ | 1.5 s |
+| 3 | Shopper | Tries to pay with an empty form and is taken to the first missing field | ✅ | 0.3 s |
+| 4 | Shopper | Sees delivery and the full amount on the pay button | ✅ | 1.2 s |
+| 5 | Shopper | Pays on Paystack and sees the order confirmed | ✅ | 0.9 s |
 | 6 | Shopper | Finds the bag empty after paying | ✅ | 0.3 s |
-| 7 | Shopper | Gets an email listing what they bought and where it is going | ✅ | 0.4 s |
-| 8 | Shopper | Opens the order on another device, gives the phone number, and sees no personal details | ✅ | 1.2 s |
-| 9 | Shopper | Buys the same thing again as a new order | ✅ | 4.0 s |
-| 10 | Shopper | Cannot put more in the bag than the shop has | ✅ | 1.5 s |
-| 11 | Setup | Someone else buys one while both are in the bag | ✅ | 0.4 s |
-| 12 | Shopper | Is told why the order cannot go through | ✅ | 1.8 s |
+| 7 | Shopper | Gets an email listing what they bought and where it is going | ✅ | 0.3 s |
+| 8 | Shopper | Opens the order on another device, gives the phone number, and sees no personal details | ✅ | 1.3 s |
+| 9 | Shopper | Buys the same thing again as a new order | ✅ | 3.2 s |
+| 10 | Shopper | Cannot put more in the bag than the shop has | ✅ | 1.4 s |
+| 11 | Setup | Someone else buys one while both are in the bag | ✅ | 0.3 s |
+| 12 | Shopper | Is told why the order cannot go through | ✅ | 1.4 s |

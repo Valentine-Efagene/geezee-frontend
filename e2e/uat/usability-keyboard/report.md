@@ -9,8 +9,8 @@ _Written by [`usability-keyboard.spec.ts`](./usability-keyboard.spec.ts) on ever
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 11.6 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 12.8 s |
 | **Command** | `npm run uat -- usability-keyboard` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -43,6 +43,6 @@ flowchart TD
 | 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
 | 2 | Shopper | Skips the menu and goes straight to the pieces | ✅ | 0.6 s |
 | 3 | Shopper | Opens search, closes it with Escape and is back where they were | ✅ | 1.5 s |
-| 4 | Shopper | Opens a piece and adds it to the bag | ✅ | 2.4 s |
-| 5 | Shopper | Fills in checkout, including the state and area lists, and reaches payment | ✅ | 3.3 s |
-| 6 | Shopper | Uses the filter panel on a small screen without getting lost behind it | ✅ | 2.8 s |
+| 4 | Shopper | Opens a piece and adds it to the bag | ✅ | 2.8 s |
+| 5 | Shopper | Fills in checkout, including the state and area lists, and reaches payment | ✅ | 3.2 s |
+| 6 | Shopper | Uses the filter panel on a small screen without getting lost behind it | ✅ | 3.7 s |

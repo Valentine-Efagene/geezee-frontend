@@ -9,8 +9,8 @@ _Written by [`usability-shop-screens.spec.ts`](./usability-shop-screens.spec.ts)
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (22 of 22 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 66.5 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 66.0 s |
 | **Command** | `npm run uat -- usability-shop-screens` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -58,23 +58,23 @@ flowchart TD
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Stock the shop and pay for one order | ✅ | 3.1 s |
 | 2 | Shopper | Opens the shop with something in the bag | ✅ | 0.5 s |
-| 3 | Shopper | Home: reads well and works on a computer and a phone | ✅ | 2.8 s |
+| 3 | Shopper | Home: reads well and works on a computer and a phone | ✅ | 2.6 s |
 | 4 | Shopper | Shop: reads well and works on a computer and a phone | ✅ | 3.0 s |
-| 5 | Shopper | Shop with no matches: reads well and works on a computer and a phone | ✅ | 3.3 s |
-| 6 | Shopper | Product: reads well and works on a computer and a phone | ✅ | 3.7 s |
-| 7 | Shopper | Sold-out option: reads well and works on a computer and a phone | ✅ | 4.8 s |
-| 8 | Shopper | Coming-soon product: reads well and works on a computer and a phone | ✅ | 4.9 s |
-| 9 | Shopper | Wishlist: reads well and works on a computer and a phone | ✅ | 4.8 s |
-| 10 | Shopper | FAQ: reads well and works on a computer and a phone | ✅ | 3.6 s |
-| 11 | Shopper | Bag: reads well and works on a computer and a phone | ✅ | 3.2 s |
-| 12 | Shopper | Checkout: reads well and works on a computer and a phone | ✅ | 3.8 s |
-| 13 | Shopper | Order confirmation: reads well and works on a computer and a phone | ✅ | 3.7 s |
-| 14 | Shopper | Track order: reads well and works on a computer and a phone | ✅ | 3.2 s |
-| 15 | Shopper | Sign in: reads well and works on a computer and a phone | ✅ | 2.0 s |
-| 16 | Shopper | Create account: reads well and works on a computer and a phone | ✅ | 2.0 s |
+| 5 | Shopper | Shop with no matches: reads well and works on a computer and a phone | ✅ | 3.1 s |
+| 6 | Shopper | Product: reads well and works on a computer and a phone | ✅ | 3.4 s |
+| 7 | Shopper | Sold-out option: reads well and works on a computer and a phone | ✅ | 4.6 s |
+| 8 | Shopper | Coming-soon product: reads well and works on a computer and a phone | ✅ | 4.5 s |
+| 9 | Shopper | Wishlist: reads well and works on a computer and a phone | ✅ | 4.7 s |
+| 10 | Shopper | FAQ: reads well and works on a computer and a phone | ✅ | 4.0 s |
+| 11 | Shopper | Bag: reads well and works on a computer and a phone | ✅ | 2.8 s |
+| 12 | Shopper | Checkout: reads well and works on a computer and a phone | ✅ | 3.6 s |
+| 13 | Shopper | Order confirmation: reads well and works on a computer and a phone | ✅ | 3.9 s |
+| 14 | Shopper | Track order: reads well and works on a computer and a phone | ✅ | 3.1 s |
+| 15 | Shopper | Sign in: reads well and works on a computer and a phone | ✅ | 2.1 s |
+| 16 | Shopper | Create account: reads well and works on a computer and a phone | ✅ | 2.1 s |
 | 17 | Shopper | Forgot password: reads well and works on a computer and a phone | ✅ | 1.8 s |
-| 18 | Shopper | About: reads well and works on a computer and a phone | ✅ | 2.3 s |
-| 19 | Shopper | Contact: reads well and works on a computer and a phone | ✅ | 2.3 s |
-| 20 | Shopper | Cancellations: reads well and works on a computer and a phone | ✅ | 2.3 s |
-| 21 | Shopper | Policies: reads well and works on a computer and a phone | ✅ | 2.3 s |
+| 18 | Shopper | About: reads well and works on a computer and a phone | ✅ | 2.4 s |
+| 19 | Shopper | Contact: reads well and works on a computer and a phone | ✅ | 2.5 s |
+| 20 | Shopper | Cancellations: reads well and works on a computer and a phone | ✅ | 2.5 s |
+| 21 | Shopper | Policies: reads well and works on a computer and a phone | ✅ | 2.6 s |
 | 22 | Shopper | Shipping policy: reads well and works on a computer and a phone | ✅ | 2.4 s |

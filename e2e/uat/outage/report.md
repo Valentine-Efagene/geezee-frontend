@@ -9,8 +9,8 @@ _Written by [`outage.spec.ts`](./outage.spec.ts) on every run. Do not edit by ha
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (7 of 7 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 11.5 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 11.9 s |
 | **Command** | `npm run uat -- outage` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -41,10 +41,10 @@ flowchart TD
 
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
-| 1 | Setup | Put a wig in the shop | ✅ | 0.1 s |
-| 2 | Shopper | Fills in checkout just before the server goes down | ✅ | 2.7 s |
-| 3 | Owner | Is signed in when it happens | ✅ | 0.9 s |
+| 1 | Setup | Put a wig in the shop | ✅ | 0.0 s |
+| 2 | Shopper | Fills in checkout just before the server goes down | ✅ | 2.3 s |
+| 3 | Owner | Is signed in when it happens | ✅ | 1.0 s |
 | 4 | Shopper | Cannot pay, is told so plainly, and keeps the form and bag | ✅ | 0.2 s |
 | 5 | Shopper | Opens the shop, a product and tracking, and gets a clear message on each | ✅ | 1.8 s |
-| 6 | Owner | Gets a message on every dashboard screen, not a blank one | ✅ | 3.9 s |
-| 7 | Shopper | Pays once it is back, without typing anything again | ✅ | 0.9 s |
+| 6 | Owner | Gets a message on every dashboard screen, not a blank one | ✅ | 4.7 s |
+| 7 | Shopper | Pays once it is back, without typing anything again | ✅ | 1.0 s |

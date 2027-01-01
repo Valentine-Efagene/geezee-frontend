@@ -9,8 +9,8 @@ _Written by [`refund-choices.spec.ts`](./refund-choices.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (6 of 6 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 24.7 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 22.1 s |
 | **Command** | `npm run uat -- refund-choices` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -41,8 +41,8 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
-| 2 | Shopper | Three people each buy it | ✅ | 11.5 s |
-| 3 | Owner | With no restocking fee set, is refused with nothing chosen, then refunds only the delivery | ✅ | 4.1 s |
-| 4 | Owner | With the fee at 0, is refused with nothing chosen, then refunds only the delivery | ✅ | 3.3 s |
-| 5 | Owner | With the fee at 10, is refused with nothing chosen, then refunds only the delivery | ✅ | 3.4 s |
-| 6 | Owner | Chooses the product refund, and the 10% fee is kept back from it | ✅ | 1.4 s |
+| 2 | Shopper | Three people each buy it | ✅ | 10.2 s |
+| 3 | Owner | With no restocking fee set, is refused with nothing chosen, then refunds only the delivery | ✅ | 3.4 s |
+| 4 | Owner | With the fee at 0, is refused with nothing chosen, then refunds only the delivery | ✅ | 2.8 s |
+| 5 | Owner | With the fee at 10, is refused with nothing chosen, then refunds only the delivery | ✅ | 3.3 s |
+| 6 | Owner | Chooses the product refund, and the 10% fee is kept back from it | ✅ | 1.6 s |

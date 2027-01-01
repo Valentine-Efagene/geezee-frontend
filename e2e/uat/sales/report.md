@@ -9,8 +9,8 @@ _Written by [`sales.spec.ts`](./sales.spec.ts) on every run. Do not edit by hand
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (8 of 8 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 18.9 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 17.0 s |
 | **Command** | `npm run uat -- sales` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -43,10 +43,10 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put two wigs and an installment plan in the shop | ✅ | 0.1 s |
-| 2 | Owner | Is told about a discount as big as the price, and a missing last day | ✅ | 2.1 s |
+| 2 | Owner | Is told about a discount as big as the price, and a missing last day | ✅ | 1.7 s |
 | 3 | Owner | Takes 10% off Ruby Curl for paying in full, and ₦30,000 off its longer length, and starts the sale | ✅ | 1.8 s |
-| 4 | Shopper | Sees both prices in the shop, and that installments cost the usual price | ✅ | 1.2 s |
-| 5 | Shopper | Compares both ways to pay at checkout, and pays the sale price in full | ✅ | 3.8 s |
-| 6 | Owner | Sees the usual price on the order, then ends the sale | ✅ | 3.3 s |
-| 7 | Owner | Drafts another sale, then deletes it | ✅ | 1.8 s |
-| 8 | Shopper | Pays the usual price again, on a phone too | ✅ | 3.9 s |
+| 4 | Shopper | Sees both prices in the shop, and that installments cost the usual price | ✅ | 1.1 s |
+| 5 | Shopper | Compares both ways to pay at checkout, and pays the sale price in full | ✅ | 3.1 s |
+| 6 | Owner | Sees the usual price on the order, then ends the sale | ✅ | 3.1 s |
+| 7 | Owner | Drafts another sale, then deletes it | ✅ | 1.6 s |
+| 8 | Shopper | Pays the usual price again, on a phone too | ✅ | 3.5 s |

@@ -9,8 +9,8 @@ _Written by [`sign-up-help.spec.ts`](./sign-up-help.spec.ts) on every run. Do no
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (7 of 7 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 17.6 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 16.9 s |
 | **Command** | `npm run uat -- sign-up-help` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -42,9 +42,9 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Shopper | Submits an empty form and is taken to the first field to fix | ✅ | 0.8 s |
-| 2 | Shopper | Types half a phone number and a short password, and is told what is wrong with each | ✅ | 0.5 s |
-| 3 | Shopper | Fixes it, then types the wrong code | ✅ | 1.2 s |
+| 2 | Shopper | Types half a phone number and a short password, and is told what is wrong with each | ✅ | 0.3 s |
+| 3 | Shopper | Fixes it, then types the wrong code | ✅ | 1.0 s |
 | 4 | Shopper | Asks for a new code once the wait is over, and signs in with it | ✅ | 1.8 s |
-| 5 | Shopper | Signs up again with the same email and is told an account exists | ✅ | 1.4 s |
-| 6 | Shopper | Types the wrong password and is not told which part was wrong | ✅ | 1.0 s |
-| 7 | Shopper | Asks to reset a password for an unknown email and learns nothing about who has an account | ✅ | 10.0 s |
+| 5 | Shopper | Signs up again with the same email and is told an account exists | ✅ | 1.2 s |
+| 6 | Shopper | Types the wrong password and is not told which part was wrong | ✅ | 0.8 s |
+| 7 | Shopper | Asks to reset a password for an unknown email and learns nothing about who has an account | ✅ | 9.9 s |

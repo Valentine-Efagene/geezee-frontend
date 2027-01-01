@@ -9,8 +9,8 @@ _Written by [`bag-and-menus.spec.ts`](./bag-and-menus.spec.ts) on every run. Do 
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (9 of 9 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 19.1 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 18.0 s |
 | **Command** | `npm run uat -- bag-and-menus` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -44,11 +44,11 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put two wigs in the shop, one with only two left | ✅ | 0.1 s |
-| 2 | Shopper | Sees the pieces on the home page and opens one | ✅ | 1.4 s |
+| 2 | Shopper | Sees the pieces on the home page and opens one | ✅ | 1.3 s |
 | 3 | Shopper | Adds both and cannot ask for more than are in stock | ✅ | 1.5 s |
 | 4 | Shopper | Finds the same bag after closing the tab | ✅ | 0.4 s |
-| 5 | Shopper | Lowers one, removes the other, then empties the bag | ✅ | 0.5 s |
-| 6 | Shopper | Sees prices in another currency, and back in naira | ✅ | 0.5 s |
+| 5 | Shopper | Lowers one, removes the other, then empties the bag | ✅ | 0.4 s |
+| 6 | Shopper | Sees prices in another currency, and back in naira | ✅ | 0.6 s |
 | 7 | Shopper | Closes the currency list with Escape, and by clicking elsewhere | ✅ | 0.4 s |
-| 8 | Shopper | Every link in the menu and footer opens a real page | ✅ | 8.8 s |
-| 9 | Shopper | Follows old policy addresses and lands on the right policy | ✅ | 4.6 s |
+| 8 | Shopper | Every link in the menu and footer opens a real page | ✅ | 8.1 s |
+| 9 | Shopper | Follows old policy addresses and lands on the right policy | ✅ | 4.3 s |

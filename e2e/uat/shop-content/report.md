@@ -9,8 +9,8 @@ _Written by [`shop-content.spec.ts`](./shop-content.spec.ts) on every run. Do no
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (10 of 10 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 18.1 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 17.7 s |
 | **Command** | `npm run uat -- shop-content` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -45,12 +45,12 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wavy wig in the shop | ✅ | 0.0 s |
-| 2 | Shopper | Reads the pages as they were before the owner changes anything | ✅ | 1.8 s |
+| 2 | Shopper | Reads the pages as they were before the owner changes anything | ✅ | 1.5 s |
 | 3 | Owner | Writes the About page with a heading, bold text and a link | ✅ | 2.6 s |
-| 4 | Owner | Adds an FAQ, and changes the privacy policy. Its date becomes today | ✅ | 1.9 s |
-| 5 | Owner | Is stopped from emptying a policy, then gives the terms a date of their own | ✅ | 1.6 s |
-| 6 | Owner | Gives the wavy tile a new picture and words | ✅ | 1.1 s |
-| 7 | Shopper | Sees every change | ✅ | 1.7 s |
-| 8 | Shopper | Is sent to the shop's email to start a return, and to WhatsApp once the shop has a number | ✅ | 1.8 s |
+| 4 | Owner | Adds an FAQ, and changes the privacy policy. Its date becomes today | ✅ | 1.7 s |
+| 5 | Owner | Is stopped from emptying a policy, then gives the terms a date of their own | ✅ | 1.4 s |
+| 6 | Owner | Gives the wavy tile a new picture and words | ✅ | 1.6 s |
+| 7 | Shopper | Sees every change | ✅ | 1.9 s |
+| 8 | Shopper | Is sent to the shop's email to start a return, and to WhatsApp once the shop has a number | ✅ | 1.7 s |
 | 9 | Shopper | Stops reading about a restocking fee once the owner sets it to 0, and reads it on a rewritten policy once it is 10 | ✅ | 3.6 s |
-| 10 | Shopper | Is safe even if a script got into a page | ✅ | 1.1 s |
+| 10 | Shopper | Is safe even if a script got into a page | ✅ | 0.8 s |

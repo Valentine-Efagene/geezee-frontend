@@ -9,8 +9,8 @@ _Written by [`orders-refunds.spec.ts`](./orders-refunds.spec.ts) on every run. D
 | Field | Value |
 | ----- | ----- |
 | **Result** | ✅ **PASS** (15 of 15 steps) |
-| **Date** | 2026-12-31 |
-| **Duration** | 18.5 s |
+| **Date** | 2027-01-01 |
+| **Duration** | 20.2 s |
 | **Command** | `npm run uat -- orders-refunds` |
 | **Stack** | Chromium, production web build, real API and Postgres 16 in Kubernetes, stand-in Paystack, email and photo storage |
 | **Screenshots and trace** | `npx playwright show-report` (after a failed run) |
@@ -50,17 +50,17 @@ flowchart TD
 | # | Who | Step | Result | Time |
 | --- | --- | ---- | ------ | ---- |
 | 1 | Setup | Put one wig in the shop | ✅ | 0.0 s |
-| 2 | Shopper | Buys it | ✅ | 3.3 s |
-| 3 | Owner | Sees the order on the overview and opens it | ✅ | 1.2 s |
+| 2 | Shopper | Buys it | ✅ | 3.7 s |
+| 3 | Owner | Sees the order on the overview and opens it | ✅ | 1.0 s |
 | 4 | Owner | Starts a refund with no restocking fee suggested, and sees what can't be returned | ✅ | 0.8 s |
-| 5 | Owner | Sets a restocking fee, finds it filled in on the refund, edits it, and sees each amount before sending | ✅ | 2.0 s |
+| 5 | Owner | Sets a restocking fee, finds it filled in on the refund, edits it, and sees each amount before sending | ✅ | 2.5 s |
 | 6 | Owner | Sends back ₦20,000 of the product, which waits for Paystack | ✅ | 1.2 s |
-| 7 | Owner | Cannot send a second refund while the first is waiting | ✅ | 1.1 s |
+| 7 | Owner | Cannot send a second refund while the first is waiting | ✅ | 1.4 s |
 | 8 | Setup | Paystack returns the ₦20,000 | ✅ | 0.0 s |
-| 9 | Owner | Sees the refund went through | ✅ | 1.2 s |
-| 10 | Owner | Is stopped from refunding more than is left | ✅ | 1.0 s |
-| 11 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 2.2 s |
+| 9 | Owner | Sees the refund went through | ✅ | 1.3 s |
+| 10 | Owner | Is stopped from refunding more than is left | ✅ | 1.2 s |
+| 11 | Owner | Refunds the delivery only, and the product amount does not move | ✅ | 2.0 s |
 | 12 | Owner | Sees ₦23,500 in refunds on the finance summary | ✅ | 0.5 s |
 | 13 | Setup | Paystack pays out, less its fee and the refunds | ✅ | 0.0 s |
 | 14 | Owner | Sees refunds come off clearing, syncs the payout, and the bank shows what Paystack paid | ✅ | 1.4 s |
-| 15 | Owner | Refunds the rest, and the order shows as refunded | ✅ | 1.8 s |
+| 15 | Owner | Refunds the rest, and the order shows as refunded | ✅ | 2.0 s |
