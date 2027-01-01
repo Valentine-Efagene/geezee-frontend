@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
+import { copyText } from "@/lib/copy-text";
 import {
   newRiderLink,
   revokeRiderLink,
@@ -90,7 +91,7 @@ export function RiderLinkPanel({
               size="sm"
               variant="secondary"
               onClick={() =>
-                navigator.clipboard.writeText(url).then(
+                copyText(url).then(
                   () => toast.success("Link copied"),
                   () => toast.error("Could not copy. Select the link instead."),
                 )

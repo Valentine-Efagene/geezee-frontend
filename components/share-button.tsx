@@ -3,6 +3,7 @@
 import { Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Icon } from "@/components/icons/icon";
+import { copyText } from "@/lib/copy-text";
 
 /** Opens the phone's own share menu, or copies the link where there is none. */
 export function ShareButton({ title, path }: { title: string; path: string }) {
@@ -18,7 +19,7 @@ export function ShareButton({ title, path }: { title: string; path: string }) {
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await copyText(url);
       toast.success("Link copied");
     } catch {
       toast.error("Could not copy the link. Copy it from the address bar.");

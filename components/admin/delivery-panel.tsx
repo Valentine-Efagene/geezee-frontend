@@ -19,6 +19,7 @@ import {
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatKobo } from "@/lib/admin-finance";
+import { copyText } from "@/lib/copy-text";
 import {
   deliveryLabel,
   isPickupStatus,
@@ -140,7 +141,7 @@ export function DeliveryPanel({
     const done = saved.emailed ? "Saved and customer emailed" : "Saved";
     if (saved.riderHandoffUrl) {
       try {
-        await navigator.clipboard.writeText(saved.riderHandoffUrl);
+        await copyText(saved.riderHandoffUrl);
         toast.success(`${done}. Rider link copied, send it to the rider.`);
       } catch {
         toast.success(`${done}. Copy the rider link and send it.`);

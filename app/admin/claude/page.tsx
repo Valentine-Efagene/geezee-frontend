@@ -14,6 +14,7 @@ import {
   type ClaudeConnection,
   type ClaudeSettings,
 } from "@/lib/admin-claude";
+import { copyText } from "@/lib/copy-text";
 import { formatLagosDate, formatLagosDateTime } from "@/lib/lagos-time";
 
 const messageOf = (error: unknown) =>
@@ -74,7 +75,7 @@ export default function AdminClaudePage() {
 
   async function copy(url: string) {
     try {
-      await navigator.clipboard.writeText(url);
+      await copyText(url);
       toast.success("Address copied");
     } catch {
       toast.error("Could not copy. Select the address instead.");

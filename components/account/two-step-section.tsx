@@ -8,6 +8,7 @@ import { Button, linkButtonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlainLink } from "@/components/ui/plain-link";
 import { SpinnerButtonContent } from "@/components/ui/spinner-button";
+import { copyText } from "@/lib/copy-text";
 import {
   disableSecondFactor,
   enableSecondFactor,
@@ -71,8 +72,7 @@ export function TwoStepSection({
           <Button
             variant="secondary"
             onClick={() => {
-              navigator.clipboard
-                .writeText(step.codes.join("\n"))
+              copyText(step.codes.join("\n"))
                 .then(() => toast.success("Codes copied"))
                 .catch(() => toast.error("Could not copy. Write them down."));
             }}
